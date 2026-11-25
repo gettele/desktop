@@ -1,0 +1,175 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 24 Nov 2026 19:32:30 +0300
+Subject: [PATCH] feat: cycle code formatting with ctrl+shift+m
+
+---
+ Telegram/Resources/tele/translations/ru.json    |  2 ++
+ Telegram/Resources/tele/translations/uk.json    |  2 ++
+ Telegram/SourceFiles/core/ui_integration.cpp    |  5 +++++
+ Telegram/SourceFiles/core/ui_integration.h      |  1 +
+ Telegram/SourceFiles/settings/settings_tele.cpp |  4 ++++
+ Telegram/SourceFiles/tele/tele_options.cpp      | 12 ++++++++++++
+ Telegram/SourceFiles/tele/tele_options.h        |  2 ++
+ Telegram/SourceFiles/tele/tele_settings_io.cpp  |  1 +
+ 8 files changed, 29 insertions(+)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index bfee8944af6872630a64043b9ea60fd17bdbcd2c..e1966c10e705f5f550d88e8d14a4d9190981176a 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -877,6 +877,7 @@
+ 		"Create, change and delete any file on your computer.": "Создавать, изменять и удалять любые файлы на вашем компьютере.",
+ 		"Create, change and delete files in %1.": "Создавать, изменять и удалять файлы в %1.",
+ 		"Ctrl+Shift+Enter, or right-click the cancel button.": "Ctrl+Shift+Enter или правый клик по кнопке отмены.",
++		"Ctrl+Shift+M on whole lines goes from monospace to a code block, then back to plain text.": "Ctrl+Shift+M на целых строках делает их моноширинными, затем блоком кода, затем снова обычным текстом.",
+ 		"Current password": "Текущий пароль",
+ 		"Current version, edited %1": "Текущая версия, изменена %1",
+ 		"Current version, sent %1": "Текущая версия, отправлена %1",
+@@ -887,6 +888,7 @@
+ 		"Custom subtitle": "Свой подзаголовок",
+ 		"Custom text": "Свой текст",
+ 		"Cut": "Вырезать",
++		"Cycle code formatting": "Переключение моноширинного формата",
+ 		"DC %1": "DC %1",
+ 		"DC copied to clipboard.": "Номер дата-центра скопирован.",
+ 		"Dangerous: %1.": "Опасно: %1.",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 819281292cf7cac474d1db12171ffd2901cbcd68..59df5e08570c29cb057db4ea00b44882e47a4586 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -877,6 +877,7 @@
+ 		"Create, change and delete any file on your computer.": "Створювати, змінювати й видаляти будь-які файли на вашому комп'ютері.",
+ 		"Create, change and delete files in %1.": "Створювати, змінювати й видаляти файли в %1.",
+ 		"Ctrl+Shift+Enter, or right-click the cancel button.": "Ctrl+Shift+Enter або правий клік по кнопці скасування.",
++		"Ctrl+Shift+M on whole lines goes from monospace to a code block, then back to plain text.": "Ctrl+Shift+M на цілих рядках робить їх моноширинними, потім блоком коду, потім знову звичайним текстом.",
+ 		"Current password": "Поточний пароль",
+ 		"Current version, edited %1": "Поточна версія, змінено %1",
+ 		"Current version, sent %1": "Поточна версія, надіслано %1",
+@@ -887,6 +888,7 @@
+ 		"Custom subtitle": "Власний підзаголовок",
+ 		"Custom text": "Власний текст",
+ 		"Cut": "Вирізати",
++		"Cycle code formatting": "Перемикання моноширинного формату",
+ 		"DC %1": "DC %1",
+ 		"DC copied to clipboard.": "DC скопійовано в буфер обміну.",
+ 		"Dangerous: %1.": "Небезпечно: %1.",
+diff --git a/Telegram/SourceFiles/core/ui_integration.cpp b/Telegram/SourceFiles/core/ui_integration.cpp
+index c9311aec17f6e597bfc44affeda30abd952e95e4..6db8e8f2cd9db3c402b237bd2ebbb2c4c53331b7 100644
+--- a/Telegram/SourceFiles/core/ui_integration.cpp
++++ b/Telegram/SourceFiles/core/ui_integration.cpp
+@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_copy_links.h"
+ #include "tele/tele_invisible.h"
+ #include "tele/tele_links.h"
++#include "tele/tele_options.h"
+ #include "styles/style_chat_helpers.h"
+ 
+ #include <QtCore/QDateTime>
+@@ -538,6 +539,10 @@ bool UiIntegration::skipLinkOnCopy(
+ 	return Tele::SkipLinkOnCopy(text, offset, length);
+ }
+ 
++bool UiIntegration::cycleCodeFormatting() {
++	return Tele::CycleCodeFormatting();
++}
++
+ rpl::producer<> UiIntegration::forcePopupMenuHideRequests() {
+ 	return Core::App().passcodeLockChanges() | rpl::to_empty;
+ }
+diff --git a/Telegram/SourceFiles/core/ui_integration.h b/Telegram/SourceFiles/core/ui_integration.h
+index d82f69c449e63746f64e7a051c3a5536deee8f07..3a51a05a934612d80fccd2ce45dcf20e9cb14ece 100644
+--- a/Telegram/SourceFiles/core/ui_integration.h
++++ b/Telegram/SourceFiles/core/ui_integration.h
+@@ -67,6 +67,7 @@ public:
+ 		const TextWithEntities &text,
+ 		int offset,
+ 		int length) override;
++	bool cycleCodeFormatting() override;
+ 	rpl::producer<> forcePopupMenuHideRequests() override;
+ 	const Ui::Emoji::One *defaultEmojiVariant(
+ 		const Ui::Emoji::One *emoji) override;
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 240228dd3b5352b47b1352473a4943811357f963..1b8538d3d1735d9074b5fb0d213b56d8876c7924 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -3431,6 +3431,10 @@ void FillMessages(SectionBuilder &builder) {
+ 				{ u"tab"_q, u"spaces"_q },
+ 				::Tele::kOptionIndentSelectedLines);
+ 		});
++	AddOptionToggle(
++		builder,
++		::Tele::kOptionCycleCodeFormatting,
++		{ u"monospace"_q, u"pre"_q, u"ctrl+shift+m"_q });
+ 	AddGroupDivider(builder);
+ 	AddGroupTitle(builder, u"Spoilers"_q);
+ 	AddOptionToggle(builder, ::Tele::kOptionRevealSpoilers);
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index 41d601da9f67328ae5781c83780ac81eee7d172d..7e25be5d458fe9af1a247bf653baed27370feeb6 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -184,6 +184,7 @@ const char kOptionAutoCloseBrackets[] = "tele-auto-close-brackets";
+ const char kOptionKeepIndentation[] = "tele-keep-indentation";
+ const char kOptionIndentSelectedLines[] = "tele-indent-selected-lines";
+ const char kOptionComposerIndentation[] = "tele-composer-indentation";
++const char kOptionCycleCodeFormatting[] = "tele-cycle-code-formatting";
+ const char kOptionHideGiftButton[] = "tele-hide-gift-button";
+ const char kOptionHideBirthdays[] = "tele-hide-birthdays";
+ const char kOptionSilentByDefault[] = "tele-silent-by-default";
+@@ -1375,6 +1376,13 @@ base::options::option<QString> ComposerIndentationOption({
+ 	.defaultValue = u"4"_q,
+ });
+ 
++base::options::toggle CycleCodeFormattingOption({
++	.id = kOptionCycleCodeFormatting,
++	.name = "Cycle code formatting",
++	.description = "Ctrl+Shift+M on whole lines goes from monospace to a code "
++		"block, then back to plain text.",
++});
++
+ base::options::toggle HideGiftButtonOption({
+ 	.id = kOptionHideGiftButton,
+ 	.name = "Hide the gift button in the message field",
+@@ -3355,6 +3363,10 @@ bool IndentSelectedLines() {
+ 	return IndentSelectedLinesOption.value();
+ }
+ 
++bool CycleCodeFormatting() {
++	return CycleCodeFormattingOption.value();
++}
++
+ QString ComposerIndentation() {
+ 	const auto value = ComposerIndentationOption.value();
+ 	return (value == u"2"_q || value == u"tab"_q) ? value : u"4"_q;
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index ede36c5368f068e5440ae8a513c517c2ffbe916b..b4b3a0fd60263ffc2a6fd6a96dd93b714f28d93d 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -179,6 +179,7 @@ extern const char kOptionAutoCloseBrackets[];
+ extern const char kOptionKeepIndentation[];
+ extern const char kOptionIndentSelectedLines[];
+ extern const char kOptionComposerIndentation[];
++extern const char kOptionCycleCodeFormatting[];
+ extern const char kOptionHideGiftButton[];
+ extern const char kOptionHideBirthdays[];
+ extern const char kOptionSilentByDefault[];
+@@ -547,6 +548,7 @@ void ClearMessageMenuLegacy();
+ [[nodiscard]] bool AutoCloseBrackets();
+ [[nodiscard]] bool KeepIndentation();
+ [[nodiscard]] bool IndentSelectedLines();
++[[nodiscard]] bool CycleCodeFormatting();
+ [[nodiscard]] QString ComposerIndentation();
+ void SetComposerIndentation(const QString &value);
+ [[nodiscard]] rpl::producer<QString> ComposerIndentationValue();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index d9f6a98a4c65f63a1cee4f1f2a86a1dbf7058a9b..247ae97d2ba7075d41fc1c4785d179a78f935076 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -276,6 +276,7 @@ struct Spec {
+ 		Toggle(kOptionKeepIndentation),
+ 		Toggle(kOptionIndentSelectedLines),
+ 		Choice(kOptionComposerIndentation, { u"2"_q, u"4"_q, u"tab"_q }),
++		Toggle(kOptionCycleCodeFormatting),
+ 		Toggle(kOptionHideGiftButton),
+ 		Toggle(kOptionHideBirthdays),
+ 		Toggle(kOptionSilentByDefault),

@@ -2,9 +2,22 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 368 patches, newest release first.
+all 376 patches, newest release first.
 
-### tele 29 (unreleased)
+### tele 30 (unreleased)
+
+| # | what it does | where to toggle |
+|---|---|---|
+| [1011](../patches/Telegram/lib_ui/0009-fix-links-keep-their-hover-between-their-lines.patch) | a link or monospace text that wraps onto the next line keeps its hover in the gap between the two lines | always on |
+| [359](../patches/tdesktop/0359-feat-cycle-code-formatting-with-ctrl-shift-m.patch) | ctrl+shift+m on whole lines cycles through monospace, code block and plain text. inside a line it still switches monospace on and off | tele → messages → composer, off |
+| [1012](../patches/Telegram/lib_ui/0010-feat-let-ctrl-shift-m-cycle-code-formatting.patch) | the part of code formatting cycling that lives in the ui library | with 359 |
+| [360](../patches/tdesktop/0360-feat-merge-consecutive-messages.patch) | a text message sent soon after your last one is added to it by editing, after a blank line, a new line, a space or your own separator. only in private chats and groups, while your message is still the last one, plain text and editable; send as new message in the send menu skips it. the added parts don't notify | tele → messages → composer, off |
+| [361](../patches/tdesktop/0361-feat-export-a-whole-forum-with-a-folder-per-topic.patch) | export chat history works in forum groups and exports every topic at once, each into its own folder, plus the history from before the group had topics | always on |
+| [362](../patches/tdesktop/0362-feat-limit-the-total-media-size-of-an-export.patch) | the export box can cap the total size of downloaded media, and files past the cap are listed as not downloaded. exported stories can follow the media type and size settings too | always on |
+| [363](../patches/tdesktop/0363-feat-bring-back-the-classic-open-sans.patch) | use the open sans version telegram desktop had before 7.4.6, with its letter shapes and the sizes fonts picked in chat settings got from it | tele → debug, off, needs a restart |
+| [1013](../patches/Telegram/lib_ui/0011-feat-let-the-app-swap-the-bundled-open-sans.patch) | the part of classic open sans that lives in the ui library | with 363 |
+
+### [tele 29](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.29)
 
 | # | what it does | where to toggle |
 |---|---|---|

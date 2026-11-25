@@ -139,7 +139,10 @@ settings → tele → messages.
 | [336](../patches/tdesktop/0336-feat-indent-selected-composer-lines.patch) | Tab indents selected lines and Shift+Tab removes one level, using 2 spaces, 4 spaces or tabs. formatting, custom emoji and selection direction stay intact, and each operation undoes in one step. ordinary Tab completion and focus navigation stay unchanged; works in chats, topics, replies and captions | tele → messages, off |
 | [342](../patches/tdesktop/0342-feat-strip-invisible-links-when-copying.patch) | remove hyperlinks carried only by spaces or invisible characters when copying messages or selections, including formatted and rich-message copies. ordinary spacing, visible links, emoji and the original message stay unchanged | tele → messages → links, off |
 | [346](../patches/tdesktop/0346-feat-show-matching-blockquotes-as-reply-quotes.patch) | move a leading blockquote into the reply header when it uniquely matches the original rich message, including formatted selections and mixed blocks. expand rich quotes in place and jump back to the source; sent messages and native quotes stay unchanged | tele → messages, off |
+| [359](../patches/tdesktop/0359-feat-cycle-code-formatting-with-ctrl-shift-m.patch) | ctrl+shift+m on whole lines cycles through monospace, code block and plain text. inside a line it still switches monospace on and off | tele → messages → composer, off |
+| [360](../patches/tdesktop/0360-feat-merge-consecutive-messages.patch) | a text message sent soon after your last one is added to it by editing, after a blank line, a new line, a space or your own separator. only in private chats and groups, while your message is still the last one, plain text and editable; send as new message in the send menu skips it. the added parts don't notify | tele → messages → composer, off |
 | [1010](../patches/Telegram/lib_ui/0008-feat-filter-hidden-text-links-on-copy.patch) | the native text exporters omit invisible link targets from both plain text and clipboard formatting | with 342 |
+| [1012](../patches/Telegram/lib_ui/0010-feat-let-ctrl-shift-m-cycle-code-formatting.patch) | the part of code formatting cycling that lives in the ui library | with 359 |
 
 ## sending
 
@@ -332,7 +335,9 @@ settings → tele → debug.
 | [305](../patches/tdesktop/0305-build-take-wallet-engine-from-gettele-money-for-priv.patch) | tele builds money's wallet engine from gettele/money, a copy of telegram's engine that can import private keys | with 306 |
 | [306](../patches/tdesktop/0306-feat-import-wallets-from-private-keys.patch) | import a wallet into money from its private key, not only from secret words. such a wallet is never backed up to telegram, and you can switch it to 12 secret words later | tele → debug, off |
 | [307](../patches/tdesktop/0307-feat-copy-secret-words-without-waiting.patch) | every list of secret words in money gets a copy words link, and showing them no longer ends with the "sure done?" check | tele → debug, on |
+| [363](../patches/tdesktop/0363-feat-bring-back-the-classic-open-sans.patch) | use the open sans version telegram desktop had before 7.4.6, with its letter shapes and the sizes fonts picked in chat settings got from it | tele → debug, off, needs a restart |
 | [1002](../patches/Telegram/lib_ui/0002-feat-let-picked-fonts-use-their-real-metrics-on-wind.patch) | the part of the picked font fix that lives in the ui library | with 271 |
+| [1013](../patches/Telegram/lib_ui/0011-feat-let-the-app-swap-the-bundled-open-sans.patch) | the part of classic open sans that lives in the ui library | with 363 |
 
 ## server
 
@@ -475,10 +480,13 @@ always on, or without a switch of their own.
 | [348](../patches/tdesktop/0348-feat-ship-the-widget-helper-with-updates.patch) | the updater installs telegram's widget helper next to tele, and a build missing its helper fetches it once, so bot widgets keep working | always on |
 | [349](../patches/tdesktop/0349-fix-replying-to-the-next-message-no-longer-steps-pas.patch) | ctrl+down on the newest message of a topic, thread or saved chat cancels the reply instead of stepping past the end of the list | always on |
 | [352](../patches/tdesktop/0352-fix-folder-emoji-icons-render-sharp.patch) | emoji folder icons render at their own size instead of a blurry scaled-down frame | always on |
+| [361](../patches/tdesktop/0361-feat-export-a-whole-forum-with-a-folder-per-topic.patch) | export chat history works in forum groups and exports every topic at once, each into its own folder, plus the history from before the group had topics | always on |
+| [362](../patches/tdesktop/0362-feat-limit-the-total-media-size-of-an-export.patch) | the export box can cap the total size of downloaded media, and files past the cap are listed as not downloaded. exported stories can follow the media type and size settings too | always on |
 | [1001](../patches/Telegram/lib_ui/0001-fix-unbreakable-characters-no-longer-scroll-text-fie.patch) | a text field with a long run of characters that can't wrap no longer scrolls sideways and hides everything else | always on |
 | [1005](../patches/Telegram/lib_ui/0005-fix-the-maximize-button-follows-the-real-window-stat.patch) | the maximize button of a window shows and does the right thing after resizing or moving the window drops its maximized or full screen state | always on |
 | [1008](../patches/Telegram/lib_rpl/0001-fix-topic-tabs-no-longer-crash-after-you-move-them.patch) | topic and direct message tabs no longer crash after you move them to the top, bottom or side and then scroll them. the cause was in the library that passes events around, so anything else that lost updates the same way is fixed too | always on |
 | [1009](../patches/Telegram/ThirdParty/widget-sandbox/packages/ios/Sources/CQuickJS/quickjs/0001-fix-bound-eval-closure-scope-indexes.patch) | an extra bounds check rejects invalid scope indexes during direct eval instead of reading beyond the engine's variable table | always on |
+| [1011](../patches/Telegram/lib_ui/0009-fix-links-keep-their-hover-between-their-lines.patch) | a link or monospace text that wraps onto the next line keeps its hover in the gap between the two lines | always on |
 
 ## other
 
