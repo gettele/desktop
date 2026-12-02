@@ -4,7 +4,7 @@ every tele patch, grouped by the release that brought it, newest first. [feature
 
 all 380 patches, newest release first.
 
-### tele 30 (unreleased)
+### [tele 30](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.30)
 
 | # | what it does | where to toggle |
 |---|---|---|
