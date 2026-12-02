@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Wed, 2 Dec 2026 19:10:46 +0300
+Subject: [PATCH] fix: emoji folder icons keep their size in every folder strip
+
+---
+ .../SourceFiles/data/stickers/data_custom_emoji.cpp    | 10 +++++++++-
+ Telegram/SourceFiles/data/stickers/data_custom_emoji.h |  5 +++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp b/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp
+index d89a888cf3ff22812bdee46277320ba8be0db099..3ef8ce690423cccd3ab9e638e7c4869382042a97 100644
+--- a/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp
++++ b/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp
+@@ -483,7 +483,9 @@ std::unique_ptr<Ui::Text::CustomEmoji> CustomEmojiManager::create(
+ 		SizeTag tag,
+ 		int sizeOverride,
+ 		LoaderFactory factory) {
+-	auto &instances = _instances[SizeIndex(tag)];
++	auto &instances = (tag == SizeTag::SetIcon && sizeOverride)
++		? _teleSizedSetIcons[sizeOverride]
++		: _instances[SizeIndex(tag)];
+ 	auto i = instances.find(documentId);
+ 	if (i == end(instances)) {
+ 		using Loading = Ui::CustomEmoji::Loading;
+@@ -820,6 +822,12 @@ void CustomEmojiManager::fillColoredFlags(not_null<DocumentData*> document) {
+ 				i->second->setColored();
+ 			}
+ 		}
++		for (auto &[size, instances] : _teleSizedSetIcons) {
++			const auto i = instances.find(id);
++			if (i != end(instances)) {
++				i->second->setColored();
++			}
++		}
+ 	}
+ }
+ 
+diff --git a/Telegram/SourceFiles/data/stickers/data_custom_emoji.h b/Telegram/SourceFiles/data/stickers/data_custom_emoji.h
+index 1351bb0c1d9d40f97bce62b32f744adfecafb65a..1f76a3658f92902aa392d54f2b80cc30e48d5d64 100644
+--- a/Telegram/SourceFiles/data/stickers/data_custom_emoji.h
++++ b/Telegram/SourceFiles/data/stickers/data_custom_emoji.h
+@@ -153,6 +153,11 @@ private:
+ 			DocumentId,
+ 			std::unique_ptr<Ui::CustomEmoji::Instance>>,
+ 		kSizeCount> _instances;
++	base::flat_map<
++		int,
++		std::unordered_map<
++			DocumentId,
++			std::unique_ptr<Ui::CustomEmoji::Instance>>> _teleSizedSetIcons;
+ 	std::array<
+ 		base::flat_map<
+ 			DocumentId,

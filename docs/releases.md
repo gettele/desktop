@@ -2,7 +2,7 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 378 patches, newest release first.
+all 380 patches, newest release first.
 
 ### tele 30 (unreleased)
 
@@ -22,6 +22,8 @@ all 378 patches, newest release first.
 | [363](../patches/tdesktop/0363-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch) | deleting the message you are editing closes the editing bar, also when the deleted message stays in the chat | with 19 |
 | [364](../patches/tdesktop/0364-fix-reply-headers-say-via-before-the-bot.patch) | reply headers of messages sent through an inline bot say via before the bot's username | always on |
 | [365](../patches/tdesktop/0365-fix-turn-off-widgets-also-hides-widget-results-of-in.patch) | turn off widgets also hides widget results in inline bot lists | with 328 |
+| [366](../patches/tdesktop/0366-fix-emoji-folder-icons-keep-their-size-in-every-fold.patch) | emoji folder icons keep their size when folder tabs of different sizes are open, like the side bar and the tabs in the forward box | with 350 |
+| [367](../patches/tdesktop/0367-fix-compact-folders-show-emoji-icons-at-the-compact-.patch) | compact folders show emoji folder icons at the compact size, in the side bar and in the tabs | with 298 |
 
 ### [tele 29](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.29)
 
