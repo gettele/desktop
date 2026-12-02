@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Wed, 2 Dec 2026 17:04:44 +0300
+Subject: [PATCH] fix: deleting the message you edit closes the edit bar
+
+---
+ Telegram/SourceFiles/history/history_widget.cpp        | 10 ++++++++++
+ .../view/controls/history_view_compose_controls.cpp    | 10 ++++++++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index 3a25a5665f2ac9f3879329af7ec11ec48a94b5f8..f364d3fe9fd232539e2ca451dd823acb685d7a57 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -196,6 +196,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_field_resize.h"
+ #include "tele/tele_ghost.h"
+ #include "tele/tele_shortcuts.h"
++#include "tele/tele_deleted.h"
+ #include "tele/tele_deleted_reply.h"
+ #include "tele/tele_rich_quote.h"
+ #include "tele/tele_emoji_panel.h"
+@@ -1123,6 +1124,15 @@ HistoryWidget::HistoryWidget(
+ 		}
+ 	}, lifetime());
+ 
++	Tele::KeptDeletedAdded(
++	) | rpl::on_next([=](const Tele::KeptDeletedEvent &event) {
++		if (_editMsgId
++			&& _replyEditMsg
++			&& ranges::contains(event.items, not_null(_replyEditMsg))) {
++			cancelEdit();
++		}
++	}, lifetime());
++
+ 	session().changes().realtimeMessageUpdates(
+ 		MessageUpdateFlag::NewUnreadReaction
+ 	) | rpl::on_next([=](const Data::MessageUpdate &update) {
+diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
+index ea4b9e178bdbbf6e9d3ffd8b17034a1f28b3fb6c..48a1474dc7331ecf989425b34b630893e85653e3 100644
+--- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
++++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
+@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/scripting/tele_script_hooks.h"
+ #include "tele/secret/secret_chats.h"
+ #include "tele/tele_calcmula_preview.h"
++#include "tele/tele_deleted.h"
+ #include "tele/tele_calcmula_inline.h"
+ #include "tele/tele_link_previews.h"
+ #include "tele/tele_live_markdown.h"
+@@ -3204,6 +3205,15 @@ void ComposeControls::init() {
+ 		cancelEditMessage();
+ 	}, _wrap->lifetime());
+ 
++	Tele::KeptDeletedAdded(
++	) | rpl::filter([=](const Tele::KeptDeletedEvent &event) {
++		return ranges::any_of(event.items, [&](not_null<HistoryItem*> item) {
++			return (_editingId == item->fullId());
++		});
++	}) | rpl::on_next([=] {
++		cancelEditMessage();
++	}, _wrap->lifetime());
++
+ 	Core::App().materializeLocalDraftsRequests(
+ 	) | rpl::on_next([=] {
+ 		saveFieldToHistoryLocalDraft(false);

@@ -2,7 +2,7 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 377 patches, newest release first.
+all 382 patches, newest release first.
 
 ### tele 30 (unreleased)
 
@@ -17,6 +17,11 @@ all 377 patches, newest release first.
 | [363](../patches/tdesktop/0363-feat-bring-back-the-classic-open-sans.patch) | use the open sans version telegram desktop had before 7.4.6, with its letter shapes and the sizes fonts picked in chat settings got from it | tele → debug, off, needs a restart |
 | [1013](../patches/Telegram/lib_ui/0011-feat-let-the-app-swap-the-bundled-open-sans.patch) | the part of classic open sans that lives in the ui library | with 363 |
 | [364](../patches/tdesktop/0364-fix-hevc-videos-no-longer-crash-linux-with-hardware-.patch) | hevc videos played with hardware decoding no longer crash tele on linux | always on |
+| [365](../patches/tdesktop/0365-fix-html-files-open-in-the-browser-again.patch) | html files open in the browser again instead of showing their source | with 316 |
+| [366](../patches/tdesktop/0366-feat-calcmula-reuses-the-answer-you-reply-to.patch) | a calcmula message that replies to @calcmulabot puts its answer in front of what you typed or in place of `#` or `?`, like the bot does, so `= in $` converts the answer. a quote from any message is used the same way, and the preview while typing shows the same result | with 43 |
+| [367](../patches/tdesktop/0367-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch) | deleting the message you are editing closes the editing bar, also when the deleted message stays in the chat | with 19 |
+| [368](../patches/tdesktop/0368-fix-reply-headers-say-via-before-the-bot.patch) | reply headers of messages sent through an inline bot say via before the bot's username | always on |
+| [369](../patches/tdesktop/0369-fix-turn-off-widgets-also-hides-widget-results-of-in.patch) | turn off widgets also hides widget results in inline bot lists | with 328 |
 
 ### [tele 29](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.29)
 

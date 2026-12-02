@@ -92,6 +92,8 @@ settings → tele → chats.
 | [355](../patches/tdesktop/0355-feat-turn-off-money-also-covers-on-chain-gift-offers.patch) | turn off money also hides incoming gift offers, the review and withdraw buttons on offer cards and the grams filter of the gift market | with 286 |
 | [356](../patches/tdesktop/0356-feat-turn-off-ai-features-also-covers-bot-info-editi.patch) | turn off ai features also removes the ai rewrite button and the translate actions when editing your bot's info | with 135 |
 | [358](../patches/tdesktop/0358-feat-notify-about-incoming-money-transfers.patch) | incoming money transfers can show up on tele's notifications page and as a +N pill next to Money in the main menu until you open it. tele checks when telegram reports a new balance and every 10 minutes while Money is closed | tele → chats, off |
+| [365](../patches/tdesktop/0365-fix-html-files-open-in-the-browser-again.patch) | html files open in the browser again instead of showing their source | with 316 |
+| [369](../patches/tdesktop/0369-fix-turn-off-widgets-also-hides-widget-results-of-in.patch) | turn off widgets also hides widget results in inline bot lists | with 328 |
 
 ## messages
 
@@ -141,6 +143,7 @@ settings → tele → messages.
 | [346](../patches/tdesktop/0346-feat-show-matching-blockquotes-as-reply-quotes.patch) | move a leading blockquote into the reply header when it uniquely matches the original rich message, including formatted selections and mixed blocks. expand rich quotes in place and jump back to the source; sent messages and native quotes stay unchanged | tele → messages, off |
 | [359](../patches/tdesktop/0359-feat-cycle-code-formatting-with-ctrl-shift-m.patch) | ctrl+shift+m on whole lines cycles through monospace, code block and plain text. inside a line it still switches monospace on and off | tele → messages → composer, off |
 | [360](../patches/tdesktop/0360-feat-merge-consecutive-messages.patch) | a text message sent soon after your last one is added to it by editing, after a blank line, a new line, a space or your own separator. only in private chats and groups, while your message is still the last one, plain text and editable; send as new message in the send menu skips it. the added parts don't notify | tele → messages → composer, off |
+| [367](../patches/tdesktop/0367-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch) | deleting the message you are editing closes the editing bar, also when the deleted message stays in the chat | with 19 |
 | [1010](../patches/Telegram/lib_ui/0008-feat-filter-hidden-text-links-on-copy.patch) | the native text exporters omit invisible link targets from both plain text and clipboard formatting | with 342 |
 | [1012](../patches/Telegram/lib_ui/0010-feat-let-ctrl-shift-m-cycle-code-formatting.patch) | the part of code formatting cycling that lives in the ui library | with 359 |
 
@@ -184,6 +187,7 @@ settings → tele → sending.
 | [309](../patches/tdesktop/0309-fix-confirm-stickers-sent-from-sticker-set-boxes.patch) | stickers sent from a sticker set's box also wait for a second click | with 128 |
 | [329](../patches/tdesktop/0329-feat-turn-off-text-sending-animation.patch) | turn off the text sending animation immediately, without changing media animations or the order messages are sent in | tele → sending, off |
 | [330](../patches/tdesktop/0330-feat-pad-extreme-image-shapes-for-photo-sending.patch) | narrow and wide images get just enough black padding to send as photos, without stretching or cropping. the preview shows the padding; the original file stays untouched and sending as a file stays unpadded | tele → sending, off |
+| [366](../patches/tdesktop/0366-feat-calcmula-reuses-the-answer-you-reply-to.patch) | a calcmula message that replies to @calcmulabot puts its answer in front of what you typed or in place of `#` or `?`, like the bot does, so `= in $` converts the answer. a quote from any message is used the same way, and the preview while typing shows the same result | with 43 |
 
 ## notifications
 
@@ -483,6 +487,7 @@ always on, or without a switch of their own.
 | [361](../patches/tdesktop/0361-feat-export-a-whole-forum-with-a-folder-per-topic.patch) | export chat history works in forum groups and exports every topic at once, each into its own folder, plus the history from before the group had topics | always on |
 | [362](../patches/tdesktop/0362-feat-limit-the-total-media-size-of-an-export.patch) | the export box can cap the total size of downloaded media, and files past the cap are listed as not downloaded. exported stories can follow the media type and size settings too | always on |
 | [364](../patches/tdesktop/0364-fix-hevc-videos-no-longer-crash-linux-with-hardware-.patch) | hevc videos played with hardware decoding no longer crash tele on linux | always on |
+| [368](../patches/tdesktop/0368-fix-reply-headers-say-via-before-the-bot.patch) | reply headers of messages sent through an inline bot say via before the bot's username | always on |
 | [1001](../patches/Telegram/lib_ui/0001-fix-unbreakable-characters-no-longer-scroll-text-fie.patch) | a text field with a long run of characters that can't wrap no longer scrolls sideways and hides everything else | always on |
 | [1005](../patches/Telegram/lib_ui/0005-fix-the-maximize-button-follows-the-real-window-stat.patch) | the maximize button of a window shows and does the right thing after resizing or moving the window drops its maximized or full screen state | always on |
 | [1008](../patches/Telegram/lib_rpl/0001-fix-topic-tabs-no-longer-crash-after-you-move-them.patch) | topic and direct message tabs no longer crash after you move them to the top, bottom or side and then scroll them. the cause was in the library that passes events around, so anything else that lost updates the same way is fixed too | always on |
