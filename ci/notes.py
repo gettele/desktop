@@ -10,6 +10,7 @@ import subprocess
 from announce import git, patches, previous_patches, subject, upstream, upstream_move
 
 SOURCES = ('docs/releases.md', 'README.md')
+GITHUB_BODY_LIMIT = 125000
 ROW = re.compile(r'^\| \[(\d+)\]\((?:\.\./)?(patches/[^)]+\.patch)\) \| (.*) \| (.*) \|$')
 LINK = re.compile(r'\]\((?![a-z][a-z0-9+.-]*:)([^)\s]+)\)')
 
@@ -147,7 +148,7 @@ def changelog(args):
 
 
 def notes(args):
-    rev = args.rev
+    rev = args.tag
     now, paths, rows, added, changed, dropped = changes(args)
 
     tdesktop = f'https://github.com/telegramdesktop/tdesktop/releases/tag/{args.upstream}'
@@ -185,23 +186,29 @@ def notes(args):
         'a running tele finds this release within 3 hours and offers a restart, or right away with settings → tele → check for updates.',
     ]
 
-    table = [
-        f'| [{number}]({args.url}/blob/{rev}/{path}) | {absolute(what, args.url, rev)} | {where} |'
-        for path, (number, what, where) in sorted(rows.items(), key=lambda item: item[1][0])
-    ]
-    if table:
-        lines += [
+    def table(linked):
+        rows_md = [
+            f'| {f"[{number}]({args.url}/blob/{rev}/{path})" if linked else number} | {absolute(what, args.url, rev)} | {where} |'
+            for path, (number, what, where) in sorted(rows.items(), key=lambda item: item[1][0])
+        ]
+        if not rows_md:
+            return []
+        return [
             '',
             '<details>',
             f'<summary>all {len(now)} patches</summary>',
             '',
             '| # | what it does | where to toggle |',
             '|---|---|---|',
-            *table,
+            *rows_md,
             '',
             '</details>',
         ]
-    return '\n'.join(lines) + '\n'
+
+    text = '\n'.join(lines + table(True)) + '\n'
+    if len(text) > GITHUB_BODY_LIMIT:
+        text = '\n'.join(lines + table(False)) + '\n'
+    return text
 
 
 def main():
