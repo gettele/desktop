@@ -72,7 +72,7 @@ settings → tele → chats.
 | [129](../patches/tdesktop/0129-feat-turn-off-touchpad-gestures.patch) | turn off touchpad gestures: swipe to reply and swipe back, each switchable | tele → chats, off |
 | [130](../patches/tdesktop/0130-feat-hide-similar-channels.patch) | hide similar channels after joining and in profiles, each switchable | tele → chats, off |
 | [132](../patches/tdesktop/0132-feat-hide-and-show-the-pinned-bar-from-the-chat-menu.patch) | hide or show the pinned bar from the chat menu in chats where you can't unpin | tele → chats, on |
-| [135](../patches/tdesktop/0135-feat-turn-off-ai-features.patch) | turn off telegram's ai features with one switch | tele → chats, off |
+| [135](../patches/tdesktop/0135-feat-turn-off-ai-features.patch) | turn off telegram's ai features with one switch. turn off ai features also removes the ai rewrite button and the translate actions when editing your bot's info | tele → chats, off |
 | [162](../patches/tdesktop/0162-feat-keep-saved-gifs-and-stickers-past-the-limit.patch) | saved gifs and favorite stickers past telegram's limit stay on this device | tele → chats, off |
 | [166](../patches/tdesktop/0166-feat-regex-search-in-loaded-history.patch) | a .* button in the chat search finds messages by regex among the loaded ones, without asking the server | tele → chats, off |
 | [173](../patches/tdesktop/0173-feat-sticker-captions.patch) | show the text attached to stickers in a bubble under them, and send or edit stickers with a caption. select part of a sticker's caption and quote it in a reply | tele → chats, off |
@@ -88,12 +88,11 @@ settings → tele → chats.
 | [311](../patches/tdesktop/0311-feat-filter-stickers-and-emoji-by-format.patch) | filter your sticker and emoji sets by format (static, animated, video or mixed), sort them, and archive or remove every shown set at once. the panel's search filters by format too, and custom emoji sets get their own list under stickers you have | tele → chats, off |
 | [316](../patches/tdesktop/0316-feat-open-json-code-text-and-csv-files-in-tele.patch) | json, code, text, log and csv files up to 1 mb open in tele's markdown viewer instead of another app: json is pretty-printed, code is highlighted, csv and tsv show as tables. long files come in parts of about 2,000 lines with continuing line numbers | tele → chats, on |
 | [328](../patches/tdesktop/0328-feat-turn-off-bot-widgets.patch) | turn off bot widgets: after restarting, they show a static notice and keep their captions, without running scripts or making widget requests | tele → chats, off, needs a restart |
-| [353](../patches/tdesktop/0353-feat-plain-search-calendar.patch) | the chat search calendar without photo and video thumbnails on its days, like before telegram desktop 7.4.6 | tele → chats, off |
-| [355](../patches/tdesktop/0355-feat-turn-off-money-also-covers-on-chain-gift-offers.patch) | turn off money also hides incoming gift offers, the review and withdraw buttons on offer cards and the grams filter of the gift market | with 286 |
-| [356](../patches/tdesktop/0356-feat-turn-off-ai-features-also-covers-bot-info-editi.patch) | turn off ai features also removes the ai rewrite button and the translate actions when editing your bot's info | with 135 |
-| [358](../patches/tdesktop/0358-feat-notify-about-incoming-money-transfers.patch) | incoming money transfers can show up on tele's notifications page and as a +N pill next to Money in the main menu until you open it. tele checks when telegram reports a new balance and every 10 minutes while Money is closed | tele → chats, off |
-| [365](../patches/tdesktop/0365-fix-html-files-open-in-the-browser-again.patch) | html files open in the browser again instead of showing their source | with 316 |
-| [369](../patches/tdesktop/0369-fix-turn-off-widgets-also-hides-widget-results-of-in.patch) | turn off widgets also hides widget results in inline bot lists | with 328 |
+| [351](../patches/tdesktop/0351-feat-plain-search-calendar.patch) | the chat search calendar without photo and video thumbnails on its days, like before telegram desktop 7.4.6 | tele → chats, off |
+| [353](../patches/tdesktop/0353-feat-turn-off-money-also-covers-on-chain-gift-offers.patch) | turn off money also hides incoming gift offers, the review and withdraw buttons on offer cards and the grams filter of the gift market | with 286 |
+| [354](../patches/tdesktop/0354-feat-notify-about-incoming-money-transfers.patch) | incoming money transfers can show up on tele's notifications page and as a +N pill next to Money in the main menu until you open it. tele checks when telegram reports a new balance and every 10 minutes while Money is closed | tele → chats, off |
+| [361](../patches/tdesktop/0361-fix-html-files-open-in-the-browser-again.patch) | html files open in the browser again instead of showing their source | with 316 |
+| [365](../patches/tdesktop/0365-fix-turn-off-widgets-also-hides-widget-results-of-in.patch) | turn off widgets also hides widget results in inline bot lists | with 328 |
 
 ## messages
 
@@ -140,12 +139,12 @@ settings → tele → messages.
 | [331](../patches/tdesktop/0331-feat-add-optional-composer-editing-helpers.patch) | three independent composer helpers: wrap selected text in quotes, brackets, bold markers or backticks; auto-close brackets and end-of-line triple-backtick blocks; keep indentation on newlines. doubled angle brackets produce matching «guillemets». untouched automatic pairs delete together, each operation undoes in one step, and sending shortcuts stay unchanged. works in chats, topics, replies and captions. auto-completed code blocks render as live markdown immediately. bracket auto-closing leaves typed emoticons such as `:(`, `=(` and `:-((` unchanged | tele → messages, off |
 | [336](../patches/tdesktop/0336-feat-indent-selected-composer-lines.patch) | Tab indents selected lines and Shift+Tab removes one level, using 2 spaces, 4 spaces or tabs. formatting, custom emoji and selection direction stay intact, and each operation undoes in one step. ordinary Tab completion and focus navigation stay unchanged; works in chats, topics, replies and captions | tele → messages, off |
 | [342](../patches/tdesktop/0342-feat-strip-invisible-links-when-copying.patch) | remove hyperlinks carried only by spaces or invisible characters when copying messages or selections, including formatted and rich-message copies. ordinary spacing, visible links, emoji and the original message stay unchanged | tele → messages → links, off |
-| [346](../patches/tdesktop/0346-feat-show-matching-blockquotes-as-reply-quotes.patch) | move a leading blockquote into the reply header when it uniquely matches the original rich message, including formatted selections and mixed blocks. expand rich quotes in place and jump back to the source; sent messages and native quotes stay unchanged | tele → messages, off |
-| [359](../patches/tdesktop/0359-feat-cycle-code-formatting-with-ctrl-shift-m.patch) | ctrl+shift+m on whole lines cycles through monospace, code block and plain text. inside a line it still switches monospace on and off | tele → messages → composer, off |
-| [360](../patches/tdesktop/0360-feat-merge-consecutive-messages.patch) | a text message sent soon after your last one is added to it by editing, after a blank line, a new line, a space or your own separator. only in private chats and groups, while your message is still the last one, plain text and editable; send as new message in the send menu skips it. the added parts don't notify | tele → messages → composer, off |
-| [367](../patches/tdesktop/0367-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch) | deleting the message you are editing closes the editing bar, also when the deleted message stays in the chat | with 19 |
+| [345](../patches/tdesktop/0345-feat-show-matching-blockquotes-as-reply-quotes.patch) | move a leading blockquote into the reply header when it uniquely matches the original rich message, including formatted selections and mixed blocks. expand rich quotes in place and jump back to the source; sent messages and native quotes stay unchanged | tele → messages, off |
+| [355](../patches/tdesktop/0355-feat-cycle-code-formatting-with-ctrl-shift-m.patch) | ctrl+shift+m on whole lines cycles through monospace, code block and plain text. inside a line it still switches monospace on and off | tele → messages → composer, off |
+| [356](../patches/tdesktop/0356-feat-merge-consecutive-messages.patch) | a text message sent soon after your last one is added to it by editing, after a blank line, a new line, a space or your own separator. only in private chats and groups, while your message is still the last one, plain text and editable; send as new message in the send menu skips it. the added parts don't notify | tele → messages → composer, off |
+| [363](../patches/tdesktop/0363-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch) | deleting the message you are editing closes the editing bar, also when the deleted message stays in the chat | with 19 |
 | [1010](../patches/Telegram/lib_ui/0008-feat-filter-hidden-text-links-on-copy.patch) | the native text exporters omit invisible link targets from both plain text and clipboard formatting | with 342 |
-| [1012](../patches/Telegram/lib_ui/0010-feat-let-ctrl-shift-m-cycle-code-formatting.patch) | the part of code formatting cycling that lives in the ui library | with 359 |
+| [1012](../patches/Telegram/lib_ui/0010-feat-let-ctrl-shift-m-cycle-code-formatting.patch) | the part of code formatting cycling that lives in the ui library | with 355 |
 
 ## sending
 
@@ -187,7 +186,7 @@ settings → tele → sending.
 | [309](../patches/tdesktop/0309-fix-confirm-stickers-sent-from-sticker-set-boxes.patch) | stickers sent from a sticker set's box also wait for a second click | with 128 |
 | [329](../patches/tdesktop/0329-feat-turn-off-text-sending-animation.patch) | turn off the text sending animation immediately, without changing media animations or the order messages are sent in | tele → sending, off |
 | [330](../patches/tdesktop/0330-feat-pad-extreme-image-shapes-for-photo-sending.patch) | narrow and wide images get just enough black padding to send as photos, without stretching or cropping. the preview shows the padding; the original file stays untouched and sending as a file stays unpadded | tele → sending, off |
-| [366](../patches/tdesktop/0366-feat-calcmula-reuses-the-answer-you-reply-to.patch) | a calcmula message that replies to @calcmulabot puts its answer in front of what you typed or in place of `#` or `?`, like the bot does, so `= in $` converts the answer. a quote from any message is used the same way, and the preview while typing shows the same result | with 43 |
+| [362](../patches/tdesktop/0362-feat-calcmula-reuses-the-answer-you-reply-to.patch) | a calcmula message that replies to @calcmulabot puts its answer in front of what you typed or in place of `#` or `?`, like the bot does, so `= in $` converts the answer. a quote from any message is used the same way, and the preview while typing shows the same result | with 43 |
 
 ## notifications
 
@@ -237,7 +236,7 @@ settings → tele → privacy.
 
 | # | what it does | toggle |
 |---|---|---|
-| [3](../patches/tdesktop/0003-feat-add-an-option-to-hide-stories-everywhere.patch) | hides stories everywhere: no stories bar, no rings around userpics, no stories in profiles | tele → privacy, off, needs a restart |
+| [3](../patches/tdesktop/0003-feat-add-an-option-to-hide-stories-everywhere.patch) | hides stories everywhere: no stories bar, no rings around userpics, no stories in profiles. hide stories also hides every way to post one: the my story placeholder, the add story buttons in the chat list, search field and profile, post story in menus and reposting | tele → privacy, off, needs a restart |
 | [4](../patches/tdesktop/0004-feat-add-an-option-to-watch-stories-invisibly.patch) | watch stories without showing up among the viewers. reactions and replies still reveal you | tele → privacy, off |
 | [16](../patches/tdesktop/0016-feat-ignore-users-by-hiding-or-fading-their-messages.patch) | ignore users from their userpic menu: their messages fade or disappear, the list lives in settings | tele → privacy |
 | [26](../patches/tdesktop/0026-feat-allow-screenshots-of-disappearing-media.patch) | view-once and timed media can be screenshotted and recorded | tele → privacy, off |
@@ -248,15 +247,13 @@ settings → tele → privacy.
 | [109](../patches/tdesktop/0109-feat-never-block-screen-capture.patch) | tele never blocks screenshots, screen recording or screen sharing, protected chats and disappearing media included | tele → privacy, on |
 | [158](../patches/tdesktop/0158-feat-streamer-mode.patch) | streamer mode: tele is hidden from screen capture, notifications show no names or text, and the window title and every phone number are hidden | tele → privacy, off |
 | [164](../patches/tdesktop/0164-feat-hide-messages-by-keyword-or-regex.patch) | hide messages by keyword or regex, everywhere and per chat, like ignored users | tele → privacy |
-| [185](../patches/tdesktop/0185-feat-local-password-for-stars-and-gift-actions.patch) | a local password before transferring, converting, selling, upgrading, buying or sending gifts, paid reactions, paid media and subscriptions, each switchable | tele → privacy |
+| [185](../patches/tdesktop/0185-feat-local-password-for-stars-and-gift-actions.patch) | a local password before transferring, converting, selling, upgrading, buying or sending gifts, paid reactions, paid media and subscriptions, each switchable. the local password also asks before buying, selling, repricing or unlisting a gift on-chain, making or withdrawing an offer and accepting one | tele → privacy |
 | [215](../patches/tdesktop/0215-feat-local-password-for-bot-payments-and-paid-messag.patch) | the local password can also be asked before bot payments, paid messages and suggested posts | with 185 |
 | [225](../patches/tdesktop/0225-feat-show-pending-ghost-scheduled-messages.patch) | messages ghost mode holds back to send later show in the chat: right-click one to send it now or cancel it | tele → privacy, on |
 | [226](../patches/tdesktop/0226-feat-ignored-users-and-hidden-words-can-stay-silent.patch) | messages from ignored users and with hidden words don't notify or count as unread, and the chat list doesn't preview them | tele → privacy, on |
 | [227](../patches/tdesktop/0227-fix-invisible-stories-follow-ghost-settings-and-surv.patch) | watching stories invisibly follows per-chat ghost settings, keeps who you watched across restarts, and asks before a live story, which shows you to its author | with 4 |
 | [291](../patches/tdesktop/0291-fix-closing-the-rich-editor-keeps-drafts-on-this-dev.patch) | closing the rich message editor saves its draft on this device and closes, when drafts stay on this device and in secret chats, instead of trying the cloud | with 92 |
-| [350](../patches/tdesktop/0350-feat-hide-stories-also-hides-story-posting.patch) | hide stories also hides every way to post one: the my story placeholder, the add story buttons in the chat list, search field and profile, post story in menus and reposting | with 3 |
-| [351](../patches/tdesktop/0351-feat-hide-bot-previews.patch) | hide the screenshots and videos bots show on their profile | tele → privacy, off |
-| [357](../patches/tdesktop/0357-feat-local-password-for-on-chain-gift-actions.patch) | the local password also asks before buying, selling, repricing or unlisting a gift on-chain, making or withdrawing an offer and accepting one | with 185 |
+| [349](../patches/tdesktop/0349-feat-hide-bot-previews.patch) | hide the screenshots and videos bots show on their profile | tele → privacy, off |
 
 ## profiles and ids
 
@@ -300,7 +297,7 @@ settings → tele → profiles and ids.
 | [318](../patches/tdesktop/0318-feat-show-the-last-activity-next-to-a-hidden-last-se.patch) | for people whose last seen is hidden, the chat header and profile show when tele last saw them write, type, read your messages or react: last seen recently (14:32). remembered across restarts. opening read info also remembers the DM and group read timestamps Telegram exposes. cached results count too, older receipts never replace newer activity, and no background lookups are added | tele → profiles and ids, off |
 | [321](../patches/tdesktop/0321-feat-show-typing-in-the-chat-list-with-a-hidden-last.patch) | chat list rows show typing, recording and choosing a sticker for people whose last seen is hidden, which telegram only shows in the open chat. bots stay as they are | tele → profiles and ids, off |
 | [339](../patches/tdesktop/0339-feat-delete-and-drag-select-several-gifts.patch) | gift selection can permanently delete eligible gifts after two confirmations, without receiving stars. delete is unavailable if any selected gift is ineligible. drag a contiguous range to select or deselect, with edge scrolling and ordinary clicks unchanged | with 183 |
-| [354](../patches/tdesktop/0354-feat-hide-gift-offers.patch) | hide incoming offers to buy your gifts in chats and the chat list, without notifications | tele → profiles and ids, off |
+| [352](../patches/tdesktop/0352-feat-hide-gift-offers.patch) | hide incoming offers to buy your gifts in chats and the chat list, without notifications | tele → profiles and ids, off |
 
 ### gift studio
 
@@ -339,9 +336,9 @@ settings → tele → debug.
 | [305](../patches/tdesktop/0305-build-take-wallet-engine-from-gettele-money-for-priv.patch) | tele builds money's wallet engine from gettele/money, a copy of telegram's engine that can import private keys | with 306 |
 | [306](../patches/tdesktop/0306-feat-import-wallets-from-private-keys.patch) | import a wallet into money from its private key, not only from secret words. such a wallet is never backed up to telegram, and you can switch it to 12 secret words later | tele → debug, off |
 | [307](../patches/tdesktop/0307-feat-copy-secret-words-without-waiting.patch) | every list of secret words in money gets a copy words link, and showing them no longer ends with the "sure done?" check | tele → debug, on |
-| [363](../patches/tdesktop/0363-feat-bring-back-the-classic-open-sans.patch) | use the open sans version telegram desktop had before 7.4.6, with its letter shapes and the sizes fonts picked in chat settings got from it | tele → debug, off, needs a restart |
+| [359](../patches/tdesktop/0359-feat-bring-back-the-classic-open-sans.patch) | use the open sans version telegram desktop had before 7.4.6, with its letter shapes and the sizes fonts picked in chat settings got from it | tele → debug, off, needs a restart |
 | [1002](../patches/Telegram/lib_ui/0002-feat-let-picked-fonts-use-their-real-metrics-on-wind.patch) | the part of the picked font fix that lives in the ui library | with 271 |
-| [1013](../patches/Telegram/lib_ui/0011-feat-let-the-app-swap-the-bundled-open-sans.patch) | the part of classic open sans that lives in the ui library | with 363 |
+| [1013](../patches/Telegram/lib_ui/0011-feat-let-the-app-swap-the-bundled-open-sans.patch) | the part of classic open sans that lives in the ui library | with 359 |
 
 ## server
 
@@ -477,17 +474,16 @@ always on, or without a switch of their own.
 | [337](../patches/tdesktop/0337-chore-refresh-bundled-release-history.patch) | the bundled release history includes tele 27 | always on |
 | [340](../patches/tdesktop/0340-fix-discard-old-tempo-audio-when-changing-speed.patch) | changing playback speed no longer reuses a waiting audio buffer at the old tempo, preventing duplicated or wrong-speed sound | always on |
 | [341](../patches/tdesktop/0341-fix-stop-marking-money-as-new.patch) | money is no longer marked as new in the main menu | always on |
-| [343](../patches/tdesktop/0343-fix-keep-emoji-in-message-ranks.patch) | custom ranks beside sender names in message bubbles keep their emoji, including emoji-only ranks. ranks in the Members list render emoji using the same emoji set as message bubbles instead of relying on the system font | always on |
+| [343](../patches/tdesktop/0343-fix-keep-emoji-in-message-ranks.patch) | custom ranks beside sender names in message bubbles keep their emoji, including emoji-only ranks. ranks in the Members list render emoji using the same emoji set as message bubbles instead of relying on the system font. show member ranks as soon as the Members list opens, without waiting for a scroll | always on |
 | [344](../patches/tdesktop/0344-fix-show-sender-avatars-beside-forum-topic-tabs.patch) | incoming messages in forum groups keep their sender avatars when the topic tabs are on the left | always on |
-| [345](../patches/tdesktop/0345-fix-show-member-ranks-without-scrolling.patch) | show member ranks as soon as the Members list opens, without waiting for a scroll | with 343 |
-| [347](../patches/tdesktop/0347-fix-stalled-media-downloads-fall-back-to-the-regular.patch) | media downloads that keep timing out on a data center's media endpoint switch to its regular connection | always on |
-| [348](../patches/tdesktop/0348-feat-ship-the-widget-helper-with-updates.patch) | the updater installs telegram's widget helper next to tele, and a build missing its helper fetches it once, so bot widgets keep working | always on |
-| [349](../patches/tdesktop/0349-fix-replying-to-the-next-message-no-longer-steps-pas.patch) | ctrl+down on the newest message of a topic, thread or saved chat cancels the reply instead of stepping past the end of the list | always on |
-| [352](../patches/tdesktop/0352-fix-folder-emoji-icons-render-sharp.patch) | emoji folder icons render at their own size instead of a blurry scaled-down frame | always on |
-| [361](../patches/tdesktop/0361-feat-export-a-whole-forum-with-a-folder-per-topic.patch) | export chat history works in forum groups and exports every topic at once, each into its own folder, plus the history from before the group had topics | always on |
-| [362](../patches/tdesktop/0362-feat-limit-the-total-media-size-of-an-export.patch) | the export box can cap the total size of downloaded media, and files past the cap are listed as not downloaded. exported stories can follow the media type and size settings too | always on |
-| [364](../patches/tdesktop/0364-fix-hevc-videos-no-longer-crash-linux-with-hardware-.patch) | hevc videos played with hardware decoding no longer crash tele on linux | always on |
-| [368](../patches/tdesktop/0368-fix-reply-headers-say-via-before-the-bot.patch) | reply headers of messages sent through an inline bot say via before the bot's username | always on |
+| [346](../patches/tdesktop/0346-fix-stalled-media-downloads-fall-back-to-the-regular.patch) | media downloads that keep timing out on a data center's media endpoint switch to its regular connection | always on |
+| [347](../patches/tdesktop/0347-feat-ship-the-widget-helper-with-updates.patch) | the updater installs telegram's widget helper next to tele, and a build missing its helper fetches it once, so bot widgets keep working | always on |
+| [348](../patches/tdesktop/0348-fix-replying-to-the-next-message-no-longer-steps-pas.patch) | ctrl+down on the newest message of a topic, thread or saved chat cancels the reply instead of stepping past the end of the list | always on |
+| [350](../patches/tdesktop/0350-fix-folder-emoji-icons-render-sharp.patch) | emoji folder icons render at their own size instead of a blurry scaled-down frame | always on |
+| [357](../patches/tdesktop/0357-feat-export-a-whole-forum-with-a-folder-per-topic.patch) | export chat history works in forum groups and exports every topic at once, each into its own folder, plus the history from before the group had topics | always on |
+| [358](../patches/tdesktop/0358-feat-limit-the-total-media-size-of-an-export.patch) | the export box can cap the total size of downloaded media, and files past the cap are listed as not downloaded. exported stories can follow the media type and size settings too | always on |
+| [360](../patches/tdesktop/0360-fix-hevc-videos-no-longer-crash-linux-with-hardware-.patch) | hevc videos played with hardware decoding no longer crash tele on linux | always on |
+| [364](../patches/tdesktop/0364-fix-reply-headers-say-via-before-the-bot.patch) | reply headers of messages sent through an inline bot say via before the bot's username | always on |
 | [1001](../patches/Telegram/lib_ui/0001-fix-unbreakable-characters-no-longer-scroll-text-fie.patch) | a text field with a long run of characters that can't wrap no longer scrolls sideways and hides everything else | always on |
 | [1005](../patches/Telegram/lib_ui/0005-fix-the-maximize-button-follows-the-real-window-stat.patch) | the maximize button of a window shows and does the right thing after resizing or moving the window drops its maximized or full screen state | always on |
 | [1008](../patches/Telegram/lib_rpl/0001-fix-topic-tabs-no-longer-crash-after-you-move-them.patch) | topic and direct message tabs no longer crash after you move them to the top, bottom or side and then scroll them. the cause was in the library that passes events around, so anything else that lost updates the same way is fixed too | always on |

@@ -12,7 +12,7 @@ Subject: [PATCH] feat: turn on the wallet before telegram does
  5 files changed, 23 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/main/main_app_config.cpp b/Telegram/SourceFiles/main/main_app_config.cpp
-index 5833ee0ca4990f9fba868bf96e85bb8d03aeacdf..042dc8f388bc9d1bf38621e944f279463d753981 100644
+index 034b5d894632b500e892eb642f929adb78d0b1a8..942f6d675c06fafca6d07ca4caaeb156dbad03c9 100644
 --- a/Telegram/SourceFiles/main/main_app_config.cpp
 +++ b/Telegram/SourceFiles/main/main_app_config.cpp
 @@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

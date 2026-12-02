@@ -7,11 +7,13 @@ Subject: [PATCH] feat: add an option to hide stories everywhere
  Telegram/CMakeLists.txt                       |  2 +
  .../SourceFiles/data/data_media_types.cpp     | 11 +++
  Telegram/SourceFiles/data/data_stories.cpp    |  9 +-
+ Telegram/SourceFiles/main/main_app_config.cpp |  3 +
+ .../media/stories/media_stories_post.cpp      |  4 +-
  .../media/view/media_view_overlay_widget.cpp  |  4 +
  .../SourceFiles/settings/settings_tele.cpp    | 91 +++++++++++++++++++
  Telegram/SourceFiles/tele/tele_options.cpp    | 26 ++++++
  Telegram/SourceFiles/tele/tele_options.h      |  9 ++
- 7 files changed, 151 insertions(+), 1 deletion(-)
+ 9 files changed, 157 insertions(+), 2 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_options.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_options.h
 
@@ -105,6 +107,42 @@ index bf49370a28ad52514f921d8b515e4a6c3ba73ef2..43306875b33f535d9e8c842076eeecc3
  	const auto &data = recent.data();
  	const auto maxId = data.vmax_id().value_or_empty();
  	const auto live = data.is_live();
+diff --git a/Telegram/SourceFiles/main/main_app_config.cpp b/Telegram/SourceFiles/main/main_app_config.cpp
+index 5833ee0ca4990f9fba868bf96e85bb8d03aeacdf..034b5d894632b500e892eb642f929adb78d0b1a8 100644
+--- a/Telegram/SourceFiles/main/main_app_config.cpp
++++ b/Telegram/SourceFiles/main/main_app_config.cpp
+@@ -312,6 +312,9 @@ int AppConfig::storiesAlbumLimit() const {
+ }
+ 
+ bool AppConfig::storiesPostingAvailable() const {
++	if (Tele::HideStories()) {
++		return false;
++	}
+ 	const auto value = get<QString>(u"stories_posting"_q, u"enabled"_q);
+ 	return (value != u"disabled"_q);
+ }
+diff --git a/Telegram/SourceFiles/media/stories/media_stories_post.cpp b/Telegram/SourceFiles/media/stories/media_stories_post.cpp
+index 966bf31046371df7c521bb9227f907a28d1b69f3..09bf197b830e7181ae159ae81f53158def03b1a2 100644
+--- a/Telegram/SourceFiles/media/stories/media_stories_post.cpp
++++ b/Telegram/SourceFiles/media/stories/media_stories_post.cpp
+@@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/file_download_web.h"
+ #include "storage/localimageloader.h"
+ #include "storage/storage_media_prepare.h"
++#include "tele/tele_options.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "ui/image/image.h"
+ #include "ui/layers/generic_box.h"
+@@ -1244,7 +1245,8 @@ void ChooseStoryMedia(
+ }
+ 
+ bool CanPostStory(not_null<PeerData*> peer) {
+-	return peer->canPostStories()
++	return !Tele::HideStories()
++		&& peer->canPostStories()
+ 		&& peer->session().appConfig().storiesPostingAvailable();
+ }
+ 
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 index 19a08bea71c39f81f3db6ba966c315a63276bbe3..041fbffd7b7b3be8e832cc5baeb88905a88053cd 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp

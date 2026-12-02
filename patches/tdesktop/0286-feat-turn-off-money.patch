@@ -137,7 +137,7 @@ index 351bd26507128862a37712f7931a71c3241599d3..702724cfe96888dc0ba73a98c74fb6c7
  	std::move(
  		edgeColor
 diff --git a/Telegram/SourceFiles/main/main_app_config.cpp b/Telegram/SourceFiles/main/main_app_config.cpp
-index 042dc8f388bc9d1bf38621e944f279463d753981..8f585fa9c02e3fcd6b11b82f2f1a5de05ac9cd85 100644
+index 942f6d675c06fafca6d07ca4caaeb156dbad03c9..d95af254c3d21b2066cd25b1e9705aae9a2a9bc2 100644
 --- a/Telegram/SourceFiles/main/main_app_config.cpp
 +++ b/Telegram/SourceFiles/main/main_app_config.cpp
 @@ -305,7 +305,8 @@ QString AppConfig::oldWalletBotUsername() const {
