@@ -23,10 +23,10 @@ Subject: [PATCH] feat: fake gift upgrades
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_studio_roll.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 273efe44b8be9d41c97bd23beddac228103b3737..673903c981d6efc02f544d98803ba2065a01ae81 100644
+index 046c0968bf1ea449d9b5cd373d4b421029c6a208..480f9aad7a8995f673178a50005301d06cacecc1 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2879,6 +2879,8 @@ PRIVATE
+@@ -3007,6 +3007,8 @@ PRIVATE
      tele/tele_full_preview.h
      tele/tele_gif_video.cpp
      tele/tele_gif_video.h
@@ -35,7 +35,7 @@ index 273efe44b8be9d41c97bd23beddac228103b3737..673903c981d6efc02f544d98803ba206
      tele/tele_gift_quantity.cpp
      tele/tele_gift_quantity.h
      tele/tele_gift_studio.cpp
-@@ -2893,6 +2895,8 @@ PRIVATE
+@@ -3021,6 +3023,8 @@ PRIVATE
      tele/tele_gift_studio_owned.h
      tele/tele_gift_studio_render.cpp
      tele/tele_gift_studio_render.h
@@ -45,13 +45,13 @@ index 273efe44b8be9d41c97bd23beddac228103b3737..673903c981d6efc02f544d98803ba206
      tele/tele_gift_studio_sticker.h
      tele/tele_gift_studio_store.cpp
 diff --git a/Telegram/SourceFiles/boxes/star_gift_box.cpp b/Telegram/SourceFiles/boxes/star_gift_box.cpp
-index 36a80623ddaea73f0685b41b93f6df0fb8a2f7f9..5a0f0889770495bcd0b134eb44bc81cec967725e 100644
+index a8a34c188b644678323b523a189b4f17bff633c3..6de4bdc1260abee87566f2ec706af10696540be5 100644
 --- a/Telegram/SourceFiles/boxes/star_gift_box.cpp
 +++ b/Telegram/SourceFiles/boxes/star_gift_box.cpp
-@@ -74,6 +74,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "settings/sections/settings_credits.h"
- #include "settings/settings_credits_graphics.h"
  #include "settings/sections/settings_premium.h"
+ #include "settings/settings_credits_graphics.h"
 +#include "tele/tele_gift_fake_upgrade.h"
  #include "tele/tele_gift_quantity.h"
  #include "tele/tele_local_password.h"
@@ -67,18 +67,18 @@ index 36a80623ddaea73f0685b41b93f6df0fb8a2f7f9..5a0f0889770495bcd0b134eb44bc81ce
  			window->uiShow(),
  			::Tele::LocalPasswordAction::UpgradeGifts,
 diff --git a/Telegram/SourceFiles/settings/settings_credits_graphics.cpp b/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
-index 33071a1f2f9ff77c6d310489fbbd2ed5c7809985..58b95377f4826c3b25a2befbfcf8b2b9627bf7b0 100644
+index 491889d449915dbae4cc85338235a240f5ae2d83..58cc6d65ea175fbd9957025e5564d3fab04f99fd 100644
 --- a/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
 +++ b/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
-@@ -105,6 +105,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/ui_utility.h"
+@@ -106,6 +106,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/vertical_list.h"
  #include "wallet/wallet_move_to_gifts.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_gift_fake_upgrade.h"
  #include "tele/tele_gift_studio_menu.h"
  #include "tele/tele_gifts.h"
  #include "tele/tele_local_password.h"
-@@ -1288,6 +1289,7 @@ void FillUniqueGiftMenu(
+@@ -1290,6 +1291,7 @@ void FillUniqueGiftMenu(
  		}, st.share ? st.share : &st::menuIconShare);
  	}
  	Tele::AddGiftStudioAction(menu, show, unique);

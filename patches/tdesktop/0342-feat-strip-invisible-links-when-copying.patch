@@ -21,10 +21,10 @@ Subject: [PATCH] feat: strip invisible links when copying
  create mode 100644 Telegram/SourceFiles/tele/tele_copy_links.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 8f7139882f9bec17f6a10f4af8196d74681aefca..e4e1594d90d1abe973239742d44011eaa7e84016 100644
+index 0b3fad74e010c43a58b0ab6303b92e49df97760f..7e2b993f283f73c69c0b910513878ba0df59ff10 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3161,6 +3161,8 @@ PRIVATE
+@@ -3289,6 +3289,8 @@ PRIVATE
      tele/tele_launch_flags.h
      tele/tele_links.cpp
      tele/tele_links.h
@@ -58,10 +58,10 @@ index 04004c022aa1c2dfb12e9c56816e6633686820bb..3c6c9d09154d65a1d8c4fbc3065a79b1
  		"Remove row": "Видалити ряд",
  		"Remove the hidden mark": "Зняти позначку «прихований»",
 diff --git a/Telegram/SourceFiles/core/ui_integration.cpp b/Telegram/SourceFiles/core/ui_integration.cpp
-index 1104af2599b503148bb9cd086083bc560babd6c5..c9311aec17f6e597bfc44affeda30abd952e95e4 100644
+index e2aa52a56db1b03ab18a8ceaaf14a5df4bebf059..bfb4b05895e3b76077c3a2b19ff34653ee469884 100644
 --- a/Telegram/SourceFiles/core/ui_integration.cpp
 +++ b/Telegram/SourceFiles/core/ui_integration.cpp
-@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "base/unixtime.h"
  #include "tele/scripting/tele_script_hooks.h"
  #include "tele/tele_app_links.h"
@@ -69,7 +69,7 @@ index 1104af2599b503148bb9cd086083bc560babd6c5..c9311aec17f6e597bfc44affeda30abd
  #include "tele/tele_invisible.h"
  #include "tele/tele_links.h"
  #include "styles/style_chat_helpers.h"
-@@ -530,6 +531,13 @@ bool UiIntegration::copyPreOnClick(const QVariant &context) {
+@@ -572,6 +573,13 @@ bool UiIntegration::copyPreOnClick(const QVariant &context) {
  	return true;
  }
  
@@ -99,7 +99,7 @@ index 2878b772e6273addbfa02cb1a5e7f7d17c827cfa..d82f69c449e63746f64e7a051c3a5536
  	const Ui::Emoji::One *defaultEmojiVariant(
  		const Ui::Emoji::One *emoji) override;
 diff --git a/Telegram/SourceFiles/iv/iv_rich_message_html_export.cpp b/Telegram/SourceFiles/iv/iv_rich_message_html_export.cpp
-index 6888d25a220cffbbf95f962de5863bd7d78c0f74..d526cd8815043ebf7e6fc88f008c763bdd1dbe6e 100644
+index ffa7ada4fbf22b807aaa344107f811e218fd12c7..007761ee72f9311e0f6f00e2f76e605e5707a20d 100644
 --- a/Telegram/SourceFiles/iv/iv_rich_message_html_export.cpp
 +++ b/Telegram/SourceFiles/iv/iv_rich_message_html_export.cpp
 @@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

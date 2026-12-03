@@ -17,10 +17,10 @@ Subject: [PATCH] feat: send several gifts at once
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_quantity.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 8227479fddb8b1eef0d4a630d73e03963d03e3e3..f7dc755c2c3c7266bdca34a20bfb0424c6ba65c0 100644
+index 610c45c433db4c18343b87b12f1d88997996f5b4..adb8499efcc4dcab3b64dff77afd68e71eead5a8 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2879,6 +2879,8 @@ PRIVATE
+@@ -3007,6 +3007,8 @@ PRIVATE
      tele/tele_full_preview.h
      tele/tele_gif_video.cpp
      tele/tele_gif_video.h
@@ -30,13 +30,13 @@ index 8227479fddb8b1eef0d4a630d73e03963d03e3e3..f7dc755c2c3c7266bdca34a20bfb0424
      tele/tele_gifts.h
      tele/tele_ghost.cpp
 diff --git a/Telegram/SourceFiles/boxes/star_gift_box.cpp b/Telegram/SourceFiles/boxes/star_gift_box.cpp
-index 8e3b2b3744c860d54700097a612509f1603278da..6c34c0c9d37071dd13db6be521dc1a9bc1b407c3 100644
+index f8389d8079f2045b91432612882b1b9219b4e2d8..3f900df2a5c686bed69f05c32d12b8faa3e7fde3 100644
 --- a/Telegram/SourceFiles/boxes/star_gift_box.cpp
 +++ b/Telegram/SourceFiles/boxes/star_gift_box.cpp
-@@ -74,6 +74,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "settings/sections/settings_credits.h"
- #include "settings/settings_credits_graphics.h"
  #include "settings/sections/settings_premium.h"
+ #include "settings/settings_credits_graphics.h"
 +#include "tele/tele_gift_quantity.h"
  #include "ui/boxes/about_cocoon_box.h" // Ui::AddUniqueCloseButton
  #include "ui/boxes/boost_box.h"

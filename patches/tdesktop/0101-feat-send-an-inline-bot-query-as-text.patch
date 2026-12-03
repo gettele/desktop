@@ -14,10 +14,10 @@ Subject: [PATCH] feat: send an inline bot query as text
  create mode 100644 Telegram/SourceFiles/tele/tele_inline_text.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 523ae35b5aeb50107ade612cec4f6aeaab221dbf..edcf8f0cc7ea9b68bf1ba896353512577f39c29d 100644
+index 98d10c84270ea601fe4f5afb4abfa7d792d28fe4..4c327ffff977e61e1a0136f6a2a99acef5e63d80 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2853,6 +2853,8 @@ PRIVATE
+@@ -2981,6 +2981,8 @@ PRIVATE
      tele/tele_ghost.h
      tele/tele_ignored.cpp
      tele/tele_ignored.h
@@ -27,18 +27,18 @@ index 523ae35b5aeb50107ade612cec4f6aeaab221dbf..edcf8f0cc7ea9b68bf1ba89635351257
      tele/tele_inline_via.h
      tele/tele_local_drafts.cpp
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 700695ca1b8f9486f782c3197602cf3317f381b8..c2713bc235fc8d43adeb7d6b097a1d5f3ed208f3 100644
+index 152fdb24c34af0584c86c06f46a5ef8ad9b33038..c94b369ab3420bebcd90c01d7945c53b31d1430a 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -183,6 +183,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -181,6 +181,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_shortcuts.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_emoji_panel.h"
 +#include "tele/tele_inline_text.h"
- #include "media/audio/media_audio.h"
- #include "media/audio/media_audio_capture.h"
- #include "media/player/media_player_instance.h"
-@@ -543,6 +544,10 @@ HistoryWidget::HistoryWidget(
+ #include "ui/boxes/report_box_graphics.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "ui/chat/attach/attach_send_files_way.h"
+@@ -559,6 +560,10 @@ HistoryWidget::HistoryWidget(
  		},
  		.send = [=] { sendWithModifiers(Qt::KeyboardModifiers()); },
  	});
@@ -49,7 +49,7 @@ index 700695ca1b8f9486f782c3197602cf3317f381b8..c2713bc235fc8d43adeb7d6b097a1d5f
  	Tele::SetupAddLinkPreview({
  		.field = _field.data(),
  		.show = controller->uiShow(),
-@@ -6333,6 +6338,10 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
+@@ -6409,6 +6414,10 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
  		auto result = saveMenuDetails();
  		Tele::ComposeDraftsMenu(_teleDrafts.get(), result);
  		return result;
@@ -61,18 +61,18 @@ index 700695ca1b8f9486f782c3197602cf3317f381b8..c2713bc235fc8d43adeb7d6b097a1d5f
  		return {};
  	}
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 7b6d08a4b4fbca7ad0295cb3bd0fd1379a160194..2a40df47d85b90fec4c9602d948a01f5f7df3606 100644
+index f567f5148289dabad1edaf90f0bc1fe53997b09f..4fa731ff744eb1ef1a80a521397761455cfe151e 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -120,6 +120,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_drafts_compose.h"
  #include "tele/tele_emoji_panel.h"
 +#include "tele/tele_inline_text.h"
  #include "support/support_helper.h"
- #include "ui/item_text_options.h"
- #include "ui/text/text_options.h"
-@@ -3335,6 +3336,10 @@ void ComposeControls::initField() {
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/chat/choose_send_as.h"
+@@ -3354,6 +3355,10 @@ void ComposeControls::initField() {
  		},
  		.send = [=] { _fieldSubmits.fire({}); },
  	});
@@ -83,7 +83,7 @@ index 7b6d08a4b4fbca7ad0295cb3bd0fd1379a160194..2a40df47d85b90fec4c9602d948a01f5
  	Tele::SetupAddLinkPreview({
  		.field = _field,
  		.show = _show,
-@@ -5065,6 +5070,12 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+@@ -5090,6 +5095,12 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  		auto result = saveMenuDetails();
  		Tele::ComposeDraftsMenu(_teleDrafts.get(), result);
  		return result;

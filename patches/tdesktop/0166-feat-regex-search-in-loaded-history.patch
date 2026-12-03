@@ -18,10 +18,10 @@ Subject: [PATCH] feat: regex search in loaded history
  create mode 100644 Telegram/SourceFiles/tele/tele_regex_search.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3909aa617e1fd9dc0664502e289a09f83b46cd25..04231b90d09c83f99563b4c00aec9ced731e3f8d 100644
+index 0d6890859d45f9a7c3476451bba2aa8b3c6a2729..e8bcaf2f4dc210d7e5ee4ecbddcc10e4bedb8cfa 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2953,6 +2953,8 @@ PRIVATE
+@@ -3081,6 +3081,8 @@ PRIVATE
      tele/tele_recent_emoji.h
      tele/tele_reduce_motion.cpp
      tele/tele_reduce_motion.h
@@ -31,7 +31,7 @@ index 3909aa617e1fd9dc0664502e289a09f83b46cd25..04231b90d09c83f99563b4c00aec9ced
      tele/tele_rich_timestamps.h
      tele/tele_rmb_beside_bubble.cpp
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-index 178ca4e5bd45d860ab83c82f3644009e7684854a..6258ff5224562dcb083c60f5d2accc7cc3deb0a4 100644
+index 240309a9ac9e988b1e1d8f6600c97a9ccccbd107..67b86f19d5131620de2eaea3457052f1483ca02d 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 @@ -102,6 +102,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -40,9 +40,9 @@ index 178ca4e5bd45d860ab83c82f3644009e7684854a..6258ff5224562dcb083c60f5d2accc7c
  #include "tele/tele_folders.h"
 +#include "tele/tele_regex_search.h"
  #include "tele/tele_updater.h"
- #include "styles/style_dialogs.h"
+ 
  #include "styles/style_chat.h"
-@@ -516,6 +517,27 @@ Widget::Widget(
+@@ -517,6 +518,27 @@ Widget::Widget(
  	_chooseFromUser->entity()->setClickedCallback([=] { showSearchFrom(); });
  	_chooseFromUser->entity()->setAccessibleName(
  		tr::lng_search_messages_from(tr::now));
@@ -70,7 +70,7 @@ index 178ca4e5bd45d860ab83c82f3644009e7684854a..6258ff5224562dcb083c60f5d2accc7c
  	rpl::single(rpl::empty) | rpl::then(
  		session().domain().local().localPasscodeChanged()
  	) | rpl::on_next([=] {
-@@ -917,7 +939,10 @@ void Widget::chosenRow(const ChosenRow &row) {
+@@ -918,7 +940,10 @@ void Widget::chosenRow(const ChosenRow &row) {
  	} else if (const auto topic = row.key.topic()) {
  		auto params = Window::SectionShow(
  			Window::SectionShow::Way::ClearStack);
@@ -82,7 +82,7 @@ index 178ca4e5bd45d860ab83c82f3644009e7684854a..6258ff5224562dcb083c60f5d2accc7c
  		if (row.newWindow) {
  			controller()->showInNewWindow(
  				Window::SeparateId(topic),
-@@ -1009,7 +1034,10 @@ void Widget::chosenRow(const ChosenRow &row) {
+@@ -1010,7 +1035,10 @@ void Widget::chosenRow(const ChosenRow &row) {
  		) ? ShowAtUnreadMsgId : row.message.fullId.msg;
  		auto params = Window::SectionShow(
  			Window::SectionShow::Way::ClearStack);
@@ -94,7 +94,7 @@ index 178ca4e5bd45d860ab83c82f3644009e7684854a..6258ff5224562dcb083c60f5d2accc7c
  		if (row.newWindow) {
  			controller()->showInNewWindow(peer, showAtMsgId);
  			closeSuggestions();
-@@ -3103,6 +3131,9 @@ void Widget::loadMoreBlockedByDate() {
+@@ -3113,6 +3141,9 @@ void Widget::loadMoreBlockedByDate() {
  }
  
  bool Widget::search(bool inCache, SearchRequestDelay delay) {
@@ -104,7 +104,7 @@ index 178ca4e5bd45d860ab83c82f3644009e7684854a..6258ff5224562dcb083c60f5d2accc7c
  	_processingSearch = true;
  	const auto guard = gsl::finally([&] {
  		_processingSearch = false;
-@@ -3415,6 +3446,9 @@ void Widget::searchTopics() {
+@@ -3425,6 +3456,9 @@ void Widget::searchTopics() {
  }
  
  void Widget::searchMore() {
@@ -114,7 +114,7 @@ index 178ca4e5bd45d860ab83c82f3644009e7684854a..6258ff5224562dcb083c60f5d2accc7c
  	const auto process = currentSearchProcess();
  	if (process->requestId
  		|| _historiesRequest
-@@ -4667,6 +4701,7 @@ void Widget::updateSearchFromVisibility(bool fast) {
+@@ -4677,6 +4711,7 @@ void Widget::updateSearchFromVisibility(bool fast) {
  		}
  		_search->setAdditionalMargins(additional);
  	}
@@ -122,7 +122,7 @@ index 178ca4e5bd45d860ab83c82f3644009e7684854a..6258ff5224562dcb083c60f5d2accc7c
  }
  
  void Widget::updateControlsGeometry() {
-@@ -4782,6 +4817,8 @@ void Widget::updateControlsGeometry() {
+@@ -4792,6 +4827,8 @@ void Widget::updateControlsGeometry() {
  	putBottomButton(_updateTelegram);
  	putBottomButton(_downloadBar);
  	putBottomButton(_loadMoreChats);
@@ -132,7 +132,7 @@ index 178ca4e5bd45d860ab83c82f3644009e7684854a..6258ff5224562dcb083c60f5d2accc7c
  		_connecting->setBottomSkip(bottomSkip);
  	}
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_search.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_search.cpp
-index 9dadd371629297d19d68640a1b249319e71d7c4d..b42c20b32577f886ea4959ae9db91d5399af8da4 100644
+index 18b883ced046479fa6b4ec1a38f7f290c749bde0..cff9b28496a4077fab2a4a01024180a2903a8730 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_search.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_search.cpp
 @@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -143,7 +143,7 @@ index 9dadd371629297d19d68640a1b249319e71d7c4d..b42c20b32577f886ea4959ae9db91d53
  #include "ui/effects/show_animation.h"
  #include "ui/widgets/buttons.h"
  #include "ui/widgets/labels.h"
-@@ -925,6 +926,8 @@ private:
+@@ -926,6 +927,8 @@ private:
  	rpl::event_stream<Activation> _activations;
  	rpl::event_stream<> _destroyRequests;
  
@@ -152,7 +152,7 @@ index 9dadd371629297d19d68640a1b249319e71d7c4d..b42c20b32577f886ea4959ae9db91d53
  };
  
  ComposeSearch::Inner::Inner(
-@@ -948,6 +951,22 @@ ComposeSearch::Inner::Inner(
+@@ -949,6 +952,22 @@ ComposeSearch::Inner::Inner(
  , _calendarChat(history) {
  	showAnimated();
  
@@ -175,7 +175,7 @@ index 9dadd371629297d19d68640a1b249319e71d7c4d..b42c20b32577f886ea4959ae9db91d53
  	rpl::combine(
  		_topBar->geometryValue(),
  		_bottomBar->geometryValue()
-@@ -964,8 +983,13 @@ ComposeSearch::Inner::Inner(
+@@ -965,8 +984,13 @@ ComposeSearch::Inner::Inner(
  		}
  	}, _topBar->lifetime());
  
@@ -190,7 +190,7 @@ index 9dadd371629297d19d68640a1b249319e71d7c4d..b42c20b32577f886ea4959ae9db91d53
  		if (search.query.isEmpty() && search.tags.empty()) {
  			if (!search.from || _history->peer->isSelf()) {
  				return;
-@@ -1124,11 +1148,13 @@ void ComposeSearch::Inner::setTopMsgId(MsgId topMsgId) {
+@@ -1125,11 +1149,13 @@ void ComposeSearch::Inner::setTopMsgId(MsgId topMsgId) {
  		_apiSearch.disableMigrated();
  	}
  	_topMsgId = topMsgId;

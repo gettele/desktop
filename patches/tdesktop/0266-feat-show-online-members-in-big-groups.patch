@@ -19,10 +19,10 @@ Subject: [PATCH] feat: show online members in big groups
  create mode 100644 Telegram/SourceFiles/tele/tele_onlines.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d9ee39f25933304c14606f6868b0ab14b5f7908d..9074a668dff6401038555850481cf78aa6f78cbe 100644
+index 9debe11786f02ed2f91d615826f56035047b324b..7e9e8ff8899ddec0894fa34c015d5250ed6b48e7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3020,6 +3020,8 @@ PRIVATE
+@@ -3148,6 +3148,8 @@ PRIVATE
      tele/tele_notices_section.h
      tele/tele_online_notify.cpp
      tele/tele_online_notify.h
@@ -32,18 +32,18 @@ index d9ee39f25933304c14606f6868b0ab14b5f7908d..9074a668dff6401038555850481cf78a
      tele/tele_jump_to_first.h
      tele/tele_link_previews.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-index 506b5f9d145ff6a0b5bc47e70ca280ef8743bae4..460f79e15e5ab502f3b1f54baca42d9794f2b8ea 100644
+index 48053f9836cd303eeee5a3934e26f0b4a441e54b..b705bf4a4c45f2463d08666074df80eeff318b5f 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 @@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_chat_participants.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_calls.h"
  #include "tele/tele_invisible.h"
 +#include "tele/tele_onlines.h"
  #include "tele/tele_phones.h"
- #include "styles/style_window.h"
- #include "styles/style_dialogs.h"
-@@ -954,6 +955,13 @@ void TopBarWidget::setActiveChat(
+ 
+ #include "styles/style_chat.h"
+@@ -963,6 +964,13 @@ void TopBarWidget::setActiveChat(
  						Data::kStoriesAlbumIdArchive);
  				}
  			}
@@ -57,7 +57,7 @@ index 506b5f9d145ff6a0b5bc47e70ca280ef8743bae4..460f79e15e5ab502f3b1f54baca42d97
  		}
  
  		if (const auto history = _activeChat.key.history()) {
-@@ -2023,6 +2031,10 @@ void TopBarWidget::updateOnlineDisplay() {
+@@ -2032,6 +2040,10 @@ void TopBarWidget::updateOnlineDisplay() {
  			} else {
  				text = tr::lng_group_status(tr::now);
  			}
@@ -69,12 +69,12 @@ index 506b5f9d145ff6a0b5bc47e70ca280ef8743bae4..460f79e15e5ab502f3b1f54baca42d97
  			text = channel->isMegagroup()
  				? tr::lng_chat_status_members(tr::now, lt_count_decimal, channel->membersCount())
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_status_label.cpp b/Telegram/SourceFiles/info/profile/info_profile_status_label.cpp
-index 13c646bfc69611a23cf0dc21f499558c008b27c7..abc32cad4a0ee7f292517414d88663bf556a5623 100644
+index 0c3e245f9c78fea21ee157b735ed6f31a222a791..f8040e2e2b7259a84f913e293b92a42e2b308764 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_status_label.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_status_label.cpp
 @@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/widgets/labels.h"
  #include "ui/basic_click_handlers.h"
- #include "base/unixtime.h"
  #include "tele/tele_communities.h"
 +#include "tele/tele_onlines.h"
  
@@ -92,18 +92,18 @@ index 13c646bfc69611a23cf0dc21f499558c008b27c7..abc32cad4a0ee7f292517414d88663bf
  			auto result = ChatStatusText(
  				fullCount,
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index e44d34ff3188e97930c9aa7744d5c04442e2ba36..1dfe025c9d257a3a5ead64ec6d47f6877856a359 100644
+index 3b5a44aa231e9a7b31d6395ef844d7d02ade2afd..7f108afe5b4c379012d4d97189c48567db16ab44 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -110,6 +110,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/sticker_set_box.h"
+@@ -111,6 +111,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_session_controller.h"
  #include "tele/tele_calls.h"
  #include "tele/tele_options.h"
 +#include "tele/tele_onlines.h"
  #include "tele/tele_verify_details.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_chat_helpers.h"
-@@ -4122,6 +4123,11 @@ void TopBar::bindStatus() {
+@@ -4145,6 +4146,11 @@ void TopBar::bindStatus() {
  	) | rpl::on_next([=] {
  		_statusLabel->refresh();
  	}, lifetime());

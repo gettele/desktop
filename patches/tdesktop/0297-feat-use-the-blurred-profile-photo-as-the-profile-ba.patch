@@ -18,10 +18,10 @@ Subject: [PATCH] feat: use the blurred profile photo as the profile background
  create mode 100644 Telegram/SourceFiles/tele/tele_profile_photo_bg.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3172566dab4451d347506a2e9d6e78f5ef18539f..b9f895c050f18be8087e9ddf3fedcaf1a36d1f94 100644
+index 5ab39c19fc173c147543dc9c665f191502d0106d..5d0dc784d0af0b2cf5a70314685c98d99b06e5fc 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3081,6 +3081,8 @@ PRIVATE
+@@ -3209,6 +3209,8 @@ PRIVATE
      tele/tele_phones.h
      tele/tele_pin_sets.cpp
      tele/tele_pin_sets.h
@@ -31,18 +31,18 @@ index 3172566dab4451d347506a2e9d6e78f5ef18539f..b9f895c050f18be8087e9ddf3fedcaf1
      tele/tele_profile_preview.h
      tele/tele_protected.cpp
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e5dc4da90 100644
+index afe759c86e91a538b5ada016996f37133cb9c79a..1c452f6dfec044d90ed867f7cbf8b5a0011c40e7 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -113,6 +113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_calls.h"
  #include "tele/tele_options.h"
  #include "tele/tele_onlines.h"
 +#include "tele/tele_profile_photo_bg.h"
  #include "tele/tele_verify_details.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_chat_helpers.h"
-@@ -495,6 +496,9 @@ TopBar::TopBar(
+@@ -497,6 +498,9 @@ TopBar::TopBar(
  		broadcast->updateFull();
  	}
  	const auto controller = descriptor.controller;
@@ -52,7 +52,7 @@ index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e
  
  	if (_peer->isMegagroup() || _peer->isChat()) {
  		_statusLabel->setMembersLinkCallback([=, peer = _peer] {
-@@ -621,6 +625,7 @@ TopBar::TopBar(
+@@ -629,6 +633,7 @@ TopBar::TopBar(
  
  	rpl::merge(
  		style::PaletteChanged(),
@@ -60,7 +60,7 @@ index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e
  		_peer->session().data().giftUpdates() | rpl::filter([=](
  				const Data::GiftUpdate &update) {
  			if (update.action == Data::GiftUpdate::Action::Pin) {
-@@ -809,9 +814,11 @@ void TopBar::adjustColors(const std::optional<QColor> &edgeColor) {
+@@ -817,9 +822,11 @@ void TopBar::adjustColors(const std::optional<QColor> &edgeColor) {
  }
  
  void TopBar::updateCollectibleStatus() {
@@ -73,7 +73,7 @@ index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e
  		|| (colorProfile && colorProfile->bg.size() > 1);
  	_solidBg = (colorProfile && colorProfile->bg.size() == 1)
  		? std::make_optional(colorProfile->bg.front())
-@@ -825,7 +832,7 @@ void TopBar::updateCollectibleStatus() {
+@@ -833,7 +840,7 @@ void TopBar::updateCollectibleStatus() {
  		: collectible && collectible->patternDocumentId
  		? collectible->patternDocumentId
  		: _peer->profileBackgroundEmojiId();
@@ -82,7 +82,7 @@ index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e
  		const auto document = _peer->owner().document(patternEmojiId);
  		if (!_patternEmoji
  			|| _patternEmoji->entityData()
-@@ -845,7 +852,9 @@ void TopBar::updateCollectibleStatus() {
+@@ -853,7 +860,9 @@ void TopBar::updateCollectibleStatus() {
  		_pinnedToTopGifts.clear();
  	}
  	const auto verifiedFg = [&]() -> std::optional<QColor> {
@@ -93,7 +93,7 @@ index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e
  			return Ui::BlendColors(
  				collectible->edgeColor,
  				collectible->centerColor,
-@@ -889,7 +898,9 @@ void TopBar::updateCollectibleStatus() {
+@@ -897,7 +906,9 @@ void TopBar::updateCollectibleStatus() {
  		_verifiedSt = nullptr;
  	}
  	update();
@@ -104,7 +104,7 @@ index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e
  		? std::optional<QColor>(collectible->edgeColor)
  		: (colorProfile && !colorProfile->bg.empty())
  		? std::optional<QColor>(colorProfile->bg.front())
-@@ -2084,7 +2095,9 @@ void TopBar::setLocalEmojiStatusId(EmojiStatusId emojiStatusId) {
+@@ -2107,7 +2118,9 @@ void TopBar::setLocalEmojiStatusId(EmojiStatusId emojiStatusId) {
  }
  
  std::optional<Data::ColorProfileSet> TopBar::effectiveColorProfile() const {
@@ -115,7 +115,7 @@ index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e
  		? _peer->session().api().peerColors().colorProfileFor(
  			*_localColorProfileIndex)
  		: _source == Source::Preview
-@@ -2094,7 +2107,9 @@ std::optional<Data::ColorProfileSet> TopBar::effectiveColorProfile() const {
+@@ -2117,7 +2130,9 @@ std::optional<Data::ColorProfileSet> TopBar::effectiveColorProfile() const {
  
  auto TopBar::effectiveCollectible() const
  -> std::shared_ptr<Data::EmojiStatusCollectible> {
@@ -126,7 +126,7 @@ index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e
  		? _localCollectible
  		: _localColorProfileIndex
  		? nullptr
-@@ -3109,6 +3124,9 @@ void TopBar::paintEvent(QPaintEvent *e) {
+@@ -3132,6 +3147,9 @@ void TopBar::paintEvent(QPaintEvent *e) {
  				colorProfile->bg[0],
  				false,
  				offset);
@@ -137,7 +137,7 @@ index c89c29dee482cd8646f24e845ace0fef87389425..b515a80a5693bc80a79d497dbac60a8e
  	}
  	if (!_hasGradientBg) {
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
-index 674e6efca600b77b50767df249049019b0583347..68a649d3d7ba99d6d1fe33d3e054647de19a6d3b 100644
+index 56a4fec1b4b6f266f1df63b153bcc0aeeb6506de..6a4b31f9da4c88fd7b3bddaf75026d20984128ce 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
 @@ -88,6 +88,10 @@ namespace Ui::Menu {

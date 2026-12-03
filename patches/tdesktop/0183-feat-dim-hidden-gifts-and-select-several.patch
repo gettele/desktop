@@ -20,10 +20,10 @@ Subject: [PATCH] feat: dim hidden gifts and select several
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_list.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index f7dc755c2c3c7266bdca34a20bfb0424c6ba65c0..de6a2e3dc130ffbd3bb84987bd028bacc71a521a 100644
+index adb8499efcc4dcab3b64dff77afd68e71eead5a8..6189ae8023f58d1c31afe6182ff3966cd1cc8799 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2881,6 +2881,8 @@ PRIVATE
+@@ -3009,6 +3009,8 @@ PRIVATE
      tele/tele_gif_video.h
      tele/tele_gift_quantity.cpp
      tele/tele_gift_quantity.h
@@ -33,10 +33,10 @@ index f7dc755c2c3c7266bdca34a20bfb0424c6ba65c0..de6a2e3dc130ffbd3bb84987bd028bac
      tele/tele_gifts.h
      tele/tele_ghost.cpp
 diff --git a/Telegram/SourceFiles/boxes/transfer_gift_box.cpp b/Telegram/SourceFiles/boxes/transfer_gift_box.cpp
-index 5793b4fb965d47a4f44a90d6201d01533423bb8e..2814f16f97fba9ca14171d157e29315a0e1109f8 100644
+index 2886f5d0d606f411dde9563d14dbf4d248a70538..07fd2acb4f1145633acb9092a045a61a8fb1ccd0 100644
 --- a/Telegram/SourceFiles/boxes/transfer_gift_box.cpp
 +++ b/Telegram/SourceFiles/boxes/transfer_gift_box.cpp
-@@ -1666,6 +1666,18 @@ void ShowTransferGiftBox(
+@@ -1667,6 +1667,18 @@ void ShowTransferGiftBox(
  		Ui::LayerOption::KeepOther);
  }
  
@@ -73,19 +73,19 @@ index 96a9c4fa8829b14c4b769e9f6866d29e5c94e6ef..8ce80686c6d147a01b8665266725d666
  void ShowGiftSaleAcceptBox(
  	not_null<Window::SessionController*> controller,
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_common.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_common.cpp
-index 0227dc111a680cb661529e81e3688b42524bb918..775c74ff8dae26b4f1b27df3637c1ebb04183720 100644
+index 4d2f74559909955165ee5868d79751dc3d4f1963..ab7ce6b91486cb681ed88f947c6c6c238b8f50f4 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_common.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_common.cpp
 @@ -27,6 +27,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "info/channel_statistics/earn/earn_icons.h"
+ #include "lang/lang_keys.h"
  #include "main/main_session.h"
  #include "overview/overview_checkbox.h"
 +#include "tele/tele_gift_list.h"
 +#include "tele/tele_options.h"
  #include "settings/settings_credits_graphics.h"
+ #include "ui/effects/premium_graphics.h"
  #include "ui/layers/generic_box.h"
- #include "ui/text/format_values.h"
-@@ -995,7 +997,14 @@ void GiftButton::paintEvent(QPaintEvent *e) {
+@@ -996,7 +998,14 @@ void GiftButton::paintEvent(QPaintEvent *e) {
  
  	auto p = QPainter(this);
  	if (!canCraftAt || base::unixtime::now() >= canCraftAt) {
@@ -101,7 +101,7 @@ index 0227dc111a680cb661529e81e3688b42524bb918..775c74ff8dae26b4f1b27df3637c1ebb
  		return;
  	}
  	const auto ratio = style::DevicePixelRatio();
-@@ -1198,7 +1207,7 @@ void GiftButton::paint(QPainter &p, float64 craftProgress) {
+@@ -1199,7 +1208,7 @@ void GiftButton::paint(QPainter &p, float64 craftProgress) {
  			: frame;
  		p.drawImage(target, image);
  	}
@@ -111,18 +111,18 @@ index 0227dc111a680cb661529e81e3688b42524bb918..775c74ff8dae26b4f1b27df3637c1ebb
  			(width - stickerSize().width()) / 2,
  			(small()
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index 8e37059e26364d4bd63a74f431009b387af79727..d9fbeb0e6c29ee5e7bcd986f5aced4ce2489d7a8 100644
+index 667293f1801cdbc7a2f360b3bb5bfee104e6dc78..7918af4d7737e570b14dd95d60122ad71cb82a9d 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-@@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "styles/style_layers.h" // boxRadius
  #include "styles/style_media_player.h" // mediaPlayerMenuCheck
  #include "styles/style_menu_icons.h"
- #include "styles/style_credits.h" // giftBoxPadding
 +#include "tele/tele_gift_list.h"
  
  #include <QtWidgets/QApplication>
  
-@@ -358,6 +359,12 @@ InnerWidget::InnerWidget(
+@@ -359,6 +360,12 @@ InnerWidget::InnerWidget(
  , _api(&_peer->session().mtp())
  , _scrollAnimation([=] { updateScrollCallback(); }) {
  	_singleMin = _delegate.buttonSize();
@@ -135,7 +135,7 @@ index 8e37059e26364d4bd63a74f431009b387af79727..d9fbeb0e6c29ee5e7bcd986f5aced4ce
  
  	if (peer->canManageGifts()) {
  		subscribeToUpdates();
-@@ -912,6 +919,7 @@ void InnerWidget::validateButtons() {
+@@ -913,6 +920,7 @@ void InnerWidget::validateButtons() {
  				anim::type::instant);
  		}
  		view.button->setDescriptor(descriptor, _mode);
@@ -143,7 +143,7 @@ index 8e37059e26364d4bd63a74f431009b387af79727..d9fbeb0e6c29ee5e7bcd986f5aced4ce
  		return true;
  	};
  	for (auto j = fromRow; j != tillRow; ++j) {
-@@ -1268,6 +1276,9 @@ void InnerWidget::showMenuFor(not_null<GiftButton*> button, QPoint point) {
+@@ -1269,6 +1277,9 @@ void InnerWidget::showMenuFor(not_null<GiftButton*> button, QPoint point) {
  void InnerWidget::showGift(int index) {
  	Expects(index >= 0 && index < _list->size());
  
@@ -153,7 +153,7 @@ index 8e37059e26364d4bd63a74f431009b387af79727..d9fbeb0e6c29ee5e7bcd986f5aced4ce
  	if (const auto id = _addingToCollectionId) {
  		const auto &gift = (*_list)[index].gift;
  		auto changes = _collectionChanges.current();
-@@ -1797,7 +1808,8 @@ int InnerWidget::resizeGetHeight(int width) {
+@@ -1798,7 +1809,8 @@ int InnerWidget::resizeGetHeight(int width) {
  		result += margin.top() + about->height() + margin.bottom();
  	}
  
@@ -163,7 +163,7 @@ index 8e37059e26364d4bd63a74f431009b387af79727..d9fbeb0e6c29ee5e7bcd986f5aced4ce
  }
  
  void InnerWidget::saveState(not_null<Memento*> memento) {
-@@ -1812,6 +1824,7 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
+@@ -1813,6 +1825,7 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
  }
  
  void InnerWidget::fillMenu(const Ui::Menu::MenuCallback &addAction) {
@@ -171,7 +171,7 @@ index 8e37059e26364d4bd63a74f431009b387af79727..d9fbeb0e6c29ee5e7bcd986f5aced4ce
  	const auto canManage = _peer->canManageGifts();
  	const auto descriptor = _descriptor.current();
  	const auto filter = descriptor.filter;
-@@ -1993,6 +2006,7 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
+@@ -1994,6 +2007,7 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
  	_pressedIndex = index;
  	const auto collectionId = _descriptor.current().collectionId;
  	const auto canDrag = !_addingToCollectionId

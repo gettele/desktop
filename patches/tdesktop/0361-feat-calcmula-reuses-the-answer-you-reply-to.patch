@@ -39,10 +39,10 @@ index 89f2109b302d76b6930695e07b00eab3b2adb8c3..70f2ee267e63522ff608507f15941ab9
  		"is a %1, not a document or an inputDocument": "має тип %1, а не document або inputDocument",
  		"is a webp file tele can't read": "є файлом webp, який tele не може прочитати",
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index e728ad3a4281e6d4135b4faac2dd70394ecd0138..3a25a5665f2ac9f3879329af7ec11ec48a94b5f8 100644
+index 6743eb167ac04ccbc50dfec79db33f49465a4b2b..e79d682b15a64f6dfc53cd2ab0505ae80e5af666 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -573,6 +573,7 @@ HistoryWidget::HistoryWidget(
+@@ -589,6 +589,7 @@ HistoryWidget::HistoryWidget(
  				|| _voiceRecordBar->isActive()
  				|| (_autocomplete && !_autocomplete->isHidden());
  		},
@@ -51,10 +51,10 @@ index e728ad3a4281e6d4135b4faac2dd70394ecd0138..3a25a5665f2ac9f3879329af7ec11ec4
  	});
  	Tele::SetupCalcmulaInline(_field.data(), &session(), [=] {
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index c6f0566a71c12fd331a93f34b5890ce88feada0d..ea4b9e178bdbbf6e9d3ffd8b17034a1f28b3fb6c 100644
+index e797dc2e9dd80791ae22babfd09a5b6f9938b834..616c70431e00121aca72133100fdb39c9853dec4 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -3438,6 +3438,7 @@ void ComposeControls::initField() {
+@@ -3457,6 +3457,7 @@ void ComposeControls::initField() {
  				|| isRecording()
  				|| (_autocomplete && !_autocomplete->isHidden());
  		},

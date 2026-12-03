@@ -14,10 +14,10 @@ Subject: [PATCH] feat: upload media in several chats at once
  create mode 100644 Telegram/SourceFiles/tele/tele_uploads.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 2bca1a164cb78a27760758803e644794d66339b9..c64c03ab6fdef0c464c9e2a4aba77552b33e746d 100644
+index 017d8edd292a57c1cbd0fa69025b8c7da6827b66..f882ada6be641d5584885614b5010b2a83efedfa 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2831,6 +2831,7 @@ PRIVATE
+@@ -2959,6 +2959,7 @@ PRIVATE
      tele/tele_title_template.h
      tele/tele_updater.cpp
      tele/tele_updater.h
@@ -40,13 +40,13 @@ index 46b917be98d627067c1cbec9cc41c47b5a4a3d7e..b78a3d6ad94c720d920058ab93ab9a8c
  	AddOptionToggle(builder, ::Tele::kOptionKeepSecretMedia);
  	AddOptionToggle(builder, ::Tele::kOptionScreenshotSecretMedia);
 diff --git a/Telegram/SourceFiles/storage/file_upload.cpp b/Telegram/SourceFiles/storage/file_upload.cpp
-index 6321e3d2d9fa081abbecb660345f2b5601c11efd..c488d32735614f10490731d6bb1832828bdc5362 100644
+index d2bea88d6a5e4fa52a16bb0ac28d44fcaba2e762..ca04dcb9115cf298f94ac64f86b3a0238d809222 100644
 --- a/Telegram/SourceFiles/storage/file_upload.cpp
 +++ b/Telegram/SourceFiles/storage/file_upload.cpp
 @@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_session.h"
- #include "storage/storage_account.h"
- #include "apiwrap.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "ui/image/image_location_factory.h"
+ #include "ui/toast/toast.h"
 +#include "tele/tele_uploads.h"
  
  #include <QtCore/QFileInfo>

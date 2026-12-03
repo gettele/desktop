@@ -12,7 +12,7 @@ Subject: [PATCH] feat: add an option to watch stories invisibly
  5 files changed, 28 insertions(+), 2 deletions(-)
 
 diff --git a/Telegram/SourceFiles/data/data_stories.cpp b/Telegram/SourceFiles/data/data_stories.cpp
-index 43306875b33f535d9e8c842076eeecc36c9de73d..788fd54e8ab1a22c0e24f714acf4b3b1b9654f2b 100644
+index 5b9434b2a93dcdffcc7dff3614ba108cace647a6..fbb639defb1610ea1da3ea5819822ac3d1c5ef61 100644
 --- a/Telegram/SourceFiles/data/data_stories.cpp
 +++ b/Telegram/SourceFiles/data/data_stories.cpp
 @@ -1269,13 +1269,14 @@ void Stories::markAsRead(FullStoryId id, bool viewed) {
@@ -33,10 +33,10 @@ index 43306875b33f535d9e8c842076eeecc36c9de73d..788fd54e8ab1a22c0e24f714acf4b3b1
  	}
  	if (!_markReadPending.contains(id.peer)) {
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 041fbffd7b7b3be8e832cc5baeb88905a88053cd..9dc0f67b158d258c4d9aa1f27629e4ddffbc2cd8 100644
+index 97360dab1a15708e477877dd222c7429e097989f..7d943377ec6945efbb6137b979f108ed62bacee1 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -4681,6 +4681,9 @@ void OverlayWidget::show(OpenRequest request) {
+@@ -4773,6 +4773,9 @@ void OverlayWidget::show(OpenRequest request) {
  	const auto story = request.story();
  	if (story && Tele::HideStories()) {
  		return;
@@ -46,7 +46,7 @@ index 041fbffd7b7b3be8e832cc5baeb88905a88053cd..9dc0f67b158d258c4d9aa1f27629e4dd
  	}
  	const auto document = story ? story->document() : request.document();
  	const auto photo = story ? story->photo() : request.photo();
-@@ -5047,6 +5050,11 @@ void OverlayWidget::displayDocument(
+@@ -5177,6 +5180,11 @@ void OverlayWidget::displayDocument(
  void OverlayWidget::displayVideoStream(
  		const std::shared_ptr<Data::GroupCall> &call,
  		anim::activation activation) {

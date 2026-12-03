@@ -38,10 +38,10 @@ Subject: [PATCH] feat: gift grid builder
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_studio_widgets.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 67d5a83a47f1cdf41b58807c4331a145b4e655f3..fcc03fe18221974470e0785703a14ec2b0558f71 100644
+index 5e71c050bd5420b53c6cd3ca6b2a83366b930f4f..fe4354fd55944af7134573a8d5b814b7f428d221 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2883,6 +2883,14 @@ PRIVATE
+@@ -3011,6 +3011,14 @@ PRIVATE
      tele/tele_gif_video.h
      tele/tele_gift_fake_upgrade.cpp
      tele/tele_gift_fake_upgrade.h
@@ -56,7 +56,7 @@ index 67d5a83a47f1cdf41b58807c4331a145b4e655f3..fcc03fe18221974470e0785703a14ec2
      tele/tele_gift_quantity.cpp
      tele/tele_gift_quantity.h
      tele/tele_gift_roll_number.cpp
-@@ -2909,6 +2917,8 @@ PRIVATE
+@@ -3037,6 +3045,8 @@ PRIVATE
      tele/tele_gift_studio_sweep.h
      tele/tele_gift_studio_video.cpp
      tele/tele_gift_studio_video.h

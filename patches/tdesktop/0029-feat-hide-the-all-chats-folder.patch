@@ -20,10 +20,10 @@ Subject: [PATCH] feat: hide the all chats folder
  create mode 100644 Telegram/SourceFiles/tele/tele_folders.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b03cf0b92417fe57bbbec74b3792cd2c9d38aebe..e09bece78f13906b90dd51af9de2152e65c6e80b 100644
+index 21d99c02d706781cb24a9df842efad9ab707717c..0f777f3c0952f98d4c7e89ae8b9d77b218065dfe 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2795,6 +2795,8 @@ PRIVATE
+@@ -2923,6 +2923,8 @@ PRIVATE
      tele/tele_deleted_section.h
      tele/tele_edit_history.cpp
      tele/tele_edit_history.h
@@ -33,17 +33,17 @@ index b03cf0b92417fe57bbbec74b3792cd2c9d38aebe..e09bece78f13906b90dd51af9de2152e
      tele/tele_gifts.h
      tele/tele_ignored.cpp
 diff --git a/Telegram/SourceFiles/data/data_chat_filters.cpp b/Telegram/SourceFiles/data/data_chat_filters.cpp
-index f85bc2d413b9486f4b54d538e9d1e79758818784..7eba8addc7a361eee5e5e806d6836d25df75d269 100644
+index 2b86fa49831f93cc65b5cbc0b2675106e681727e..99bf9dbf28999bb2f1ca32b95ce0aca813e5219b 100644
 --- a/Telegram/SourceFiles/data/data_chat_filters.cpp
 +++ b/Telegram/SourceFiles/data/data_chat_filters.cpp
-@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/chat/more_chats_bar.h"
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "main/main_session.h"
- #include "main/main_app_config.h"
+ #include "ui/chat/more_chats_bar.h"
+ #include "ui/ui_utility.h"
 +#include "tele/tele_folders.h"
- #include "apiwrap.h"
  
  namespace Data {
+ namespace {
 @@ -908,6 +909,9 @@ FilterId ChatFilters::defaultId() const {
  FilterId ChatFilters::lookupId(int index) const {
  	Expects(index >= 0 && index < _list.size());
@@ -55,18 +55,18 @@ index f85bc2d413b9486f4b54d538e9d1e79758818784..7eba8addc7a361eee5e5e806d6836d25
  		return _list[index].id();
  	}
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-index baf751659c6cea5a53719695d91ae4fa6a9acac1..39fbef8bf88b12b4acab076a719078aea4c89ec1 100644
+index a5d38bf618b1f20d1d43843aa742a55aa506b978..fda8acfeecf9d155344b713872031928e37ccccf 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 @@ -98,6 +98,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "info/profile/info_profile_values.h"
- #include "info/info_memento.h"
- #include "inline_bots/bot_attach_web_view.h"
+ #include "window/window_main_menu.h"
+ #include "window/window_session_controller.h"
+ #include "window/window_slide_animation.h"
 +#include "tele/tele_folders.h"
  #include "tele/tele_updater.h"
- #include "styles/style_dialogs.h"
+ 
  #include "styles/style_chat.h"
-@@ -3025,8 +3026,7 @@ void Widget::escape(CancelSearchOptions options) {
+@@ -3035,8 +3036,7 @@ void Widget::escape(CancelSearchOptions options) {
  		} else if (controller()->activeChatEntryCurrent().key) {
  			controller()->content()->dialogsCancelled();
  		} else if (controller()->isPrimary()) {
@@ -321,18 +321,18 @@ index 6a986a4c16f4589ea75fefbcb3894984b1d7ebdf..eaf058704d83cdd7117c6ddd98b0de88
  [[nodiscard]] bool PeerIdsWithoutSpaces();
  [[nodiscard]] bool BotApiPeerIds();
 diff --git a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
-index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b035d92c4a1 100644
+index 4271af946f8ceff035ee885226c233e19de473db..94311f085811509881b9bfb6b5a71dab24e90396 100644
 --- a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
 +++ b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
 @@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "menu/menu_mark_as_read.h"
  #include "main/main_session.h"
+ #include "menu/menu_mark_as_read.h"
  #include "settings/sections/settings_folders.h"
 +#include "tele/tele_folders.h"
  #include "ui/widgets/menu/menu_action.h"
- #include "ui/filter_icons.h"
- #include "ui/power_saving.h"
-@@ -71,7 +72,7 @@ void ShowMenu(
+ #include "ui/widgets/menu/menu_add_action_callback_factory.h"
+ #include "ui/widgets/chat_filters_tabs_slider_reorder.h"
+@@ -72,7 +73,7 @@ void ShowMenu(
  
  	auto id = FilterId(0);
  	{
@@ -341,7 +341,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  		if (index < 0 || index >= list.size()) {
  			return;
  		}
-@@ -142,7 +143,7 @@ void ShowFiltersListMenu(
+@@ -143,7 +144,7 @@ void ShowFiltersListMenu(
  		not_null<State*> state,
  		int active,
  		Fn<void(int)> changeActive) {
@@ -350,7 +350,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  
  	state->menu = base::make_unique_q<Ui::PopupMenu>(
  		parent,
-@@ -151,7 +152,8 @@ void ShowFiltersListMenu(
+@@ -152,7 +153,8 @@ void ShowFiltersListMenu(
  	const auto reorderAll = session->user()->isPremium();
  	const auto maxLimit = (reorderAll ? 1 : 0)
  		+ Data::PremiumLimits(session).dialogFiltersCurrent();
@@ -360,7 +360,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  
  	for (auto i = 0; i < list.size(); ++i) {
  		const auto title = list[i].title();
-@@ -233,7 +235,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -231,7 +233,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  	const auto state = wrap->lifetime().make_state<State>();
  	const auto reassignUnreadValue = [=] {
  		state->reorderLifetime.destroy();
@@ -369,7 +369,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  		auto includeMuted = Data::IncludeMutedCounterFoldersValue();
  		for (auto i = 0; i < list.size(); i++) {
  			rpl::combine(
-@@ -264,7 +266,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -262,7 +264,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  			}
  
  			const auto filters = &session->data().chatsFilters();
@@ -378,7 +378,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  			if (!session->user()->isPremium()) {
  				if (list[0].id() != FilterId()) {
  					filters->moveAllToFront();
-@@ -279,6 +281,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -277,6 +279,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  				&Data::ChatFilter::id
  			) | ranges::to_vector;
  			base::reorder(order, oldPosition, newPosition);
@@ -386,7 +386,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  
  			state->ignoreRefresh = true;
  			filters->saveOrder(order);
-@@ -314,7 +317,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -312,7 +315,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  						: slider->width();
  					if (x >= left && x < right) {
  						const auto &list
@@ -395,7 +395,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  						return (i < list.size())
  							? list[i].id()
  							: FilterId();
-@@ -324,7 +327,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -322,7 +325,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  			},
  			[=] { return state->lastFilterId.value_or(FilterId()); },
  			[=](FilterId id) {
@@ -404,7 +404,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  				for (auto i = 0; i < list.size(); i++) {
  					if (list[i].id() == id) {
  						slider->selectSection(i);
-@@ -372,14 +375,15 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -370,14 +373,15 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  	};
  
  	const auto filterByIndex = [=](int index) -> const Data::ChatFilter& {
@@ -423,7 +423,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  			return;
  		}
  		const auto context = Core::TextContext({ .session = session });
-@@ -446,7 +450,8 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -444,7 +448,8 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  			const auto reorderAll = session->user()->isPremium();
  			const auto maxLimit = (reorderAll ? 1 : 0)
  				+ Data::PremiumLimits(session).dialogFiltersCurrent();
@@ -433,7 +433,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  			slider->setLockedFrom((premiumFrom >= list.size())
  				? 0
  				: premiumFrom);
-@@ -456,7 +461,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -454,7 +459,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  			if (state->reorder) {
  				state->reorder->cancel();
  				state->reorder->clearPinnedIntervals();
@@ -442,7 +442,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  					state->reorder->addPinnedInterval(0, 1);
  				}
  				state->reorder->addPinnedInterval(
-@@ -499,7 +504,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -497,7 +502,7 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  		if (trackActiveFilterAndUnreadAndReorder) {
  			controller->activeChatsFilter(
  			) | rpl::on_next([=](FilterId id) {
@@ -451,7 +451,7 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  				for (auto i = 0; i < list.size(); ++i) {
  					if (list[i].id() == id) {
  						state->ignoreActivation = true;
-@@ -540,14 +545,16 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -538,14 +543,16 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  					[=](int i) { slider->setActiveSection(i); });
  			}
  		}, state->rebuildLifetime);
@@ -471,18 +471,18 @@ index 52f748018aa6785d77c118d6a371df8128f8e86b..c37accf50ff88ed6b138885a33637b03
  	) | rpl::on_next(rebuild, wrap->lifetime());
  	state->titleIconResolved.events(
 diff --git a/Telegram/SourceFiles/window/window_filters_menu.cpp b/Telegram/SourceFiles/window/window_filters_menu.cpp
-index 8434d48c751f33572ba2e33c9fd13788d108fead..50386e1e78132f60ef614bb20e1661fc09581765 100644
+index 992b466c5766235113ac44c565900e53a3b320b3..e31a64d8ec303b0f563a6c6c521fb75b85efef96 100644
 --- a/Telegram/SourceFiles/window/window_filters_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_filters_menu.cpp
-@@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/premium_limits_box.h"
- #include "settings/sections/settings_folders.h"
- #include "storage/storage_media_prepare.h"
+@@ -45,6 +45,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_main_menu.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_folders.h"
- #include "api/api_chat_filters.h"
- #include "apiwrap.h"
- #include "styles/style_widgets.h"
-@@ -155,9 +156,9 @@ void FiltersMenu::setup() {
+ 
+ #include <QtGui/QtEvents>
+ 
+@@ -156,9 +157,9 @@ void FiltersMenu::setup() {
  
  	auto premium = Data::AmPremiumValue(&_session->session());
  
@@ -494,7 +494,7 @@ index 8434d48c751f33572ba2e33c9fd13788d108fead..50386e1e78132f60ef614bb20e1661fc
  		std::move(premium)
  	) | rpl::on_next([=] {
  		refresh();
-@@ -273,7 +274,7 @@ void FiltersMenu::scrollToButton(not_null<Ui::RpWidget*> widget) {
+@@ -274,7 +275,7 @@ void FiltersMenu::scrollToButton(not_null<Ui::RpWidget*> widget) {
  }
  
  void FiltersMenu::applyFilterAt(int start, int delta) {
@@ -503,7 +503,7 @@ index 8434d48c751f33572ba2e33c9fd13788d108fead..50386e1e78132f60ef614bb20e1661fc
  	const auto count = int(list.size());
  	// Move focus to the folder at `start`, then in the `delta` direction,
  	// stopping at the bounds (no wrap). Arrow keys only move focus; activation
-@@ -295,7 +296,7 @@ void FiltersMenu::applyFilterAt(int start, int delta) {
+@@ -296,7 +297,7 @@ void FiltersMenu::applyFilterAt(int start, int delta) {
  }
  
  void FiltersMenu::moveToFilter(int delta) {
@@ -512,7 +512,7 @@ index 8434d48c751f33572ba2e33c9fd13788d108fead..50386e1e78132f60ef614bb20e1661fc
  	const auto count = int(list.size());
  	// Move relative to the currently focused folder, so navigation continues
  	// from a locked one (which only takes focus, without becoming active); fall
-@@ -315,7 +316,7 @@ void FiltersMenu::moveToFilter(int delta) {
+@@ -316,7 +317,7 @@ void FiltersMenu::moveToFilter(int delta) {
  
  void FiltersMenu::moveToFilterEdge(int delta) {
  	const auto count = int(
@@ -521,7 +521,7 @@ index 8434d48c751f33572ba2e33c9fd13788d108fead..50386e1e78132f60ef614bb20e1661fc
  	applyFilterAt((delta > 0) ? 0 : (count - 1), delta);
  }
  
-@@ -361,13 +362,15 @@ void FiltersMenu::refresh() {
+@@ -362,13 +363,15 @@ void FiltersMenu::refresh() {
  	_reorder->clearPinnedIntervals();
  	const auto maxLimit = (reorderAll ? 1 : 0)
  		+ Data::PremiumLimits(&_session->session()).dialogFiltersCurrent();
@@ -540,7 +540,7 @@ index 8434d48c751f33572ba2e33c9fd13788d108fead..50386e1e78132f60ef614bb20e1661fc
  
  	// Remember which folder holds keyboard focus so the roving Tab-stop can be
  	// re-established on its replacement after the rebuild: the new buttons are
-@@ -386,7 +389,7 @@ void FiltersMenu::refresh() {
+@@ -387,7 +390,7 @@ void FiltersMenu::refresh() {
  	using Mode = Ui::ChatsFiltersTabsMode;
  	const auto withIcons = (tabsMode() != Mode::TextOnly);
  	_titleIconsLifetime.destroy();
@@ -549,7 +549,7 @@ index 8434d48c751f33572ba2e33c9fd13788d108fead..50386e1e78132f60ef614bb20e1661fc
  		const auto nextIsLocked = (now.size() >= premiumFrom);
  		if (nextIsLocked && (currentFilter == filter.id())) {
  			_session->setActiveChatsFilter(FilterId(0));
-@@ -826,7 +829,7 @@ void FiltersMenu::applyReorder(
+@@ -827,7 +830,7 @@ void FiltersMenu::applyReorder(
  	}
  
  	const auto filters = &_session->session().data().chatsFilters();
@@ -558,7 +558,7 @@ index 8434d48c751f33572ba2e33c9fd13788d108fead..50386e1e78132f60ef614bb20e1661fc
  	if (!premium()) {
  		if (list[0].id() != FilterId()) {
  			filters->moveAllToFront();
-@@ -845,6 +848,7 @@ void FiltersMenu::applyReorder(
+@@ -846,6 +849,7 @@ void FiltersMenu::applyReorder(
  		&Data::ChatFilter::id
  	) | ranges::to_vector;
  	base::reorder(order, oldPosition, newPosition);
@@ -567,18 +567,18 @@ index 8434d48c751f33572ba2e33c9fd13788d108fead..50386e1e78132f60ef614bb20e1661fc
  	_ignoreRefresh = true;
  	filters->saveOrder(order);
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 2e42e91fdd3fbaaff6234e80c82a27cc65ca07ed..a5699e64590b2e21a9d33a76f6ef6b04f4e6691a 100644
+index 06e8e4008b4104a0384a11de1ec9a59e6ded489e..b8981815698724a55db85875bb253b19cd7f3b25 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
-@@ -130,6 +130,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "settings/sections/settings_main.h"
- #include "settings/sections/settings_premium.h"
- #include "settings/sections/settings_privacy_security.h"
+@@ -132,6 +132,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_no_paid_token.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller_link_info.h"
 +#include "tele/tele_folders.h"
+ 
  #include "styles/style_chat_helpers.h"
- #include "styles/style_window.h"
  #include "styles/style_dialogs.h"
-@@ -1862,6 +1863,7 @@ SessionController::SessionController(
+@@ -1870,6 +1871,7 @@ SessionController::SessionController(
  		checkOpenedFilter();
  		crl::on_main(this, processFiltersMenu);
  	}, lifetime());
@@ -586,7 +586,7 @@ index 2e42e91fdd3fbaaff6234e80c82a27cc65ca07ed..a5699e64590b2e21a9d33a76f6ef6b04
  
  	session->data().itemIdChanged(
  	) | rpl::on_next([=](Data::Session::IdChange change) {
-@@ -4355,7 +4357,7 @@ bool CheckAndJumpToNearChatsFilter(
+@@ -4396,7 +4398,7 @@ bool CheckAndJumpToNearChatsFilter(
  		bool jump) {
  	const auto id = controller->activeChatsFilterCurrent();
  	const auto session = &controller->session();
@@ -595,7 +595,7 @@ index 2e42e91fdd3fbaaff6234e80c82a27cc65ca07ed..a5699e64590b2e21a9d33a76f6ef6b04
  	const auto index = int(ranges::find(
  		*list,
  		id,
-@@ -4368,7 +4370,8 @@ bool CheckAndJumpToNearChatsFilter(
+@@ -4409,7 +4411,8 @@ bool CheckAndJumpToNearChatsFilter(
  	if (changed >= int(list->size()) || changed < 0) {
  		return false;
  	}

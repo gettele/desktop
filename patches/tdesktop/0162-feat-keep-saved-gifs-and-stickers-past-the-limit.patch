@@ -21,10 +21,10 @@ Subject: [PATCH] feat: keep saved gifs and stickers past the limit
  create mode 100644 Telegram/SourceFiles/tele/tele_past_limit.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 13b5bdcb905a51e03f46d1c2c1e1542571b63eab..64aac01129df3a2074eead7f9043b96f01177c85 100644
+index ef84c9d29173914019b9d2591d46d2f4187fd070..42b123aaa471821754c1bc69dca5c8e12600ce2a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2931,6 +2931,8 @@ PRIVATE
+@@ -3059,6 +3059,8 @@ PRIVATE
      tele/tele_name_badges.h
      tele/tele_options.cpp
      tele/tele_options.h
@@ -34,13 +34,13 @@ index 13b5bdcb905a51e03f46d1c2c1e1542571b63eab..64aac01129df3a2074eead7f9043b96f
      tele/tele_peer_id.h
      tele/tele_phones.cpp
 diff --git a/Telegram/SourceFiles/api/api_toggling_media.cpp b/Telegram/SourceFiles/api/api_toggling_media.cpp
-index 6c28df197d78f6404d6444e4b6ea3eccc324f945..43bfd703aea66d75e966b2773893f7fa3ae33bdd 100644
+index cf4fb8cd27c223824ac4652d4a88d430e861de8f..e874a67eaa53b707a600aae2f288344ec2a07dd8 100644
 --- a/Telegram/SourceFiles/api/api_toggling_media.cpp
 +++ b/Telegram/SourceFiles/api/api_toggling_media.cpp
 @@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_stickers.h"
- #include "window/window_session_controller.h"
+ #include "data/data_session.h"
  #include "main/main_session.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_past_limit.h"
  
  namespace Api {
@@ -55,18 +55,18 @@ index 6c28df197d78f6404d6444e4b6ea3eccc324f945..43bfd703aea66d75e966b2773893f7fa
  	auto done = [=] {
  		document->owner().stickers().setFaved(show, document, faved);
 diff --git a/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
-index f85cf38d019192cfb6e4e853538772513fec0857..0ec99709ab4c701c0f19739f0d61f99ac6c66d16 100644
+index 9646396e741049f921ccbaa7f7011fc3c620c8ea..dde97573cf4aa23f798aa2f230aece107e80acd6 100644
 --- a/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
 @@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/storage_account.h" // Account::writeSavedGifs
+ #include "window/window_session_controller.h"
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_gif_video.h"
 +#include "tele/tele_past_limit.h"
+ 
  #include "styles/style_chat_helpers.h"
  #include "styles/style_menu_icons.h"
- 
-@@ -67,7 +68,7 @@ void AddGifAction(
+@@ -68,7 +69,7 @@ void AddGifAction(
  	}
  	auto &data = document->owner();
  	const auto index = data.stickers().savedGifs().indexOf(document);
@@ -75,7 +75,7 @@ index f85cf38d019192cfb6e4e853538772513fec0857..0ec99709ab4c701c0f19739f0d61f99a
  	const auto text = (saved
  		? tr::lng_context_delete_gif
  		: tr::lng_context_save_gif)(tr::now);
-@@ -75,6 +76,9 @@ void AddGifAction(
+@@ -76,6 +77,9 @@ void AddGifAction(
  		? *iconsOverride
  		: st::defaultComposeIcons;
  	callback(text, [=] {
@@ -85,7 +85,7 @@ index f85cf38d019192cfb6e4e853538772513fec0857..0ec99709ab4c701c0f19739f0d61f99a
  		Api::ToggleSavedGif(
  			show,
  			document,
-@@ -633,7 +637,9 @@ void GifsListWidget::refreshSavedGifs() {
+@@ -634,7 +638,9 @@ void GifsListWidget::refreshSavedGifs() {
  	if (_section == Section::Gifs) {
  		clearInlineRows(false);
  
@@ -97,7 +97,7 @@ index f85cf38d019192cfb6e4e853538772513fec0857..0ec99709ab4c701c0f19739f0d61f99a
  			const auto layouts = ranges::views::all(
  				saved
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index 4312ab48887ae488ec24753b75cea1639618161f..856de612ca09d75ec9c34113186aadfad34ec9ba 100644
+index afe56758d3d00da47ded617fb7b6da00087cde57..8fdc5c019be3ed27dc6a703854dd548d698f0da2 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 @@ -61,6 +61,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -105,10 +105,10 @@ index 4312ab48887ae488ec24753b75cea1639618161f..856de612ca09d75ec9c34113186aadfa
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_view_tl.h"
 +#include "tele/tele_past_limit.h"
+ 
  #include "styles/style_chat_helpers.h"
- #include "styles/style_window.h"
  #include "styles/style_menu_icons.h"
-@@ -3909,12 +3910,11 @@ void StickersListWidget::refreshFavedStickers() {
+@@ -3911,12 +3912,11 @@ void StickersListWidget::refreshFavedStickers() {
  	}
  	clearSelection();
  	const auto &sets = session().data().stickers().sets();
@@ -124,18 +124,18 @@ index 4312ab48887ae488ec24753b75cea1639618161f..856de612ca09d75ec9c34113186aadfa
  	const auto shortName = QString();
  	auto elements = PrepareStickers(set->stickers, skipPremium);
 diff --git a/Telegram/SourceFiles/data/stickers/data_stickers.cpp b/Telegram/SourceFiles/data/stickers/data_stickers.cpp
-index 8e506b4f8d5f9bdfd24d9d9878d93015618ad458..2ef734afd06a81aadfd561ddd72780c7f171fb7d 100644
+index 8d1cf69f597bb6fb5b542d920907853b36516ddd..1cd088623f187a88417e97c283c26568d25750ea 100644
 --- a/Telegram/SourceFiles/data/stickers/data_stickers.cpp
 +++ b/Telegram/SourceFiles/data/stickers/data_stickers.cpp
 @@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "mainwindow.h"
- #include "base/unixtime.h"
- #include "boxes/abstract_box.h" // Ui::show().
+ #include "ui/toast/toast.h"
+ #include "window/window_controller.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_past_limit.h"
+ 
  #include "styles/style_chat_helpers.h"
  
- namespace Data {
-@@ -599,14 +600,14 @@ bool Stickers::isFaved(not_null<const DocumentData*> document) const {
+@@ -600,14 +601,14 @@ bool Stickers::isFaved(not_null<const DocumentData*> document) const {
  	const auto &sets = this->sets();
  	const auto it = sets.find(FavedSetId);
  	if (it == sets.cend()) {
@@ -152,7 +152,7 @@ index 8e506b4f8d5f9bdfd24d9d9878d93015618ad458..2ef734afd06a81aadfd561ddd72780c7
  }
  
  void Stickers::checkFavedLimit(
-@@ -753,6 +754,7 @@ void Stickers::removeFromRecentSet(not_null<DocumentData*> document) {
+@@ -754,6 +755,7 @@ void Stickers::removeFromRecentSet(not_null<DocumentData*> document) {
  }
  
  void Stickers::setIsNotFaved(not_null<DocumentData*> document) {
@@ -161,7 +161,7 @@ index 8e506b4f8d5f9bdfd24d9d9878d93015618ad458..2ef734afd06a81aadfd561ddd72780c7
  	session().local().writeFavedStickers();
  	notifyUpdated(StickersType::Stickers);
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 41f0f8ffc0e3fedf23c25a99a9354b64c234cb68..04aaf6f52abe99f5b6072eebfc0f87116de2dbe1 100644
+index 113c53973207ac21b5a0b6772d4cb0da7b62827f..0f5504a70847b32eebc8bd6e7b8140346adcd734 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -171,8 +171,8 @@ index 41f0f8ffc0e3fedf23c25a99a9354b64c234cb68..04aaf6f52abe99f5b6072eebfc0f8711
 +#include "tele/tele_past_limit.h"
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
- #include "styles/style_layers.h"
-@@ -299,6 +300,7 @@ Session::Session(
+ 
+@@ -300,6 +301,7 @@ Session::Session(
  	Tele::SetupNoAi(this);
  	Tele::SetupOnlineNotify(this);
  	Tele::SetupMute(this);

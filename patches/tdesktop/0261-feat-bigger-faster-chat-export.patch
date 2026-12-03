@@ -19,10 +19,10 @@ Subject: [PATCH] feat: bigger, faster chat export
  create mode 100644 Telegram/SourceFiles/tele/tele_export.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ff70ba92939eed64c282135b9c4ecd43c36ee051..b30c04caf925d807a10add297616ad30860577cb 100644
+index f736a54535e603dff5a7ffadac2e0b98584dc2f3..0ad5af006688713eec3cf4dca55e0990e91fb83e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2877,6 +2877,8 @@ PRIVATE
+@@ -3005,6 +3005,8 @@ PRIVATE
      tele/tele_editor_eyedropper.h
      tele/tele_emoji_panel.cpp
      tele/tele_emoji_panel.h
@@ -70,7 +70,7 @@ index eb36ea6323a8329e49ae2d4f9a669b0362e50c77..8cc7776083e5873575ab90768d39f437
  	if (_fileProcess->size > 0
  		&& _fileProcess->requests.size() < kFileRequestsCount) {
 diff --git a/Telegram/SourceFiles/export/output/export_output_html.cpp b/Telegram/SourceFiles/export/output/export_output_html.cpp
-index 8f2e5141037d3c8b99edf90442f0aa8c79456e82..d31301bbaebdf3d2adcc7c6198a42eaa723028ab 100644
+index 8758dafccbe2d80b7c8b78d69af4406b6b8028b6..63e20f3b2f55acb6925e10f9db895474c48c17cf 100644
 --- a/Telegram/SourceFiles/export/output/export_output_html.cpp
 +++ b/Telegram/SourceFiles/export/output/export_output_html.cpp
 @@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -81,7 +81,7 @@ index 8f2e5141037d3c8b99edf90442f0aa8c79456e82..d31301bbaebdf3d2adcc7c6198a42eaa
  #include "ui/grouped_layout_geometry.h"
  #include "ui/text/format_values.h"
  
-@@ -6435,6 +6436,7 @@ Result HtmlWriter::writeDialogStart(const Data::DialogInfo &data) {
+@@ -6447,6 +6448,7 @@ Result HtmlWriter::writeDialogStart(const Data::DialogInfo &data) {
  	_chat = fileWithRelativePath(data.relativePath + messagesFile(0));
  	_chatFileEmpty = true;
  	_messagesCount = 0;
@@ -89,7 +89,7 @@ index 8f2e5141037d3c8b99edf90442f0aa8c79456e82..d31301bbaebdf3d2adcc7c6198a42eaa
  	_dateMessageId = 0;
  	_lastMessageInfo = nullptr;
  	_lastMessageIdsPerFile.clear();
-@@ -6450,7 +6452,7 @@ Result HtmlWriter::writeDialogSlice(const Data::MessagesSlice &data) {
+@@ -6462,7 +6464,7 @@ Result HtmlWriter::writeDialogSlice(const Data::MessagesSlice &data) {
  		return wrapMessageLink(messageId, text);
  	};
  	auto oldIndex = (_messagesCount > 0)
@@ -98,7 +98,7 @@ index 8f2e5141037d3c8b99edf90442f0aa8c79456e82..d31301bbaebdf3d2adcc7c6198a42eaa
  		: 0;
  	auto previous = _lastMessageInfo.get();
  	auto saved = std::optional<MessageInfo>();
-@@ -6459,7 +6461,7 @@ Result HtmlWriter::writeDialogSlice(const Data::MessagesSlice &data) {
+@@ -6471,7 +6473,7 @@ Result HtmlWriter::writeDialogSlice(const Data::MessagesSlice &data) {
  		if (Data::SkipMessageByDate(message, _settings)) {
  			continue;
  		}
@@ -108,10 +108,10 @@ index 8f2e5141037d3c8b99edf90442f0aa8c79456e82..d31301bbaebdf3d2adcc7c6198a42eaa
  			if (const auto result = _chat->writeBlock(block); !result) {
  				return result;
 diff --git a/Telegram/SourceFiles/export/output/export_output_html.h b/Telegram/SourceFiles/export/output/export_output_html.h
-index 2ecc9aaab50eb43f9f468aa138e603ad6f04652d..4c3d5f06c6bab44ea04b734fe452dbbaa4d14813 100644
+index f9c08f4a8f3e7bd0941f2f9b03c4b59ddd60bcb4..dc53f6815ac323e18b0d266b2e5b2a67e45ac2e7 100644
 --- a/Telegram/SourceFiles/export/output/export_output_html.h
 +++ b/Telegram/SourceFiles/export/output/export_output_html.h
-@@ -173,6 +173,7 @@ private:
+@@ -179,6 +179,7 @@ private:
  	DialogsMode _dialogsMode = DialogsMode::None;
  
  	int _messagesCount = 0;

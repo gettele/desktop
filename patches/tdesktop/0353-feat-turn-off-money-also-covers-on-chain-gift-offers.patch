@@ -43,7 +43,7 @@ index b326d7f4dfc42ff9c183999d11e404a115783743..9929d25327e4bad90f2e60eaab87987f
  		&& offer->buyer
  		&& item->isRegular()
 diff --git a/Telegram/SourceFiles/main/main_app_config.cpp b/Telegram/SourceFiles/main/main_app_config.cpp
-index d95af254c3d21b2066cd25b1e9705aae9a2a9bc2..d00bac8bad1f4968607350c95b0bb52efa9364b7 100644
+index b2a93f1b5c4c3ef77b23fc2df9e6a3b7b8605537..509a5ab044a164a39158b79c043220f4d2c8a1cd 100644
 --- a/Telegram/SourceFiles/main/main_app_config.cpp
 +++ b/Telegram/SourceFiles/main/main_app_config.cpp
 @@ -203,6 +203,9 @@ bool AppConfig::giftResaleFragmentEnabled() const {

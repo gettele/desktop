@@ -11,18 +11,18 @@ Subject: [PATCH] feat: copy the callback data of bot buttons
  4 files changed, 102 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index aa15f97fad1e5828ae745466589a69861cc0c5c7..162449bf416102c5896b21f364d93b5c21c40847 100644
+index a1abb22314eb8e172a3269e7410649afa96d6763..3b6510ce30d9525be0cae8b53b9036e232be7160 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
 @@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_histories.h"
- #include "data/data_changes.h"
- #include "dialogs/ui/dialogs_video_userpic.h"
+ #include "window/window_controller.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_button_payload.h"
  #include "tele/tele_deleted.h"
  #include "tele/tele_edit_history.h"
  #include "tele/tele_ignored.h"
-@@ -3790,6 +3791,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3793,6 +3794,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				HistoryView::CopyPostLink(controller, itemId, HistoryView::Context::History);
  			}, &st::menuIconLink);
  		}
@@ -31,21 +31,21 @@ index aa15f97fad1e5828ae745466589a69861cc0c5c7..162449bf416102c5896b21f364d93b5c
 +			controller->uiShow(),
 +			link);
  		if (sponsored) {
- 			const auto hasAbout = ranges::any_of(
- 				_menu->actions(),
+ 			const auto about = tr::lng_sponsored_menu_revenued_about(tr::now);
+ 			const auto hasAbout = ranges::contains(
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 2e03939301e8e308a11045adc80c350172a87c77..3bc0d39b00386bb7ed6f0fbce37713eaa3db3bfa 100644
+index 7e642e9733ae216dd0668e2cb126d8876e018d2d..a0c9c931306f7bc122d8d25e90fb82bf35568525 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -115,6 +115,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "tgw/tgw_log_box.h"
- #include "tgw/tgw_selection.h"
- #include "apiwrap.h"
+@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_peer_menu.h"
+ #include "window/window_peer_menu_contact.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_button_payload.h"
  #include "tele/tele_deleted.h"
  #include "tele/tele_edit_history.h"
  #include "tele/tele_secret_media.h"
-@@ -1943,6 +1944,10 @@ void FillContextMenuItems(
+@@ -1957,6 +1958,10 @@ void FillContextMenuItems(
  	}
  
  	AddCopyLinkAction(result, link);
@@ -55,7 +55,7 @@ index 2e03939301e8e308a11045adc80c350172a87c77..3bc0d39b00386bb7ed6f0fbce37713ea
 +		link);
  	AddMessageActions(result, request, list);
  
- 	const auto wasAmount = result->actions().size();
+ 	const auto wasAmount = result->items().size();
 diff --git a/Telegram/SourceFiles/tele/tele_button_payload.cpp b/Telegram/SourceFiles/tele/tele_button_payload.cpp
 index 3e331eedc1b954094a5a5d3bf596b2855bfb3978..935f08c13ce4a6086f0321ad3fee5691807a00b5 100644
 --- a/Telegram/SourceFiles/tele/tele_button_payload.cpp

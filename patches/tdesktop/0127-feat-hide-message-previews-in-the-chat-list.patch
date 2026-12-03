@@ -20,10 +20,10 @@ Subject: [PATCH] feat: hide message previews in the chat list
  create mode 100644 Telegram/SourceFiles/tele/tele_list_previews.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3777699840c03b53801640c49cdee495f5590db2..efb6e549f677b9ab03f82677308c514801795672 100644
+index 4daf3cc81ad408b603cc8899b4246e83b951ce16..c416a07894615bb505d8c390da2d053c8be98ebd 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2901,6 +2901,8 @@ PRIVATE
+@@ -3029,6 +3029,8 @@ PRIVATE
      tele/tele_launch_flags.h
      tele/tele_links.cpp
      tele/tele_links.h
@@ -33,7 +33,7 @@ index 3777699840c03b53801640c49cdee495f5590db2..efb6e549f677b9ab03f82677308c5148
      tele/tele_name_badges.h
      tele/tele_options.cpp
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_community_chats_list.cpp b/Telegram/SourceFiles/dialogs/dialogs_community_chats_list.cpp
-index 9d82f1b204fb5a92bc040d8cb897916b9c65c2e0..6787a564f126c0bd0e6775a69f537c9de6502e61 100644
+index cf576b7b15993a548d64e9651eed0f197f4c241d..4a27d37001ab252c8d970e0a1df6aba7520da14c 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_community_chats_list.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_community_chats_list.cpp
 @@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -42,9 +42,9 @@ index 9d82f1b204fb5a92bc040d8cb897916b9c65c2e0..6787a564f126c0bd0e6775a69f537c9d
  #include "ui/painter.h"
 +#include "tele/tele_list_previews.h"
  #include "window/window_session_controller.h"
- #include "styles/style_dialogs.h"
  
-@@ -26,7 +27,9 @@ namespace {
+ #include "styles/style_dialogs.h"
+@@ -27,7 +28,9 @@ namespace {
  [[nodiscard]] const style::DialogRow &ComputeCommunityInfoSt(
  		not_null<const Row*> row) {
  	const auto &base = Row::ComputeSt(row->entry(), FilterId());
@@ -56,18 +56,18 @@ index 9d82f1b204fb5a92bc040d8cb897916b9c65c2e0..6787a564f126c0bd0e6775a69f537c9d
  	} else if (&base == &st::forumDialogRow) {
  		return st::communityInfoForumDialogRow;
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-index 7c8d0ba8abfdc4c6d7e9baec4f4929d88945261c..3c9f26501284452bb4f61bcc51960d507a745f13 100644
+index 1997fbe9ac7f335cee72444db6b3f3e642f58771..b7e336efbb45171db9a9a52ca67da8d2b2352d85 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -98,6 +98,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/peer_list_box.h"
+@@ -106,6 +106,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_session_controller.h"
  #include "tele/tele_communities.h"
  #include "tele/tele_corner_buttons.h"
 +#include "tele/tele_list_previews.h"
  #include "tele/tele_local_pins.h"
  #include "tele/tele_options.h"
  #include "tele/tele_username_aliases.h"
-@@ -169,7 +170,7 @@ constexpr auto kPreviewPostsLimit = 3;
+@@ -176,7 +177,7 @@ constexpr auto kPreviewPostsLimit = 3;
  }
  
  [[nodiscard]] UserData *MaybeBotWithApp(Row *row) {
@@ -76,7 +76,7 @@ index 7c8d0ba8abfdc4c6d7e9baec4f4929d88945261c..3c9f26501284452bb4f61bcc51960d50
  		if (const auto history = row->key().history()) {
  			if (const auto user = history->peer->asUser()) {
  				if (user->botInfo && user->botInfo->hasMainApp) {
-@@ -336,6 +337,21 @@ InnerWidget::InnerWidget(
+@@ -353,6 +354,21 @@ InnerWidget::InnerWidget(
  		update();
  	}, lifetime());
  
@@ -98,7 +98,7 @@ index 7c8d0ba8abfdc4c6d7e9baec4f4929d88945261c..3c9f26501284452bb4f61bcc51960d50
  	::Tele::CornerButtonsHiddenChanges(
  	) | rpl::on_next([=] {
  		update();
-@@ -1213,6 +1229,10 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+@@ -1255,6 +1271,10 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
  		}
  
  		context.st = (forum || monoforum) ? &st::forumDialogRow : _st.get();
@@ -109,7 +109,7 @@ index 7c8d0ba8abfdc4c6d7e9baec4f4929d88945261c..3c9f26501284452bb4f61bcc51960d50
  
  		const auto videoUserpic = validateVideoUserpic(row);
  		const auto cacheRatio = style::DevicePixelRatio();
-@@ -1249,7 +1269,7 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+@@ -1291,7 +1311,7 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
  		}
  
  		auto chatsFilterTags = std::vector<QImage*>();
@@ -118,7 +118,7 @@ index 7c8d0ba8abfdc4c6d7e9baec4f4929d88945261c..3c9f26501284452bb4f61bcc51960d50
  			context.chatsFilterTags = nullptr;
  		} else if (row->entry()->hasChatsFilterTags(context.filter)) {
  			const auto a = active;
-@@ -3137,7 +3157,7 @@ bool InnerWidget::pinnedShiftAnimationCallback(crl::time now) {
+@@ -3195,7 +3215,7 @@ bool InnerWidget::pinnedShiftAnimationCallback(crl::time now) {
  		if (updateMax < _draggingIndex) updateMax = _draggingIndex;
  	}
  	if (updateMin >= 0) {
@@ -127,7 +127,7 @@ index 7c8d0ba8abfdc4c6d7e9baec4f4929d88945261c..3c9f26501284452bb4f61bcc51960d50
  		const auto maxHeight = st::taggedForumDialogRow.height;
  		auto top = pinnedOffset();
  		auto updateFrom = top + minHeight * (updateMin - 1);
-@@ -6179,7 +6199,7 @@ ChosenRow InnerWidget::computeChosenRow() const {
+@@ -6342,7 +6362,7 @@ ChosenRow InnerWidget::computeChosenRow() const {
  
  bool InnerWidget::isUserpicPress() const {
  	return (_lastRowLocalMouseX >= 0)
@@ -136,7 +136,7 @@ index 7c8d0ba8abfdc4c6d7e9baec4f4929d88945261c..3c9f26501284452bb4f61bcc51960d50
  		&& (_collapsedSelected < 0
  			|| _collapsedSelected >= _collapsedRows.size());
  }
-@@ -6518,7 +6538,7 @@ void InnerWidget::repaintDialogRowCornerStatus(not_null<History*> history) {
+@@ -6681,7 +6701,7 @@ void InnerWidget::repaintDialogRowCornerStatus(not_null<History*> history) {
  		RowDescriptor(
  			history,
  			FullMsgId()),
@@ -146,19 +146,19 @@ index 7c8d0ba8abfdc4c6d7e9baec4f4929d88945261c..3c9f26501284452bb4f61bcc51960d50
  }
  
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_row.cpp b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
-index c557bb42c4582bbb1fa392739c7bfc9003d1991b..2dac9b468f34d8d70acd012a0fc6692a474bc91a 100644
+index 2b7ce939dfa648dfa546b3955c58bedb65e24a95..b2db360e7fd0feb09158baeaa606e03ef818f6f4 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_row.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
 @@ -36,6 +36,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
- #include "base/unixtime.h"
+ #include "ui/color_contrast.h"
+ #include "ui/painter.h"
  #include "tele/tele_communities.h"
 +#include "tele/tele_list_previews.h"
 +#include "tele/tele_options.h"
+ 
  #include "styles/style_dialogs.h"
  
- namespace Dialogs {
-@@ -407,6 +409,9 @@ Row::~Row() {
+@@ -408,6 +410,9 @@ Row::~Row() {
  const style::DialogRow &Row::ComputeSt(
  		not_null<const Entry*> entry,
  		FilterId filterId) {
@@ -168,7 +168,7 @@ index c557bb42c4582bbb1fa392739c7bfc9003d1991b..2dac9b468f34d8d70acd012a0fc6692a
  	if (const auto history = entry->asHistory()) {
  		const auto hasTags = entry->hasChatsFilterTags(filterId);
  		const auto wideRow = history->peer->displayAsForum()
-@@ -424,6 +429,13 @@ const style::DialogRow &Row::ComputeSt(
+@@ -425,6 +430,13 @@ const style::DialogRow &Row::ComputeSt(
  
  void Row::recountHeight(float64 narrowRatio, FilterId filterId) {
  	const auto &st = ComputeSt(_id.entry(), filterId);
@@ -182,7 +182,7 @@ index c557bb42c4582bbb1fa392739c7bfc9003d1991b..2dac9b468f34d8d70acd012a0fc6692a
  	_height = ((&st == &st::defaultDialogRow) || !_id.history())
  		? st::defaultDialogRow.height
  		: anim::interpolate(
-@@ -883,7 +895,9 @@ void Row::paintUserpic(
+@@ -884,7 +896,9 @@ void Row::paintUserpic(
  
  bool Row::lookupIsInTopicJump(int x, int y) const {
  	const auto history = this->history();
@@ -194,7 +194,7 @@ index c557bb42c4582bbb1fa392739c7bfc9003d1991b..2dac9b468f34d8d70acd012a0fc6692a
  
  bool Row::lookupIsInCommunityBadge(
 diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
-index ce48e267ec5424db505fdb9b1e37b50abc791da2..3bff69f8d6260298425027285ea4b859a9960b5a 100644
+index c05859c18dd6f4ef5de53f360a54e724134e2e2b..84b6c0db3842fd6dbe590ad195c71fbe658df37e 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 @@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -203,9 +203,9 @@ index ce48e267ec5424db505fdb9b1e37b50abc791da2..3bff69f8d6260298425027285ea4b859
  #include "tele/tele_docked_media.h"
 +#include "tele/tele_list_previews.h"
  #include "tele/tele_local_pins.h"
- #include "ui/empty_userpic.h"
- #include "ui/painter.h"
-@@ -633,7 +634,30 @@ void PaintRow(
+ #include "ui/text/format_values.h"
+ #include "ui/text/text_options.h"
+@@ -634,7 +635,30 @@ void PaintRow(
  		}
  	}
  	auto texttop = context.st->textTop;

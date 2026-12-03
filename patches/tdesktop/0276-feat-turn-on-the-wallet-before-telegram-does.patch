@@ -12,7 +12,7 @@ Subject: [PATCH] feat: turn on the wallet before telegram does
  5 files changed, 23 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/main/main_app_config.cpp b/Telegram/SourceFiles/main/main_app_config.cpp
-index 034b5d894632b500e892eb642f929adb78d0b1a8..942f6d675c06fafca6d07ca4caaeb156dbad03c9 100644
+index bb70bf54ba20846305c2b03bb3fe13a0a29e978a..f849fd100ef1c1aeef9b2f6a117c5505b86310a3 100644
 --- a/Telegram/SourceFiles/main/main_app_config.cpp
 +++ b/Telegram/SourceFiles/main/main_app_config.cpp
 @@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -31,7 +31,7 @@ index 034b5d894632b500e892eb642f929adb78d0b1a8..942f6d675c06fafca6d07ca4caaeb156
 +	return Tele::ForceWallet() || get<bool>(u"wallet_available"_q, true);
  }
  
- int AppConfig::storiesAlbumLimit() const {
+ QString AppConfig::speechToText() const {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
 index fb6187901d1b707f2c79f08dbd6a90ceb7bf0e00..938a5abb42c7896d5048b60a5dd2e12c64594791 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp

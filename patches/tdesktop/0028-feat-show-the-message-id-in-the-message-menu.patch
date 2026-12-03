@@ -8,19 +8,19 @@ Subject: [PATCH] feat: show the message id in the message menu
  .../history/history_inner_widget.cpp          |  5 ++
  .../view/history_view_context_menu.cpp        |  5 ++
  .../SourceFiles/settings/settings_tele.cpp    |  1 +
- .../SourceFiles/tele/tele_message_menu.cpp    | 70 +++++++++++++++++++
+ .../SourceFiles/tele/tele_message_menu.cpp    | 71 +++++++++++++++++++
  Telegram/SourceFiles/tele/tele_message_menu.h | 20 ++++++
  Telegram/SourceFiles/tele/tele_options.cpp    | 12 ++++
  Telegram/SourceFiles/tele/tele_options.h      |  2 +
- 8 files changed, 117 insertions(+)
+ 8 files changed, 118 insertions(+)
  create mode 100644 Telegram/SourceFiles/tele/tele_message_menu.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_message_menu.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 8ff70a41a58055b84f8a6fd63be6e1458de50590..b03cf0b92417fe57bbbec74b3792cd2c9d38aebe 100644
+index 1f6f593dc95f3c56a9cbb2bb5f6b65fb6131c520..21d99c02d706781cb24a9df842efad9ab707717c 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2801,6 +2801,8 @@ PRIVATE
+@@ -2929,6 +2929,8 @@ PRIVATE
      tele/tele_ignored.h
      tele/tele_lowercase.cpp
      tele/tele_lowercase.h
@@ -30,7 +30,7 @@ index 8ff70a41a58055b84f8a6fd63be6e1458de50590..b03cf0b92417fe57bbbec74b3792cd2c
      tele/tele_options.h
      tele/tele_peer_id.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 162449bf416102c5896b21f364d93b5c21c40847..3851bf45e2f53b253949361adf74adc51bbbd074 100644
+index 3b6510ce30d9525be0cae8b53b9036e232be7160..1ee6afeab9bd0ec4c53f8f73fa316d01a7e51a5b 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
 @@ -140,6 +140,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -38,10 +38,10 @@ index 162449bf416102c5896b21f364d93b5c21c40847..3851bf45e2f53b253949361adf74adc5
  #include "tele/tele_ignored.h"
  #include "tele/tele_secret_media.h"
 +#include "tele/tele_message_menu.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
- 
-@@ -3973,6 +3974,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3975,6 +3976,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				poll);
  		}
  	}
@@ -53,18 +53,18 @@ index 162449bf416102c5896b21f364d93b5c21c40847..3851bf45e2f53b253949361adf74adc5
  	if (_menu->empty()) {
  		_menu = nullptr;
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 3bc0d39b00386bb7ed6f0fbce37713eaa3db3bfa..f20c629154ff6183cddaf36e505aeee2c3d80b14 100644
+index a0c9c931306f7bc122d8d25e90fb82bf35568525..dc61815beb21381375de8e27f8cff0e026d539c7 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -119,6 +119,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -121,6 +121,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted.h"
  #include "tele/tele_edit_history.h"
  #include "tele/tele_secret_media.h"
 +#include "tele/tele_message_menu.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
- #include "styles/style_layers.h"
-@@ -2002,6 +2003,10 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
+@@ -2016,6 +2017,10 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
  			InsertPollVoteRestrictionsLabel(result.get(), item, poll);
  		}
  	}
@@ -89,10 +89,10 @@ index b5599484d0391312c19e5181c240681b52aa7e44..1a02580fcfd7bd251d05f48bdcb862b0
  	Ui::AddSkip(content);
 diff --git a/Telegram/SourceFiles/tele/tele_message_menu.cpp b/Telegram/SourceFiles/tele/tele_message_menu.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..40745765e85fe9cc4ed4ac5806507fda8b926294
+index 0000000000000000000000000000000000000000..5ad0381c6f0e6a0a0565484a24ceb93f14ef8118
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_message_menu.cpp
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +#include "tele/tele_message_menu.h"
 +
 +#include "history/history_item.h"
@@ -131,7 +131,8 @@ index 0000000000000000000000000000000000000000..40745765e85fe9cc4ed4ac5806507fda
 +	return base::make_unique_q<Ui::Menu::Action>(
 +		parent,
 +		st::whoSentItem,
-+		action,
++		Lower(u"ID: %1"_q).arg(id.bare),
++		[=] { CopyMessageId(show, id); },
 +		nullptr,
 +		nullptr);
 +}

@@ -3544,10 +3544,10 @@ index 819281292cf7cac474d1db12171ffd2901cbcd68..59df5e08570c29cb057db4ea00b44882
  		"DC copied to clipboard.": "DC скопійовано в буфер обміну.",
  		"Dangerous: %1.": "Небезпечно: %1.",
 diff --git a/Telegram/SourceFiles/core/ui_integration.cpp b/Telegram/SourceFiles/core/ui_integration.cpp
-index c9311aec17f6e597bfc44affeda30abd952e95e4..6db8e8f2cd9db3c402b237bd2ebbb2c4c53331b7 100644
+index bfb4b05895e3b76077c3a2b19ff34653ee469884..fb07107427480ece24d52ac120e2d02f81d596cb 100644
 --- a/Telegram/SourceFiles/core/ui_integration.cpp
 +++ b/Telegram/SourceFiles/core/ui_integration.cpp
-@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -42,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_copy_links.h"
  #include "tele/tele_invisible.h"
  #include "tele/tele_links.h"
@@ -3555,7 +3555,7 @@ index c9311aec17f6e597bfc44affeda30abd952e95e4..6db8e8f2cd9db3c402b237bd2ebbb2c4
  #include "styles/style_chat_helpers.h"
  
  #include <QtCore/QDateTime>
-@@ -538,6 +539,10 @@ bool UiIntegration::skipLinkOnCopy(
+@@ -580,6 +581,10 @@ bool UiIntegration::skipLinkOnCopy(
  	return Tele::SkipLinkOnCopy(text, offset, length);
  }
  

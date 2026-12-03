@@ -14,10 +14,10 @@ Subject: [PATCH] feat: hide phone numbers in profiles
  7 files changed, 38 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index e3d2f53d3c4874b041874407bd59ae77fde05855..d5893d449df0d938b5217d1acd0f8a95f8afbef5 100644
+index 5bb75428b9a59107f11920c527146c6c4ee5deb8..643744a8f887129cc8855faf3e7ef82522969d95 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -84,6 +84,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -85,6 +85,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_name_badges.h"
  #include "tele/tele_options.h"
  #include "tele/tele_peer_id.h"
@@ -25,7 +25,7 @@ index e3d2f53d3c4874b041874407bd59ae77fde05855..d5893d449df0d938b5217d1acd0f8a95
  #include "tele/tele_username_aliases.h"
  #include "tele/tele_verify_details.h"
  #include "ui/boxes/peer_qr_box.h"
-@@ -1650,7 +1651,8 @@ BlockPart DetailsFiller::makeInfo() {
+@@ -1653,7 +1654,8 @@ BlockPart DetailsFiller::makeInfo() {
  
  		const auto phoneLine = addInfoOneLine(
  			tr::lng_info_mobile_label(),

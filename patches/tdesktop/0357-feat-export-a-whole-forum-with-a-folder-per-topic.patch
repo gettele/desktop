@@ -21,10 +21,10 @@ Subject: [PATCH] feat: export a whole forum with a folder per topic
  create mode 100644 Telegram/SourceFiles/tele/tele_export_forum.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index aab72585f6e5132459eb3ff5d5b09a0207404b8f..14f3a7b2c76ae5750a0fbbab9e8d21293bb26fcf 100644
+index 5c83d22d75cf0d28be13a7d69b1b0d64bc213b96..76de928bf2ac3739683f53b6c0ec93a0f8f63e38 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2998,6 +2998,8 @@ PRIVATE
+@@ -3126,6 +3126,8 @@ PRIVATE
      tele/tele_emoji_panel.h
      tele/tele_export.cpp
      tele/tele_export.h
@@ -722,10 +722,10 @@ index 0000000000000000000000000000000000000000..6bf15de2e6533c0f68fd903502cd523b
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index ab4a87cad95e387a9cbdebdb991abc079367d0c4..4c17b1575df57fd6b430cb3a8e9faba0a5c0e396 100644
+index d3c80b6f37990d3c6c512b2d02fcd7742b06ba73..20ed3881e49c6043dea1129c0022795ab1904978 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -138,6 +138,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -142,6 +142,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted_section.h"
  #include "tele/tele_kept_chats.h"
  #include "tele/tele_download_folders.h"
@@ -733,7 +733,7 @@ index ab4a87cad95e387a9cbdebdb991abc079367d0c4..4c17b1575df57fd6b430cb3a8e9faba0
  #include "tele/tele_ghost.h"
  #include "tele/tele_hidden_words.h"
  #include "tele/tele_ignored.h"
-@@ -1119,7 +1120,10 @@ void Filler::addDirectMessages() {
+@@ -1137,7 +1138,10 @@ void Filler::addDirectMessages() {
  }
  
  void Filler::addExportChat() {

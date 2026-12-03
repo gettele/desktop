@@ -9440,10 +9440,10 @@ index 21378cc9ec6b5a3ba9636b4ddd98fb2ea37277cc..89f2109b302d76b6930695e07b00eab3
  		"package '": "пакет '",
  		"page down": "page down",
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 5d759abf2d223d52c36226af57bdcc36849c6879..5653e4941b8bcd0d0fdd7911c33ab045b4fd6601 100644
+index 3caa9c4bba08abae22f34c6ccdc8120caee2d047..79f6d131285c9a6d03204f7e0d169e2e6d38e4ce 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -334,6 +334,9 @@ void Application::run() {
+@@ -339,6 +339,9 @@ void Application::run() {
  
  	style::SetCustomFont(settings().customFontFamily());
  	style::SetCustomFontFix(Tele::FontFix());
@@ -9452,7 +9452,7 @@ index 5d759abf2d223d52c36226af57bdcc36849c6879..5653e4941b8bcd0d0fdd7911c33ab045
 +	}
  	style::internal::StartFonts();
  
- 	Test::ApplyStartupOverrides();
+ 	if (!Test::ApplyStartupOverrides()) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
 index 831551a57eaa768e58ba7e02b3075224103c5e47..6a9067918256ec241867d18a13f5156e3da38535 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp

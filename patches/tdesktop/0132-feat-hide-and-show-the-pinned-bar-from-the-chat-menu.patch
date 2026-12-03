@@ -13,10 +13,10 @@ Subject: [PATCH] feat: hide and show the pinned bar from the chat menu
  create mode 100644 Telegram/SourceFiles/tele/tele_show_pinned.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 87349f41540ddecfdb2788281a5ecb497b61791c..945a1e2f9b3a062b673c5cc2b670a62753e2e071 100644
+index f38dafc136d17abd3a2f92cbada4e9bf4840554f..1be4ecd6d64127780d75bfdd2cae0bb61faef905 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2941,6 +2941,8 @@ PRIVATE
+@@ -3069,6 +3069,8 @@ PRIVATE
      tele/tele_shot.h
      tele/tele_shot_sharp.cpp
      tele/tele_shot_sharp.h
@@ -175,10 +175,10 @@ index 0000000000000000000000000000000000000000..4e881c0427444de945b23f732eea8a48
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index b964c647646379a629038513e7a11513a1a66278..8df4c8e2314f5aed82cf228abbdebf459ea2d849 100644
+index 362197b032a07ea8cba68d3c650d38e52daca14c..249254bd6cc8ad14fdbaec927e5d333674bb41d7 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -140,6 +140,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -144,6 +144,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_local_names.h"
  #include "tele/tele_local_pins.h"
  #include "tele/tele_mtp_inspector.h"
@@ -186,7 +186,7 @@ index b964c647646379a629038513e7a11513a1a66278..8df4c8e2314f5aed82cf228abbdebf45
  #include "tele/tele_silent.h"
  #include "tele/tele_username_aliases.h"
  #include "tele/tele_view_tl.h"
-@@ -1987,6 +1988,7 @@ void Filler::fillHistoryActions() {
+@@ -2019,6 +2020,7 @@ void Filler::fillHistoryActions() {
  	addInfo();
  	Tele::AddJumpToFirstAction(_controller, _thread, _addAction);
  	Tele::AddBookmarksAction(_controller, _thread, _addAction);
@@ -194,7 +194,7 @@ index b964c647646379a629038513e7a11513a1a66278..8df4c8e2314f5aed82cf228abbdebf45
  	Tele::AddUsernameAliasAction(_controller, _peer, _addAction);
  	Tele::AddLocalNameAction(_controller, _peer, _addAction);
  	addViewAsTopics();
-@@ -2051,6 +2053,7 @@ void Filler::fillRepliesActions() {
+@@ -2083,6 +2085,7 @@ void Filler::fillRepliesActions() {
  		addInfo();
  		Tele::AddJumpToFirstAction(_controller, _topic, _addAction);
  		Tele::AddBookmarksAction(_controller, _topic, _addAction);

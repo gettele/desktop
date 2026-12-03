@@ -16,10 +16,10 @@ Subject: [PATCH] feat: reorder and hide message menu items
  create mode 100644 Telegram/SourceFiles/tele/tele_menu_order.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d7597054e11cb8830555db1bcc2af69a99fcca89..9520f075d5a9a703cb94253d231362165962de7a 100644
+index f2f1e1a35f879867b02b69a780aa07aab58c25a6..9a80c2a7fd73ee2b48211e4d6f488ad8ce412e6d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2815,6 +2815,8 @@ PRIVATE
+@@ -2943,6 +2943,8 @@ PRIVATE
      tele/tele_ignored.h
      tele/tele_lowercase.cpp
      tele/tele_lowercase.h
@@ -805,7 +805,7 @@ index 0000000000000000000000000000000000000000..73378356c54d3ccf237cfade13bd6f59
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_message_menu.cpp b/Telegram/SourceFiles/tele/tele_message_menu.cpp
-index fbf57cddaa2671dc770d5ce40d55b6f84dfa9453..7174b26e68dd2b102d41d6f133761468c0930c0d 100644
+index ed4aea4d04e3ac9ddff0b2a9508415ca50fc1d71..103d121f15fa6fe48b72b0704a44748669bc8288 100644
 --- a/Telegram/SourceFiles/tele/tele_message_menu.cpp
 +++ b/Telegram/SourceFiles/tele/tele_message_menu.cpp
 @@ -9,6 +9,7 @@
@@ -816,7 +816,7 @@ index fbf57cddaa2671dc770d5ce40d55b6f84dfa9453..7174b26e68dd2b102d41d6f133761468
  #include "tele/tele_options.h"
  #include "tele/tele_view_tl.h"
  #include "ui/text/text_isolated_emoji.h"
-@@ -137,17 +138,12 @@ void CopyEmojiIdToClipboard(
+@@ -138,17 +139,12 @@ void CopyEmojiIdToClipboard(
  		&st::menuIconInfo);
  }
  
@@ -836,7 +836,7 @@ index fbf57cddaa2671dc770d5ce40d55b6f84dfa9453..7174b26e68dd2b102d41d6f133761468
  	const auto server = IsServerMsgId(item->id);
  	auto tools = std::vector<base::unique_qptr<Ui::Menu::ItemBase>>();
  	if (server && ViewAsTl()) {
-@@ -175,6 +171,23 @@ void InsertMessageTools(
+@@ -176,6 +172,23 @@ void InsertMessageTools(
  	}
  }
  

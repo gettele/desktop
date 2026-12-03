@@ -13,7 +13,7 @@ Subject: [PATCH] fix: tgs stickers telegram would reject
  6 files changed, 51 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/storage/localimageloader.cpp b/Telegram/SourceFiles/storage/localimageloader.cpp
-index 161e2c3c5f6437f4247788847a3d2bcedf81547a..82339e7b08ccca210c337678e06acbfb8cd83267 100644
+index b94a83d5a53a0e4fccd7972fd9b854f50f0d2f78..0736d79d8597bcbd66b16171f1dbd71ce32368e3 100644
 --- a/Telegram/SourceFiles/storage/localimageloader.cpp
 +++ b/Telegram/SourceFiles/storage/localimageloader.cpp
 @@ -802,6 +802,7 @@ void FileLoadTask::process(ProcessArgs &&args) {
@@ -22,8 +22,8 @@ index 161e2c3c5f6437f4247788847a3d2bcedf81547a..82339e7b08ccca210c337678e06acbfb
  	auto fullimageformat = QByteArray();
 +	Tele::RepairTgsUpload(_filepath, _content);
  	auto info = _filepath.isEmpty() ? QFileInfo() : QFileInfo(_filepath);
- 	if (info.exists()) {
- 		if (info.isDir()) {
+ 	if (isVoice && !_filepath.isEmpty()) {
+ 		const auto media = info.isFile()
 diff --git a/Telegram/SourceFiles/tele/tele_gift_studio_export.cpp b/Telegram/SourceFiles/tele/tele_gift_studio_export.cpp
 index 134e0db6881d3acc04944b24dc772d702cf35104..d4123d6ef07eb9ceed316226cb1bd3445f4b207a 100644
 --- a/Telegram/SourceFiles/tele/tele_gift_studio_export.cpp

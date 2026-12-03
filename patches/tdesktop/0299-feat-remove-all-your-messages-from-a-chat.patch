@@ -21,10 +21,10 @@ Subject: [PATCH] feat: remove all your messages from a chat
  create mode 100644 Telegram/SourceFiles/tele/tele_remove_mine.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 200e42537ee6db144d544961df3aa5ddaa6ee47c..f1b629634c238d919bbda70703bec891d9bc02f0 100644
+index e50c25b98e35299e4465bc7746ffe4d7943c5c79..79af0d535572556d006a66fdddade135263f36f4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3107,6 +3107,8 @@ PRIVATE
+@@ -3235,6 +3235,8 @@ PRIVATE
      tele/tele_reduce_motion.h
      tele/tele_regex_search.cpp
      tele/tele_regex_search.h
@@ -34,7 +34,7 @@ index 200e42537ee6db144d544961df3aa5ddaa6ee47c..f1b629634c238d919bbda70703bec891
      tele/tele_rich_quote.h
      tele/tele_rich_timestamps.cpp
 diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
-index 60cc9dc68c29648143d9fee2c87a831315b52dda..0657a4acae4f02a9c8dd389f9412ac14d946c339 100644
+index ff5193a43383d3ee422fc3823b2952dc5d32fc74..790a365304d8e141295075fdb1239a2035a25df8 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
 @@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -45,7 +45,7 @@ index 60cc9dc68c29648143d9fee2c87a831315b52dda..0657a4acae4f02a9c8dd389f9412ac14
  #include "tele/tele_select_many.h"
  #include "tele/tele_send_order.h"
  
-@@ -848,15 +849,22 @@ void Histories::deleteMessages(
+@@ -852,15 +853,22 @@ void Histories::deleteMessages(
  		}
  		return;
  	}
@@ -916,10 +916,10 @@ index 421e7f8e6d237549c23e6ccd2a470b50a95f3aa0..fc019b841c05e26547b7c0d3192c0c02
  		Toggle(kOptionStickerCaptionsSend),
  		Toggle(kOptionChainMentions),
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 887a872990f8bed517b2dd37d2bf96dc24ec8179..7920928bec29a89ea7b94af9830b4f656bddd131 100644
+index bc5779f191afaf5e4c691821d81c9684984e13be..8e27dd213bc15f5bf188bb7cfae196eb4307a7ce 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -147,6 +147,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -151,6 +151,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_mtp_inspector.h"
  #include "tele/tele_online_notify.h"
  #include "tele/tele_peek.h"
@@ -927,7 +927,7 @@ index 887a872990f8bed517b2dd37d2bf96dc24ec8179..7920928bec29a89ea7b94af9830b4f65
  #include "tele/tele_show_pinned.h"
  #include "tele/tele_silent.h"
  #include "tele/tele_unsorted_folder.h"
-@@ -1984,6 +1985,7 @@ void Filler::fillContextMenuActions() {
+@@ -2001,6 +2002,7 @@ void Filler::fillContextMenuActions() {
  		}
  	}
  	addBanFromChannel();
@@ -935,7 +935,7 @@ index 887a872990f8bed517b2dd37d2bf96dc24ec8179..7920928bec29a89ea7b94af9830b4f65
  	addClearHistory();
  	addDeleteChat();
  	addLeaveChat();
-@@ -2025,6 +2027,7 @@ void Filler::fillHistoryActions() {
+@@ -2057,6 +2059,7 @@ void Filler::fillHistoryActions() {
  	Tele::AddDeletedActions(_controller, _thread, _addAction);
  	addTranslate();
  	addReport();
@@ -943,7 +943,7 @@ index 887a872990f8bed517b2dd37d2bf96dc24ec8179..7920928bec29a89ea7b94af9830b4f65
  	addClearHistory();
  	addDeleteChat();
  	addLeaveChat();
-@@ -2084,6 +2087,9 @@ void Filler::fillRepliesActions() {
+@@ -2116,6 +2119,9 @@ void Filler::fillRepliesActions() {
  	addBoostChat();
  	addCreatePoll();
  	addCreateTodoList();

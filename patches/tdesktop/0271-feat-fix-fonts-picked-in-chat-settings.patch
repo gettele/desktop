@@ -12,10 +12,10 @@ Subject: [PATCH] feat: fix fonts picked in chat settings
  5 files changed, 24 insertions(+)
 
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 67323ede73111045269f5d9ac4cae2795f75f94b..6c3efd1b9806331511edb63a0022b5d508917ba8 100644
+index 91fb04cc42c4502142f9abb85d2e789b8034b4f6..56b3ace83393402dc61c5fc7b4875478ac913f74 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -120,6 +120,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_counters.h"
  #include "tele/tele_bubble_padding.h"
  #include "tele/tele_freeze_watchdog.h"
@@ -23,14 +23,14 @@ index 67323ede73111045269f5d9ac4cae2795f75f94b..6c3efd1b9806331511edb63a0022b5d5
  #include "tele/tele_start_menu.h"
  
  #include <QtCore/QStandardPaths>
-@@ -330,6 +331,7 @@ void Application::run() {
+@@ -335,6 +336,7 @@ void Application::run() {
  	startLocalStorage();
  
  	style::SetCustomFont(settings().customFontFamily());
 +	style::SetCustomFontFix(Tele::FontFix());
  	style::internal::StartFonts();
  
- 	Test::ApplyStartupOverrides();
+ 	if (!Test::ApplyStartupOverrides()) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
 index c9eceeb9eef194a3c059e43863c6fc655a8d865d..8be2bfde6a4b4acf15fe989d369a0850894a88a4 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp

@@ -18,10 +18,10 @@ Subject: [PATCH] feat: preview chats in the chat area
  create mode 100644 Telegram/SourceFiles/tele/tele_full_preview.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 84c9af1c8274734379c062e639ee3ddc8a73e3b6..c0e9db04e3ba3f4ea868619b06158d7abbfa8370 100644
+index 143fad0e270bd62541970d0c81ce6e1501df0de0..6c05b8348ba7004e81fc2f4006ab609e4204ba76 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2875,6 +2875,8 @@ PRIVATE
+@@ -3003,6 +3003,8 @@ PRIVATE
      tele/tele_field_resize.h
      tele/tele_folders.cpp
      tele/tele_folders.h
@@ -31,7 +31,7 @@ index 84c9af1c8274734379c062e639ee3ddc8a73e3b6..c0e9db04e3ba3f4ea868619b06158d7a
      tele/tele_gif_video.h
      tele/tele_gifts.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-index 620dbd44b5ba8943abde5aca6bbf511154d38de8..9924715f944ba9476512faa3f3328da78e018531 100644
+index 687b7365ddc597446c9e657ab18e790d54c445ce..48e8f079f4b4190fc8b324cc39cbc4bbf3233b31 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 @@ -109,6 +109,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -41,8 +41,8 @@ index 620dbd44b5ba8943abde5aca6bbf511154d38de8..9924715f944ba9476512faa3f3328da7
 +#include "tele/tele_full_preview.h"
  #include "tele/tele_protected.h"
  #include "tele/tele_rmb_beside_bubble.h"
- #include "styles/style_chat.h"
-@@ -4482,6 +4483,9 @@ void ListWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ 
+@@ -4576,6 +4577,9 @@ void ListWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			_overElement = view;
  		}
  	}
@@ -1196,12 +1196,12 @@ index da12c8e6e296ff99a54a1727107a5987a57ecccf..9fa1eb3bfed660828a0b5cfb22198cd8
  		Toggle(kOptionHideMentionsButton),
  		Toggle(kOptionHideReactionsButton),
 diff --git a/Telegram/SourceFiles/window/window_chat_preview.cpp b/Telegram/SourceFiles/window/window_chat_preview.cpp
-index fe64b81961f5a5ac51a32f073fefcabe268af290..f2f3782025b5e7e54bf85c2cf184184c6e60fa42 100644
+index 21f3166526bc2dd3f6b736368acd785561f4865f..51139552f4be3d97c024ada57cfb93ecedf94574 100644
 --- a/Telegram/SourceFiles/window/window_chat_preview.cpp
 +++ b/Telegram/SourceFiles/window/window_chat_preview.cpp
 @@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/history_view_chat_preview.h"
  #include "mainwidget.h"
+ #include "menu/menu_mark_as_read.h"
  #include "tele/tele_changelog_chat.h"
 +#include "tele/tele_full_preview.h"
  #include "ui/widgets/popup_menu.h"

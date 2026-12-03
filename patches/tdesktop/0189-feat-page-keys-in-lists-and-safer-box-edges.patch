@@ -17,10 +17,10 @@ Subject: [PATCH] feat: page keys in lists and safer box edges
  create mode 100644 Telegram/SourceFiles/tele/tele_list_keys.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 97a76ec4139e2680358b5e2940c317be3794daba..89153b7d44253ab6975b0db7f8043c9dd66aa088 100644
+index cc0c66deba96bb56685882dbde1a9bc103380480..e90baac3a487014ff99c072597179b4704c7571a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2899,6 +2899,8 @@ PRIVATE
+@@ -3027,6 +3027,8 @@ PRIVATE
      tele/tele_inline_via.h
      tele/tele_kept_store.cpp
      tele/tele_kept_store.h
@@ -30,10 +30,10 @@ index 97a76ec4139e2680358b5e2940c317be3794daba..89153b7d44253ab6975b0db7f8043c9d
      tele/tele_local_drafts.h
      tele/tele_local_folders.cpp
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 5fcb9b85be8bbe3e7a10a71cb650b0eaa0a74ef1..7ee826eb4645de242a94dba1556c8928f2e9e504 100644
+index 6c692371be31946122c73b9c076afe9111e98342..10d3877a3994d972a1e17e235c9bfdf32ca646c8 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -111,6 +111,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -115,6 +115,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_changelog.h"
  #include "tele/tele_badges.h"
  #include "tele/tele_reduce_motion.h"
@@ -41,7 +41,7 @@ index 5fcb9b85be8bbe3e7a10a71cb650b0eaa0a74ef1..7ee826eb4645de242a94dba1556c8928
  #include "tele/tele_counters.h"
  
  #include <QtCore/QStandardPaths>
-@@ -368,6 +369,7 @@ void Application::run() {
+@@ -376,6 +377,7 @@ void Application::run() {
  	Tele::StartChangelog();
  	Tele::StartBadges();
  	Tele::StartReduceMotion();

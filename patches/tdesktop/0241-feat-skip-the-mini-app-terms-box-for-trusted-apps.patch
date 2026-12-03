@@ -12,7 +12,7 @@ Subject: [PATCH] feat: skip the mini app terms box for trusted apps
  5 files changed, 22 insertions(+)
 
 diff --git a/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp b/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
-index 63f088525f66f477304ec67aa750c6fdbeec8101..e98e156e21ff3c891f858233603a24ae34f2a4ee 100644
+index d6962cc331196a8a900f3f1b73859fc2a3483541..db58dcd64a81bef4809316214a08d8018367f030 100644
 --- a/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
 +++ b/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -21,9 +21,9 @@ index 63f088525f66f477304ec67aa750c6fdbeec8101..e98e156e21ff3c891f858233603a24ae
  #include "storage/storage_account.h"
 +#include "tele/tele_options.h"
  #include "storage/storage_domain.h"
- #include "ui/basic_click_handlers.h"
  #include "ui/boxes/confirm_box.h"
-@@ -1035,6 +1036,9 @@ void WebViewInstance::resolve() {
+ #include "ui/chat/attach/attach_bot_webview.h"
+@@ -1023,6 +1024,9 @@ void WebViewInstance::resolve() {
  			data.token,
  			(_context.maySkipConfirmation
  				? ConfirmType::None

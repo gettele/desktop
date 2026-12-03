@@ -17,17 +17,17 @@ Subject: [PATCH] feat: copy custom emoji ids from the message menu
  10 files changed, 138 insertions(+), 7 deletions(-)
 
 diff --git a/Telegram/SourceFiles/chat_helpers/emoji_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/emoji_list_widget.cpp
-index bf1a594e00057bdb14a8508286159738b51addff..1d31bafc5880c866aa0ecf23e177505fbe74b582 100644
+index ce99b5a7f8a528022f4991e41c9aa0933fb4a591..f7520698040d624b8963739018525b2b6e726fd3 100644
 --- a/Telegram/SourceFiles/chat_helpers/emoji_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/emoji_list_widget.cpp
-@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/application.h"
- #include "settings/sections/settings_premium.h"
+@@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/ui_utility.h"
+ #include "window/window_media_preview.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_message_menu.h"
  #include "tele/tele_view_tl.h"
+ 
  #include "styles/style_chat_helpers.h"
- #include "styles/style_menu_icons.h"
 @@ -2038,6 +2039,10 @@ base::unique_qptr<Ui::PopupMenu> EmojiListWidget::fillContextMenu(
  		fillEmojiStatusMenu(menu, section, index);
  	}
@@ -40,10 +40,10 @@ index bf1a594e00057bdb14a8508286159738b51addff..1d31bafc5880c866aa0ecf23e177505f
  		return nullptr;
  	}
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 4437f36926579dd77a2de8f84cf75feb8d99de4c..40b80e3faad48c97981de116ebfab6a3e422469e 100644
+index 0daf48ca4d2b32113236754e1c331216329f8e0c..9927866eace7eec177366c40d8b437e3f978041c 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -3954,7 +3954,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3956,7 +3956,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  	Tele::InsertMessageTools(
  		_menu.get(),
  		controller->uiShow(),
@@ -55,10 +55,10 @@ index 4437f36926579dd77a2de8f84cf75feb8d99de4c..40b80e3faad48c97981de116ebfab6a3
  	if (!pollOptionLink.isEmpty() && leaderOrSelf && !_menu->empty()) {
  		const auto pollItemId = leaderOrSelf->fullId();
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 72fef2e08729c8cc3f95050c56c45c21554c3d2d..ab653dbe219f4ff167506586b33f4153c9484a4a 100644
+index 121e99850912eb464b0d920dc037b2be3ed2ee4d..cc8b4317cbc4b31a38711c7fc9177630f5dfe32d 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -2008,7 +2008,9 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
+@@ -2022,7 +2022,9 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
  	Tele::InsertMessageTools(
  		result.get(),
  		list->controller()->uiShow(),
@@ -70,7 +70,7 @@ index 72fef2e08729c8cc3f95050c56c45c21554c3d2d..ab653dbe219f4ff167506586b33f4153
  	if (hasPollOption) {
  		const auto raw = result.get();
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.h b/Telegram/SourceFiles/history/view/history_view_context_menu.h
-index a18014454eba067e917264ba3bcd4183fce9f32a..e71be20bd390d9425e240982eafe8fbec18f9b9f 100644
+index c88ffe3ef6c01a42b4172d1b024cb0eac96f223d..5a1d20490d7fe9e4de5fa30abe00dc8e1bf8a8c5 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.h
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.h
 @@ -53,6 +53,7 @@ struct ContextMenuRequest {
@@ -82,10 +82,10 @@ index a18014454eba067e917264ba3bcd4183fce9f32a..e71be20bd390d9425e240982eafe8fbe
  
  base::unique_qptr<Ui::PopupMenu> FillContextMenu(
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-index 9774a33e6c51ce865ca968c77a0fe0263811ce0f..9694a18bc5b8860b52e51670c625079c1fef9732 100644
+index 78fe02259e21f11202ce6e5b922d5d7b8bb89699..4878f0b8111024992bd69eb2d25e5b79493eebd2 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-@@ -4597,6 +4597,7 @@ void ListWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4691,6 +4691,7 @@ void ListWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  	request.view = _overElement;
  	request.item = overItem;
  	request.pointState = _overState.pointState;
@@ -106,7 +106,7 @@ index 1da08b725841e34f7a6ab87f4a4a0de0e5ee4848..d7d80f4d6d03131f6d7631639443f4bb
  	AddGroupTitle(builder, u"Chats"_q);
  	AddOptionToggle(builder, ::Tele::kOptionGroupQuickReplies);
 diff --git a/Telegram/SourceFiles/tele/tele_message_menu.cpp b/Telegram/SourceFiles/tele/tele_message_menu.cpp
-index 15c441d02972581c6450ce1ffffd3ec2483be61b..fbf57cddaa2671dc770d5ce40d55b6f84dfa9453 100644
+index 8253d5c66bc8aa745caa320a61151b305629c332..ed4aea4d04e3ac9ddff0b2a9508415ca50fc1d71 100644
 --- a/Telegram/SourceFiles/tele/tele_message_menu.cpp
 +++ b/Telegram/SourceFiles/tele/tele_message_menu.cpp
 @@ -1,12 +1,17 @@
@@ -127,7 +127,7 @@ index 15c441d02972581c6450ce1ffffd3ec2483be61b..fbf57cddaa2671dc770d5ce40d55b6f8
  #include "ui/toast/toast.h"
  #include "ui/widgets/menu/menu_action.h"
  #include "ui/widgets/menu/menu_common.h"
-@@ -45,6 +50,74 @@ namespace {
+@@ -46,6 +51,74 @@ namespace {
  		nullptr);
  }
  
@@ -202,7 +202,7 @@ index 15c441d02972581c6450ce1ffffd3ec2483be61b..fbf57cddaa2671dc770d5ce40d55b6f8
  [[nodiscard]] base::unique_qptr<Ui::Menu::ItemBase> MakeTlAction(
  		not_null<Ui::PopupMenu*> menu,
  		std::shared_ptr<Main::SessionShow> show,
-@@ -69,14 +142,22 @@ namespace {
+@@ -70,14 +143,22 @@ namespace {
  void InsertMessageTools(
  		not_null<Ui::PopupMenu*> menu,
  		std::shared_ptr<Main::SessionShow> show,
@@ -228,7 +228,7 @@ index 15c441d02972581c6450ce1ffffd3ec2483be61b..fbf57cddaa2671dc770d5ce40d55b6f8
  	const auto addSeparator = [&] {
  		if (!menu->actions().back()->isSeparator()) {
  			menu->addSeparator();
-@@ -88,10 +169,24 @@ void InsertMessageTools(
+@@ -89,10 +170,24 @@ void InsertMessageTools(
  			menu->addAction(std::move(tool));
  		}
  	}

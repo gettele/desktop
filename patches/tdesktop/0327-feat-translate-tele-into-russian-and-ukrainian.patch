@@ -51,10 +51,9 @@ Subject: [PATCH] feat: translate tele into russian and ukrainian
  .../SourceFiles/tele/tele_local_names.cpp     |    4 +-
  Telegram/SourceFiles/tele/tele_lowercase.cpp  |    5 +
  Telegram/SourceFiles/tele/tele_lowercase.h    |    1 +
- Telegram/SourceFiles/tele/tele_menu_apply.cpp |    4 +-
+ Telegram/SourceFiles/tele/tele_menu_apply.cpp |    2 +-
  .../SourceFiles/tele/tele_menu_editor.cpp     |    6 +-
  .../SourceFiles/tele/tele_menu_registry.cpp   |   10 +-
- .../SourceFiles/tele/tele_message_menu.cpp    |    2 +-
  .../tele/tele_mtp_console_requests.cpp        |   30 +-
  .../SourceFiles/tele/tele_mtp_inspector.cpp   |   21 +-
  Telegram/SourceFiles/tele/tele_notices.cpp    |   10 +-
@@ -84,7 +83,7 @@ Subject: [PATCH] feat: translate tele into russian and ukrainian
  .../SourceFiles/tele/tele_upload_retry.cpp    |    7 +-
  .../tele/tele_username_aliases.cpp            |   27 +-
  .../wallet/wallet_key_protection.cpp          |    4 +-
- 80 files changed, 7047 insertions(+), 512 deletions(-)
+ 79 files changed, 7044 insertions(+), 511 deletions(-)
  create mode 100644 Telegram/Resources/tele/translations/ru.json
  create mode 100644 Telegram/Resources/tele/translations/uk.json
  create mode 100644 Telegram/SourceFiles/tele/tele_settings_language.cpp
@@ -93,10 +92,10 @@ Subject: [PATCH] feat: translate tele into russian and ukrainian
  create mode 100644 Telegram/SourceFiles/tele/tele_translations.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 188efc3555fac27daf03f0f895ef12db6ead641a..cacfa94d2f4517ccaf223c0bc36a5d6d6a8721d4 100644
+index 637a182ba976589299c14cc6903fa3a16362beb3..13e4b5fe995d4651b899375b3571d2633a843eca 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3247,6 +3247,8 @@ PRIVATE
+@@ -3375,6 +3375,8 @@ PRIVATE
      tele/tele_settings_io.h
      tele/tele_settings_io_box.cpp
      tele/tele_settings_io_box.h
@@ -105,7 +104,7 @@ index 188efc3555fac27daf03f0f895ef12db6ead641a..cacfa94d2f4517ccaf223c0bc36a5d6d
      tele/tele_shortcuts.cpp
      tele/tele_shortcuts.h
      tele/tele_shot.cpp
-@@ -3293,6 +3295,8 @@ PRIVATE
+@@ -3421,6 +3423,8 @@ PRIVATE
      tele/tele_tl_runtime.h
      tele/tele_translate_out.cpp
      tele/tele_translate_out.h
@@ -5856,18 +5855,18 @@ index 0000000000000000000000000000000000000000..a081457c7689fa8a370d87518304af44
 +	}
 +}
 diff --git a/Telegram/SourceFiles/info/info_wrap_widget.cpp b/Telegram/SourceFiles/info/info_wrap_widget.cpp
-index 690d15b2767cb5c28a448907340f76ee6c7f64d6..a0388760f4e9996b1add62a6af58b7c084b132e7 100644
+index f1c373858c632acf0e5f6bcdbf74b74dcd24b01f..18b5ded2e3973aaf56cd49bb77072cc1ed68ae17 100644
 --- a/Telegram/SourceFiles/info/info_wrap_widget.cpp
 +++ b/Telegram/SourceFiles/info/info_wrap_widget.cpp
 @@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_numbers_animation.h"
- #include "menu/menu_send.h"
+ #include "window/window_session_controller.h"
+ #include "window/window_slide_animation.h"
  #include "tele/tele_calls.h"
 +#include "tele/tele_settings_language.h"
+ 
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
  #include "styles/style_info.h"
- #include "styles/style_layers.h"
-@@ -557,6 +558,11 @@ void WrapWidget::setupTopBarMenuToggle() {
+@@ -572,6 +573,11 @@ void WrapWidget::setupTopBarMenuToggle() {
  				Ui::DefaultShowFillPeerQrBoxCallback(show, self);
  			});
  		}
@@ -6865,10 +6864,10 @@ index d26dc5b706b2ee4b9929624c02285e352a2dc721..dc6f4fd8b10abc7d408f3e41240d95d1
  	apply(result.value, Title::Value);
  }
 diff --git a/Telegram/SourceFiles/tele/tele_changelog.cpp b/Telegram/SourceFiles/tele/tele_changelog.cpp
-index 942986e96ec45180ce5af338a51fcdd18af451b7..6711cb9c3acc2fae3ebf77a6885ee2bf7692d9ef 100644
+index 27b5e29c1bdd6935c3cb1778e5722eb52e5d4113..4d527583fe6f34a3a9d1ae3ecdd5e20c5ca37e72 100644
 --- a/Telegram/SourceFiles/tele/tele_changelog.cpp
 +++ b/Telegram/SourceFiles/tele/tele_changelog.cpp
-@@ -241,7 +241,7 @@ void ShowFallback(
+@@ -243,7 +243,7 @@ void ShowFallback(
  }
  
  [[nodiscard]] TextWithEntities Title(const Notes &notes) {
@@ -7268,10 +7267,10 @@ index 4399c40ab40791a76ccdad97575aee0b2b6d3e58..e6a3050356f00e6a73b009f820fd0870
  	if (!labels.isEmpty()) {
  		addService(labels.join(u" \u00B7 "_q), draft.edited, draft.id);
 diff --git a/Telegram/SourceFiles/tele/tele_failed_sends.cpp b/Telegram/SourceFiles/tele/tele_failed_sends.cpp
-index 63047accb6f80259984db15e30ac3dfe0b54c795..abeee5e23fbceaa37e8ee55801e52dd7ca1872b9 100644
+index c3d925a04d5c0747ce2a6c82bdbc97a45afd9eec..6ac1b31c87ab49139de425d4d80eb11d46988c25 100644
 --- a/Telegram/SourceFiles/tele/tele_failed_sends.cpp
 +++ b/Telegram/SourceFiles/tele/tele_failed_sends.cpp
-@@ -178,7 +178,7 @@ void AddRetryFailedActions(
+@@ -179,7 +179,7 @@ void AddRetryFailedActions(
  	}
  	const auto history = item->history();
  	const auto itemId = item->fullId();
@@ -8271,22 +8270,20 @@ index 724f2e7b68e33194c6fd97b0439aaa5447380201..8d61c34a9d830d4b988862244e48b00c
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_menu_apply.cpp b/Telegram/SourceFiles/tele/tele_menu_apply.cpp
-index 483c5f42a86838e92424e18bfa081bb852fa6bab..9659230abc18a745b5e31d8d9236653024362d00 100644
+index 4c600c5862b7a2f929e9083f31b385d20943099c..518beb1e187260f95ff887fb0a813488dd8b526c 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_apply.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_apply.cpp
-@@ -591,7 +591,9 @@ void FitToggleNow(not_null<Ui::Menu::Toggle*> item) {
- [[nodiscard]] not_null<QAction*> MakeSubmenuAction(
- 		not_null<Ui::Menu::Menu*> parent,
- 		const QString &title) {
--	const auto action = new QAction(Lower(title), parent);
-+	const auto action = new QAction(
-+		(title == u"Submenu"_q) ? Lower(title) : LowerOnly(title),
-+		parent);
- 	action->setMenu(Ui::CreateChild<QMenu>(parent.get()));
- 	return action;
- }
+@@ -595,7 +595,7 @@ void FitToggleNow(not_null<Ui::Menu::Toggle*> item) {
+ 	return base::make_unique_q<Ui::Menu::Action>(
+ 		parent,
+ 		st,
+-		Lower(node.title),
++		(node.title == u"Submenu"_q) ? Lower(node.title) : LowerOnly(node.title),
+ 		nullptr,
+ 		node.icon,
+ 		node.icon);
 diff --git a/Telegram/SourceFiles/tele/tele_menu_editor.cpp b/Telegram/SourceFiles/tele/tele_menu_editor.cpp
-index 2d836619cdcdf3cb355f391d64fc439fb6f11e57..5906a6b41eb3d56f02e1a538fe85c3533e6fe435 100644
+index c2ee9046099f97c8bd2ff7272fd67c9c52d4411c..2cba4ee68e38f050bd69953ea84a5f7ebc214434 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_editor.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_editor.cpp
 @@ -234,7 +234,7 @@ void CollectSubmenus(
@@ -8337,19 +8334,6 @@ index 4dd979e87a2308a20ec86638c061f9a34614c223..0508fba2f2ebb16160bb5932e765c256
  		}, .contexts = kText | kPost },
  		Tagged(
  			u"alias_copy"_q,
-diff --git a/Telegram/SourceFiles/tele/tele_message_menu.cpp b/Telegram/SourceFiles/tele/tele_message_menu.cpp
-index 323a0226169e4e791eceb134f4ce72b6d7cff131..c45c1fc5f6ac5af14856512bc0a21c743702f240 100644
---- a/Telegram/SourceFiles/tele/tele_message_menu.cpp
-+++ b/Telegram/SourceFiles/tele/tele_message_menu.cpp
-@@ -55,7 +55,7 @@ void CopyMessageId(std::shared_ptr<Main::SessionShow> show, MsgId id) {
- 	const auto parent = menu->menu();
- 	const auto action = Ui::Menu::CreateAction(
- 		parent,
--		Lower(u"ID: "_q) + QString::number(id.bare),
-+		Lower(u"ID: %1"_q).arg(id.bare),
- 		[=] { CopyMessageId(show, id); });
- 	return base::make_unique_q<Ui::Menu::Action>(
- 		parent,
 diff --git a/Telegram/SourceFiles/tele/tele_mtp_console_requests.cpp b/Telegram/SourceFiles/tele/tele_mtp_console_requests.cpp
 index 10ca47439ef363a4adbcbe4ec91392ca25494ebf..41eb886b6c551202c9ade3bf46a961731c2103fd 100644
 --- a/Telegram/SourceFiles/tele/tele_mtp_console_requests.cpp
@@ -9386,7 +9370,7 @@ index 0000000000000000000000000000000000000000..6efb8ee6f349645a34de0b8fb646a568
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_shot.cpp b/Telegram/SourceFiles/tele/tele_shot.cpp
-index 0a4200b65d3c74e3aea997912b0ed04489228295..55cbbf901fcd90ea361c50c7e14020a93a6907ff 100644
+index 2f2a074abd7628911462f2d34f639e66e1b7d4d4..64f5ab5c73d753709dbf1c8d38c64aea52ec48ad 100644
 --- a/Telegram/SourceFiles/tele/tele_shot.cpp
 +++ b/Telegram/SourceFiles/tele/tele_shot.cpp
 @@ -37,6 +37,7 @@

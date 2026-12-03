@@ -48,10 +48,10 @@ Subject: [PATCH] feat: scale shots up to 4x and show your messages as incoming
  create mode 100644 Telegram/SourceFiles/tele/tele_shot_sharp.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 218645a1fb2e1f802fd4b48c0884da698bea9084..5f2e4ae15df86ef7fb17436759d4ab2bfc840270 100644
+index 392f3be566b8a4d3c862dce0c7f78b1fee814009..421f8b716848b5e7d489ef359215a497b4718515 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2907,6 +2907,8 @@ PRIVATE
+@@ -3035,6 +3035,8 @@ PRIVATE
      tele/tele_shortcuts.h
      tele/tele_shot.cpp
      tele/tele_shot.h
@@ -61,11 +61,11 @@ index 218645a1fb2e1f802fd4b48c0884da698bea9084..5f2e4ae15df86ef7fb17436759d4ab2b
      tele/tele_spoilers.h
      tele/tele_time.cpp
 diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
-index 3bc72acd0f26159354a245d3cebf78e7fe665ce1..56b6f87093211cca4d151f70631b8ca2855ff091 100644
+index f5ffe16464307806d8701fd9ce0f9e528d268235..25b715cd536ade2f2479f96a95c8e3ad9e5e2e78 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
 @@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/storage_shared_media.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_changelog_chat.h"
  #include "tele/tele_local_names.h"
 +#include "tele/tele_shot_sharp.h"
@@ -82,18 +82,18 @@ index 3bc72acd0f26159354a245d3cebf78e7fe665ce1..56b6f87093211cca4d151f70631b8ca2
  		context.shape = userpicShape();
  	}
 diff --git a/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp b/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp
-index 8d820c542531f0adb5995ef327e7e85316a6c953..2f57672bd975e8312c8a312ec21ace02974fd4c6 100644
+index 2b3ea69982b6e19c71b2e75883108cd9c40955ad..66c344bcd846cf9c200d0abaa5caa25ce51c88dd 100644
 --- a/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp
 +++ b/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp
-@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/text/text_utilities.h"
+@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/widgets/fields/input_field.h"
  #include "ui/dynamic_thumbnails.h"
  #include "ui/ui_utility.h"
 +#include "tele/tele_shot_sharp.h"
- #include "apiwrap.h"
+ 
  #include "styles/style_chat.h"
  
-@@ -512,10 +513,14 @@ std::unique_ptr<Ui::Text::CustomEmoji> CustomEmojiManager::create(
+@@ -513,10 +514,14 @@ std::unique_ptr<Ui::Text::CustomEmoji> CustomEmojiManager::create(
  			defaultWidth,
  			Ui::Emoji::GetCustomSizeNormal())
  		: defaultWidth;
@@ -113,10 +113,10 @@ index 8d820c542531f0adb5995ef327e7e85316a6c953..2f57672bd975e8312c8a312ec21ace02
  
  Ui::Text::CustomEmojiFactory CustomEmojiManager::factory(
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 6e3f5dd1ce4f9f962fe552bb2b4be8da338ffb93..31c80061bc4797ea5bd27b5ba9cb7d31109ded7d 100644
+index 0b2be7a04dcc912a34158ca9640911c89fe838eb..ce2c9d52445100d6d5f3e2294d0d0a14bfb9c55b 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -3958,7 +3958,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3960,7 +3960,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  		controller,
  		(isUponSelected > 1) ? getSelectedItems() : MessageIdsList(),
  		(isUponSelected != -2) ? _dragStateItem : nullptr,
@@ -127,7 +127,7 @@ index 6e3f5dd1ce4f9f962fe552bb2b4be8da338ffb93..31c80061bc4797ea5bd27b5ba9cb7d31
  		_menu.get(),
  		controller,
 diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
-index fa9fe88877c13593886026b66fee7ffe7cd50468..c4db83c3330eee40b76add6e913cb41644087e0b 100644
+index 805b0753026752f71e68f79c163ad93190d11835..6562b37058645a5b3ee2619443c1d291792b370e 100644
 --- a/Telegram/SourceFiles/history/history_item_components.cpp
 +++ b/Telegram/SourceFiles/history/history_item_components.cpp
 @@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -136,9 +136,9 @@ index fa9fe88877c13593886026b66fee7ffe7cd50468..c4db83c3330eee40b76add6e913cb416
  #include "tele/tele_rich_timestamps.h"
 +#include "tele/tele_shot_sharp.h"
  
+ #include "api/api_bot.h"
  #include "api/api_text_entities.h"
- #include "base/qt/qt_key_modifiers.h"
-@@ -293,7 +294,7 @@ bool HiddenSenderInfo::paintCustomUserpic(
+@@ -295,7 +296,7 @@ bool HiddenSenderInfo::paintCustomUserpic(
  		view,
  		image.isNull() ? nullptr : &image,
  		image.isNull() ? &emptyUserpic : nullptr,
@@ -148,18 +148,18 @@ index fa9fe88877c13593886026b66fee7ffe7cd50468..c4db83c3330eee40b76add6e913cb416
  	p.drawImage(QRect(x, y, size, size), view.cached);
  	return valid;
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index b129e39a2a71146c35614b6f0d8bc8f593580b66..4f4f87b4ef5aad82fbdb679965497adc419834f3 100644
+index ece840ff5b79d280798c1906ba79d66944cfbd34..7d907058f91cd47d0b254782bc38715ec64005a0 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
+@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_session_controller.h"
  #include "tele/tele_ignored.h"
  #include "tele/tele_shot.h"
 +#include "tele/tele_shot_sharp.h"
  #include "tele/tele_time.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_chat_style.h"
-@@ -233,7 +234,7 @@ void KeyboardStyle::paintButtonBg(
+@@ -236,7 +237,7 @@ void KeyboardStyle::paintButtonBg(
  	auto &cachedBg = _cachedBg[key];
  
  	const auto sti = &st->imageStyle(false);
@@ -169,18 +169,18 @@ index b129e39a2a71146c35614b6f0d8bc8f593580b66..4f4f87b4ef5aad82fbdb679965497adc
  		|| cachedBg.image.width() != (rect.width() * ratio)
  		|| cachedBg.color != sti->msgServiceBg->c) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_group_call_bar.cpp b/Telegram/SourceFiles/history/view/history_view_group_call_bar.cpp
-index a09fb575e84a44cb0b83965f85d4ae721c689bd2..ddfd358ccde6ea0ba92832da3cf2b58c49070c96 100644
+index 935093110f5c6bb49ac8256afb7e830dfb25dc69..fa0649df2417a403077989f871da623174db1be6 100644
 --- a/Telegram/SourceFiles/history/view/history_view_group_call_bar.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_group_call_bar.cpp
 @@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "calls/calls_instance.h"
- #include "core/application.h"
+ #include "ui/chat/group_call_userpics.h"
+ #include "ui/painter.h"
  #include "tele/tele_calls.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat_helpers.h"
  
- namespace HistoryView {
-@@ -38,7 +39,7 @@ void GenerateUserpicsInRow(
+@@ -39,7 +40,7 @@ void GenerateUserpicsInRow(
  	const auto single = st.size;
  	const auto shift = st.shift;
  	const auto width = single + (limit - 1) * (single - shift);
@@ -189,7 +189,7 @@ index a09fb575e84a44cb0b83965f85d4ae721c689bd2..ddfd358ccde6ea0ba92832da3cf2b58c
  	if (result.width() != width * ratio) {
  		result = QImage(
  			QSize(width, single) * ratio,
-@@ -68,7 +69,8 @@ void GenerateUserpicsInRow(
+@@ -69,7 +70,8 @@ void GenerateUserpicsInRow(
  bool NeedRegenerateUserpics(
  		const QImage &image,
  		const std::vector<UserpicInRow> &list) {
@@ -200,19 +200,19 @@ index a09fb575e84a44cb0b83965f85d4ae721c689bd2..ddfd358ccde6ea0ba92832da3cf2b58c
  	}
  	for (auto &entry : list) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 9b4451a36886bbad356c20c30d4204cba707cdd6..b439041c0275878e9c111a7ad4e902a4970f0f91 100644
+index df7d30491ddf9f58d797cbaa594a03430044827c..635632622e9d054bcb873627e4b72d4ac8cec249 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -70,6 +70,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -71,6 +71,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_ignored.h"
 +#include "tele/tele_shot.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
- #include "styles/style_chat_style.h"
-@@ -2461,7 +2463,9 @@ void Message::paintCommentsButton(
+@@ -2464,7 +2466,9 @@ void Message::paintCommentsButton(
  		const auto single = st::historyCommentsUserpics.size;
  		const auto shift = st::historyCommentsUserpics.shift;
  		const auto regenerate = [&] {
@@ -223,7 +223,7 @@ index 9b4451a36886bbad356c20c30d4204cba707cdd6..b439041c0275878e9c111a7ad4e902a4
  				return true;
  			}
  			for (auto i = 0; i != count; ++i) {
-@@ -3996,7 +4000,8 @@ bool Message::hasFromPhoto() const {
+@@ -3999,7 +4003,8 @@ bool Message::hasFromPhoto() const {
  		if (item->isGuestChatBotMessage()) {
  			return true;
  		}
@@ -233,7 +233,7 @@ index 9b4451a36886bbad356c20c30d4204cba707cdd6..b439041c0275878e9c111a7ad4e902a4
  	} break;
  	case Context::ContactPreview:
  	case Context::ShortcutMessages:
-@@ -5917,7 +5922,8 @@ bool Message::displayForwardedFrom() const {
+@@ -5920,7 +5925,8 @@ bool Message::displayForwardedFrom() const {
  }
  
  bool Message::hasOutLayout() const {
@@ -244,7 +244,7 @@ index 9b4451a36886bbad356c20c30d4204cba707cdd6..b439041c0275878e9c111a7ad4e902a4
  	}
  	const auto item = data();
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-index af49e83ff730aa23c6bf813b65a980fe93e8e47b..c150a10990ddf4bdd0e93d0705cbe5c978d119b1 100644
+index 567795d6cefd427361752954f3304d80d1e376df..c1608169940efff8706017cf0bf0fba65154535f 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
 @@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -253,9 +253,9 @@ index af49e83ff730aa23c6bf813b65a980fe93e8e47b..c150a10990ddf4bdd0e93d0705cbe5c9
  #include "window/window_session_controller.h"
 +#include "tele/tele_shot_sharp.h"
  #include "tele/tele_spoilers.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_dialogs.h"
-@@ -889,7 +890,7 @@ void Reply::paint(
+@@ -890,7 +891,7 @@ void Reply::paint(
  	if (!inBubble) {
  		cache->bg = QColor(0, 0, 0, 0);
  	}
@@ -265,10 +265,10 @@ index af49e83ff730aa23c6bf813b65a980fe93e8e47b..c150a10990ddf4bdd0e93d0705cbe5c9
  	if (backgroundEmojiData) {
  		ValidateBackgroundEmoji(
 diff --git a/Telegram/SourceFiles/history/view/history_view_service_message.cpp b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
-index 2a5731afc1c95382e299c9a814ce2518ff798337..d77c28886abe7983354eceafcbf4bcd2acfa60fb 100644
+index 87c76d4e3a64f78465112b0c6dd48a583f3df4f8..fda4067f023f91b7c586a3e133226bf71dbcc08c 100644
 --- a/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
-@@ -77,14 +77,16 @@ int PaintBubbleSide(
+@@ -78,14 +78,16 @@ int PaintBubbleSide(
  	if (style == SideStyle::Rounded) {
  		const auto &corners = st->serviceBgCornersNormal();
  		const auto left = corners.p[(side == CornerTop) ? 0 : 2];
@@ -288,7 +288,7 @@ index 2a5731afc1c95382e299c9a814ce2518ff798337..d77c28886abe7983354eceafcbf4bcd2
  		p.fillRect(
  			x + leftWidth,
  			y,
-@@ -96,7 +98,7 @@ int PaintBubbleSide(
+@@ -97,7 +99,7 @@ int PaintBubbleSide(
  		// CornerLeft and CornerRight are inverted in the top part.
  		const auto &corners = st->serviceBgCornersInverted();
  		const auto left = corners.p[(side == CornerTop) ? 1 : 2];
@@ -298,18 +298,18 @@ index 2a5731afc1c95382e299c9a814ce2518ff798337..d77c28886abe7983354eceafcbf4bcd2
  
  		const auto right = corners.p[(side == CornerTop) ? 0 : 3];
 diff --git a/Telegram/SourceFiles/history/view/history_view_summary_header.cpp b/Telegram/SourceFiles/history/view/history_view_summary_header.cpp
-index 70ee9ec07cd9dad32f1dce9bde963c9698c3a510..bc18b81c8f6d6354adaf7afd794f8ac039d8f242 100644
+index 6911adbde2cd9d5e0965233a26d580b5977bb145..f9ad1c8ce2c15590a63c09316673dd753444ac2e 100644
 --- a/Telegram/SourceFiles/history/view/history_view_summary_header.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_summary_header.cpp
 @@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/text/text_utilities.h"
+ #include "ui/rect.h"
  #include "ui/ui_utility.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  
- namespace HistoryView {
-@@ -124,7 +125,7 @@ void SummaryHeader::paint(
+@@ -125,7 +126,7 @@ void SummaryHeader::paint(
  	if (!inBubble) {
  		cache->bg = QColor(0, 0, 0, 0);
  	}
@@ -319,7 +319,7 @@ index 70ee9ec07cd9dad32f1dce9bde963c9698c3a510..bc18b81c8f6d6354adaf7afd794f8ac0
  	if (!inBubble) {
  		cache->bg = rippleColor;
 diff --git a/Telegram/SourceFiles/history/view/history_view_view_button.cpp b/Telegram/SourceFiles/history/view/history_view_view_button.cpp
-index d6421d943017505b14fcdb426c00fcb97d9bee52..78896d08cad090a38b00c46fa25b155c387995e3 100644
+index fef3cd67aa83dc342fbddf2205ed634567bca185..55769cf343f022d8423d9cc933339d7e599ead07 100644
 --- a/Telegram/SourceFiles/history/view/history_view_view_button.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_view_button.cpp
 @@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -327,10 +327,10 @@ index d6421d943017505b14fcdb426c00fcb97d9bee52..78896d08cad090a38b00c46fa25b155c
  #include "ui/painter.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  
- namespace HistoryView {
-@@ -228,7 +229,7 @@ void ViewButton::draw(
+@@ -229,7 +230,7 @@ void ViewButton::draw(
  		? stm->replyCache[st->colorPatternIndex(_inner->colorIndex)].get()
  		: st->coloredReplyCache(selected, _inner->colorIndex).get();
  	if (_inner->kind == Kind::RichMessage) {
@@ -340,18 +340,18 @@ index d6421d943017505b14fcdb426c00fcb97d9bee52..78896d08cad090a38b00c46fa25b155c
  		if (_inner->ripple) {
  			_inner->ripple->paint(p, r.left(), r.top(), r.width(), &cache->bg);
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_community_added.cpp b/Telegram/SourceFiles/history/view/media/history_view_community_added.cpp
-index ed5df928aaca78f7b0152c2071867c76663c050a..07c5ab6da27f16eafb9ec9d3a14114fa630045e6 100644
+index d3b2df2507c29d67b269da4e3f6526f5a057b9e4..f34544925813793571f724faeb7152593222f5ae 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_community_added.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_community_added.cpp
 @@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/text/text_utilities.h"
+ #include "ui/painter.h"
  #include "ui/userpic_view.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
- #include "styles/style_premium.h"
-@@ -85,7 +86,7 @@ QImage CommunityServiceUserpic::image(int size) {
+@@ -86,7 +87,7 @@ QImage CommunityServiceUserpic::image(int size) {
  	Expects(_subscribed != nullptr);
  
  	const auto hasUserpic = _community->hasUserpic();
@@ -360,7 +360,7 @@ index ed5df928aaca78f7b0152c2071867c76663c050a..07c5ab6da27f16eafb9ec9d3a14114fa
  	const auto key = _community->userpicUniqueKey(_subscribed->view);
  	const auto paletteVersion = style::PaletteVersion();
  	if (!good
-@@ -98,7 +99,7 @@ QImage CommunityServiceUserpic::image(int size) {
+@@ -99,7 +100,7 @@ QImage CommunityServiceUserpic::image(int size) {
  		_subscribed->paletteVersion = paletteVersion;
  		_subscribed->hadUserpic = hasUserpic;
  
@@ -370,18 +370,18 @@ index ed5df928aaca78f7b0152c2071867c76663c050a..07c5ab6da27f16eafb9ec9d3a14114fa
  			_frame = QImage(
  				QSize(size, size) * ratio,
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_contact.cpp b/Telegram/SourceFiles/history/view/media/history_view_contact.cpp
-index 9a8a7a139ea5bad596d82a340749f6b66151af8c..40ea6c7ff88ba9b06551ac9a450dc410ccf37d7a 100644
+index 524e9c32f01bdd1186256e5282a0915f02629809..cd953005e74bc66bc392f7bc96bf61b76e7990c9 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_contact.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_contact.cpp
-@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/text/text_utilities.h" // Ui::Text::Wrapped.
+@@ -32,6 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/vertical_list.h"
+ #include "window/window_peer_menu_contact.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_boxes.h"
  #include "styles/style_chat.h"
- 
-@@ -374,7 +375,7 @@ void Contact::draw(Painter &p, const PaintContext &context) const {
+@@ -462,7 +463,7 @@ void Contact::draw(Painter &p, const PaintContext &context) const {
  			context.outbg,
  			true,
  			useColorIndex ? (colorIndex + 1) : 0)];
@@ -391,18 +391,18 @@ index 9a8a7a139ea5bad596d82a340749f6b66151af8c..40ea6c7ff88ba9b06551ac9a450dc410
  	if (backgroundEmojiData) {
  		ValidateBackgroundEmoji(
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-index 4d068781514945e36f3c221d9f5586dad00b83b9..abcb459ce0245f19744c181164900aa7be2ffb21 100644
+index 9c8103887927b0928c15859c9bdc6860dad87e8e..a149738479ee3c4add720602ff3c539d8e18e0e8 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
  #include "lottie/lottie_icon.h"
- #include "storage/localstorage.h"
  #include "tele/tele_secret_media.h"
 +#include "tele/tele_shot_sharp.h"
  #include "main/main_session.h"
- #include "media/player/media_player_float.h" // Media::Player::RoundPainter.
  #include "media/audio/media_audio.h"
-@@ -1157,15 +1158,15 @@ void Document::validateThumbnail(
+ #include "media/player/media_player_float.h" // Media::Player::RoundPainter.
+@@ -1207,15 +1208,15 @@ void Document::validateThumbnail(
  		return;
  	}
  	const auto outer = QSize(size, size);
@@ -421,7 +421,7 @@ index 4d068781514945e36f3c221d9f5586dad00b83b9..abcb459ce0245f19744c181164900aa7
  		.options = (normal ? Images::Option() : Images::Option::Blur)
  			| (small ? Images::Option::RoundSmall : Images::Option()),
  		.outer = outer,
-@@ -1174,8 +1175,8 @@ void Document::validateThumbnail(
+@@ -1224,8 +1225,8 @@ void Document::validateThumbnail(
  		using Corner = Ui::BubbleCornerRounding;
  		using Radius = Ui::CachedCornerRadius;
  		auto corners = std::array<QImage, 4>();
@@ -433,18 +433,18 @@ index 4d068781514945e36f3c221d9f5586dad00b83b9..abcb459ce0245f19744c181164900aa7
  			switch (rounding[i]) {
  			case Corner::Small: corners[i] = small[i]; break;
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_game.cpp b/Telegram/SourceFiles/history/view/media/history_view_game.cpp
-index 13f8d8ae6a0fa54ff921e286775738e53161515e..2541ac423a840d0eacee6a20641785a7ebb3a8b0 100644
+index ca2d3aa6a1f54d683b307c1a396e4dab80df4f5c..559b97ce1eb8a6991481d98d092b76967a953700 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_game.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_game.cpp
 @@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
- #include "data/data_game.h"
- #include "data/data_media_types.h"
+ #include "ui/item_text_options.h"
+ #include "ui/painter.h"
+ #include "ui/power_saving.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  
- namespace HistoryView {
-@@ -239,7 +240,7 @@ void Game::draw(Painter &p, const PaintContext &context) const {
+@@ -240,7 +241,7 @@ void Game::draw(Painter &p, const PaintContext &context) const {
  		: useColorIndex
  		? st->coloredReplyCache(selected, colorIndex).get()
  		: stm->replyCache[colorPattern].get();
@@ -454,18 +454,18 @@ index 13f8d8ae6a0fa54ff921e286775738e53161515e..2541ac423a840d0eacee6a20641785a7
  
  	if (_ripple) {
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-index 545a8cd0d03497117fa3f508c3b772a1f178cd48..4ec590f516d8c73232aba7e8acb8296426044f53 100644
+index 9dddf9e0f3418734934cdc26e440019001783cdc..b3084a3a290cf9aa5af6e8c569616aa40d0bfe7b 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 @@ -64,6 +64,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_web_page.h"
- #include "storage/storage_account.h"
+ #include "ui/ui_utility.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_secret_media.h"
 +#include "tele/tele_shot_sharp.h"
  #include "tele/tele_spoilers.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_chat_style.h"
-@@ -1255,7 +1256,7 @@ void Gif::validateThumbCache(
+@@ -1256,7 +1257,7 @@ void Gif::validateThumbCache(
  			&& (normal->width() < kUseNonBlurredThreshold)
  			&& (normal->height() < kUseNonBlurredThreshold))
  		: !videothumb;
@@ -474,7 +474,7 @@ index 545a8cd0d03497117fa3f508c3b772a1f178cd48..4ec590f516d8c73232aba7e8acb82964
  	const auto scaled = ScaledInstantViewMediaSize(
  		outer,
  		HostedInstantViewMediaPixelScale(_parent));
-@@ -1318,7 +1319,7 @@ void Gif::validateSpoilerImageCache(
+@@ -1319,7 +1320,7 @@ void Gif::validateSpoilerImageCache(
  		std::optional<Ui::BubbleRounding> rounding) const {
  	Expects(_spoiler != nullptr);
  
@@ -483,7 +483,7 @@ index 545a8cd0d03497117fa3f508c3b772a1f178cd48..4ec590f516d8c73232aba7e8acb82964
  	const auto scaled = ScaledInstantViewMediaSize(
  		outer,
  		HostedInstantViewMediaPixelScale(_parent));
-@@ -2267,7 +2268,8 @@ void Gif::validateGroupedCache(
+@@ -2268,7 +2269,8 @@ void Gif::validateGroupedCache(
  		| (uint64(height) << 32)
  		| (uint64(options) << 16)
  		| (uint64(rounding.key()) << 8)
@@ -493,7 +493,7 @@ index 545a8cd0d03497117fa3f508c3b772a1f178cd48..4ec590f516d8c73232aba7e8acb82964
  	if (*cacheKey == key) {
  		return;
  	}
-@@ -2278,10 +2280,10 @@ void Gif::validateGroupedCache(
+@@ -2279,10 +2281,10 @@ void Gif::validateGroupedCache(
  	const auto pixSize = Ui::GetImageScaleSizeForGeometry(
  		{ originalWidth, originalHeight },
  		{ width, height });
@@ -507,18 +507,18 @@ index 545a8cd0d03497117fa3f508c3b772a1f178cd48..4ec590f516d8c73232aba7e8acb82964
  		pixSize * ratio,
  		{ .options = options, .outer = { width, height } });
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_large_emoji.cpp b/Telegram/SourceFiles/history/view/media/history_view_large_emoji.cpp
-index 93472e7809f750d253c7ab545dc5024a2c3650bf..b0ce2bf07191ff3c3d17538cc9e3725b4630e7f5 100644
+index a00bb834167010282ea365ae958d388955717b1d..ae8226e1373b6987f110cd67680d56564d36cde9 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_large_emoji.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_large_emoji.cpp
 @@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
- #include "data/data_file_origin.h"
- #include "data/stickers/data_custom_emoji.h"
+ #include "ui/chat/chat_style.h"
+ #include "ui/image/image.h"
+ #include "ui/painter.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  
- namespace HistoryView {
-@@ -99,6 +100,14 @@ void LargeEmoji::draw(
+@@ -100,6 +101,14 @@ void LargeEmoji::draw(
  	const auto selected = context.selected();
  	if (!selected) {
  		_selectedFrame = QImage();
@@ -534,18 +534,18 @@ index 93472e7809f750d253c7ab545dc5024a2c3650bf..b0ce2bf07191ff3c3d17538cc9e3725b
  	for (const auto &media : _images) {
  		if (const auto image = std::get_if<ImagePtr>(&media)) {
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_location.cpp b/Telegram/SourceFiles/history/view/media/history_view_location.cpp
-index 2d9fb0cc6be75a92fe644b8da59aa00f04b6c451..88d7ccaf3542065c1eb575bd260731a0abf5dfe9 100644
+index f0db218a9a29175412b1967cae45d47635a2da0e..90fe688f2174a31fe1aba364f66b580709602434 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_location.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_location.cpp
 @@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
- #include "data/data_file_origin.h"
- #include "data/data_cloud_file.h"
+ #include "ui/dynamic_image.h"
+ #include "ui/dynamic_thumbnails.h"
+ #include "ui/painter.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  
- namespace HistoryView {
-@@ -685,7 +686,7 @@ void Location::validateImageCache(
+@@ -686,7 +687,7 @@ void Location::validateImageCache(
  	if (source.isNull()) {
  		return;
  	}
@@ -555,18 +555,18 @@ index 2d9fb0cc6be75a92fe644b8da59aa00f04b6c451..88d7ccaf3542065c1eb575bd260731a0
  		return;
  	}
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media.cpp b/Telegram/SourceFiles/history/view/media/history_view_media.cpp
-index 13fd4f27051eaaf7adbe45b3e717e77178523e5c..c3e8ffa8cef7b847948fd6f4f96c5997d9081e9d 100644
+index 3eb869510b0dc6326139866475c82c44321f276f..4e05ca98ffea4b7d0ebd1bf10a8ad9837e1f6c16 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media.cpp
 @@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/item_text_options.h"
+ #include "ui/painter.h"
  #include "ui/power_saving.h"
- #include "ui/text/text_utilities.h"
- #include "core/ui_integration.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
- #include "styles/style_menu_icons.h" // mediaMenuIconStealth.
-@@ -662,12 +663,13 @@ Images::CornersMaskRef MediaRoundingMask(
+@@ -663,12 +664,13 @@ Images::CornersMaskRef MediaRoundingMask(
  		std::optional<Ui::BubbleRounding> rounding) {
  	using Radius = Ui::CachedCornerRadius;
  	if (!rounding) {
@@ -584,7 +584,7 @@ index 13fd4f27051eaaf7adbe45b3e717e77178523e5c..c3e8ffa8cef7b847948fd6f4f96c5997
  		switch ((*rounding)[i]) {
  		case Corner::Small: result.p[i] = &small[i]; break;
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media_common.cpp b/Telegram/SourceFiles/history/view/media/history_view_media_common.cpp
-index d72ba1c44454056fc6be1b9723d16c4f8e4a06cc..4d99a2f3f00a7b6f5887d9be049db772af2cc63c 100644
+index 606edd65eb73b5f097b7e3d902c262ebdfa8e71d..4bf1f4666f920e9eb9fb3eaccf8213e8e991353e 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media_common.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media_common.cpp
 @@ -51,6 +51,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -592,10 +592,10 @@ index d72ba1c44454056fc6be1b9723d16c4f8e4a06cc..4d99a2f3f00a7b6f5887d9be049db772
  #include "webview/webview_interface.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_layers.h"
- #include "styles/style_settings.h"
-@@ -281,9 +282,9 @@ QImage PrepareWithBlurredBackground(
+@@ -282,9 +283,9 @@ QImage PrepareWithBlurredBackground(
  		::Media::Streaming::ExpandDecision resize,
  		QImage large,
  		QImage blurred) {
@@ -608,18 +608,18 @@ index d72ba1c44454056fc6be1b9723d16c4f8e4a06cc..4d99a2f3f00a7b6f5887d9be049db772
  		});
  	}
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
-index f3600aec873d6e5369b0acb1cf0f5d9e388ee922..3d78e44b8c0d00cb1d0455166d71575cd3f08728 100644
+index c49f338f3c03038f4092f974b41db09d617eccb9..73f6e60bf2347dcf4b7bd7c1316fc2a354e2e895 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
 @@ -45,6 +45,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_web_page.h"
- #include "core/application.h"
- #include "core/ui_integration.h"
+ #include "ui/power_saving.h"
+ #include "ui/rect.h"
+ #include "ui/ui_utility.h"
 +#include "tele/tele_shot_sharp.h"
  #include "tele/tele_spoilers.h"
- #include "styles/style_chat.h"
  
-@@ -623,7 +624,7 @@ void Photo::drawSpoilerTag(
+ #include "styles/style_chat.h"
+@@ -624,7 +625,7 @@ void Photo::drawSpoilerTag(
  void Photo::validateUserpicImageCache(QSize size, bool forum) const {
  	const auto forumValue = forum ? 1 : 0;
  	const auto large = _dataMedia->image(PhotoSize::Large);
@@ -628,7 +628,7 @@ index f3600aec873d6e5369b0acb1cf0f5d9e388ee922..3d78e44b8c0d00cb1d0455166d71575c
  	const auto blurredValue = large ? 0 : 1;
  	if (_imageCache.size() == (size * ratio)
  		&& _imageCacheForum == forumValue
-@@ -649,12 +650,12 @@ void Photo::validateUserpicImageCache(QSize size, bool forum) const {
+@@ -650,12 +651,12 @@ void Photo::validateUserpicImageCache(QSize size, bool forum) const {
  	if (blurredValue) {
  		args = args.blurred();
  	}
@@ -644,7 +644,7 @@ index f3600aec873d6e5369b0acb1cf0f5d9e388ee922..3d78e44b8c0d00cb1d0455166d71575c
  	} else {
  		original = Images::Circle(std::move(original));
  	}
-@@ -667,7 +668,7 @@ void Photo::validateImageCache(
+@@ -668,7 +669,7 @@ void Photo::validateImageCache(
  		QSize outer,
  		std::optional<Ui::BubbleRounding> rounding) const {
  	const auto large = _dataMedia->image(PhotoSize::Large);
@@ -653,7 +653,7 @@ index f3600aec873d6e5369b0acb1cf0f5d9e388ee922..3d78e44b8c0d00cb1d0455166d71575c
  	const auto scaled = ScaledInstantViewMediaSize(
  		outer,
  		HostedInstantViewMediaPixelScale(_parent));
-@@ -689,7 +690,7 @@ void Photo::validateSpoilerImageCache(
+@@ -690,7 +691,7 @@ void Photo::validateSpoilerImageCache(
  		std::optional<Ui::BubbleRounding> rounding) const {
  	Expects(_spoiler != nullptr);
  
@@ -662,7 +662,7 @@ index f3600aec873d6e5369b0acb1cf0f5d9e388ee922..3d78e44b8c0d00cb1d0455166d71575c
  	const auto scaled = ScaledInstantViewMediaSize(
  		outer,
  		HostedInstantViewMediaPixelScale(_parent));
-@@ -1137,7 +1138,8 @@ void Photo::validateGroupedCache(
+@@ -1138,7 +1139,8 @@ void Photo::validateGroupedCache(
  		| (uint64(height) << 32)
  		| (uint64(options) << 16)
  		| (uint64(rounding.key()) << 8)
@@ -672,7 +672,7 @@ index f3600aec873d6e5369b0acb1cf0f5d9e388ee922..3d78e44b8c0d00cb1d0455166d71575c
  	if (*cacheKey == key) {
  		return;
  	}
-@@ -1148,7 +1150,7 @@ void Photo::validateGroupedCache(
+@@ -1149,7 +1151,7 @@ void Photo::validateGroupedCache(
  	const auto pixSize = Ui::GetImageScaleSizeForGeometry(
  		{ originalWidth, originalHeight },
  		{ width, height });
@@ -681,7 +681,7 @@ index f3600aec873d6e5369b0acb1cf0f5d9e388ee922..3d78e44b8c0d00cb1d0455166d71575c
  	const auto image = _dataMedia->image(PhotoSize::Large)
  		? _dataMedia->image(PhotoSize::Large)
  		: _dataMedia->image(PhotoSize::Thumbnail)
-@@ -1160,7 +1162,7 @@ void Photo::validateGroupedCache(
+@@ -1161,7 +1163,7 @@ void Photo::validateGroupedCache(
  		: Image::BlankMedia().get();
  
  	*cacheKey = key;
@@ -691,18 +691,18 @@ index f3600aec873d6e5369b0acb1cf0f5d9e388ee922..3d78e44b8c0d00cb1d0455166d71575c
  		pixSize * ratio,
  		{ .options = options, .outer = { width, height } });
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp b/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
-index 6a44a6cb5b81bec0167f7c4e1c841e88e79cb9e3..cf96c147078bf02ca4cfea07403be4e0f2711c62 100644
+index b24b17719ee7fc9df6078e2aa0d8bff23d3d1a2d..d2d334f71217be0663615f164acf408b55f925fb 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
-@@ -65,6 +65,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "apiwrap.h"
- #include "api/api_polls.h"
+@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_web_page.h"
+ #include "history/admin_log/history_admin_log_item.h"
  #include "tele/tele_options.h"
 +#include "tele/tele_shot_sharp.h"
- #include "window/window_session_controller.h"
- #include "ui/layers/generic_box.h"
- #include "ui/wrap/padding_wrap.h"
-@@ -2836,7 +2837,7 @@ void Poll::Header::validateTopMediaCache(QSize size) const {
+ #include "history/view/controls/history_view_webpage_processor.h"
+ #include "history/view/media/menu/history_view_poll_menu.h"
+ #include "history/view/media/history_view_location.h"
+@@ -2837,7 +2838,7 @@ void Poll::Header::validateTopMediaCache(QSize size) const {
  	if (!_attachedMedia || !_attachedMedia->thumbnail || size.isEmpty()) {
  		return;
  	}
@@ -711,7 +711,7 @@ index 6a44a6cb5b81bec0167f7c4e1c841e88e79cb9e3..cf96c147078bf02ca4cfea07403be4e0
  	const auto rounding = topMediaRounding();
  	auto source = QImage();
  	auto blurred = false;
-@@ -2883,7 +2884,7 @@ void Poll::Header::validateTopMediaCache(QSize size) const {
+@@ -2884,7 +2885,7 @@ void Poll::Header::validateTopMediaCache(QSize size) const {
  	const auto options = blurred
  		? Images::Option::Blur
  		: Images::Option();
@@ -720,7 +720,7 @@ index 6a44a6cb5b81bec0167f7c4e1c841e88e79cb9e3..cf96c147078bf02ca4cfea07403be4e0
  		source,
  		size * ratio,
  		{ .options = options, .outer = size });
-@@ -3618,7 +3619,7 @@ void Poll::Header::paintSolutionBlock(
+@@ -3619,7 +3620,7 @@ void Poll::Header::paintSolutionBlock(
  		? chatSt.coloredReplyCache(selected, colorIndex).get()
  		: stm->replyCache[colorPattern].get();
  
@@ -729,7 +729,7 @@ index 6a44a6cb5b81bec0167f7c4e1c841e88e79cb9e3..cf96c147078bf02ca4cfea07403be4e0
  	Ui::Text::FillQuotePaint(p, outer, *cache, qst);
  
  	const auto innerLeft = left + qst.padding.left();
-@@ -3797,7 +3798,7 @@ void Poll::Options::paintAnswer(
+@@ -3798,7 +3799,7 @@ void Poll::Options::paintAnswer(
  		const auto userpicsWidth = answer.recentVotersImage.isNull()
  			? 0
  			: (answer.recentVotersImage.width()
@@ -739,18 +739,18 @@ index 6a44a6cb5b81bec0167f7c4e1c841e88e79cb9e3..cf96c147078bf02ca4cfea07403be4e0
  			? (st::historyPollAnswerUserpicsSkip + userpicsWidth)
  			: 0;
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_similar_channels.cpp b/Telegram/SourceFiles/history/view/media/history_view_similar_channels.cpp
-index 5b9a3c0c6195bf1419e9fe27a051e2827927d55e..a469c026958224aa46721ca20557e1f3bf5d48ad 100644
+index 464e2b676024d5f5e7df488980cb5c8cd3b811c5..7084a99015a6c7e29c420be6d748e561dfba595e 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_similar_channels.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_similar_channels.cpp
-@@ -32,6 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -33,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/dynamic_thumbnails.h"
  #include "ui/painter.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_style.h"
- #include "styles/style_polls.h"
-@@ -468,7 +469,7 @@ ClickHandlerPtr SimilarChannels::ensureToggleLink() const {
+@@ -482,7 +483,7 @@ ClickHandlerPtr SimilarChannels::ensureToggleLink() const {
  }
  
  void SimilarChannels::ensureCacheReady(QSize size) const {
@@ -759,7 +759,7 @@ index 5b9a3c0c6195bf1419e9fe27a051e2827927d55e..a469c026958224aa46721ca20557e1f3
  	if (_roundedCache.size() != size * ratio) {
  		_roundedCache = QImage(
  			size * ratio,
-@@ -477,7 +478,7 @@ void SimilarChannels::ensureCacheReady(QSize size) const {
+@@ -491,7 +492,7 @@ void SimilarChannels::ensureCacheReady(QSize size) const {
  	}
  	const auto radius = st::bubbleRadiusLarge;
  	if (_roundedCorners.front().size() != QSize(radius, radius) * ratio) {
@@ -769,18 +769,18 @@ index 5b9a3c0c6195bf1419e9fe27a051e2827927d55e..a469c026958224aa46721ca20557e1f3
  }
  
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_sticker.cpp b/Telegram/SourceFiles/history/view/media/history_view_sticker.cpp
-index 49c64497a0484f988a7ef70d5c2ae9073fa60d28..4b3c9c63a70b74848df8ec6471fe9813e7714f48 100644
+index a0f01e532306a60120878eb90624ea01ba77d8d5..9a718358a2236174cd4cef9b737180eef4571870 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_sticker.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_sticker.cpp
-@@ -32,6 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_document.h"
- #include "data/data_document_media.h"
- #include "data/data_file_click_handler.h"
+@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/painter.h"
+ #include "ui/power_saving.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_shot_sharp.h"
- #include "data/data_file_origin.h"
- #include "chat_helpers/stickers_lottie.h"
+ 
  #include "styles/style_chat.h"
-@@ -239,6 +240,20 @@ void Sticker::draw(
+ #include "styles/style_chat_helpers.h"
+@@ -240,6 +241,20 @@ void Sticker::draw(
  	}
  
  	ensureDataMediaCreated();
@@ -802,18 +802,18 @@ index 49c64497a0484f988a7ef70d5c2ae9073fa60d28..4b3c9c63a70b74848df8ec6471fe9813
  		paintAnimationFrame(p, context, r);
  	} else if (!_data->sticker()
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp b/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp
-index b0872ad9b06d8990232f8f7b11d5c2b62707a2f9..3962d5d32722f4fa44540d6195a5c6af44115a98 100644
+index 0a0152a354d20dc42ccef24aea54d5d19dc4c244..85c0dae1ddb104ab0e3631eb53e190ec2d66a0bc 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp
-@@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/text/text_options.h"
- #include "ui/text/text_utilities.h"
- #include "ui/toast/toast.h"
+@@ -42,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/power_saving.h"
+ #include "ui/rect.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  
- namespace HistoryView {
-@@ -1040,7 +1041,7 @@ void WebPage::draw(Painter &p, const PaintContext &context) const {
+@@ -1046,7 +1047,7 @@ void WebPage::draw(Painter &p, const PaintContext &context) const {
  			context.outbg,
  			true,
  			useColorIndex ? (colorIndex + 1) : 0)];
@@ -823,18 +823,18 @@ index b0872ad9b06d8990232f8f7b11d5c2b62707a2f9..3962d5d32722f4fa44540d6195a5c6af
  	if (backgroundEmojiData) {
  		ValidateBackgroundEmoji(
 diff --git a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
-index 80b48df691621e272cc429aa94cf1347fb9b3203..2330789e1f864875971fa6e9b4b1fa628cdcf254 100644
+index b566653532fb987f70fd3646c88c2b6276264e4d..fa435b7db8ea3eaf988a59690dddfe196507aed3 100644
 --- a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
 +++ b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
 @@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/painter.h"
- #include "ui/rect.h"
  #include "ui/power_saving.h"
+ #include "ui/rect.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
- 
-@@ -578,7 +579,8 @@ void InlineList::paint(
+@@ -579,7 +580,8 @@ void InlineList::paint(
  					inner.topLeft(),
  					context,
  					textFg.color());
@@ -844,7 +844,7 @@ index 80b48df691621e272cc429aa94cf1347fb9b3203..2330789e1f864875971fa6e9b4b1fa62
  				p.drawImage(image.topLeft(), button.image);
  			}
  		}
-@@ -654,7 +656,7 @@ QImage InlineList::PrepareTagBg(QColor tagBg, QColor dotBg) {
+@@ -655,7 +657,7 @@ QImage InlineList::PrepareTagBg(QColor tagBg, QColor dotBg) {
  		+ st::reactionInlineTagSkip
  		+ padding.right();
  	const auto height = padding.top() + size + padding.bottom();
@@ -853,7 +853,7 @@ index 80b48df691621e272cc429aa94cf1347fb9b3203..2330789e1f864875971fa6e9b4b1fa62
  
  	auto result = QImage(
  		QSize(width, height) * ratio,
-@@ -690,7 +692,9 @@ QImage InlineList::PrepareTagBg(QColor tagBg, QColor dotBg) {
+@@ -691,7 +693,9 @@ QImage InlineList::PrepareTagBg(QColor tagBg, QColor dotBg) {
  }
  
  void InlineList::validateTagBg(const QColor &color) const {
@@ -864,7 +864,7 @@ index 80b48df691621e272cc429aa94cf1347fb9b3203..2330789e1f864875971fa6e9b4b1fa62
  		return;
  	}
  	_tagBgColor = color;
-@@ -712,7 +716,7 @@ void InlineList::paintSingleBg(
+@@ -713,7 +717,7 @@ void InlineList::paintSingleBg(
  		return;
  	}
  	validateTagBg(color);
@@ -873,7 +873,7 @@ index 80b48df691621e272cc429aa94cf1347fb9b3203..2330789e1f864875971fa6e9b4b1fa62
  	const auto left = st::reactionInlineTagLeftRadius;
  	const auto right = (_tagBg.width() / ratio) - left;
  	Assert(right > 0);
-@@ -849,10 +853,12 @@ void InlineList::paintCustomFrame(
+@@ -850,10 +854,12 @@ void InlineList::paintCustomFrame(
  		QPoint innerTopLeft,
  		const PaintContext &context,
  		const QColor &textColor) const {
@@ -888,7 +888,7 @@ index 80b48df691621e272cc429aa94cf1347fb9b3203..2330789e1f864875971fa6e9b4b1fa62
  		const auto adjusted = AdjustCustomEmojiSize(size);
  		_customCache = QImage(
  			QSize(adjusted, adjusted) * factor,
-@@ -868,7 +874,7 @@ void InlineList::paintCustomFrame(
+@@ -869,7 +875,7 @@ void InlineList::paintCustomFrame(
  		.paused = context.paused || On(PowerSaving::kEmojiChat),
  	});
  	q.end();
@@ -970,7 +970,7 @@ index 6161c79ee1ed54138bcc99236e053331e6637275..9976fedc2dcfb4749af57c922ebf744b
  		).scaled(
  			icon.size,
 diff --git a/Telegram/SourceFiles/tele/tele_shot.cpp b/Telegram/SourceFiles/tele/tele_shot.cpp
-index f24bd3f15e58333fb43dc774a0a03b07ebec26c1..96b7558af82dd600f223bd6ef9ea852e5dd4b584 100644
+index 146428e885bc26be52892e860f918740a45a8b03..1c15b3425b4d4174828efaef2f236d1112422a53 100644
 --- a/Telegram/SourceFiles/tele/tele_shot.cpp
 +++ b/Telegram/SourceFiles/tele/tele_shot.cpp
 @@ -5,11 +5,15 @@
@@ -1678,7 +1678,7 @@ index f24bd3f15e58333fb43dc774a0a03b07ebec26c1..96b7558af82dd600f223bd6ef9ea852e
  	Ui::AddSkip(bottom);
  
  	background->toggledChanges() | rpl::on_next([=](bool value) {
-@@ -1088,7 +1451,8 @@ void AddShot(
+@@ -1089,7 +1452,8 @@ void AddShot(
  		not_null<Window::SessionController*> controller,
  		std::vector<FullMsgId> ids,
  		Context context,
@@ -1688,7 +1688,7 @@ index f24bd3f15e58333fb43dc774a0a03b07ebec26c1..96b7558af82dd600f223bd6ef9ea852e
  	const auto session = &controller->session();
  	const auto items = CollectItems(session, ids);
  	if (items.empty() || ranges::any_of(items, Restricted)) {
-@@ -1096,6 +1460,9 @@ void AddShot(
+@@ -1097,6 +1461,9 @@ void AddShot(
  	}
  	InsertShotAction(menu, [=] {
  		auto items = CollectItems(session, ids);
@@ -1698,7 +1698,7 @@ index f24bd3f15e58333fb43dc774a0a03b07ebec26c1..96b7558af82dd600f223bd6ef9ea852e
  		if (!items.empty()) {
  			controller->show(Box(
  				ShotBox,
-@@ -1110,8 +1477,11 @@ void AddShot(
+@@ -1111,8 +1478,11 @@ void AddShot(
  } // namespace
  
  bool ShotHidesBottomInfo(not_null<const HistoryView::Element*> view) {
@@ -1712,7 +1712,7 @@ index f24bd3f15e58333fb43dc774a0a03b07ebec26c1..96b7558af82dd600f223bd6ef9ea852e
  }
  
  void AddShotAction(
-@@ -1119,12 +1489,16 @@ void AddShotAction(
+@@ -1120,12 +1490,16 @@ void AddShotAction(
  		not_null<Window::SessionController*> controller,
  		std::vector<FullMsgId> selected,
  		HistoryItem *item,
@@ -1732,7 +1732,7 @@ index f24bd3f15e58333fb43dc774a0a03b07ebec26c1..96b7558af82dd600f223bd6ef9ea852e
  	}
  	if (!selected.empty()) {
  		AddShot(
-@@ -1132,7 +1506,8 @@ void AddShotAction(
+@@ -1133,7 +1507,8 @@ void AddShotAction(
  			controller,
  			std::move(selected),
  			Context::History,
@@ -1742,7 +1742,7 @@ index f24bd3f15e58333fb43dc774a0a03b07ebec26c1..96b7558af82dd600f223bd6ef9ea852e
  	}
  }
  
-@@ -1144,8 +1519,10 @@ void AddShotAction(
+@@ -1145,8 +1520,10 @@ void AddShotAction(
  		return;
  	}
  	auto ids = std::vector<FullMsgId>();
@@ -1753,7 +1753,7 @@ index f24bd3f15e58333fb43dc774a0a03b07ebec26c1..96b7558af82dd600f223bd6ef9ea852e
  	} else if (request.item) {
  		ids.push_back(request.item->fullId());
  	}
-@@ -1155,7 +1532,8 @@ void AddShotAction(
+@@ -1156,7 +1533,8 @@ void AddShotAction(
  			list->controller(),
  			std::move(ids),
  			list->delegate()->listContext(),
@@ -2905,18 +2905,18 @@ index 0000000000000000000000000000000000000000..d6939260a45e668448ee140acf05e916
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/ui/cached_round_corners.cpp b/Telegram/SourceFiles/ui/cached_round_corners.cpp
-index 7da69a2299a1fc5d67f8392fe45ee82672b33440..5965de84f61723b37549fe3eee434b9747c74c6e 100644
+index 1a448b2c3f21fd3a5e7142033311e1b100b132cb..2ff4caee041e99a4d2d29a93c33fa5227a6f840c 100644
 --- a/Telegram/SourceFiles/ui/cached_round_corners.cpp
 +++ b/Telegram/SourceFiles/ui/cached_round_corners.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/image/image_prepare.h"
  #include "ui/painter.h"
  #include "ui/ui_utility.h"
- #include "ui/image/image_prepare.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_layers.h"
- #include "styles/style_overview.h"
-@@ -28,7 +29,8 @@ rpl::lifetime PaletteChangedLifetime;
+ #include "styles/style_chat_helpers.h"
+@@ -30,7 +31,8 @@ rpl::lifetime PaletteChangedLifetime;
  std::array<std::array<QImage, 4>, kCachedCornerRadiusCount> CachedMasks;
  
  [[nodiscard]] std::array<QImage, 4> PrepareCorners(int32 radius, const QBrush &brush, const style::color *shadow = nullptr) {
@@ -2926,7 +2926,7 @@ index 7da69a2299a1fc5d67f8392fe45ee82672b33440..5965de84f61723b37549fe3eee434b97
  	QImage rect(r * 3, r * 3 + (shadow ? s : 0), QImage::Format_ARGB32_Premultiplied);
  	rect.fill(Qt::transparent);
  	{
-@@ -129,11 +131,11 @@ void FillRoundRect(QPainter &p, int32 x, int32 y, int32 w, int32 h, style::color
+@@ -131,11 +133,11 @@ void FillRoundRect(QPainter &p, int32 x, int32 y, int32 w, int32 h, style::color
  		p.fillRect(x, y, w, h, bg);
  		return;
  	}
@@ -2940,7 +2940,7 @@ index 7da69a2299a1fc5d67f8392fe45ee82672b33440..5965de84f61723b37549fe3eee434b97
  	};
  	const auto verticalSkip = [&](int left, int right) {
  		return std::max(cornerSize(left), cornerSize(right));
-@@ -191,17 +193,18 @@ void FillRoundShadow(QPainter &p, int32 x, int32 y, int32 w, int32 h, style::col
+@@ -193,17 +195,18 @@ void FillRoundShadow(QPainter &p, int32 x, int32 y, int32 w, int32 h, style::col
  	constexpr auto kLeft = 2;
  	constexpr auto kRight = 3;
  
@@ -2962,7 +2962,7 @@ index 7da69a2299a1fc5d67f8392fe45ee82672b33440..5965de84f61723b37549fe3eee434b97
  		p.drawPixmap(left, bottom - size, pix);
  	};
  	const auto left = size(kLeft);
-@@ -225,7 +228,7 @@ CornersPixmaps PrepareCornerPixmaps(int radius, style::color bg, const style::co
+@@ -227,7 +230,7 @@ CornersPixmaps PrepareCornerPixmaps(int radius, style::color bg, const style::co
  	auto result = CornersPixmaps();
  	for (int j = 0; j < 4; ++j) {
  		result.p[j] = PixmapFromImage(std::move(images[j]));
@@ -2972,10 +2972,10 @@ index 7da69a2299a1fc5d67f8392fe45ee82672b33440..5965de84f61723b37549fe3eee434b97
  	return result;
  }
 diff --git a/Telegram/SourceFiles/ui/chat/chat_style.cpp b/Telegram/SourceFiles/ui/chat/chat_style.cpp
-index dd7e6816bc3ae21c7f1551e8ba8d669c923f79a1..091fe4734c57c64f4cab7f5d706637de00bd7d48 100644
+index ca2535cecb9e10a345245d5acc4a2d0459442790..3004f999788fd5e01fc7d0ea82f79a81a2da3682 100644
 --- a/Telegram/SourceFiles/ui/chat/chat_style.cpp
 +++ b/Telegram/SourceFiles/ui/chat/chat_style.cpp
-@@ -1533,13 +1533,12 @@ void FillComplexOverlayRect(
+@@ -1534,13 +1534,12 @@ void FillComplexOverlayRect(
  		return;
  	}
  
@@ -2991,18 +2991,18 @@ index dd7e6816bc3ae21c7f1551e8ba8d669c923f79a1..091fe4734c57c64f4cab7f5d706637de
  	const auto verticalSkip = [&](int left, int right) {
  		return std::max(cornerSize(left), cornerSize(right));
 diff --git a/Telegram/SourceFiles/ui/chat/message_bubble.cpp b/Telegram/SourceFiles/ui/chat/message_bubble.cpp
-index e043dd5ae13269b4a8ae7fdaa1451c17d2c0bccc..a59d173858abe3cc85b077332b330ab71b315451 100644
+index 27e28cf45233d4a16e84546a9c793bc587257af4..16a9c3c59ec186a73066b240b5044dd2531611bd 100644
 --- a/Telegram/SourceFiles/ui/chat/message_bubble.cpp
 +++ b/Telegram/SourceFiles/ui/chat/message_bubble.cpp
 @@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/image/image_prepare.h"
- #include "ui/chat/chat_style.h"
  #include "ui/chat/torn_edge.h"
+ #include "ui/image/image_prepare.h"
+ #include "ui/cached_round_corners.h"
 +#include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_style.h"
- 
-@@ -559,11 +560,12 @@ void PaintPatternBubblePart(
+@@ -560,11 +561,12 @@ void PaintPatternBubblePart(
  
  	const auto targetOrigin = target.topLeft();
  	const auto targetSize = target.size();
@@ -3019,7 +3019,7 @@ index e043dd5ae13269b4a8ae7fdaa1451c17d2c0bccc..a59d173858abe3cc85b077332b330ab7
  	cache.fill(Qt::transparent);
  	auto q = QPainter(&cache);
 diff --git a/Telegram/SourceFiles/ui/dynamic_thumbnails.cpp b/Telegram/SourceFiles/ui/dynamic_thumbnails.cpp
-index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92d15731bf 100644
+index 4e7412205d77f8daf10fcda245d1c14b9676ef62..a1d8aabb6c6ef730f56b5188bb821c2dafacb633 100644
 --- a/Telegram/SourceFiles/ui/dynamic_thumbnails.cpp
 +++ b/Telegram/SourceFiles/ui/dynamic_thumbnails.cpp
 @@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -3027,10 +3027,10 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  #include "layout/layout_document_generic_preview.h"
  #include "main/main_session.h"
 +#include "tele/tele_shot_sharp.h"
- #include "ui/empty_userpic.h"
- #include "ui/dynamic_image.h"
  #include "ui/image/image_prepare.h"
-@@ -315,7 +316,7 @@ std::shared_ptr<DynamicImage> PeerUserpic::clone() {
+ #include "ui/text/text_custom_emoji.h"
+ #include "ui/dynamic_image.h"
+@@ -316,7 +317,7 @@ std::shared_ptr<DynamicImage> PeerUserpic::clone() {
  QImage PeerUserpic::image(int size) {
  	Expects(_subscribed != nullptr);
  
@@ -3039,7 +3039,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  	const auto key = _peer->userpicUniqueKey(_subscribed->view);
  	const auto paletteVersion = style::PaletteVersion();
  	if (!good
-@@ -325,7 +326,7 @@ QImage PeerUserpic::image(int size) {
+@@ -326,7 +327,7 @@ QImage PeerUserpic::image(int size) {
  		_subscribed->key = key;
  		_subscribed->paletteVersion = paletteVersion;
  
@@ -3048,7 +3048,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  		if (!good) {
  			_frame = QImage(
  				QSize(size, size) * ratio,
-@@ -397,7 +398,7 @@ MediaThumbnail::MediaThumbnail(
+@@ -398,7 +399,7 @@ MediaThumbnail::MediaThumbnail(
  }
  
  QImage MediaThumbnail::image(int size) {
@@ -3057,7 +3057,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  	if (_prepared.width() != size * ratio) {
  		const auto full = QSize(size, size) * ratio;
  		if (_full.isNull()) {
-@@ -571,7 +572,7 @@ std::shared_ptr<DynamicImage> CallThumbnail::clone() {
+@@ -572,7 +573,7 @@ std::shared_ptr<DynamicImage> CallThumbnail::clone() {
  }
  
  QImage CallThumbnail::image(int size) {
@@ -3066,7 +3066,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  	const auto full = QSize(size, size) * ratio;
  	if (_prepared.size() != full) {
  		_prepared = QImage(full, QImage::Format_ARGB32_Premultiplied);
-@@ -591,7 +592,7 @@ std::shared_ptr<DynamicImage> EmptyThumbnail::clone() {
+@@ -592,7 +593,7 @@ std::shared_ptr<DynamicImage> EmptyThumbnail::clone() {
  }
  
  QImage EmptyThumbnail::image(int size) {
@@ -3075,7 +3075,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  	if (_cached.width() != size * ratio) {
  		_cached = QImage(
  			QSize(size, size) * ratio,
-@@ -610,12 +611,12 @@ std::shared_ptr<DynamicImage> SavedMessagesUserpic::clone() {
+@@ -611,12 +612,12 @@ std::shared_ptr<DynamicImage> SavedMessagesUserpic::clone() {
  }
  
  QImage SavedMessagesUserpic::image(int size) {
@@ -3090,7 +3090,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  		if (!good) {
  			_frame = QImage(
  				QSize(size, size) * ratio,
-@@ -641,12 +642,12 @@ std::shared_ptr<DynamicImage> RepliesUserpic::clone() {
+@@ -642,12 +643,12 @@ std::shared_ptr<DynamicImage> RepliesUserpic::clone() {
  }
  
  QImage RepliesUserpic::image(int size) {
@@ -3105,7 +3105,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  		if (!good) {
  			_frame = QImage(
  				QSize(size, size) * ratio,
-@@ -672,12 +673,12 @@ std::shared_ptr<DynamicImage> HiddenAuthorUserpic::clone() {
+@@ -673,12 +674,12 @@ std::shared_ptr<DynamicImage> HiddenAuthorUserpic::clone() {
  }
  
  QImage HiddenAuthorUserpic::image(int size) {
@@ -3120,7 +3120,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  		if (!good) {
  			_frame = QImage(
  				QSize(size, size) * ratio,
-@@ -706,12 +707,12 @@ std::shared_ptr<DynamicImage> IconThumbnail::clone() {
+@@ -707,12 +708,12 @@ std::shared_ptr<DynamicImage> IconThumbnail::clone() {
  }
  
  QImage IconThumbnail::image(int size) {
@@ -3135,7 +3135,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  		if (!good) {
  			_frame = QImage(
  				QSize(size, size) * ratio,
-@@ -775,8 +776,8 @@ QImage EmojiThumbnail::image(int size) {
+@@ -776,8 +777,8 @@ QImage EmojiThumbnail::image(int size) {
  		return QImage();
  	}
  
@@ -3146,7 +3146,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  	if (!good) {
  		_frame = QImage(
  			QSize(size, size) * ratio,
-@@ -821,7 +822,7 @@ std::shared_ptr<DynamicImage> GeoThumbnail::clone() {
+@@ -822,7 +823,7 @@ std::shared_ptr<DynamicImage> GeoThumbnail::clone() {
  }
  
  QImage GeoThumbnail::image(int size) {
@@ -3155,7 +3155,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  	const auto full = QSize(size, size) * ratio;
  	const auto paletteVersion = style::PaletteVersion();
  	if (_prepared.size() == full && _paletteVersion == paletteVersion) {
-@@ -844,7 +845,7 @@ QImage GeoThumbnail::image(int size) {
+@@ -845,7 +846,7 @@ QImage GeoThumbnail::image(int size) {
  			Qt::IgnoreAspectRatio,
  			Qt::SmoothTransformation);
  	}
@@ -3164,7 +3164,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  		std::move(_prepared),
  		ImageRoundRadius::Small);
  	_prepared.setDevicePixelRatio(ratio);
-@@ -907,7 +908,7 @@ std::shared_ptr<DynamicImage> DocumentFilePreviewThumbnail::clone() {
+@@ -908,7 +909,7 @@ std::shared_ptr<DynamicImage> DocumentFilePreviewThumbnail::clone() {
  }
  
  QImage DocumentFilePreviewThumbnail::image(int size) {
@@ -3173,7 +3173,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  	const auto paletteVersion = style::PaletteVersion();
  	const auto good = (_prepared.width() == size * ratio);
  	if (good && _paletteVersion == paletteVersion) {
-@@ -930,7 +931,7 @@ QImage DocumentFilePreviewThumbnail::image(int size) {
+@@ -931,7 +932,7 @@ QImage DocumentFilePreviewThumbnail::image(int size) {
  }
  
  QImage DocumentFilePreviewThumbnail::prepareThumbImage(int size) {
@@ -3182,7 +3182,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  	const auto thumbnail = _media->thumbnail();
  	const auto blurred = _media->thumbnailInline();
  	const auto image = thumbnail ? thumbnail : blurred;
-@@ -945,7 +946,7 @@ QImage DocumentFilePreviewThumbnail::prepareThumbImage(int size) {
+@@ -946,7 +947,7 @@ QImage DocumentFilePreviewThumbnail::prepareThumbImage(int size) {
  		QSize(size, size) * ratio,
  		Qt::IgnoreAspectRatio,
  		Qt::SmoothTransformation);
@@ -3191,7 +3191,7 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  		std::move(result),
  		ImageRoundRadius::Small);
  	result.setDevicePixelRatio(ratio);
-@@ -953,7 +954,7 @@ QImage DocumentFilePreviewThumbnail::prepareThumbImage(int size) {
+@@ -954,7 +955,7 @@ QImage DocumentFilePreviewThumbnail::prepareThumbImage(int size) {
  }
  
  QImage DocumentFilePreviewThumbnail::prepareGenericImage(int size) {
@@ -3201,12 +3201,12 @@ index 130c71ac6d3579c54900781aff8b6cb525997eaa..aef87d313dee434af72cd1d8ec8b5a92
  		QSize(size, size) * ratio,
  		QImage::Format_ARGB32_Premultiplied);
 diff --git a/Telegram/SourceFiles/ui/image/image.cpp b/Telegram/SourceFiles/ui/image/image.cpp
-index 338f53d858cfdb63b166714adbe93d00324d5cdb..06144cf6852e1a6410b8e4c4e167a107aef4d6a6 100644
+index 00c2e2938d6454ee3f2ecb765766e891e5336bdb..87d776b449397fc5dde3cf88134d99cf8451ff22 100644
 --- a/Telegram/SourceFiles/ui/image/image.cpp
 +++ b/Telegram/SourceFiles/ui/image/image.cpp
 @@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
  #include "main/main_session.h"
+ #include "storage/cache/storage_cache_database.h"
  #include "ui/ui_utility.h"
 +#include "tele/tele_shot_sharp.h"
  
@@ -3235,18 +3235,18 @@ index 338f53d858cfdb63b166714adbe93d00324d5cdb..06144cf6852e1a6410b8e4c4e167a107
  	const auto outerh = outer.height() * ratio;
  
 diff --git a/Telegram/SourceFiles/ui/unread_badge.cpp b/Telegram/SourceFiles/ui/unread_badge.cpp
-index 08596e3a22e60616b195530c2ee7f696cd9d7251..64858d72b35eb9036e329b333103ca0123595e7c 100644
+index f6c0917bdbeaec3937b5e75d37bb3fb4026da3a8..e7c5c52116abc2d6f9dfe23cbc65e7782cecca46 100644
 --- a/Telegram/SourceFiles/ui/unread_badge.cpp
 +++ b/Telegram/SourceFiles/ui/unread_badge.cpp
-@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_custom_emoji.h"
- #include "main/main_session.h"
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "lang/lang_keys.h"
+ #include "main/main_session.h"
+ #include "ui/text/text_custom_emoji.h"
 +#include "tele/tele_shot_sharp.h"
  #include "ui/painter.h"
- #include "ui/rect.h"
  #include "ui/power_saving.h"
-@@ -70,9 +71,12 @@ void ScaledBotVerifiedEmoji::paint(QPainter &p, const Context &context) {
+ #include "ui/rect.h"
+@@ -71,9 +72,12 @@ void ScaledBotVerifiedEmoji::paint(QPainter &p, const Context &context) {
  	if (!_wrapped->ready()) {
  		return;
  	}

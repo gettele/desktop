@@ -18,10 +18,10 @@ Subject: [PATCH] feat: send inline results without via
  create mode 100644 Telegram/SourceFiles/tele/tele_inline_via.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ecc1b01fcf7add7a94e3cd8ce1cf9cd14ecdca0c..7d5a15258ce61b372ff4e1e90b3d1127922b9426 100644
+index 7c45123dffe0b0cc8736f37bd71dfabb01e3caf7..e8c6751880a992d8895bc068199a21d46a0c0d66 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2819,6 +2819,8 @@ PRIVATE
+@@ -2947,6 +2947,8 @@ PRIVATE
      tele/tele_ghost.h
      tele/tele_ignored.cpp
      tele/tele_ignored.h
@@ -31,18 +31,18 @@ index ecc1b01fcf7add7a94e3cd8ce1cf9cd14ecdca0c..7d5a15258ce61b372ff4e1e90b3d1127
      tele/tele_lowercase.h
      tele/tele_menu_order.cpp
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index b8fb0cdd92f8d2f80f7d6b08056a6ea6831d96ab..88d5a567e78265aec9ff139d3b45fe4de2d885b0 100644
+index 481697c7634bceef6c02996d008bd5f25adfd23f..b8745aa789ea9e7b53482629fd66699163a27c87 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/storage_account.h"
+@@ -118,6 +118,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_session_controller.h"
  #include "tele/tele_secret_media.h"
  #include "tele/tele_ghost.h"
 +#include "tele/tele_inline_via.h"
  #include "tele/tele_calcmula.h"
  #include "tele/tele_links.h"
- #include "tgw/tgw_storage.h"
-@@ -5186,6 +5187,9 @@ void ApiWrap::sendInlineResult(
+ 
+@@ -5347,6 +5348,9 @@ void ApiWrap::sendInlineResult(
  		Fn<void(bool)> done) {
  	StripEphemeralReply(_session, action.replyTo);
  	Tele::ApplyGhostSchedule(action);
@@ -53,7 +53,7 @@ index b8fb0cdd92f8d2f80f7d6b08056a6ea6831d96ab..88d5a567e78265aec9ff139d3b45fe4d
  
  	const auto history = action.history;
 diff --git a/Telegram/SourceFiles/inline_bots/inline_bot_result.h b/Telegram/SourceFiles/inline_bots/inline_bot_result.h
-index 6d56d365beb5b05095321b25cf74fae6d792a9e0..3d720262ee0e4cd0ce6ab75951573d4585bbf92d 100644
+index 4226fc71d481c7cccff1de2f44774ecbd1785022..21c3fb24d5c5f5180587a28d2902068120c8821a 100644
 --- a/Telegram/SourceFiles/inline_bots/inline_bot_result.h
 +++ b/Telegram/SourceFiles/inline_bots/inline_bot_result.h
 @@ -23,6 +23,10 @@ class LocationPoint;
@@ -76,7 +76,7 @@ index 6d56d365beb5b05095321b25cf74fae6d792a9e0..3d720262ee0e4cd0ce6ab75951573d45
  		uint64 queryId = 0;
  		Type type = Type::Unknown;
 diff --git a/Telegram/SourceFiles/inline_bots/inline_bot_send_data.h b/Telegram/SourceFiles/inline_bots/inline_bot_send_data.h
-index 0b44269df8a462ba459196f7755df61591a4966e..230787028705f4ab396b07f1f5be4a1c58d482f4 100644
+index d99f3e6f1436f79e173d7c4a997c3d71fe8a532b..603ceb0959af850b72daf340eb52626cd14b51a8 100644
 --- a/Telegram/SourceFiles/inline_bots/inline_bot_send_data.h
 +++ b/Telegram/SourceFiles/inline_bots/inline_bot_send_data.h
 @@ -27,6 +27,10 @@ namespace Iv {
@@ -90,7 +90,7 @@ index 0b44269df8a462ba459196f7755df61591a4966e..230787028705f4ab396b07f1f5be4a1c
  namespace InlineBots {
  
  class Result;
-@@ -290,6 +294,8 @@ public:
+@@ -292,6 +296,8 @@ public:
  		not_null<History*> history) const override;
  
  private:
@@ -99,7 +99,7 @@ index 0b44269df8a462ba459196f7755df61591a4966e..230787028705f4ab396b07f1f5be4a1c
  	PhotoData *_photo;
  	QString _message;
  	EntitiesInText _entities;
-@@ -324,6 +330,8 @@ public:
+@@ -326,6 +332,8 @@ public:
  		not_null<History*> history) const override;
  
  private:

@@ -20,10 +20,10 @@ Subject: [PATCH] feat: server notices
  create mode 100644 Telegram/SourceFiles/tele/tele_server_notices.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index fc81bcf2dad7fb5fbf872783f43527aa72aa1f53..d7dc6801ccea95c688de5cc9757a155bff4b3e15 100644
+index 990f9ea8e51324d83eadf85c66fc5373e7f0b706..dbdd3b8001e55e5bd24bf8d37769b6698c9d4e98 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3044,6 +3044,8 @@ PRIVATE
+@@ -3172,6 +3172,8 @@ PRIVATE
      tele/tele_send_files.h
      tele/tele_send_order.cpp
      tele/tele_send_order.h

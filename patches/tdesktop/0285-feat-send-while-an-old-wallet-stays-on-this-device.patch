@@ -122,10 +122,10 @@ index 52dfd1a3665985a4a00cb515da04aafdb5f48cbb..349e4d9b8feb36e7a64f61a982dc1ea3
  			// for, and no wait can clear it. The press goes back there once,
  			// and ends if the box is dismissed without switching: nothing
 diff --git a/Telegram/SourceFiles/wallet/wallet_content.cpp b/Telegram/SourceFiles/wallet/wallet_content.cpp
-index 042d1db71ccd8f0c7816dc72de829215a1fe5383..ab290e9528f25ca445aa5a44f0600074d7b7900b 100644
+index 5765c57ed7812fb74363fd0ead74faf6b53fff9e..e231a8209821f3dd60faea8d761acd673f06dda6 100644
 --- a/Telegram/SourceFiles/wallet/wallet_content.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_content.cpp
-@@ -11036,7 +11036,7 @@ void RunKeyRequiringAction(
+@@ -11024,7 +11024,7 @@ void RunKeyRequiringAction(
  		return;
  	}
  	const auto state = show->session().wallet().deviceCustodyState();
@@ -134,7 +134,7 @@ index 042d1db71ccd8f0c7816dc72de829215a1fe5383..ab290e9528f25ca445aa5a44f0600074
  		// Resolving the conflict lands no key: it drops the parked record
  		// or exports its phrase. The same press climbs this ladder again
  		// once the parked wallet is switched away, into whatever the served
-@@ -13313,7 +13313,13 @@ void WalletConflictBox(
+@@ -13301,7 +13301,13 @@ void WalletConflictBox(
  	box->addRow(
  		object_ptr<Ui::FlatLabel>(
  			box,
@@ -149,7 +149,7 @@ index 042d1db71ccd8f0c7816dc72de829215a1fe5383..ab290e9528f25ca445aa5a44f0600074
  			st::boxLabel),
  		st::boxRowPadding);
  
-@@ -13368,7 +13374,7 @@ void WalletConflictBox(
+@@ -13356,7 +13362,7 @@ void WalletConflictBox(
  			const auto switchNow = content->add(
  				object_ptr<Ui::RoundButton>(
  					content,
@@ -159,10 +159,10 @@ index 042d1db71ccd8f0c7816dc72de829215a1fe5383..ab290e9528f25ca445aa5a44f0600074
  				st::boxRowPadding,
  				style::al_justify);
 diff --git a/Telegram/SourceFiles/wallet/wallet_session.cpp b/Telegram/SourceFiles/wallet/wallet_session.cpp
-index fcfd378e0c590fc8bb5a8cce3598d314da3ec704..0681e7675f3fcf732f1b38cd614744694a361916 100644
+index 00a646a819e47e83a926ec741013037bfc4381f2..0a23a99e122faf7956679a16d1b531eb1a382c3b 100644
 --- a/Telegram/SourceFiles/wallet/wallet_session.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_session.cpp
-@@ -570,6 +570,18 @@ struct MergedHead {
+@@ -571,6 +571,18 @@ struct MergedHead {
  		|| record.unresolved(servedKey);
  }
  
@@ -181,7 +181,7 @@ index fcfd378e0c590fc8bb5a8cce3598d314da3ec704..0681e7675f3fcf732f1b38cd61474469
  // WHY: a parked record at the served address is an older key of this
  // same account, so its balance is the one the card already shows.
  [[nodiscard]] QString CheckableParkedAddress(
-@@ -3251,20 +3263,31 @@ bool Session::commentAccessReady() const {
+@@ -3260,20 +3272,31 @@ bool Session::commentAccessReady() const {
  
  bool Session::commentAccessAvailable() const {
  	const auto identity = transferWalletIdentity();
@@ -219,7 +219,7 @@ index fcfd378e0c590fc8bb5a8cce3598d314da3ec704..0681e7675f3fcf732f1b38cd61474469
  }
  
  bool Session::commentScopeCurrent(
-@@ -5405,6 +5428,31 @@ DeviceCustodyState Session::deviceCustodyState() const {
+@@ -5414,6 +5437,31 @@ DeviceCustodyState Session::deviceCustodyState() const {
  	return _deviceCustody.current();
  }
  
@@ -252,10 +252,10 @@ index fcfd378e0c590fc8bb5a8cce3598d314da3ec704..0681e7675f3fcf732f1b38cd61474469
  -> rpl::producer<DeviceCustodyState> {
  	return _deviceCustody.value();
 diff --git a/Telegram/SourceFiles/wallet/wallet_session.h b/Telegram/SourceFiles/wallet/wallet_session.h
-index e39158a960c4a19cbece52997a878b91935ddb1c..0fd43caddb4ec7b0bd7bf8d6b891dfd22acacffe 100644
+index d798e80abf14ab79ae5816f0187bced2fcab02be..50dfda4743e3500da1dd7ffb16b49e2ba2e83345 100644
 --- a/Telegram/SourceFiles/wallet/wallet_session.h
 +++ b/Telegram/SourceFiles/wallet/wallet_session.h
-@@ -620,6 +620,7 @@ public:
+@@ -628,6 +628,7 @@ public:
  	[[nodiscard]] std::optional<BackupDisableApproval> backupDisableApproval();
  	[[nodiscard]] VaultRuntime &vault() const;
  	[[nodiscard]] DeviceCustodyState deviceCustodyState() const;

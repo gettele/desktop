@@ -17,10 +17,10 @@ Subject: [PATCH] fix: gifts in money look like gift cards instead of a blurry
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_tile.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 00d1d6bb34ce5f0633314b2b036d4cb77bd64163..17ef773ab49301e41f1ae5d95eccec74b5259521 100644
+index 5e1ce1b5e9f19d5c3882295449215be97917e8f7..34d7055bf5937811e18803b15768940daf1687fe 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3057,6 +3057,8 @@ PRIVATE
+@@ -3185,6 +3185,8 @@ PRIVATE
      tele/tele_gift_studio_video.h
      tele/tele_gift_studio_widgets.cpp
      tele/tele_gift_studio_widgets.h
@@ -482,7 +482,7 @@ index c8483fdc98644477964255f4161fe9f0d4926527..18cd362f327f778deedd38792b49548d
  			st::walletDetailsCollectibleRadius);
  	}, artwork->lifetime());
 diff --git a/Telegram/SourceFiles/wallet/wallet_content.cpp b/Telegram/SourceFiles/wallet/wallet_content.cpp
-index 7862d5b0396e454106cb14a16c82923699036bc9..dfc2d3a441833ecf18f662d4a47c725d7441167e 100644
+index 8c2688f4acb85bc1617772b6b1d3cfc8c0903824..79bfbd81e69c84d5fe8ec1c0d6982fc6d0d73ff0 100644
 --- a/Telegram/SourceFiles/wallet/wallet_content.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_content.cpp
 @@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -493,7 +493,7 @@ index 7862d5b0396e454106cb14a16c82923699036bc9..dfc2d3a441833ecf18f662d4a47c725d
  #include "tele/tele_lowercase.h"
  #include "tele/tele_options.h"
  #include "tele/tele_wallet_address.h"
-@@ -3609,10 +3610,21 @@ void AddDetailsCollectibleHeader(
+@@ -3579,10 +3580,21 @@ void AddDetailsCollectibleHeader(
  		st::walletDetailsCollectibleSize,
  		st::walletDetailsCollectibleSize);
  	artwork->setAttribute(Qt::WA_TransparentForMouseEvents);

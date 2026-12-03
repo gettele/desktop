@@ -9,10 +9,10 @@ Subject: [PATCH] fix: the failed send badge is clock-sized and no longer
  1 file changed, 10 insertions(+), 8 deletions(-)
 
 diff --git a/Telegram/SourceFiles/tele/tele_failed_sends.cpp b/Telegram/SourceFiles/tele/tele_failed_sends.cpp
-index ccc4b55163a916dc60f9f8ba5e5d8f7e3709d536..63047accb6f80259984db15e30ac3dfe0b54c795 100644
+index 550995adf4cf2596b83f146aae59224b47bf0b33..c3d925a04d5c0747ce2a6c82bdbc97a45afd9eec 100644
 --- a/Telegram/SourceFiles/tele/tele_failed_sends.cpp
 +++ b/Telegram/SourceFiles/tele/tele_failed_sends.cpp
-@@ -141,14 +141,16 @@ void PaintFailedIcon(
+@@ -142,14 +142,16 @@ void PaintFailedIcon(
  		QPoint position,
  		QPoint offset,
  		int outerWidth) {

@@ -16,10 +16,10 @@ Subject: [PATCH] fix: gif frame timing and same-name downloads
  create mode 100644 Telegram/SourceFiles/tele/tele_download_paths.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 017d6dbbf5e996bc3dac267989cfb93b2ca37fd2..13b5bdcb905a51e03f46d1c2c1e1542571b63eab 100644
+index ef0742cb842adfa471ed5fa107868d006ec5f59b..ef84c9d29173914019b9d2591d46d2f4187fd070 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2841,6 +2841,8 @@ PRIVATE
+@@ -2969,6 +2969,8 @@ PRIVATE
      tele/tele_docked_media.h
      tele/tele_download_folders.cpp
      tele/tele_download_folders.h
@@ -29,10 +29,10 @@ index 017d6dbbf5e996bc3dac267989cfb93b2ca37fd2..13b5bdcb905a51e03f46d1c2c1e15425
      tele/tele_drafts.h
      tele/tele_drafts_box.cpp
 diff --git a/Telegram/SourceFiles/core/file_utilities.cpp b/Telegram/SourceFiles/core/file_utilities.cpp
-index b9c5ad5efc97b8853832bbe91b8a51474c5a2615..1ca919bb30162cce5da740a6565235d7b416734d 100644
+index a4d0713da30b3a4cac90a70059ad6489469dc5a9..b2a86e27576d0c499b6827b135a0f30549d6acb4 100644
 --- a/Telegram/SourceFiles/core/file_utilities.cpp
 +++ b/Telegram/SourceFiles/core/file_utilities.cpp
-@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/toast/toast.h"
  #include "ui/delayed_activation.h"
  #include "mainwindow.h"
@@ -40,7 +40,7 @@ index b9c5ad5efc97b8853832bbe91b8a51474c5a2615..1ca919bb30162cce5da740a6565235d7
  
  #include <QtCore/QCoreApplication>
  #include <QtCore/QStandardPaths>
-@@ -103,7 +104,7 @@ QString filedialogDefaultName(
+@@ -104,7 +105,7 @@ QString filedialogDefaultName(
  		const auto nameBase = (dir.endsWith('/') ? dir : (dir + '/'))
  			+ base;
  		name = nameBase + extension;
@@ -50,12 +50,12 @@ index b9c5ad5efc97b8853832bbe91b8a51474c5a2615..1ca919bb30162cce5da740a6565235d7
  		}
  	}
 diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/data/data_document.cpp
-index 0ac670d5137519f9f59b129582257abadf718efd..c8be91da7ce7917671b65d7616edc8d7affd6506 100644
+index 3e508e42147cd4aa2700217d860caaeaea67b26a..a95211fb138227aed3eb6c24a601a6692827fc40 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
 @@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lottie/lottie_animation.h"
- #include "boxes/abstract_box.h" // Ui::hideLayer().
+ #include "ui/boxes/confirm_box.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_download_folders.h"
 +#include "tele/tele_download_paths.h"
  
@@ -71,10 +71,10 @@ index 0ac670d5137519f9f59b129582257abadf718efd..c8be91da7ce7917671b65d7616edc8d7
  	}
  
 diff --git a/Telegram/SourceFiles/media/streaming/media_streaming_video_track.cpp b/Telegram/SourceFiles/media/streaming/media_streaming_video_track.cpp
-index 4e74453211a67751a5ee08e86320886457b7aa9c..2ed2b11ef2ced8a4b36261fe8ac9df10803cd246 100644
+index 01f761497f5368300b55ed6acde622b81ebc40f9..a9a5a6b6e57f4c2c9949d0c6a0285419dae1d08a 100644
 --- a/Telegram/SourceFiles/media/streaming/media_streaming_video_track.cpp
 +++ b/Telegram/SourceFiles/media/streaming/media_streaming_video_track.cpp
-@@ -1132,8 +1132,11 @@ not_null<VideoTrack::Frame*> VideoTrack::Shared::frameForPaint() {
+@@ -1162,8 +1162,11 @@ not_null<VideoTrack::Frame*> VideoTrack::Shared::frameForPaint() {
  }
  
  VideoTrack::FrameWithIndex VideoTrack::Shared::frameForPaintWithIndex() {
@@ -89,13 +89,13 @@ index 4e74453211a67751a5ee08e86320886457b7aa9c..2ed2b11ef2ced8a4b36261fe8ac9df10
  	Assert(frame->position != kTimeUnknown);
  	Assert(frame->displayed != kTimeUnknown);
 diff --git a/Telegram/SourceFiles/storage/file_download.cpp b/Telegram/SourceFiles/storage/file_download.cpp
-index c97fdd0819d2cf85036bdb52f9d0bcc5e7fee0cf..b18fbcb30070381432b222d52a2bebd82dc80253 100644
+index 3d4c5b54fab652d8d083d2ce5801cda48f3b865f..0a8503b28efb49aa8649d4fbad2599f402c80e53 100644
 --- a/Telegram/SourceFiles/storage/file_download.cpp
 +++ b/Telegram/SourceFiles/storage/file_download.cpp
 @@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "apiwrap.h"
- #include "core/crash_reports.h"
- #include "base/bytes.h"
+ #include "storage/file_download_mtproto.h"
+ #include "storage/file_download_web.h"
+ #include "storage/storage_account.h"
 +#include "tele/tele_download_paths.h"
  
  namespace {

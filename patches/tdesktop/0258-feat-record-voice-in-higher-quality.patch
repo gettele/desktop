@@ -17,10 +17,10 @@ Subject: [PATCH] feat: record voice in higher quality
  create mode 100644 Telegram/SourceFiles/tele/tele_voice_quality.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 22329dcc272ff17d233a410f5bcc498b37c3cefa..296ae19772df11e2d0731de4faa2f21d11a99d74 100644
+index d844012c8a4b2dedc963e8063930ebbb6756a8e9..d43186c5011e2210b6e47ba2748278154f317b7d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3147,6 +3147,8 @@ PRIVATE
+@@ -3275,6 +3275,8 @@ PRIVATE
      tele/tele_view_tl_window.h
      tele/tele_voice_fade.cpp
      tele/tele_voice_fade.h
@@ -30,18 +30,18 @@ index 22329dcc272ff17d233a410f5bcc498b37c3cefa..296ae19772df11e2d0731de4faa2f21d
      tele/tele_who_reacted.h
      tele/tele_who_read.cpp
 diff --git a/Telegram/SourceFiles/media/audio/media_audio_capture.cpp b/Telegram/SourceFiles/media/audio/media_audio_capture.cpp
-index 72ab6c2e5617622a742d334e40e71b7ab9fb5732..d717833800ae1805b44efc5fa0ca35fe0c3106be 100644
+index c6fd50c8bb1f95025155d08d56fd6a5db57495cf..3d6818505d706a440e2a20ea54d17c9c6c90a5f0 100644
 --- a/Telegram/SourceFiles/media/audio/media_audio_capture.cpp
 +++ b/Telegram/SourceFiles/media/audio/media_audio_capture.cpp
-@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ffmpeg/ffmpeg_utility.h"
- #include "base/timer.h"
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "media/audio/media_audio_track.h"
+ #include "webrtc/webrtc_environment.h"
  #include "tele/tele_voice_fade.h"
 +#include "tele/tele_voice_quality.h"
  
  #include <al.h>
  #include <alc.h>
-@@ -406,7 +407,7 @@ bool Instance::Inner::initializeFFmpeg() {
+@@ -413,7 +414,7 @@ bool Instance::Inner::initializeFFmpeg() {
  	av_opt_set_int(d->codecContext, "refcounted_frames", 1, 0);
  
  	d->codecContext->sample_fmt = AV_SAMPLE_FMT_FLTP;

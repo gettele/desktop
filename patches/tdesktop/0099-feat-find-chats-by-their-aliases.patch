@@ -11,18 +11,18 @@ Subject: [PATCH] feat: find chats by their aliases
  4 files changed, 216 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/boxes/peer_list_box.cpp b/Telegram/SourceFiles/boxes/peer_list_box.cpp
-index 41b6085f81e3fca3b5b5d1b331f7685c8c09cbdd..3277ae1d9dcffd2fdbdac74b84e037da90ec5912 100644
+index 4fc055ce407161e291d5204eac0dd9d73a8f0cfd..717a3f4c2cdd0c9bbd8a06c21c296a9dcbd6aab4 100644
 --- a/Telegram/SourceFiles/boxes/peer_list_box.cpp
 +++ b/Telegram/SourceFiles/boxes/peer_list_box.cpp
-@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/session/session_show.h"
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "main/main_session.h"
  #include "mainwidget.h"
+ #include "storage/file_download.h"
 +#include "tele/tele_username_aliases.h"
  #include "ui/effects/loading_element.h"
  #include "ui/effects/outline_segments.h"
- #include "ui/effects/round_checkbox.h"
-@@ -2545,6 +2546,19 @@ void PeerListContent::searchQueryChanged(QString query) {
+ #include "ui/effects/ripple_animation.h"
+@@ -2565,6 +2566,19 @@ void PeerListContent::searchQueryChanged(QString query) {
  					}
  				}
  			}
@@ -43,18 +43,18 @@ index 41b6085f81e3fca3b5b5d1b331f7685c8c09cbdd..3277ae1d9dcffd2fdbdac74b84e037da
  		if (_controller->hasComplexSearch()) {
  			_controller->search(_searchQuery);
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-index c18d7c46bcec1140add12ce438e8a91edbb1f7b9..e83740f09f2dc042927adab83b9c7e3c3e4ab278 100644
+index 6e8535667e7d6b2ee9779b4d74ccff3b7975ef89..79067fd856e7b61aada487672190d1b5a9f107c1 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -97,6 +97,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/peers/edit_forum_topic_box.h"
- #include "boxes/peer_list_box.h"
+@@ -105,6 +105,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_options.h"
 +#include "tele/tele_username_aliases.h"
- #include "api/api_chat_filters.h"
- #include "base/qt/qt_common_adapters.h"
- #include "styles/style_dialogs.h"
-@@ -424,6 +425,31 @@ InnerWidget::InnerWidget(
+ 
+ #include "styles/style_boxes.h"
+ #include "styles/style_chat.h" // popupMenuExpandedSeparator
+@@ -451,6 +452,31 @@ InnerWidget::InnerWidget(
  		refresh();
  	}, lifetime());
  
@@ -86,7 +86,7 @@ index c18d7c46bcec1140add12ce438e8a91edbb1f7b9..e83740f09f2dc042927adab83b9c7e3c
  	Ui::ScheduleThanosEffectWarmUp(&session(), lifetime());
  
  	session().settings().archiveCollapsedChanges(
-@@ -4638,6 +4664,45 @@ void InnerWidget::refreshFilterResults() {
+@@ -4761,6 +4787,45 @@ void InnerWidget::refreshFilterResults() {
  			_filterResults.back().row->recountHeight(_narrowRatio, _filterId);
  		}
  	}
@@ -132,7 +132,7 @@ index c18d7c46bcec1140add12ce438e8a91edbb1f7b9..e83740f09f2dc042927adab83b9c7e3c
  }
  
  void InnerWidget::appendToFiltered(Key key) {
-@@ -5088,7 +5153,11 @@ void InnerWidget::peerSearchReceived(Api::PeerSearchResult result) {
+@@ -5214,7 +5279,11 @@ void InnerWidget::peerSearchReceived(Api::PeerSearchResult result) {
  	const auto inlist = [&](not_null<PeerData*> peer) {
  		if (const auto history = peer->owner().historyLoaded(peer)) {
  			// Skip existing chats.

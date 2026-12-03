@@ -16,10 +16,10 @@ Subject: [PATCH] feat: show collectible prices at the purchase date
  create mode 100644 Telegram/SourceFiles/tele/tele_collectible_price.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 550b48eae793bfbff0f54de3c02900e87abca96f..d2631209fbd58896c7547bc193a34cd7bc4e52e9 100644
+index dc5054c83e1a17b5b73390445daf8e981efac809..f2fc431ab709c20b2d47530d1048ca1bb4198d9e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2807,6 +2807,8 @@ PRIVATE
+@@ -2935,6 +2935,8 @@ PRIVATE
      tele/tele_changelog_section.h
      tele/tele_chat_backgrounds.cpp
      tele/tele_chat_backgrounds.h
@@ -324,18 +324,18 @@ index a51752df3dc7844b9b909ced14a03a8fe95030f8..e54a94749195c2f5e0258644ea513dd3
  void SetLinkRewrites(const QString &value);
  [[nodiscard]] rpl::producer<QString> LinkRewritesValue();
 diff --git a/Telegram/SourceFiles/ui/boxes/collectible_info_box.cpp b/Telegram/SourceFiles/ui/boxes/collectible_info_box.cpp
-index f7edd2e222736f01ede60182d5027c0059802bda..07208e703ad7e9530571c09fe65e7467e1e57c21 100644
+index 746278ac7034735c15cfa26c20f48a3e5e583848..3de7fc4b37fb463135832e00ed8efb306bc6eb4d 100644
 --- a/Telegram/SourceFiles/ui/boxes/collectible_info_box.cpp
 +++ b/Telegram/SourceFiles/ui/boxes/collectible_info_box.cpp
 @@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/widgets/labels.h"
  #include "ui/dynamic_image.h"
  #include "ui/painter.h"
- #include "settings/settings_common.h"
 +#include "tele/tele_collectible_price.h"
+ 
  #include "styles/style_boxes.h"
  #include "styles/style_chat_helpers.h"
- #include "styles/style_collectible_info_box.h"
-@@ -49,7 +50,9 @@ namespace {
+@@ -50,7 +51,9 @@ namespace {
  	return langDateTime(base::unixtime::parse(date));
  }
  
@@ -346,7 +346,7 @@ index f7edd2e222736f01ede60182d5027c0059802bda..07208e703ad7e9530571c09fe65e7467
  	auto minor = Info::ChannelEarn::MinorPart(info.cryptoAmount);
  	if (minor.size() == 1 && minor.at(0) == '.') {
  		minor += '0';
-@@ -63,7 +66,6 @@ namespace {
+@@ -64,7 +67,6 @@ namespace {
  		: TextWithEntities{ ('{'
  			+ info.cryptoCurrency + ':' + QString::number(info.cryptoAmount)
  			+ '}') };
@@ -354,7 +354,7 @@ index f7edd2e222736f01ede60182d5027c0059802bda..07208e703ad7e9530571c09fe65e7467
  	return Ui::Text::Wrapped(
  		price,
  		EntityType::Bold
-@@ -218,21 +220,25 @@ void CollectibleInfoBox(
+@@ -219,21 +221,25 @@ void CollectibleInfoBox(
  
  	box->addRow(MakeOwnerCell(box, info), st::collectibleOwnerPadding);
  

@@ -12,18 +12,18 @@ Subject: [PATCH] feat: interface scale in 1% steps
  5 files changed, 21 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-index 9179146f46d8f3b4f2e56c12a5dc05da72112dda..cd176668023b66834e0f8dcc0d7b8b7dd818c6c2 100644
+index 8795b3db90c7f3ef204474c1e14804cbd095334c..1922ace14ece538ac7555e2f35024372c2651c3f 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "settings/sections/settings_main.h"
  
- #include "settings/settings_common_session.h"
  #include "tele/tele_account_badges.h"
 +#include "tele/tele_options.h"
- 
  #include "api/api_cloud_password.h"
  #include "api/api_credits.h"
-@@ -1094,7 +1095,7 @@ void SetupInterfaceScale(
+ #include "api/api_global_privacy.h"
+@@ -1091,7 +1092,7 @@ void SetupInterfaceScale(
  	const auto scaleMin = style::kScaleMin;
  	const auto scaleMax = style::MaxScaleForRatio(ratio);
  	const auto scaleConfig = cConfigScale();

@@ -9,18 +9,18 @@ Subject: [PATCH] fix: turn off widgets also hides widget results of inline
  1 file changed, 8 insertions(+)
 
 diff --git a/Telegram/SourceFiles/inline_bots/inline_results_widget.cpp b/Telegram/SourceFiles/inline_bots/inline_results_widget.cpp
-index 539c5cb15b6e2a19fb6f1e7ae7e358c8499c9dca..613893f0663eb51288169046ec1aa24dfb74c2c9 100644
+index 0b0c96ca11fd925ee43bb109c43aa45ec80e3c34..e385b5c15bd303ce8e6c67a9844df96f8d6f22dc 100644
 --- a/Telegram/SourceFiles/inline_bots/inline_results_widget.cpp
 +++ b/Telegram/SourceFiles/inline_bots/inline_results_widget.cpp
 @@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/image/image_prepare.h"
  #include "ui/cached_round_corners.h"
  #include "ui/ui_utility.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_options.h"
+ 
  #include "styles/style_chat_helpers.h"
  
- namespace InlineBots {
-@@ -402,6 +403,13 @@ void Widget::inlineResultsDone(const MTPmessages_BotResults &result) {
+@@ -403,6 +404,13 @@ void Widget::inlineResultsDone(const MTPmessages_BotResults &result) {
  		}
  		auto added = 0;
  		for (const auto &res : v) {

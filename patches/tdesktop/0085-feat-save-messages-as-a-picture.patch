@@ -14,17 +14,17 @@ Subject: [PATCH] feat: save messages as a picture
  Telegram/SourceFiles/tele/tele_menu_order.cpp |    3 +
  Telegram/SourceFiles/tele/tele_options.cpp    |   12 +
  Telegram/SourceFiles/tele/tele_options.h      |    2 +
- Telegram/SourceFiles/tele/tele_shot.cpp       | 1258 +++++++++++++++++
+ Telegram/SourceFiles/tele/tele_shot.cpp       | 1259 +++++++++++++++++
  Telegram/SourceFiles/tele/tele_shot.h         |   37 +
- 12 files changed, 1352 insertions(+), 9 deletions(-)
+ 12 files changed, 1353 insertions(+), 9 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_shot.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_shot.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 4014c158cd9d2cffc7342af6b2c557f98c955c07..a8a1088b8890316d28f7999929ea5a6fb6f48ca5 100644
+index 565e09eeb6eea19b1450af1e57890054c57d24dd..7babd5732195d8f47fed6cfe1737a6f464305522 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2873,6 +2873,8 @@ PRIVATE
+@@ -3001,6 +3001,8 @@ PRIVATE
      tele/tele_send_order.h
      tele/tele_shortcuts.cpp
      tele/tele_shortcuts.h
@@ -34,7 +34,7 @@ index 4014c158cd9d2cffc7342af6b2c557f98c955c07..a8a1088b8890316d28f7999929ea5a6f
      tele/tele_spoilers.h
      tele/tele_time.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 4fe44aeabc2b8a2fb295fffb61b403c5b4584632..900779a2530ac48fcd7e3cf54bb02dc705683123 100644
+index 91cd18baae9593d59320c84474a902304cb0cc66..20afd43c2b44aaca71109c8ae99e41320fd55f71 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
 @@ -141,6 +141,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -44,8 +44,8 @@ index 4fe44aeabc2b8a2fb295fffb61b403c5b4584632..900779a2530ac48fcd7e3cf54bb02dc7
 +#include "tele/tele_shot.h"
  #include "tele/tele_message_menu.h"
  #include "tele/tele_options.h"
- #include "styles/style_chat.h"
-@@ -3951,6 +3952,12 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ 
+@@ -3953,6 +3954,12 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			Menu::RateTranscribeCallbackFactory(rateTranscriptionItem)));
  	}
  
@@ -59,18 +59,18 @@ index 4fe44aeabc2b8a2fb295fffb61b403c5b4584632..900779a2530ac48fcd7e3cf54bb02dc7
  		_menu.get(),
  		controller->uiShow(),
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index e40fea3d88836198b2865c137a5c03dd16fb3fd5..3d41bcfe0afe806236f3d1808ced7bf76fe117bd 100644
+index 7f454ccbab417cfb43f14395074f2dee05543b63..cfd0260b3ffd883815ed1a03fe53d80d96c1deee 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -119,6 +119,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -121,6 +121,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_edit_history.h"
  #include "tele/tele_secret_media.h"
 +#include "tele/tele_shot.h"
  #include "tele/tele_message_menu.h"
  #include "tele/tele_ghost.h"
- #include "styles/style_chat.h"
-@@ -2005,6 +2006,7 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
+ 
+@@ -2019,6 +2020,7 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
  			InsertPollVoteRestrictionsLabel(result.get(), item, poll);
  		}
  	}
@@ -79,18 +79,18 @@ index e40fea3d88836198b2865c137a5c03dd16fb3fd5..3d41bcfe0afe806236f3d1808ced7bf7
  		result.get(),
  		list->controller()->uiShow(),
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index 109c2ab67486c1448a42f7551c3945568af3cd5f..b129e39a2a71146c35614b6f0d8bc8f593580b66 100644
+index 9bf2db562d7ff42130648ad4c5b1e84275d91fc7..ece840ff5b79d280798c1906ba79d66944cfbd34 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -75,6 +75,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_user.h"
- #include "lang/lang_keys.h"
+@@ -77,6 +77,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/section_widget.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_ignored.h"
 +#include "tele/tele_shot.h"
  #include "tele/tele_time.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_chat_style.h"
-@@ -1596,7 +1597,8 @@ bool Element::isTopicRootReply() const {
+@@ -1615,7 +1616,8 @@ bool Element::isTopicRootReply() const {
  bool Element::hidesBottomInfo() const {
  	return data()->isWelcomeTemplate()
  		|| (data()->isFakeHistoryItem()
@@ -101,10 +101,10 @@ index 109c2ab67486c1448a42f7551c3945568af3cd5f..b129e39a2a71146c35614b6f0d8bc8f5
  
  ReplyKeyboard *Element::inlineReplyKeyboard() const {
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-index c67b0b384b1a5faf33ed0cd4705b2798bec999fe..545a8cd0d03497117fa3f508c3b772a1f178cd48 100644
+index 02f65dbe69a0eb323efd003c5579e90e05fb9341..9dddf9e0f3418734934cdc26e440019001783cdc 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -741,13 +741,15 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -742,13 +742,15 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
  			_seekLastFrame = QImage();
  		}
  		auto paused = context.paused || !shouldBePlaying;
@@ -121,7 +121,7 @@ index c67b0b384b1a5faf33ed0cd4705b2798bec999fe..545a8cd0d03497117fa3f508c3b772a1
  		if (isRound) {
  			if (activeRoundStreamed()) {
  				paused = false;
-@@ -756,9 +758,16 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -757,9 +759,16 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
  			}
  			validateRoundingMask(request.outer);
  			request.mask = _roundingMask;
@@ -138,7 +138,7 @@ index c67b0b384b1a5faf33ed0cd4705b2798bec999fe..545a8cd0d03497117fa3f508c3b772a1
  		if (!activeRoundPlaying && activeOwnPlaying->instance.playerLocked()) {
  			if (activeOwnPlaying->frozenFrame.isNull()) {
  				activeOwnPlaying->frozenRequest = request;
-@@ -768,7 +777,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -769,7 +778,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
  				activeOwnPlaying->frozenRequest = request;
  				activeOwnPlaying->frozenFrame = streamed->frame(request);
  			}
@@ -147,7 +147,7 @@ index c67b0b384b1a5faf33ed0cd4705b2798bec999fe..545a8cd0d03497117fa3f508c3b772a1
  		} else {
  			if (activeOwnPlaying
  				&& !activeOwnPlaying->frozenFrame.isNull()) {
-@@ -777,7 +786,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -778,7 +787,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
  			}
  
  			const auto frame = streamed->frameWithInfo(request);
@@ -156,7 +156,7 @@ index c67b0b384b1a5faf33ed0cd4705b2798bec999fe..545a8cd0d03497117fa3f508c3b772a1
  			if (_seeking) {
  				_seekLastFrame = frame.image;
  			}
-@@ -1853,11 +1862,19 @@ void Gif::drawGrouped(
+@@ -1854,11 +1863,19 @@ void Gif::drawGrouped(
  		const auto pixSize = Ui::GetImageScaleSizeForGeometry(
  			{ originalWidth, originalHeight },
  			{ scaled.width(), scaled.height() });
@@ -178,7 +178,7 @@ index c67b0b384b1a5faf33ed0cd4705b2798bec999fe..545a8cd0d03497117fa3f508c3b772a1
  		};
  		if (activeOwnPlaying->instance.playerLocked()) {
  			if (activeOwnPlaying->frozenFrame.isNull()) {
-@@ -1868,13 +1885,13 @@ void Gif::drawGrouped(
+@@ -1869,13 +1886,13 @@ void Gif::drawGrouped(
  				activeOwnPlaying->frozenRequest = request;
  				activeOwnPlaying->frozenFrame = streamed->frame(request);
  			}
@@ -195,10 +195,10 @@ index c67b0b384b1a5faf33ed0cd4705b2798bec999fe..545a8cd0d03497117fa3f508c3b772a1
  				|| (autoplayUnderCursor() && !underCursor(!_smallGroupPart));
  			if (!paused) {
 diff --git a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
-index 3d66996ffd330ffde1b41f6b8a95e261291d5cb0..80b48df691621e272cc429aa94cf1347fb9b3203 100644
+index 415377b03fee5b7cabf1cb87af89bccc77cbb77b..b566653532fb987f70fd3646c88c2b6276264e4d 100644
 --- a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
 +++ b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
-@@ -368,7 +368,7 @@ QSize InlineList::countOptimalSize() {
+@@ -369,7 +369,7 @@ QSize InlineList::countOptimalSize() {
  		x += width + between;
  	}
  	return QSize(
@@ -292,10 +292,10 @@ index 391af7eaf59e151301b5b2853a261582e5373530..48a1d4cf2ab271d06fe5e1074cebeeba
  [[nodiscard]] rpl::producer<QString> ServerUrlValue();
 diff --git a/Telegram/SourceFiles/tele/tele_shot.cpp b/Telegram/SourceFiles/tele/tele_shot.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..a2218dc0f667c242b0f3c7d1046e30038c27fea3
+index 0000000000000000000000000000000000000000..4fbdfcf6a2aa4c524a7e0534d2767a179f347ce9
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_shot.cpp
-@@ -0,0 +1,1258 @@
+@@ -0,0 +1,1259 @@
 +#include "tele/tele_shot.h"
 +
 +#include "api/api_common.h"
@@ -1455,7 +1455,7 @@ index 0000000000000000000000000000000000000000..a2218dc0f667c242b0f3c7d1046e3003
 +	const auto icon = &st::menuIconPhoto;
 +	const auto select = tr::lng_context_select_msg(tr::now);
 +	const auto clear = tr::lng_context_clear_selection(tr::now);
-+	const auto &actions = menu->actions();
++	const auto &actions = menu->menu()->items();
 +	auto position = -1;
 +	for (auto i = int(actions.size()); i != 0;) {
 +		const auto label = actions[--i]->text();
@@ -1472,7 +1472,8 @@ index 0000000000000000000000000000000000000000..a2218dc0f667c242b0f3c7d1046e3003
 +	menu->insertAction(position, base::make_unique_q<Ui::Menu::Action>(
 +		raw,
 +		menu->st().menu,
-+		Ui::Menu::CreateAction(raw, text, std::move(callback)),
++		text,
++		std::move(callback),
 +		icon,
 +		icon));
 +}

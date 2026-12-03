@@ -6,8 +6,8 @@ Subject: [PATCH] feat: recover deleted channel posts from forwards
 ---
  Telegram/CMakeLists.txt                       |   2 +
  Telegram/SourceFiles/history/history.cpp      |   2 +
- .../history/history_item_components.cpp       |   5 +-
- .../SourceFiles/history/history_widget.cpp    |   9 +-
+ .../history/history_item_components.cpp       |   6 +-
+ .../SourceFiles/history/history_widget.cpp    |   6 +-
  .../history/view/history_view_bottom_info.cpp |   7 +-
  .../history/view/history_view_element.cpp     |   4 +
  .../history/view/history_view_message.cpp     |   2 +
@@ -20,15 +20,15 @@ Subject: [PATCH] feat: recover deleted channel posts from forwards
  .../tele/tele_recover_forwarded.cpp           | 334 ++++++++++++++++++
  .../SourceFiles/tele/tele_recover_forwarded.h |  42 +++
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
- 16 files changed, 483 insertions(+), 5 deletions(-)
+ 16 files changed, 480 insertions(+), 6 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_recover_forwarded.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_recover_forwarded.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index cacd625517081a0d5d4cb98719baad9d8c7e9fc9..4766e8baa4543f3e554ee29d1446ef4a80795036 100644
+index 622e1c13ead49fb14d0873860192a58004620a91..5dd77a3b661aaacfeccf0b1f9af8945e31591552 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3197,6 +3197,8 @@ PRIVATE
+@@ -3325,6 +3325,8 @@ PRIVATE
      tele/tele_read_log.h
      tele/tele_recent_emoji.cpp
      tele/tele_recent_emoji.h
@@ -38,7 +38,7 @@ index cacd625517081a0d5d4cb98719baad9d8c7e9fc9..4766e8baa4543f3e554ee29d1446ef4a
      tele/tele_reduce_motion.h
      tele/tele_regex_search.cpp
 diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
-index 6992ae70d764239ac33bcd44e8b3a4981ebf70ef..15314517eb40c3593e8665508e0aa78a8875b45d 100644
+index 2e5218d99bbe7779a9855d400f473b1aec48a0df..eec5f8be0d2af665e0c2837fb63cd16b5a62e435 100644
 --- a/Telegram/SourceFiles/history/history.cpp
 +++ b/Telegram/SourceFiles/history/history.cpp
 @@ -93,6 +93,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -46,10 +46,10 @@ index 6992ae70d764239ac33bcd44e8b3a4981ebf70ef..15314517eb40c3593e8665508e0aa78a
  #include "tele/tele_options.h"
  #include "tele/tele_read_log.h"
 +#include "tele/tele_recover_forwarded.h"
+ 
  #include "styles/style_dialogs.h"
  
- namespace {
-@@ -634,6 +635,7 @@ not_null<HistoryItem*> History::createItem(
+@@ -635,6 +636,7 @@ not_null<HistoryItem*> History::createItem(
  		bool detachExistingItem,
  		bool newMessage) {
  	owner().fillMessagePeers(peer->id, message);
@@ -58,7 +58,7 @@ index 6992ae70d764239ac33bcd44e8b3a4981ebf70ef..15314517eb40c3593e8665508e0aa78a
  		if (detachExistingItem) {
  			result->removeMainView(Data::ViewRemovalReason::Detached);
 diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
-index 2e114df7921c8a116e005f75b23eb205ce1381c7..554b2d9050e87944c8b1ec8b08f40c3395847925 100644
+index e53685e5dcefb5c57f7b68eb2140dbc8b27ac188..a330da680b048d61b9ed8309e498d6b888ba87de 100644
 --- a/Telegram/SourceFiles/history/history_item_components.cpp
 +++ b/Telegram/SourceFiles/history/history_item_components.cpp
 @@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -69,50 +69,47 @@ index 2e114df7921c8a116e005f75b23eb205ce1381c7..554b2d9050e87944c8b1ec8b08f40c33
  #include "tele/tele_rich_timestamps.h"
  #include "tele/tele_shot_sharp.h"
  
-@@ -421,7 +422,9 @@ void HistoryMessageForwarded::create(
+@@ -423,8 +424,9 @@ void HistoryMessageForwarded::create(
  	text.setLink(
  		1,
  		IsForwardedFromChannel(originalSender)
--			? JumpToMessageClickHandler(originalSender, originalId)
-+			? Tele::ForwardOriginalLink(
+-			? HistoryView::VisitForwardHeaderLink(
+-				JumpToMessageClickHandler(originalSender, originalId))
++			? HistoryView::VisitForwardHeaderLink(Tele::ForwardOriginalLink(
 +				item,
-+				JumpToMessageClickHandler(originalSender, originalId))
++				JumpToMessageClickHandler(originalSender, originalId)))
  			: originalSender
  			? originalSender->openLink()
  			: HiddenSenderInfo::ForwardClickHandler());
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 803af6de1cf5dcfc2db211e9dd6830c52713f8e0..cf23551e32fca98ca86376e26b4b7a6cfab58dc2 100644
+index 287fbef68fbf644a1482d62f50ff36ed3c078b78..1d5d3c40c3c004d163d55f4f2e587604713c23f3 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -205,6 +205,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -203,6 +203,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_sticker_captions.h"
  #include "tele/tele_username_aliases.h"
  #include "tele/tele_options.h"
 +#include "tele/tele_recover_forwarded.h"
- #include "media/audio/media_audio.h"
- #include "media/audio/media_audio_capture.h"
- #include "media/player/media_player_instance.h"
-@@ -8884,8 +8885,14 @@ int HistoryWidget::countInitialScrollTop() {
- 		const auto item = getItemFromHistoryOrMigrated(_showAtMsgId);
- 		const auto itemTop = _list->itemTop(item);
- 		if (itemTop < 0) {
-+			const auto recovered = Tele::RecoverForwardedPost(
-+				controller(),
-+				_history,
-+				_showAtMsgId);
- 			setMsgId(ShowAtUnreadMsgId);
--			controller()->showToast(tr::lng_message_not_found(tr::now));
-+			if (!recovered) {
-+				controller()->showToast(tr::lng_message_not_found(tr::now));
-+			}
- 			return countInitialScrollTop();
- 		} else {
- 			const auto view = item->mainView();
+ #include "ui/boxes/report_box_graphics.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "ui/chat/attach/attach_send_files_way.h"
+@@ -8959,7 +8960,10 @@ int HistoryWidget::countInitialScrollTop() {
+ 				if (const auto view = closestLoadedView(id)) {
+ 					return itemTopForHighlight(view);
+ 				}
+-			} else {
++			} else if (!Tele::RecoverForwardedPost(
++					controller(),
++					_history,
++					_showAtMsgId)) {
+ 				controller()->showToast(
+ 					tr::lng_message_not_found(tr::now));
+ 			}
 diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
-index 49e5eb03fb8f580da9e3e8000187053caeb86f99..a136402711867fae9dcc31f0b6dc1dc60ff60a0e 100644
+index 1b7c74503822ed58baf0bcd39150a936f44d29ac..af1b34cb2217f704830f36c364dbdac763859a23 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
-@@ -215,10 +215,13 @@ TextState BottomInfo::textState(
+@@ -216,10 +216,13 @@ TextState BottomInfo::textState(
  			result.customTooltipText = fullViews + fullForwards;
  		}
  	}
@@ -129,10 +126,10 @@ index 49e5eb03fb8f580da9e3e8000187053caeb86f99..a136402711867fae9dcc31f0b6dc1dc6
  	).contains(position);
  	if (inTime) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index d57eca9429e7f0443a71af4a336a8e8ec2e9f7e8..97366c58cbb7af78d438450a90ce709113919096 100644
+index 224d115fa6285292f54ffe0bb683f7464d891087..680c9824fae2bc011fb3411ea957fca5f48e0241 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -80,6 +80,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -82,6 +82,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ignored.h"
  #include "tele/tele_invisible.h"
  #include "tele/tele_options.h"
@@ -140,7 +137,7 @@ index d57eca9429e7f0443a71af4a336a8e8ec2e9f7e8..97366c58cbb7af78d438450a90ce7091
  #include "tele/tele_send_order.h"
  #include "tele/tele_shot.h"
  #include "tele/tele_shot_sharp.h"
-@@ -771,6 +772,9 @@ QString DateTooltipText(not_null<Element*> view) {
+@@ -790,6 +791,9 @@ QString DateTooltipText(not_null<Element*> view) {
  	if (const auto held = Tele::HeldBehindMediaText(item); !held.isEmpty()) {
  		dateText += '\n' + held;
  	}
@@ -151,18 +148,18 @@ index d57eca9429e7f0443a71af4a336a8e8ec2e9f7e8..97366c58cbb7af78d438450a90ce7091
  }
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 02f6ec53005f29c39c5dd5949ed354c677ad760b..132f20e25c897972e2f65de8943ae908d87a5f65 100644
+index bda4f8a082df32f8c7504d57c2c2eb9ba46f9f54..605c43c1dea0dd0c3bdd66723fd462631ee31c9b 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -75,6 +75,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ignored.h"
  #include "tele/tele_options.h"
  #include "tele/tele_protected.h"
 +#include "tele/tele_recover_forwarded.h"
  #include "tele/tele_shot.h"
  #include "tele/tele_shot_sharp.h"
- #include "styles/style_chat.h"
-@@ -6469,6 +6470,7 @@ ClickHandlerPtr Message::prepareRightActionLink() const {
+ 
+@@ -6472,6 +6473,7 @@ ClickHandlerPtr Message::prepareRightActionLink() const {
  			if (*showByThread) {
  				(*showByThread)(controller);
  			} else if (savedFromPeer && savedFromMsgId) {

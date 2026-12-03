@@ -9,18 +9,18 @@ Subject: [PATCH] fix: file pickers on macos no longer crash when their window
  1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/core/file_utilities.cpp b/Telegram/SourceFiles/core/file_utilities.cpp
-index 1ca919bb30162cce5da740a6565235d7b416734d..f7faeae603899c205c74029bb6a1c37aa6d12c12 100644
+index b2a86e27576d0c499b6827b135a0f30549d6acb4..6471355fe01bc5e9d9ec3b745fff0395b75c5fbf 100644
 --- a/Telegram/SourceFiles/core/file_utilities.cpp
 +++ b/Telegram/SourceFiles/core/file_utilities.cpp
-@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "platform/platform_file_utilities.h"
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "storage/localstorage.h"
  #include "storage/storage_account.h"
+ #include "test/test_agent.h"
 +#include "base/platform/base_platform_info.h"
  #include "ui/chat/attach/attach_extensions.h"
  #include "ui/toast/toast.h"
  #include "ui/delayed_activation.h"
-@@ -451,7 +452,11 @@ bool GetDefault(
+@@ -456,7 +457,11 @@ bool GetDefault(
  	}
  	QString file;
  

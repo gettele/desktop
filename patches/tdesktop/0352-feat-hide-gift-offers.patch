@@ -22,10 +22,10 @@ Subject: [PATCH] feat: hide gift offers
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_offers.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e4e1594d90d1abe973239742d44011eaa7e84016..b9ce64dbb96a16a7622c3abe24cf2c9d5a577045 100644
+index 7e2b993f283f73c69c0b910513878ba0df59ff10..f005102a93c6595e2756135d8c0e82c8ff2af06b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2944,6 +2944,8 @@ PRIVATE
+@@ -3072,6 +3072,8 @@ PRIVATE
      tele/tele_confirm_send.h
      tele/tele_communities.cpp
      tele/tele_communities.h
@@ -75,10 +75,10 @@ index b84cf204f01286d4d0fbcc723dc78bc141dcc62f..51e92c1e425943484365b3d946c28593
  		"On": "Увімкнено",
  		"On my way, be there in": "Вже їду, буду через",
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index 8a9fc3b583dccee8125570dcd01d98b23d801e8b..a9b8705d7d45aec6cc055f3ed6eba4fde1afdca0 100644
+index fff52763407f9317501c9af2f3b47431aa40c772..e12b6f6a0574c551a1b4a48788ff25f349562ef6 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -77,6 +77,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -79,6 +79,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/scripting/tele_script_messages.h"
  #include "tele/tele_code_lines.h"
  #include "tele/tele_communities.h"
@@ -86,7 +86,7 @@ index 8a9fc3b583dccee8125570dcd01d98b23d801e8b..a9b8705d7d45aec6cc055f3ed6eba4fd
  #include "tele/tele_ignored.h"
  #include "tele/tele_invisible.h"
  #include "tele/tele_options.h"
-@@ -1662,7 +1663,8 @@ bool Element::isHidden() const {
+@@ -1681,7 +1682,8 @@ bool Element::isHidden() const {
  	return isHiddenByGroup()
  		|| Tele::IgnoredHidden(this)
  		|| Tele::Scripting::DecoratedHidden(data())
@@ -97,7 +97,7 @@ index 8a9fc3b583dccee8125570dcd01d98b23d801e8b..a9b8705d7d45aec6cc055f3ed6eba4fd
  
  void Element::overrideMedia(std::unique_ptr<Media> media) {
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 5c73067fe6c1b12b31a0b57582e9c0f405616dd3..7188a99a1362ae9d26c5016f5aac56843f94cbf8 100644
+index 3d23832c4f203896833c9a47f6ed08ade876fbfb..5b59d6c675ba7787c161d33efee7bd72fe2d2f06 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -108,7 +108,7 @@ index 5c73067fe6c1b12b31a0b57582e9c0f405616dd3..7188a99a1362ae9d26c5016f5aac5684
  #include "tele/tele_kept_chats.h"
  #include "tele/tele_kept_store.h"
  #include "tele/tele_local_pins.h"
-@@ -303,6 +304,7 @@ Session::Session(
+@@ -304,6 +305,7 @@ Session::Session(
  	Tele::SetupPunctualScheduled(this);
  	Tele::SetupProtectedCopies(this);
  	Tele::SetupCommunities(this);
@@ -317,12 +317,12 @@ index e7183cf61538402e2f7a591f7eb97809b60bcdc3..63f8608563f55551be141e566e2af65e
  		Toggle(kOptionHideSimilarJoin),
  		Toggle(kOptionHideSimilarProfile),
 diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/SourceFiles/window/notifications_manager.cpp
-index 532307c988451ea87c84f7973c25efc84f1772b5..88360fbef2a3b6a8c9933a7fc948ea00808b52f8 100644
+index f18691c9fb846095f42eeaf3e8e4ca22a4d60e55..bf307f9cf15c76c865031874163ada7f88ac2735 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager.cpp
-@@ -44,6 +44,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_session.h"
- #include "main/main_session_settings.h"
+@@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "mtproto/mtproto_config.h"
+ #include "platform/platform_notifications_manager.h"
  #include "tele/scripting/tele_script_hooks.h"
 +#include "tele/tele_gift_offers.h"
  #include "tele/tele_ignored.h"

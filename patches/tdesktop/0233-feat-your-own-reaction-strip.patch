@@ -28,10 +28,10 @@ Subject: [PATCH] feat: your own reaction strip
  create mode 100644 Telegram/SourceFiles/tele/tele_reaction_strip.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5574e9a85f41440cee62382a6b599c60ca17842b..e170bec696e09563d15008a310f63510fa06a6b6 100644
+index ed6d55b0d92246d051de49b2bdf055fdef1bfd82..c1797eeaf0aa760a361f4dcf6eef81553887bdb7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3042,6 +3042,12 @@ PRIVATE
+@@ -3170,6 +3170,12 @@ PRIVATE
      tele/tele_punctual_scheduled.h
      tele/tele_rate_limits.cpp
      tele/tele_rate_limits.h
@@ -45,18 +45,18 @@ index 5574e9a85f41440cee62382a6b599c60ca17842b..e170bec696e09563d15008a310f63510
      tele/tele_read_log.h
      tele/tele_recent_emoji.cpp
 diff --git a/Telegram/SourceFiles/history/view/reactions/history_view_reactions_selector.cpp b/Telegram/SourceFiles/history/view/reactions/history_view_reactions_selector.cpp
-index cab0f9216ccc37efba167dc37228fc87a8a7d570..48b537311fadc87a4e21be096719f5d0c0ee5eb9 100644
+index 28981109d3baf2d2863eedc96ed7770864e6ae51..d2d15fcf2c4ba135796b5ff5025439c65000cab1 100644
 --- a/Telegram/SourceFiles/history/view/reactions/history_view_reactions_selector.cpp
 +++ b/Telegram/SourceFiles/history/view/reactions/history_view_reactions_selector.cpp
 @@ -37,6 +37,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "mainwidget.h"
- #include "apiwrap.h"
- #include "base/call_delayed.h"
+ #include "ui/rect.h"
+ #include "ui/ui_utility.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_reaction_order.h"
 +#include "tele/tele_reaction_strip.h"
  
  #include <QCoreApplication>
- #include "styles/style_chat_helpers.h"
+ #include "styles/style_chat.h"
 @@ -248,7 +250,7 @@ Selector::Selector(
  : RpWidget(parent)
  , _st(st)
@@ -194,10 +194,10 @@ index f8f008ba3e77f57735ae6934aea71f8805dfc977..137ddc6dedbea91a17556c854f1e70bf
  	const ChatHelpers::EmojiListMode _listMode;
  	const Fn<bool()> _paused;
 diff --git a/Telegram/SourceFiles/history/view/reactions/history_view_reactions_strip.cpp b/Telegram/SourceFiles/history/view/reactions/history_view_reactions_strip.cpp
-index 721eb55a34bd37b9ef3115dee2cec6ecc5c87562..e44b7b361325ec7d1640e7407dde4442bfe7ee9e 100644
+index bf9098a4cb52dce5243bd670cebd2102c8afff67..d74f04bcbc07fa5932b12a9f3caa3e3b0a2eeea7 100644
 --- a/Telegram/SourceFiles/history/view/reactions/history_view_reactions_strip.cpp
 +++ b/Telegram/SourceFiles/history/view/reactions/history_view_reactions_strip.cpp
-@@ -25,6 +25,7 @@ constexpr auto kSizeForDownscale = 96;
+@@ -26,6 +26,7 @@ constexpr auto kSizeForDownscale = 96;
  constexpr auto kEmojiCacheIndex = 0;
  constexpr auto kHoverScaleDuration = crl::time(200);
  constexpr auto kHoverScale = 1.24;
@@ -205,7 +205,7 @@ index 721eb55a34bd37b9ef3115dee2cec6ecc5c87562..e44b7b361325ec7d1640e7407dde4442
  
  [[nodiscard]] int MainReactionSize() {
  	return style::ConvertScale(kSizeForDownscale);
-@@ -108,6 +109,87 @@ void Strip::applyList(
+@@ -109,6 +110,87 @@ void Strip::applyList(
  	resolveMainReactionIcon();
  }
  
@@ -293,7 +293,7 @@ index 721eb55a34bd37b9ef3115dee2cec6ecc5c87562..e44b7b361325ec7d1640e7407dde4442
  void Strip::paint(
  		QPainter &p,
  		QPoint position,
-@@ -120,16 +202,33 @@ void Strip::paint(
+@@ -121,16 +203,33 @@ void Strip::paint(
  
  	PainterHighQualityEnabler hq(p);
  	const auto countTarget = resolveCountTargetMethod(scale);
@@ -331,7 +331,7 @@ index 721eb55a34bd37b9ef3115dee2cec6ecc5c87562..e44b7b361325ec7d1640e7407dde4442
  		} else if (!hiding) {
  			clearStateForHidden(icon);
  		}
-@@ -229,6 +328,10 @@ int Strip::count() const {
+@@ -230,6 +329,10 @@ int Strip::count() const {
  	return _icons.size();
  }
  
@@ -343,7 +343,7 @@ index 721eb55a34bd37b9ef3115dee2cec6ecc5c87562..e44b7b361325ec7d1640e7407dde4442
  	return (_icons.size() == 1)
  		&& (_icons.front().added != AddedButton::None);
 diff --git a/Telegram/SourceFiles/history/view/reactions/history_view_reactions_strip.h b/Telegram/SourceFiles/history/view/reactions/history_view_reactions_strip.h
-index 2e539f4ad791be7c23b89739cbbf09072f2a8942..11d664097deaab64de4a12c511e4d0489c1c7a85 100644
+index edf1ab7a7b0532facfd3341923b1dba6328e2070..88b5903c7e0502007dc69fa9ff80adb067f1b8c9 100644
 --- a/Telegram/SourceFiles/history/view/reactions/history_view_reactions_strip.h
 +++ b/Telegram/SourceFiles/history/view/reactions/history_view_reactions_strip.h
 @@ -62,6 +62,11 @@ public:

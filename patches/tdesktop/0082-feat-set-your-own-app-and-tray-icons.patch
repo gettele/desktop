@@ -18,10 +18,10 @@ Subject: [PATCH] feat: set your own app and tray icons
  create mode 100644 Telegram/SourceFiles/tele/tele_app_icons.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d2631209fbd58896c7547bc193a34cd7bc4e52e9..65c2a4d40436a936c5ee7e2dfe60bedb281c40ad 100644
+index f2fc431ab709c20b2d47530d1048ca1bb4198d9e..ca9084a999d40870f3948d34682303e522706ee7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2781,6 +2781,8 @@ PRIVATE
+@@ -2909,6 +2909,8 @@ PRIVATE
      settings/settings_tele.h
      tele/tele_account_badges.cpp
      tele/tele_account_badges.h
@@ -580,18 +580,18 @@ index e54a94749195c2f5e0258644ea513dd32c7d84c9..bad61335f0e9a10c4f59bccbed3bf061
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
-index b16b3beacd619f92ce8980bd30d513150059dd68..f073f6fb483df315617cace8553ac9eddbb9e713 100644
+index 1589663897fb978c5b338a39d5e5a50eef20843b..be5639af91825b0b7cbe39cb62dbbaa3292a88d2 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
 +++ b/Telegram/SourceFiles/window/main_window.cpp
 @@ -48,6 +48,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "apiwrap.h"
- #include "mainwidget.h" // session->content()->windowShown().
- #include "tray.h"
+ #include "window/window_saved_windows.h"
+ #include "window/window_separate_id.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_app_icons.h"
  #include "tele/tele_title.h"
- #include "styles/style_window.h"
+ 
  #include "styles/style_dialogs.h" // ChildSkip().x() for new child windows.
-@@ -147,11 +148,17 @@ const char kOptionNewWindowsSizeAsFirst[] = "new-windows-size-as-first";
+@@ -149,11 +150,17 @@ const char kOptionNewWindowsSizeAsFirst[] = "new-windows-size-as-first";
  const char kOptionDisableTouchbar[] = "touchbar-disabled";
  
  const QImage &Logo() {
@@ -609,7 +609,7 @@ index b16b3beacd619f92ce8980bd30d513150059dd68..f073f6fb483df315617cace8553ac9ed
  	static const auto result = QImage(u":/gui/art/logo_256_no_margin.png"_q);
  	return result;
  }
-@@ -222,6 +229,9 @@ QIcon CreateSupportIcon(Main::Session *session) {
+@@ -224,6 +231,9 @@ QIcon CreateSupportIcon(Main::Session *session) {
  
  QIcon CreateIcon(Main::Session *session, bool returnNullIfDefault) {
  	const auto supportIcon = CreateSupportIcon(session);

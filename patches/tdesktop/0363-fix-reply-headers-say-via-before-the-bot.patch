@@ -8,10 +8,10 @@ Subject: [PATCH] fix: reply headers say via before the bot
  1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-index 1b1d405b365d73314708a7c02d87736ffa038e28..80d5b2dede7b8b329241c2f5a09d32931ae071cc 100644
+index db2db9777e06c6d4723f63d11263367fbb311829..626d69165b87fd1cd8f49b0207d6d77e3f5cfba3 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-@@ -889,7 +889,10 @@ void Reply::updateName(
+@@ -890,7 +890,10 @@ void Reply::updateName(
  			: forwarded->originalHiddenSenderInfo->name);
  	}
  	if (!viaBotUsername.isEmpty()) {

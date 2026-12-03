@@ -13,10 +13,10 @@ Subject: [PATCH] fix: show seen and reacted counts separately
  create mode 100644 Telegram/SourceFiles/tele/tele_who_read.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3c3c1301b38074b547068bab203d3315f6bad3e3..523ae35b5aeb50107ade612cec4f6aeaab221dbf 100644
+index b9ad81f76bed11b1a0e5af8dd608b13e59e6fbbe..98d10c84270ea601fe4f5afb4abfa7d792d28fe4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2922,6 +2922,8 @@ PRIVATE
+@@ -3050,6 +3050,8 @@ PRIVATE
      tele/tele_verify_details.h
      tele/tele_view_tl.cpp
      tele/tele_view_tl.h
@@ -115,10 +115,10 @@ index 0000000000000000000000000000000000000000..42af2e179631dc94d2c1d80d904aee87
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/ui/controls/who_reacted_context_action.cpp b/Telegram/SourceFiles/ui/controls/who_reacted_context_action.cpp
-index 6851dee06d13ac8f1f771cb3384c9367b5a53c75..b4f2b49294b411aafdf393ea8797b012492a6b17 100644
+index 1717e3afbfa98fe6bda4a58414c772e299b4b5c9..87a29400dd52376a2c5edcd9f2459167c4608c1f 100644
 --- a/Telegram/SourceFiles/ui/controls/who_reacted_context_action.cpp
 +++ b/Telegram/SourceFiles/ui/controls/who_reacted_context_action.cpp
-@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "styles/style_chat_helpers.h"
  #include "styles/style_menu_icons.h"
  #include "styles/style_widgets.h"
@@ -126,7 +126,7 @@ index 6851dee06d13ac8f1f771cb3384c9367b5a53c75..b4f2b49294b411aafdf393ea8797b012
  
  #include <QtCore/QLocale>
  
-@@ -399,6 +400,7 @@ void Action::resolveMinWidth() {
+@@ -393,6 +394,7 @@ void Action::resolveMinWidth() {
  		width(maxText),
  		width(maxReacted),
  		width(maxReactionsCount),
@@ -134,7 +134,7 @@ index 6851dee06d13ac8f1f771cb3384c9367b5a53c75..b4f2b49294b411aafdf393ea8797b012
  	});
  	const auto maxWidth = st::defaultWhoRead.itemPadding.left()
  		+ maxIconWidth
-@@ -520,6 +522,10 @@ void Action::paint(Painter &p) {
+@@ -512,6 +514,10 @@ void Action::paint(Painter &p) {
  }
  
  void Action::refreshText() {

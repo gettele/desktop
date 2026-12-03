@@ -17,10 +17,10 @@ Subject: [PATCH] feat: record voice without fading
  create mode 100644 Telegram/SourceFiles/tele/tele_voice_fade.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 945a1e2f9b3a062b673c5cc2b670a62753e2e071..0e8f156d2d6df96143c766fd0decab4c58d2e3c3 100644
+index 1be4ecd6d64127780d75bfdd2cae0bb61faef905..4bf490343210d36195af0eaa6954468585c04592 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2966,6 +2966,8 @@ PRIVATE
+@@ -3094,6 +3094,8 @@ PRIVATE
      tele/tele_verify_details.h
      tele/tele_view_tl.cpp
      tele/tele_view_tl.h
@@ -30,18 +30,18 @@ index 945a1e2f9b3a062b673c5cc2b670a62753e2e071..0e8f156d2d6df96143c766fd0decab4c
      tele/tele_who_read.h
  )
 diff --git a/Telegram/SourceFiles/media/audio/media_audio_capture.cpp b/Telegram/SourceFiles/media/audio/media_audio_capture.cpp
-index f4b6c964a5e09ecd62c1fcb648f4ad08221de60e..72ab6c2e5617622a742d334e40e71b7ab9fb5732 100644
+index ff5e2cb6bf94fb0ac779e7d29cf972a235a2fb72..c6fd50c8bb1f95025155d08d56fd6a5db57495cf 100644
 --- a/Telegram/SourceFiles/media/audio/media_audio_capture.cpp
 +++ b/Telegram/SourceFiles/media/audio/media_audio_capture.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "media/audio/media_audio_ffmpeg_loader.h"
  #include "media/audio/media_audio_track.h"
- #include "ffmpeg/ffmpeg_utility.h"
- #include "base/timer.h"
+ #include "webrtc/webrtc_environment.h"
 +#include "tele/tele_voice_fade.h"
  
  #include <al.h>
  #include <alc.h>
-@@ -116,6 +117,8 @@ private:
+@@ -120,6 +121,8 @@ private:
  	QByteArray _captured;
  
  	bool _paused = false;
@@ -50,8 +50,8 @@ index f4b6c964a5e09ecd62c1fcb648f4ad08221de60e..72ab6c2e5617622a742d334e40e71b7a
  
  };
  
-@@ -316,6 +319,10 @@ void Instance::Inner::start(
- 	_externalProcessing = std::move(externalProcessing);
+@@ -326,6 +329,10 @@ void Instance::Inner::start(
+ 	_tap = std::move(tap);
  	_updated = std::move(updated);
  	_error = std::move(error);
 +	_fadeSamples = Tele::VoiceFadeSamples(
@@ -61,16 +61,16 @@ index f4b6c964a5e09ecd62c1fcb648f4ad08221de60e..72ab6c2e5617622a742d334e40e71b7a
  	if (_paused) {
  		_paused = false;
  	}
-@@ -500,7 +507,7 @@ void Instance::Inner::stop(Fn<void(Result&&)> callback) {
+@@ -576,7 +583,7 @@ void Instance::Inner::stop(Fn<void(Result&&)> callback) {
  
  	// Write what is left
  	if (needResult && !_captured.isEmpty()) {
 -		auto fadeSamples = kCaptureFadeInDuration * kCaptureFrequency / 1000;
 +		auto fadeSamples = _fadeSamples;
  		auto capturedSamples = static_cast<int>(_captured.size() / sizeof(short));
- 		if ((_captured.size() % sizeof(short)) || (d->fullSamples + capturedSamples < kCaptureFrequency) || (capturedSamples < fadeSamples)) {
- 			d->fullSamples = 0;
-@@ -660,8 +667,8 @@ void Instance::Inner::process() {
+ 		// fail() in the last process() took _error, _captured is unusable.
+ 		if (!_error || (_captured.size() % sizeof(short)) || (d->fullSamples + capturedSamples < kCaptureFrequency) || (capturedSamples < fadeSamples)) {
+@@ -694,8 +701,8 @@ void Instance::Inner::process() {
  		}
  
  		// Count new recording level and update view
@@ -81,7 +81,7 @@ index f4b6c964a5e09ecd62c1fcb648f4ad08221de60e..72ab6c2e5617622a742d334e40e71b7a
  		auto levelindex = d->fullSamples + static_cast<int>(s / sizeof(short));
  		for (auto ptr = (const short*)(_captured.constData() + s), end = (const short*)(_captured.constData() + news); ptr < end; ++ptr, ++levelindex) {
  			if (levelindex > skipSamples) {
-@@ -720,8 +727,8 @@ bool Instance::Inner::processFrame(int32 offset, int32 framesize) {
+@@ -754,8 +761,8 @@ bool Instance::Inner::processFrame(int32 offset, int32 framesize) {
  	auto srcSamplesData = &srcSamplesDataChannel;
  
  	//	memcpy(d->srcSamplesData[0], _captured.constData() + offset, framesize);

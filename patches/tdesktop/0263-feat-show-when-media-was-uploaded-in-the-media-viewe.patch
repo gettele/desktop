@@ -14,10 +14,10 @@ Subject: [PATCH] feat: show when media was uploaded in the media viewer
  7 files changed, 55 insertions(+)
 
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 133bc60546aea58621fe4619e61ead9b3ff0e516..bc7b308d7ab03dfd0b1436a90748ae85e3f4d74a 100644
+index 1c7c56aeb319560e158eeab6f488060bcd90dd0c..c59430ff446656b6d9ef6cb1ea0552c870e89a24 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -1887,6 +1887,12 @@ void OverlayWidget::updateControls() {
+@@ -1892,6 +1892,12 @@ void OverlayWidget::updateControls() {
  		_dateText,
  		Tele::MediaDc(_photo, _document),
  		u" · "_q);

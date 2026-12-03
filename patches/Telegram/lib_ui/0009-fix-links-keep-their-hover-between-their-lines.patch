@@ -8,7 +8,7 @@ Subject: [PATCH] fix: links keep their hover between their lines
  1 file changed, 43 insertions(+), 3 deletions(-)
 
 diff --git a/ui/text/text.cpp b/ui/text/text.cpp
-index 2e07773eaa84a1160fba4e3f47b59956edb18be6..f57a970f762b8588efc6b8d8769d0aa6ccde9093 100644
+index ea57df6bac29771a85352de28cc49f99a3b77859..2df48a92c13d6634955030b6b364796a3a78f666 100644
 --- a/ui/text/text.cpp
 +++ b/ui/text/text.cpp
 @@ -114,6 +114,45 @@ bool IsParagraphSeparator(QChar ch) {
@@ -66,7 +66,7 @@ index 2e07773eaa84a1160fba4e3f47b59956edb18be6..f57a970f762b8588efc6b8d8769d0aa6
  }
  
  std::vector<QRect> String::countHighlightRects(
-@@ -1474,7 +1513,8 @@ StateResult String::getState(QPoint point, int width, StateRequest request) cons
+@@ -1480,7 +1519,8 @@ StateResult String::getState(QPoint point, int width, StateRequest request) cons
  	if (isEmpty()) {
  		return {};
  	}
@@ -76,7 +76,7 @@ index 2e07773eaa84a1160fba4e3f47b59956edb18be6..f57a970f762b8588efc6b8d8769d0aa6
  		point,
  		SimpleGeometry(width, 0, 0, false),
  		request);
-@@ -1488,7 +1528,7 @@ StateResult String::getStateElided(QPoint point, int width, StateRequestElided r
+@@ -1494,7 +1534,7 @@ StateResult String::getStateElided(QPoint point, int width, StateRequestElided r
  	if (isEmpty()) {
  		return {};
  	}

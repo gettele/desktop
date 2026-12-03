@@ -14,12 +14,12 @@ Subject: [PATCH] fix: rate limit notices for slowmode and download throttling
  7 files changed, 81 insertions(+), 22 deletions(-)
 
 diff --git a/Telegram/SourceFiles/mtproto/mtp_instance.cpp b/Telegram/SourceFiles/mtproto/mtp_instance.cpp
-index c3f7074322262c231c4810209eb33c5f2044e8ac..cc929002d1093b27a42c5352243fbad86f922bd6 100644
+index df698361090e961917967eb33f11047d4968a7c8..83eef29730692a30fffc8abb3e71fbd5f3c53034 100644
 --- a/Telegram/SourceFiles/mtproto/mtp_instance.cpp
 +++ b/Telegram/SourceFiles/mtproto/mtp_instance.cpp
-@@ -197,7 +197,11 @@ private:
- 	void failOverAuthImports(ShiftedDcId shiftedDcId);
- 	void restartAuthImport(DcId dcId, mtpRequestId requestId);
+@@ -201,7 +201,11 @@ private:
+ 		const std::vector<mtpRequestId> &waiters,
+ 		const Error &error);
  	bool onErrorDefault(const Error &error, const Response &response);
 -	void teleFloodEvent(mtpRequestId requestId, int seconds, bool resent);
 +	void teleFloodEvent(
@@ -30,7 +30,7 @@ index c3f7074322262c231c4810209eb33c5f2044e8ac..cc929002d1093b27a42c5352243fbad8
  
  	void unpaused();
  
-@@ -586,7 +590,8 @@ rpl::producer<Tele::FloodWait> Instance::Private::teleFloodWaits() const {
+@@ -593,7 +597,8 @@ rpl::producer<Tele::FloodWait> Instance::Private::teleFloodWaits() const {
  void Instance::Private::teleFloodEvent(
  		mtpRequestId requestId,
  		int seconds,
@@ -40,7 +40,7 @@ index c3f7074322262c231c4810209eb33c5f2044e8ac..cc929002d1093b27a42c5352243fbad8
  	if (!requestId || seconds < 0) {
  		return;
  	}
-@@ -607,6 +612,7 @@ void Instance::Private::teleFloodEvent(
+@@ -614,6 +619,7 @@ void Instance::Private::teleFloodEvent(
  		.request = request,
  		.seconds = seconds,
  		.resent = resent,
@@ -48,7 +48,7 @@ index c3f7074322262c231c4810209eb33c5f2044e8ac..cc929002d1093b27a42c5352243fbad8
  	});
  }
  
-@@ -1286,7 +1292,8 @@ bool Instance::Private::rpcErrorOccured(
+@@ -1316,7 +1322,8 @@ bool Instance::Private::rpcErrorOccured(
  	teleFloodEvent(
  		response.requestId,
  		Tele::FloodWaitSeconds(error.type()),

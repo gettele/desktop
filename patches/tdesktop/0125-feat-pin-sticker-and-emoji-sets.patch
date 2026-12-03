@@ -20,10 +20,10 @@ Subject: [PATCH] feat: pin sticker and emoji sets
  create mode 100644 Telegram/SourceFiles/tele/tele_pin_sets.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 43f44dd2c4aa8f1d33cace7413daa15f05957e4b..4a33d3ac15cd9bb39c552238a205e44ea21d9966 100644
+index 14b2a62f871d48cb7ab1fc804ebdff254160e7a7..2253245904dffc1aff7aa6507441a58a6591a0cd 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2909,6 +2909,8 @@ PRIVATE
+@@ -3037,6 +3037,8 @@ PRIVATE
      tele/tele_peer_id.h
      tele/tele_phones.cpp
      tele/tele_phones.h
@@ -33,18 +33,18 @@ index 43f44dd2c4aa8f1d33cace7413daa15f05957e4b..4a33d3ac15cd9bb39c552238a205e44e
      tele/tele_protected.h
      tele/tele_punctual_scheduled.cpp
 diff --git a/Telegram/SourceFiles/chat_helpers/emoji_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/emoji_list_widget.cpp
-index 1d31bafc5880c866aa0ecf23e177505fbe74b582..f4d447cbed6107fec55f43269630ac45f48fcefa 100644
+index f7520698040d624b8963739018525b2b6e726fd3..07c8f71b6ba34c8dd14e3563e53a3f1b62a652f2 100644
 --- a/Telegram/SourceFiles/chat_helpers/emoji_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/emoji_list_widget.cpp
-@@ -59,6 +59,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "settings/sections/settings_premium.h"
+@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_media_preview.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_message_menu.h"
 +#include "tele/tele_pin_sets.h"
  #include "tele/tele_view_tl.h"
+ 
  #include "styles/style_chat_helpers.h"
- #include "styles/style_menu_icons.h"
-@@ -3682,7 +3683,9 @@ void EmojiListWidget::refreshCustom() {
+@@ -3680,7 +3681,9 @@ void EmojiListWidget::refreshCustom() {
  	};
  	refreshEmojiStatusCollectibles();
  	refreshMegagroupStickers(push, GroupStickersPlace::Visible);
@@ -56,7 +56,7 @@ index 1d31bafc5880c866aa0ecf23e177505fbe74b582..f4d447cbed6107fec55f43269630ac45
  	}
  	for (const auto setId : owner->stickers().featuredEmojiSetsOrder()) {
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp
-index c1d12b875d0a7682c37ed25ac81e478b5a1977cb..13cd5fc6f7eb03de60cfd17f87f882a4ec823ff6 100644
+index 28cb3991542f656b6173d1cf8b834623b2f0ab7f..4f484e366a252395bdd22f90c6efa586fc349149 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp
 @@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -64,10 +64,10 @@ index c1d12b875d0a7682c37ed25ac81e478b5a1977cb..13cd5fc6f7eb03de60cfd17f87f882a4
  #include "ui/painter.h"
  #include "ui/rect_part.h"
 +#include "tele/tele_pin_sets.h"
+ 
  #include "styles/style_chat_helpers.h"
  
- #include <QtWidgets/QApplication>
-@@ -953,6 +954,14 @@ bool StickersListFooter::eventHook(QEvent *e) {
+@@ -954,6 +955,14 @@ bool StickersListFooter::eventHook(QEvent *e) {
  			&& (_pressed == SpecialOver::None)) {
  			scrollByWheelEvent(static_cast<QWheelEvent*>(e));
  		}
@@ -83,18 +83,18 @@ index c1d12b875d0a7682c37ed25ac81e478b5a1977cb..13cd5fc6f7eb03de60cfd17f87f882a4
  	return InnerFooter::eventHook(e);
  }
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index 045b579e5530f35fb483082041fc91104b3e3365..05b5a97160eb592280ab2e5aae4feb81d37900e6 100644
+index 80409f796b6f89e02c4936aecf19d3d7bea38d02..57ad6f218bbbc7c8f74546a6d9293b3f16eac4c2 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 @@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "apiwrap.h"
- #include "api/api_toggling_media.h" // Api::ToggleFavedSticker
- #include "api/api_premium.h"
+ #include "ui/power_saving.h"
+ #include "ui/ui_utility.h"
+ #include "window/window_session_controller.h" // GifPauseReason.
 +#include "tele/tele_pin_sets.h"
  #include "tele/tele_view_tl.h"
+ 
  #include "styles/style_chat_helpers.h"
- #include "styles/style_window.h"
-@@ -3587,7 +3588,9 @@ void StickersListWidget::refreshMySets() {
+@@ -3588,7 +3589,9 @@ void StickersListWidget::refreshMySets() {
  	refreshRecentStickers(false);
  	refreshMegagroupStickers(GroupStickersPlace::Visible);
  

@@ -9,10 +9,10 @@ Subject: [PATCH] fix: emoji folder icons keep their size in every folder strip
  2 files changed, 14 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp b/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp
-index d89a888cf3ff22812bdee46277320ba8be0db099..3ef8ce690423cccd3ab9e638e7c4869382042a97 100644
+index 2b90ee8669774a7b66220623b508288d324eaf26..7b93502322d46445c7395386b69450a6796f46a3 100644
 --- a/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp
 +++ b/Telegram/SourceFiles/data/stickers/data_custom_emoji.cpp
-@@ -483,7 +483,9 @@ std::unique_ptr<Ui::Text::CustomEmoji> CustomEmojiManager::create(
+@@ -484,7 +484,9 @@ std::unique_ptr<Ui::Text::CustomEmoji> CustomEmojiManager::create(
  		SizeTag tag,
  		int sizeOverride,
  		LoaderFactory factory) {
@@ -23,7 +23,7 @@ index d89a888cf3ff22812bdee46277320ba8be0db099..3ef8ce690423cccd3ab9e638e7c48693
  	auto i = instances.find(documentId);
  	if (i == end(instances)) {
  		using Loading = Ui::CustomEmoji::Loading;
-@@ -820,6 +822,12 @@ void CustomEmojiManager::fillColoredFlags(not_null<DocumentData*> document) {
+@@ -821,6 +823,12 @@ void CustomEmojiManager::fillColoredFlags(not_null<DocumentData*> document) {
  				i->second->setColored();
  			}
  		}
@@ -37,7 +37,7 @@ index d89a888cf3ff22812bdee46277320ba8be0db099..3ef8ce690423cccd3ab9e638e7c48693
  }
  
 diff --git a/Telegram/SourceFiles/data/stickers/data_custom_emoji.h b/Telegram/SourceFiles/data/stickers/data_custom_emoji.h
-index 1351bb0c1d9d40f97bce62b32f744adfecafb65a..1f76a3658f92902aa392d54f2b80cc30e48d5d64 100644
+index e24a61662eb81b41d8fff20d488bc3d5c3a3202c..5e9c284caa3b0b4eb55d2d717feead7c0a2d89a6 100644
 --- a/Telegram/SourceFiles/data/stickers/data_custom_emoji.h
 +++ b/Telegram/SourceFiles/data/stickers/data_custom_emoji.h
 @@ -153,6 +153,11 @@ private:

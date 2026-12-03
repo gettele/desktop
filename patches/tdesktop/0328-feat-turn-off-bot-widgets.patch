@@ -3434,7 +3434,7 @@ index cca5bba1ecd704a57374f37e514dbaa20603f6dd..7cc83a6ceea468e812d41e0eff999e4e
  		Toggle(kOptionEmojiPanelClick),
  		Toggle(kOptionAttachMenuClick),
 diff --git a/Telegram/SourceFiles/tgw/tgw_media.cpp b/Telegram/SourceFiles/tgw/tgw_media.cpp
-index 2bdd2611d6349cb0547a5235eac27a952c2f3de3..2b62f55ec65477642d6a3ce7458fe43080d1c6cb 100644
+index 4b63175eee5bd0ce5b6817ed6db72b7c0d816aad..48d4491913f29e89d50a6906677204a228d188a9 100644
 --- a/Telegram/SourceFiles/tgw/tgw_media.cpp
 +++ b/Telegram/SourceFiles/tgw/tgw_media.cpp
 @@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -3445,7 +3445,7 @@ index 2bdd2611d6349cb0547a5235eac27a952c2f3de3..2b62f55ec65477642d6a3ce7458fe430
  #include "tgw/tgw_state.h"
  #include "ui/text/text_utilities.h"
  #include "wallet/wallet_panel.h"
-@@ -237,6 +238,9 @@ std::unique_ptr<HistoryView::Media> WidgetMedia::createView(
+@@ -248,6 +249,9 @@ std::unique_ptr<HistoryView::Media> WidgetMedia::createView(
  		not_null<HistoryView::Element*> message,
  		not_null<HistoryItem*> realParent,
  		HistoryView::Element *replacing) {

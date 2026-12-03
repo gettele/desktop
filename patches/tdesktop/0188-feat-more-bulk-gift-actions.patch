@@ -14,7 +14,7 @@ Subject: [PATCH] feat: more bulk gift actions
  7 files changed, 970 insertions(+), 194 deletions(-)
 
 diff --git a/Telegram/SourceFiles/boxes/star_gift_box.cpp b/Telegram/SourceFiles/boxes/star_gift_box.cpp
-index db0dd32aaca48761ddcf2e3fd6824e294cf55bbe..36a80623ddaea73f0685b41b93f6df0fb8a2f7f9 100644
+index b4671e237665dbab35744807fd1665c248d1bfe8..a8a34c188b644678323b523a189b4f17bff633c3 100644
 --- a/Telegram/SourceFiles/boxes/star_gift_box.cpp
 +++ b/Telegram/SourceFiles/boxes/star_gift_box.cpp
 @@ -3072,18 +3072,24 @@ void UpdateGiftSellPrice(
@@ -99,10 +99,10 @@ index d38b9a97c44cab9b67a055b2df87d66bf8c3f854..0d13aa211989eab40f8361c3385b9010
  	not_null<GenericBox*> box,
  	std::shared_ptr<ChatHelpers::Show> show,
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index 1ce63f292762d9780ba5026f629de45ee02ae4fb..8dcf800843ff400ce27a4fb28b6d4f3b71a50688 100644
+index 578d2d7b55f6b3f30ea791bb6754477ff30f9c39..01343d1798c3905ee34afa953cf7c7d7d0d5b205 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-@@ -369,7 +369,16 @@ InnerWidget::InnerWidget(
+@@ -370,7 +370,16 @@ InnerWidget::InnerWidget(
  		_addingToCollectionId ? nullptr : _scroll,
  		_window,
  		_peer,
@@ -121,10 +121,10 @@ index 1ce63f292762d9780ba5026f629de45ee02ae4fb..8dcf800843ff400ce27a4fb28b6d4f3b
  	if (peer->canManageGifts()) {
  		subscribeToUpdates();
 diff --git a/Telegram/SourceFiles/settings/settings_credits_graphics.cpp b/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
-index 960d7828b43dfb608ed972353ba85ea1836cd21d..e9a568085c258b9710a53f4c4795a46460d24789 100644
+index 3f5951effc742c3391ec33007bc508a5a67c1fd6..3e2a9ebb5207b2c4d9d1696d19ef97a2085b0b43 100644
 --- a/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
 +++ b/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
-@@ -264,11 +264,12 @@ void ConvertStarGift(
+@@ -266,11 +266,12 @@ void ConvertStarGift(
  		std::shared_ptr<ChatHelpers::Show> show,
  		Data::SavedStarGiftId savedId,
  		int stars,
@@ -139,7 +139,7 @@ index 960d7828b43dfb608ed972353ba85ea1836cd21d..e9a568085c258b9710a53f4c4795a464
  			[=] { done(false); })) {
  		return;
  	}
-@@ -276,6 +277,10 @@ void ConvertStarGift(
+@@ -278,6 +279,10 @@ void ConvertStarGift(
  	api->request(MTPpayments_ConvertStarGift(
  		Api::InputSavedStarGiftId(savedId)
  	)).done([=] {
@@ -150,7 +150,7 @@ index 960d7828b43dfb608ed972353ba85ea1836cd21d..e9a568085c258b9710a53f4c4795a464
  		if (const auto window = show->resolveWindow()) {
  			if (const auto channel = savedId.chat()) {
  				window->showSection(Info::ChannelEarn::Make(channel));
-@@ -3976,4 +3981,20 @@ void AddUniqueCloseMoreButton(
+@@ -3978,4 +3983,20 @@ void AddUniqueCloseMoreButton(
  	}
  }
  

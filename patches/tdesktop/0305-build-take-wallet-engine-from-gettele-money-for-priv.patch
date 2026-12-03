@@ -6,14 +6,14 @@ Subject: [PATCH] build: take wallet-engine from gettele/money for private key
 
 ---
  Telegram/build/docker/centos_env/Dockerfile | 2 ++
- Telegram/build/prepare/prepare.py           | 4 +++-
- 2 files changed, 5 insertions(+), 1 deletion(-)
+ Telegram/build/prepare/prepare.py           | 3 ++-
+ 2 files changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/build/docker/centos_env/Dockerfile b/Telegram/build/docker/centos_env/Dockerfile
-index 721550baae7fee44862df8dcc11a4758dad8f750..a3dee8b486a0ed629a7c0877fb63b32e1dd78c95 100644
+index 6f1f32053f3bfb98702a197b5daea4bee8210b13..15d7a8b75f8258b8572d0ee20d73cf914e8a2757 100644
 --- a/Telegram/build/docker/centos_env/Dockerfile
 +++ b/Telegram/build/docker/centos_env/Dockerfile
-@@ -1030,6 +1030,8 @@ cd wallet-engine
+@@ -1038,6 +1038,8 @@ cd wallet-engine
  git remote add origin https://github.com/i582/wallet-engine.git
  git fetch --depth=1 origin e59e0d89d7ee90c388bf36e3334c5b276f396697
  git reset --hard FETCH_HEAD
@@ -21,26 +21,25 @@ index 721550baae7fee44862df8dcc11a4758dad8f750..a3dee8b486a0ed629a7c0877fb63b32e
 +git reset --hard FETCH_HEAD
  git apply ../patches/wallet-engine.patch
  cd ..
- # One archive for every Rust library. Each staticlib carries its own copy of
+ git init tinyasr
 diff --git a/Telegram/build/prepare/prepare.py b/Telegram/build/prepare/prepare.py
-index 132a9393641ac853afd1306b1b5f1388bb13c636..5c935f4052505db0a012a8ab3a396e29a3903313 100644
+index 05daf99ad08d935fef4c6e3d4c7468cc72a98be9..e908b76cd8b99598f37da05b845f19fd44cc31a0 100644
 --- a/Telegram/build/prepare/prepare.py
 +++ b/Telegram/build/prepare/prepare.py
-@@ -1972,6 +1972,8 @@ win_mac:
-     git clone https://github.com/i582/wallet-engine.git
+@@ -1996,6 +1996,7 @@ win_mac:
      cd wallet-engine
-     git checkout """ + walletEngineRevision + """
+     git remote add origin https://github.com/i582/wallet-engine.git
+     git fetch --depth=1 origin """ + walletEngineRevision + """
 +    git fetch https://github.com/gettele/money.git tele/""" + walletEngineRevision + """/6
-+    git checkout FETCH_HEAD
+     git checkout FETCH_HEAD
      git apply ../patches/wallet-engine.patch
  """)
- 
-@@ -1991,7 +1993,7 @@ win_mac:
+@@ -2037,7 +2038,7 @@ stage('tinylid', """
  # flushes a cache whose generated source the CI prune had already deleted.
  # The wallet-engine patch rewrites those sources, so it is a dependency here.
  stage('tdesktop_rust', """
--version: 3.""" + tlottieRevision + '.' + walletEngineRevision + """
-+version: 3.""" + tlottieRevision + '.' + walletEngineRevision + """.tele6
+-version: 3.""" + tlottieRevision + '.' + walletEngineRevision + '.' + tinyasrRevision + '.' + tinylidRevision + """
++version: 3.""" + tlottieRevision + '.' + walletEngineRevision + '.' + tinyasrRevision + '.' + tinylidRevision + """.tele6
  depends:patches/wallet-engine.patch
  win:
      SET "RUSTUP_HOME=%THIRDPARTY_DIR%\\rust\\rustup"

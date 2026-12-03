@@ -19201,7 +19201,7 @@ index 13236d6e81e33a16a4915b035dc857d26db6b821..79734e75e0920e5a4b3381a98ce3a5d4
      <file alias="art/premium/flecks.png">../../art/premium/flecks.png</file>
      <file alias="art/premium/star_texture.svg">../../art/premium/star_texture.svg</file>
 diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
-index 106305d9a2a2ddf3f68d24cd830c6fe9e49842d8..3bc72acd0f26159354a245d3cebf78e7fe665ce1 100644
+index 3eb9f61c0c61dbe0104153bd66065c1e890769b5..f5ffe16464307806d8701fd9ce0f9e528d268235 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
 @@ -431,7 +431,7 @@ QImage *PeerData::userpicCloudImage(Ui::PeerUserpicView &view) const {

@@ -14,10 +14,10 @@ Subject: [PATCH] feat: dim every other address group like ios
  create mode 100644 Telegram/SourceFiles/tele/tele_wallet_address.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 69f1ae0bb5355c8e685e38cec106b4c5f6b81342..3172566dab4451d347506a2e9d6e78f5ef18539f 100644
+index c4fef9be8ef8d53cdef1fb4913e05c9e8973689e..5ab39c19fc173c147543dc9c665f191502d0106d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3194,6 +3194,8 @@ PRIVATE
+@@ -3322,6 +3322,8 @@ PRIVATE
      tele/tele_voice_fade.h
      tele/tele_voice_quality.cpp
      tele/tele_voice_quality.h
@@ -170,7 +170,7 @@ index 7e7308243d52147a5221a414bc28e5049c962814..cd02ecd7e95728ec240e38bfd490f741
  	_unwrappedWidth = textMaxWidth();
  	_refreshing = false;
 diff --git a/Telegram/SourceFiles/wallet/wallet_content.cpp b/Telegram/SourceFiles/wallet/wallet_content.cpp
-index ab290e9528f25ca445aa5a44f0600074d7b7900b..bc36e8c5f2bc0555db0d3af9bc4c4f49e6344c97 100644
+index e231a8209821f3dd60faea8d761acd673f06dda6..4413cd6352e143c2d725e80e28efc164ad9d81eb 100644
 --- a/Telegram/SourceFiles/wallet/wallet_content.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_content.cpp
 @@ -59,6 +59,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

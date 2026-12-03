@@ -14,10 +14,10 @@ Subject: [PATCH] feat: send crash reports to the tele server
  create mode 100644 Telegram/SourceFiles/tele/tele_crash.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 8e9560e43137e9cb2341c77e194a9c6e5b416764..88af30a49e7e27d0e75ed80c3d3615d7e196c108 100644
+index deb2e850b0a6fc5238bfb467c4175693d5b8e464..ef3519c7274afb86b5727b1ac98aed88acb5c44a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2789,6 +2789,8 @@ PRIVATE
+@@ -2917,6 +2917,8 @@ PRIVATE
      tele/tele_bubble_badges.h
      tele/tele_button_payload.cpp
      tele/tele_button_payload.h

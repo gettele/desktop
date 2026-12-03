@@ -20,10 +20,10 @@ Subject: [PATCH] feat: clean tracking parameters from links
  create mode 100644 Telegram/SourceFiles/tele/tele_links.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c0db10ba3a273b7ef4dbe3493db5bb31dd2ab00f..0b34b51ce920456f34dd4a416033d5dba2eaf767 100644
+index 8c877837ca6bf90021e850e8c34cab1b0cd50d39..40ad155412dc6c3d204ff2a82356aa7e09b26d9b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2819,6 +2819,8 @@ PRIVATE
+@@ -2947,6 +2947,8 @@ PRIVATE
      tele/tele_message_menu.h
      tele/tele_jump_to_first.cpp
      tele/tele_jump_to_first.h
@@ -33,11 +33,11 @@ index c0db10ba3a273b7ef4dbe3493db5bb31dd2ab00f..0b34b51ce920456f34dd4a416033d5db
      tele/tele_options.h
      tele/tele_peer_id.cpp
 diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api/api_sending.cpp
-index 460a81edc5c2dce50c47750fe5d991f5f4532b3a..509995fe5a8bf515ca5801f87d01ff98b1daf87e 100644
+index 0f7f9da1d3f27bb62c0168f37a4172c74d7bf9a1..7dd01898cc14fc685483d649ff5a334612322177 100644
 --- a/Telegram/SourceFiles/api/api_sending.cpp
 +++ b/Telegram/SourceFiles/api/api_sending.cpp
 @@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "apiwrap.h"
+ #include "ui/item_text_options.h" // Ui::ItemTextOptions.
  #include "tele/tele_ghost.h"
  #include "tele/tele_calcmula.h"
 +#include "tele/tele_links.h"
@@ -52,7 +52,7 @@ index 460a81edc5c2dce50c47750fe5d991f5f4532b3a..509995fe5a8bf515ca5801f87d01ff98
  	auto sentEntities = EntitiesToMTP(
  		session,
  		caption.entities,
-@@ -741,6 +743,7 @@ void SendMusicSelection(
+@@ -742,6 +744,7 @@ void SendMusicSelection(
  		TextUtilities::ConvertTextTagsToEntities(message.textWithTags.tags)
  	};
  	TextUtilities::Trim(caption);
@@ -60,7 +60,7 @@ index 460a81edc5c2dce50c47750fe5d991f5f4532b3a..509995fe5a8bf515ca5801f87d01ff98
  
  	const auto api = &message.action.history->session().api();
  
-@@ -1223,6 +1226,9 @@ struct ConfirmedLocalFile {
+@@ -1227,6 +1230,9 @@ struct ConfirmedLocalFile {
  	action.replaceMediaOf = file->to.replaceMediaOf;
  
  	auto caption = PrepareConfirmedFileCaption(history, session, file);
@@ -71,18 +71,18 @@ index 460a81edc5c2dce50c47750fe5d991f5f4532b3a..509995fe5a8bf515ca5801f87d01ff98
  		session,
  		action,
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index e722c9292f8abea412217286bcec2d72f20b3535..360156fd90dea715d76ddb1eed380657f56704f9 100644
+index 8c155dcbd6eba2e0feb769bb0677d6705bb3a056..bc7e95ec850b0c47966f74fb39159fefca7d00e1 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -113,6 +113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -119,6 +119,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_secret_media.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_calcmula.h"
 +#include "tele/tele_links.h"
- #include "tgw/tgw_storage.h"
  
  namespace {
-@@ -4866,6 +4867,7 @@ void ApiWrap::sendMessage(
+ 
+@@ -5017,6 +5018,7 @@ void ApiWrap::sendMessage(
  		history,
  		_session->user()).flags;
  	TextUtilities::PrepareForSending(left, prepareFlags);
@@ -91,18 +91,18 @@ index e722c9292f8abea412217286bcec2d72f20b3535..360156fd90dea715d76ddb1eed380657
  	auto lastMessage = (HistoryItem*)nullptr;
  
 diff --git a/Telegram/SourceFiles/core/click_handler_types.cpp b/Telegram/SourceFiles/core/click_handler_types.cpp
-index 49e5064666422a044b9bfad213c6f7320b49d145..fced0a6ea1eadfd7a0fe4795df2550b1e8f1dbbf 100644
+index 361a01888b1e7b750305f40fb2a55343211a409a..cd53f405ddc48faf555884bc30f5a45766b19400 100644
 --- a/Telegram/SourceFiles/core/click_handler_types.cpp
 +++ b/Telegram/SourceFiles/core/click_handler_types.cpp
-@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
+@@ -45,6 +45,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "wallet/wallet_panel.h"
  #include "window/window_controller.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_links.h"
  #include "tele/tele_options.h"
  #include "window/window_session_controller_link_info.h"
- #include "apiwrap.h"
-@@ -508,6 +509,7 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
+ 
+@@ -512,6 +513,7 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
  		url = external;
  	}
  	url = Core::TryConvertUrlToLocal(url);
@@ -111,10 +111,10 @@ index 49e5064666422a044b9bfad213c6f7320b49d145..fced0a6ea1eadfd7a0fe4795df2550b1
  		return;
  	}
 diff --git a/Telegram/SourceFiles/core/ui_integration.cpp b/Telegram/SourceFiles/core/ui_integration.cpp
-index 5708b55270a4745e97a1f4d66d8c49447a7c5eaf..834ec54e68dd65e2e97f6dd0948ffbee2c8bc573 100644
+index 3fcc29e07e36de1c059b6e1a668d77de74543fd0..f6c77e62ff487867550bec372899bb1c98fb9380 100644
 --- a/Telegram/SourceFiles/core/ui_integration.cpp
 +++ b/Telegram/SourceFiles/core/ui_integration.cpp
-@@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "mainwindow.h"
  #include "base/unixtime.h"
  #include "tele/tele_app_links.h"
@@ -122,7 +122,7 @@ index 5708b55270a4745e97a1f4d66d8c49447a7c5eaf..834ec54e68dd65e2e97f6dd0948ffbee
  #include "styles/style_chat_helpers.h"
  
  #include <QtCore/QDateTime>
-@@ -463,7 +464,7 @@ bool UiIntegration::handleUrlClick(
+@@ -466,7 +467,7 @@ bool UiIntegration::handleUrlClick(
  	// unless the url itself was given to us by the server for this login.
  	const auto url = context.value<ClickHandlerContext>().keepWebAuthTokens
  		? original

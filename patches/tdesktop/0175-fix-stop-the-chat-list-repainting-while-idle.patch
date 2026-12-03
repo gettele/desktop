@@ -8,10 +8,10 @@ Subject: [PATCH] fix: stop the chat list repainting while idle
  1 file changed, 20 insertions(+), 15 deletions(-)
 
 diff --git a/Telegram/SourceFiles/ui/unread_badge.cpp b/Telegram/SourceFiles/ui/unread_badge.cpp
-index 64858d72b35eb9036e329b333103ca0123595e7c..984c68f5138f9e3b20d7612c5c81bfb3d004a10f 100644
+index e7c5c52116abc2d6f9dfe23cbc65e7782cecca46..f9f5e2bc3d1307b4a29d46fcf907df0c94302b4a 100644
 --- a/Telegram/SourceFiles/ui/unread_badge.cpp
 +++ b/Telegram/SourceFiles/ui/unread_badge.cpp
-@@ -47,6 +47,7 @@ private:
+@@ -48,6 +48,7 @@ private:
  	const int _innerSize = 0;
  	const int _outerSize = 0;
  	QImage _frame;
@@ -19,7 +19,7 @@ index 64858d72b35eb9036e329b333103ca0123595e7c..984c68f5138f9e3b20d7612c5c81bfb3
  
  };
  
-@@ -68,28 +69,33 @@ QString ScaledBotVerifiedEmoji::entityData() {
+@@ -69,28 +70,33 @@ QString ScaledBotVerifiedEmoji::entityData() {
  }
  
  void ScaledBotVerifiedEmoji::paint(QPainter &p, const Context &context) {
@@ -67,7 +67,7 @@ index 64858d72b35eb9036e329b333103ca0123595e7c..984c68f5138f9e3b20d7612c5c81bfb3
  	const auto skip = (_outerSize - _innerSize) / 2;
  	auto hq = PainterHighQualityEnabler(p);
  	p.drawImage(
-@@ -483,7 +489,6 @@ int PeerBadge::drawVerified(
+@@ -506,7 +512,6 @@ int PeerBadge::drawVerified(
  			.textColor = st.color->c,
  			.now = crl::now(),
  			.position = position + st.position,

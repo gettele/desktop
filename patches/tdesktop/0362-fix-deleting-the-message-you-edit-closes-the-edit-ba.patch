@@ -9,10 +9,10 @@ Subject: [PATCH] fix: deleting the message you edit closes the edit bar
  2 files changed, 20 insertions(+)
 
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 3a25a5665f2ac9f3879329af7ec11ec48a94b5f8..f364d3fe9fd232539e2ca451dd823acb685d7a57 100644
+index e79d682b15a64f6dfc53cd2ab0505ae80e5af666..b8d9b8880a8b6a6fe476ffb7bd26b9761b48381d 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -196,6 +196,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -194,6 +194,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_field_resize.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
@@ -20,7 +20,7 @@ index 3a25a5665f2ac9f3879329af7ec11ec48a94b5f8..f364d3fe9fd232539e2ca451dd823acb
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_rich_quote.h"
  #include "tele/tele_emoji_panel.h"
-@@ -1123,6 +1124,15 @@ HistoryWidget::HistoryWidget(
+@@ -1139,6 +1140,15 @@ HistoryWidget::HistoryWidget(
  		}
  	}, lifetime());
  
@@ -37,10 +37,10 @@ index 3a25a5665f2ac9f3879329af7ec11ec48a94b5f8..f364d3fe9fd232539e2ca451dd823acb
  		MessageUpdateFlag::NewUnreadReaction
  	) | rpl::on_next([=](const Data::MessageUpdate &update) {
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index ea4b9e178bdbbf6e9d3ffd8b17034a1f28b3fb6c..48a1474dc7331ecf989425b34b630893e85653e3 100644
+index 616c70431e00121aca72133100fdb39c9853dec4..544470b66b153a704fd2ca1a0866ab50ab2b1e66 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -118,6 +118,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/scripting/tele_script_hooks.h"
  #include "tele/secret/secret_chats.h"
  #include "tele/tele_calcmula_preview.h"
@@ -48,7 +48,7 @@ index ea4b9e178bdbbf6e9d3ffd8b17034a1f28b3fb6c..48a1474dc7331ecf989425b34b630893
  #include "tele/tele_calcmula_inline.h"
  #include "tele/tele_link_previews.h"
  #include "tele/tele_live_markdown.h"
-@@ -3204,6 +3205,15 @@ void ComposeControls::init() {
+@@ -3219,6 +3220,15 @@ void ComposeControls::init() {
  		cancelEditMessage();
  	}, _wrap->lifetime());
  

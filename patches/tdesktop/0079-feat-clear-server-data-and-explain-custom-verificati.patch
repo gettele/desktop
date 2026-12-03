@@ -17,10 +17,10 @@ Subject: [PATCH] feat: clear server data and explain custom verifications
  create mode 100644 Telegram/SourceFiles/tele/tele_verify_details.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 868baf02b570a66b1dded6bfa4f0f5e24909cd45..550b48eae793bfbff0f54de3c02900e87abca96f 100644
+index 4d70467980c74be6064acfc998bcb54e69dd9c31..dc5054c83e1a17b5b73390445daf8e981efac809 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2880,6 +2880,8 @@ PRIVATE
+@@ -3008,6 +3008,8 @@ PRIVATE
      tele/tele_uploads.h
      tele/tele_username_aliases.cpp
      tele/tele_username_aliases.h
@@ -30,10 +30,10 @@ index 868baf02b570a66b1dded6bfa4f0f5e24909cd45..550b48eae793bfbff0f54de3c02900e8
      tele/tele_view_tl.h
  )
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index ad43d44d9094d7f72937ef948e1aaf2b2df62e53..77b05cd7da79ffd71773a9e5fbe48aed357382c3 100644
+index a4bfc2e7d7a01f55a2cb1c048381b84995efe367..df781eae354f32f130eae62b51cf05b5ba556e51 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -83,6 +83,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -84,6 +84,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_options.h"
  #include "tele/tele_peer_id.h"
  #include "tele/tele_username_aliases.h"
@@ -41,7 +41,7 @@ index ad43d44d9094d7f72937ef948e1aaf2b2df62e53..77b05cd7da79ffd71773a9e5fbe48aed
  #include "ui/boxes/peer_qr_box.h"
  #include "ui/boxes/report_box_graphics.h"
  #include "ui/controls/userpic_button.h"
-@@ -2402,6 +2403,7 @@ void DetailsFiller::addBotVerify() {
+@@ -2405,6 +2406,7 @@ void DetailsFiller::addBotVerify() {
  	_blocks.addNote({
  		.text = std::move(description),
  		.shown = std::move(shown),
@@ -50,18 +50,18 @@ index ad43d44d9094d7f72937ef948e1aaf2b2df62e53..77b05cd7da79ffd71773a9e5fbe48aed
  }
  
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index 7ab02c30a0b80361b0fd29227eb164d083e0a580..dd58e0aa1b7189e4a4391bc4d23b5c94591ab41d 100644
+index 14951e1d79267617f546d0279dc05fda224fbb0e..28821eba60210bf8670c878c33022d065ec11492 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -110,6 +110,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/sticker_set_box.h"
+@@ -111,6 +111,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_session_controller.h"
  #include "tele/tele_calls.h"
  #include "tele/tele_options.h"
 +#include "tele/tele_verify_details.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
- #include "styles/style_info.h"
-@@ -562,6 +563,7 @@ TopBar::TopBar(
+@@ -564,6 +565,7 @@ TopBar::TopBar(
  
  	_boostsApi = lifetime().make_state<Api::Boosts>(_peer);
  	setupUniqueBadgeTooltip();

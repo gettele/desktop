@@ -17,10 +17,10 @@ Subject: [PATCH] feat: smooth wheel scrolling
  create mode 100644 Telegram/SourceFiles/tele/tele_smooth_scroll.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 472a54ee0e34926951d3a32d3b6862113d4e397e..dc423543c7b617b0fb0a68e9cf8586713130214f 100644
+index 46c6e00aaf02d2e584ba01fd1534f6d4bff4515a..86a370b0dea13d163da70ad4d5e46475673c9856 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3112,6 +3112,8 @@ PRIVATE
+@@ -3240,6 +3240,8 @@ PRIVATE
      tele/tele_show_pinned.h
      tele/tele_silent.cpp
      tele/tele_silent.h
@@ -30,10 +30,10 @@ index 472a54ee0e34926951d3a32d3b6862113d4e397e..dc423543c7b617b0fb0a68e9cf858671
      tele/tele_spoilers.h
      tele/tele_stars_tools.cpp
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 6c3efd1b9806331511edb63a0022b5d508917ba8..00e635d67bf60e1afd0045f6adfe4262eb3aa488 100644
+index 56b3ace83393402dc61c5fc7b4875478ac913f74..b8008b31f3e1380dfb361ab72e6bf13589749a03 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -121,6 +121,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_bubble_padding.h"
  #include "tele/tele_freeze_watchdog.h"
  #include "tele/tele_options.h"
@@ -41,7 +41,7 @@ index 6c3efd1b9806331511edb63a0022b5d508917ba8..00e635d67bf60e1afd0045f6adfe4262
  #include "tele/tele_start_menu.h"
  
  #include <QtCore/QStandardPaths>
-@@ -376,6 +377,7 @@ void Application::run() {
+@@ -384,6 +385,7 @@ void Application::run() {
  	Tele::StartChangelog();
  	Tele::StartBadges();
  	Tele::StartReduceMotion();

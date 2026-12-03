@@ -15,10 +15,10 @@ Subject: [PATCH] feat: copy file paths from the message menu
  8 files changed, 56 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 3d188907eeb75af5b08450ea327b89aaa773dfc0..70a733341ee9d9c097609b568acaebefe2727080 100644
+index 222c92b8b92dcb258ad5b71321a852b1356c41ca..3f0f57bc6702f7314b5c5393edd082fe0db88fea 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -2805,6 +2805,10 @@ void AddCopyFilename(
+@@ -2817,6 +2817,10 @@ void AddCopyFilename(
  			}
  		}, &st::menuIconCopy);
  	}
@@ -90,7 +90,7 @@ index eef9d903fd0f7b037ee614dbc3eb2942fdfb460f..4b4094b2c981108a643085126d8692c4
  		"bookmark,rename_bookmark,mark_read,edit_history,shot,mark_viewed,|,"
  		"select,select_up_to,clear_selection,|,"
 diff --git a/Telegram/SourceFiles/tele/tele_message_menu.cpp b/Telegram/SourceFiles/tele/tele_message_menu.cpp
-index d07df405b20a1569f376a0387355becbb113a9b2..cea38f1190b6fcad7455c77a5166b0baa1125bf5 100644
+index 7f1be34841cb8b3ca0362d003d13d6bfe13aaffb..ae679259982c010d17618179aeacd2cb220797a8 100644
 --- a/Telegram/SourceFiles/tele/tele_message_menu.cpp
 +++ b/Telegram/SourceFiles/tele/tele_message_menu.cpp
 @@ -25,6 +25,7 @@
@@ -101,7 +101,7 @@ index d07df405b20a1569f376a0387355becbb113a9b2..cea38f1190b6fcad7455c77a5166b0ba
  
  namespace Tele {
  namespace {
-@@ -207,4 +208,23 @@ void AddCopyEmojiIdAction(
+@@ -204,4 +205,23 @@ void AddCopyEmojiIdAction(
  		&st::menuIconCopy);
  }
  

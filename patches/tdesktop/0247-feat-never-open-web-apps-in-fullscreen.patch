@@ -138,19 +138,19 @@ index ad6174320296be87de16f90cbbedcf3e61422289..a57f7c1b25fbda359f060f4e3f9543e1
  		Toggle(kOptionShowChangelog),
  		Toggle(kOptionGroupQuickReplies),
 diff --git a/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp b/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp
-index a774f85b8bfa7061125a05bb85ec7f7232d810d4..881744953532890a977f945fb381a6bec0cbe935 100644
+index f9d1c7d923245acdfbff7cd45868841f20f99bfb..3d21e39068b4635e0c412af8412bbf152bc0f167 100644
 --- a/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp
 +++ b/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp
-@@ -34,6 +34,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "webview/webview_embed.h"
+@@ -39,6 +39,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "webview/webview_dialog.h"
+ #include "webview/webview_embed.h"
  #include "webview/webview_interface.h"
 +#include "tele/tele_links.h"
 +#include "tele/tele_options.h"
- #include "base/debug_log.h"
- #include "base/invoke_queued.h"
- #include "base/platform/base_platform_info.h"
-@@ -1241,7 +1243,7 @@ Panel::Panel(Args &&args)
+ 
+ #include "styles/style_chat.h"
+ #include "styles/style_info.h"
+@@ -1242,7 +1244,7 @@ Panel::Panel(Args &&args)
  , _externalLayer(_externalShell
  	? std::make_unique<StandaloneLayerStack>()
  	: nullptr)
@@ -159,7 +159,7 @@ index a774f85b8bfa7061125a05bb85ec7f7232d810d4..881744953532890a977f945fb381a6be
  , _allowClipboardRead(args.allowClipboardRead)
  , _sameOrigin(args.sameOrigin) {
  	if (_externalShell) {
-@@ -1655,6 +1657,9 @@ void Panel::hideWebviewProgress() {
+@@ -1662,6 +1664,9 @@ void Panel::hideWebviewProgress() {
  }
  
  bool Panel::showWebview(Args &&args, const Webview::ThemeParams &params) {
@@ -169,7 +169,7 @@ index a774f85b8bfa7061125a05bb85ec7f7232d810d4..881744953532890a977f945fb381a6be
  	_bottomText = std::move(args.bottom);
  	_externalUrl = args.url;
  	_sameOrigin = args.sameOrigin;
-@@ -2424,7 +2429,11 @@ bool Panel::createWebview(const Webview::ThemeParams &params) {
+@@ -2431,7 +2436,11 @@ bool Panel::createWebview(const Webview::ThemeParams &params) {
  		} else if (command == "web_app_request_content_safe_area") {
  			sendContentSafeArea();
  		} else if (command == "web_app_request_fullscreen") {

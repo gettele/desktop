@@ -15,18 +15,18 @@ Subject: [PATCH] feat: choose what shots show
  8 files changed, 381 insertions(+), 69 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
-index 1cdf43344a96d10c6c96cad2d64052252f3c7081..bc6d98b310bdc5ef063205c8befe267691c060ba 100644
+index b42951bdfaffe3fcb363f26f3e0b9ed3a9f0d10d..ce92eb288ba9400c5f0b0a38a263f3156cc91239 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -90,6 +90,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_edit_history.h"
 +#include "tele/tele_shot.h"
  #include "tgw/tgw_media.h"
- 
- #include "styles/style_chat.h"
-@@ -1578,7 +1579,9 @@ void HistoryItem::updateStoryMentionText() {
+ #include "ui/text/format_values.h"
+ #include "ui/text/text_isolated_emoji.h"
+@@ -1580,7 +1581,9 @@ void HistoryItem::updateStoryMentionText() {
  }
  
  HistoryMessageReplyMarkup *HistoryItem::inlineReplyMarkup() {
@@ -38,10 +38,10 @@ index 1cdf43344a96d10c6c96cad2d64052252f3c7081..bc6d98b310bdc5ef063205c8befe2676
  			return markup;
  		}
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index 4f4f87b4ef5aad82fbdb679965497adc419834f3..848a77ce331080e429302e95e107816894ac60cf 100644
+index 7d907058f91cd47d0b254782bc38715ec64005a0..c4792f35c3972b8d094e5c25e62281c71c7e1c8d 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -1599,7 +1599,7 @@ bool Element::hidesBottomInfo() const {
+@@ -1618,7 +1618,7 @@ bool Element::hidesBottomInfo() const {
  	return data()->isWelcomeTemplate()
  		|| (data()->isFakeHistoryItem()
  			&& context() == Context::MediaEditor)
@@ -50,7 +50,7 @@ index 4f4f87b4ef5aad82fbdb679965497adc419834f3..848a77ce331080e429302e95e1078168
  }
  
  ReplyKeyboard *Element::inlineReplyKeyboard() const {
-@@ -1750,7 +1750,10 @@ void Element::refreshMedia(Element *replacing) {
+@@ -1769,7 +1769,10 @@ void Element::refreshMedia(Element *replacing) {
  				return;
  			}
  		}
@@ -62,7 +62,7 @@ index 4f4f87b4ef5aad82fbdb679965497adc419834f3..848a77ce331080e429302e95e1078168
  	} else if (item->Has<HistoryServiceGramTransfer>()) {
  		_media = CreateGramTransferMedia(this, replacing);
  	} else if (item->showSimilarChannels()) {
-@@ -2995,7 +2998,8 @@ void Element::refreshReactions() {
+@@ -3014,7 +3017,8 @@ void Element::refreshReactions() {
  	using namespace Reactions;
  	auto reactionsData = InlineListDataFromMessage(this);
  	if (reactionsData.reactions.empty()
@@ -73,10 +73,10 @@ index 4f4f87b4ef5aad82fbdb679965497adc419834f3..848a77ce331080e429302e95e1078168
  		return;
  	}
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index b439041c0275878e9c111a7ad4e902a4970f0f91..bc783d44ac7002496c0473f7d4bd0e27d537f75c 100644
+index 635632622e9d054bcb873627e4b72d4ac8cec249..3f766bf995a29975b368f87febac10ac307ffed6 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -3949,7 +3949,7 @@ void Message::unloadHeavyPart() {
+@@ -3952,7 +3952,7 @@ void Message::unloadHeavyPart() {
  }
  
  bool Message::hasFromPhoto() const {
@@ -85,7 +85,7 @@ index b439041c0275878e9c111a7ad4e902a4970f0f91..bc783d44ac7002496c0473f7d4bd0e27
  		return false;
  	}
  	switch (context()) {
-@@ -5911,13 +5911,19 @@ bool Message::hasFromName() const {
+@@ -5914,13 +5914,19 @@ bool Message::hasFromName() const {
  }
  
  bool Message::displayFromName() const {
@@ -180,7 +180,7 @@ index d61c4f4de8d3323504a7768506e38d22069548a2..91b8b682dfa6912e92ccdd098ad5971c
  	return result;
  }
 diff --git a/Telegram/SourceFiles/tele/tele_shot.cpp b/Telegram/SourceFiles/tele/tele_shot.cpp
-index 96b7558af82dd600f223bd6ef9ea852e5dd4b584..14171f0d4b0ec690c6602858b91019cf574f1c5f 100644
+index 1c15b3425b4d4174828efaef2f236d1112422a53..aa10b283c7e1d13bbc580a3d269cb8fa504ba187 100644
 --- a/Telegram/SourceFiles/tele/tele_shot.cpp
 +++ b/Telegram/SourceFiles/tele/tele_shot.cpp
 @@ -54,6 +54,7 @@
@@ -740,7 +740,7 @@ index 96b7558af82dd600f223bd6ef9ea852e5dd4b584..14171f0d4b0ec690c6602858b91019cf
  
  	box->addButton(rpl::single(Lower(u"Copy"_q)), [=] {
  		CopyShot(shot, show);
-@@ -1476,8 +1737,14 @@ void AddShot(
+@@ -1477,8 +1738,14 @@ void AddShot(
  
  } // namespace
  

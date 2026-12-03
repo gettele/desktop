@@ -38,10 +38,10 @@ index 432001f7957ada3ce95c518052d3acf61397a664..d32c720d9d0b223076735acd11371088
  		const Emoji::One *emoji);
  	// [[nodiscard]] virtual bool allowClickHandlerActivation(
 diff --git a/ui/widgets/fields/input_field.cpp b/ui/widgets/fields/input_field.cpp
-index f6a25914613074aaf5df9a69406e22d2d18300c9..415292e3b0a47deaaa1d86b4dad563a870458fd7 100644
+index 2b80caaf5d7fef5ce7023383b0ef5d20b28bf491..425f62faa4c49c856c3ec18d415de187b111f937 100644
 --- a/ui/widgets/fields/input_field.cpp
 +++ b/ui/widgets/fields/input_field.cpp
-@@ -5884,6 +5884,10 @@ void InputField::toggleSelectionMarkdown(const QString &tag) {
+@@ -5917,6 +5917,10 @@ void InputField::toggleSelectionMarkdown(const QString &tag) {
  		const auto useTag = selectionMarkdownTagForToggle(tag);
  		if (useTag.isEmpty()) {
  			return;
@@ -52,7 +52,7 @@ index f6a25914613074aaf5df9a69406e22d2d18300c9..415292e3b0a47deaaa1d86b4dad563a8
  		} else if (HasFullTextTag(getTextWithTagsSelected(), useTag)) {
  			removeMarkdownTag(range, useTag);
  		} else {
-@@ -5899,6 +5903,36 @@ void InputField::toggleSelectionMarkdown(const QString &tag) {
+@@ -5932,6 +5936,36 @@ void InputField::toggleSelectionMarkdown(const QString &tag) {
  	setTextCursor(restorePosition);
  }
  
@@ -90,10 +90,10 @@ index f6a25914613074aaf5df9a69406e22d2d18300c9..415292e3b0a47deaaa1d86b4dad563a8
  	toggleSelectionMarkdown(QString());
  }
 diff --git a/ui/widgets/fields/input_field.h b/ui/widgets/fields/input_field.h
-index e2b6ac0b4697076e6c70f2d5e9320fc9c6001b28..174725c009019b9a54bd5c00875230368441648e 100644
+index 3ca9f278995e6a0c8a4d0fc9c27dbb2c5de13e45..efbd21a41a06b1460ae7276d889d0c972f3102b6 100644
 --- a/ui/widgets/fields/input_field.h
 +++ b/ui/widgets/fields/input_field.h
-@@ -591,6 +591,8 @@ private:
+@@ -608,6 +608,8 @@ private:
  		TextRange range,
  		const TextWithTags &textWithTags);
  	void toggleSelectionMarkdown(const QString &tag);

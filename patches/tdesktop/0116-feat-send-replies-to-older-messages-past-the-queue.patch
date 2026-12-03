@@ -14,10 +14,10 @@ Subject: [PATCH] feat: send replies to older messages past the queue
  7 files changed, 80 insertions(+), 6 deletions(-)
 
 diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
-index 8f98f63d7f976f0adde0863f781775d8b43bf730..7bbd88113a7a34dd3d569c0db243985f88d89730 100644
+index ca14fa17f3ebf65712b7f1a4da23f9ddc71cf696..f4f4960b6aa8e214defe20d53e1f689a785bcfb2 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -1187,9 +1187,15 @@ int Histories::sendPreparedMessage(
+@@ -1192,9 +1192,15 @@ int Histories::sendPreparedMessage(
  		_creatingTopicRequests.emplace(id);
  		return id;
  	}

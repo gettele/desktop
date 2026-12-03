@@ -21,10 +21,10 @@ Subject: [PATCH] feat: browse every tele version's changes
  create mode 100644 Telegram/SourceFiles/tele/tele_changelog_history.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e170bec696e09563d15008a310f63510fa06a6b6..670a7d8dd48220e6e48b8a234eb28ec9c71695e8 100644
+index c1797eeaf0aa760a361f4dcf6eef81553887bdb7..6edd5f2d4f889ebf908208d69c41781c8e0faba3 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2817,6 +2817,8 @@ PRIVATE
+@@ -2945,6 +2945,8 @@ PRIVATE
      tele/tele_changelog.h
      tele/tele_changelog_chat.cpp
      tele/tele_changelog_chat.h
@@ -2798,7 +2798,7 @@ index 9a9224371f69a171629c5ce4c5fe7458fa0adb4d..6f7b61ca64db40eab87aac0882249173
  		},
  	});
 diff --git a/Telegram/SourceFiles/tele/tele_changelog.cpp b/Telegram/SourceFiles/tele/tele_changelog.cpp
-index f26d597dba8afc357e778e36940696c6e548bd73..bff77f74baf678784edab0d0393bbf853fdd8709 100644
+index 9a7a24b91cc464e503e3341a553978230b0311d0..db998f4587673b9b82fba7080cc4824724d8c1ea 100644
 --- a/Telegram/SourceFiles/tele/tele_changelog.cpp
 +++ b/Telegram/SourceFiles/tele/tele_changelog.cpp
 @@ -11,6 +11,7 @@
@@ -2809,7 +2809,7 @@ index f26d597dba8afc357e778e36940696c6e548bd73..bff77f74baf678784edab0d0393bbf85
  #include "tele/tele_launch_flags.h"
  #include "tele/tele_lowercase.h"
  #include "tele/tele_new_settings.h"
-@@ -165,6 +166,17 @@ void ShowMissing(
+@@ -167,6 +168,17 @@ void ShowMissing(
  	controller->show(Box(MissingBox, missing));
  }
  
@@ -2827,7 +2827,7 @@ index f26d597dba8afc357e778e36940696c6e548bd73..bff77f74baf678784edab0d0393bbf85
  [[nodiscard]] QString Category(const QJsonValue &value) {
  	const auto result = value.toString().trimmed();
  	return (result.size() > kMaxTitleLength) ? QString() : result;
-@@ -537,6 +549,7 @@ void Changelog::fetched(const QByteArray &data) {
+@@ -539,6 +551,7 @@ void Changelog::fetched(const QByteArray &data) {
  		return;
  	}
  	_notes = std::move(notes);
@@ -2835,7 +2835,7 @@ index f26d597dba8afc357e778e36940696c6e548bd73..bff77f74baf678784edab0d0393bbf85
  	flush();
  	for (const auto &opening : base::take(_opening)) {
  		if (const auto controller = opening.controller.get()) {
-@@ -552,7 +565,7 @@ void Changelog::fail(const QString &error, Missing missing) {
+@@ -554,7 +567,7 @@ void Changelog::fail(const QString &error, Missing missing) {
  	_waiting.clear();
  	for (const auto &opening : base::take(_opening)) {
  		if (const auto controller = opening.controller.get()) {
@@ -2844,7 +2844,7 @@ index f26d597dba8afc357e778e36940696c6e548bd73..bff77f74baf678784edab0d0393bbf85
  		}
  	}
  }
-@@ -563,6 +576,12 @@ void Changelog::open(
+@@ -565,6 +578,12 @@ void Changelog::open(
  	if (_notes) {
  		show(controller, params);
  		return;
@@ -2857,7 +2857,7 @@ index f26d597dba8afc357e778e36940696c6e548bd73..bff77f74baf678784edab0d0393bbf85
  	} else if (UpdatesOffForLaunch()) {
  		ShowMissing(controller, Missing::Offline);
  		return;
-@@ -584,7 +603,7 @@ void Changelog::show(
+@@ -586,7 +605,7 @@ void Changelog::show(
  	if (HasChangelog(session)) {
  		ShowChangelogHistory(controller, params);
  	} else {
@@ -2866,7 +2866,7 @@ index f26d597dba8afc357e778e36940696c6e548bd73..bff77f74baf678784edab0d0393bbf85
  	}
  }
  
-@@ -620,6 +639,7 @@ void Changelog::post(not_null<Main::Session*> session) {
+@@ -622,6 +641,7 @@ void Changelog::post(not_null<Main::Session*> session) {
  
  void StartChangelog() {
  	StartNewSettings();
@@ -2874,7 +2874,7 @@ index f26d597dba8afc357e778e36940696c6e548bd73..bff77f74baf678784edab0d0393bbf85
  	if (BuildNumber() <= 0 || Instance) {
  		return;
  	}
-@@ -632,7 +652,7 @@ void OpenChangelog(
+@@ -634,7 +654,7 @@ void OpenChangelog(
  	if (const auto instance = Instance.data()) {
  		instance->open(controller, params);
  	} else {
@@ -4026,10 +4026,10 @@ index 547cc1465b6a6bb4d3d4628793cfcff5ef151b83..e87b41cec589821284be5410549a865a
  		return;
  	}
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 5eaa4f85b370bc573348db6733ca5d7852602c21..2debc33e37161dd89c869b2152fe140265c18316 100644
+index b84a2f499247a71084181b81a4cdc0a014d63891..dd214318ca38eba35f1d85610e16bd94de67b5fb 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
-@@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -74,6 +74,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_build.h"
@@ -4037,7 +4037,7 @@ index 5eaa4f85b370bc573348db6733ca5d7852602c21..2debc33e37161dd89c869b2152fe1402
  #include "tele/tele_counters.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_gift_studio_menu.h"
-@@ -411,7 +412,8 @@ MainMenu::MainMenu(
+@@ -413,7 +414,8 @@ MainMenu::MainMenu(
  					lt_version,
  					currentVersionShortText()),
  			1) // Link 1.
@@ -4047,7 +4047,7 @@ index 5eaa4f85b370bc573348db6733ca5d7852602c21..2debc33e37161dd89c869b2152fe1402
  		.append(QChar(' '))
  		.append(QChar(8211))
  		.append(QChar(' '))
-@@ -424,6 +426,11 @@ MainMenu::MainMenu(
+@@ -426,6 +428,11 @@ MainMenu::MainMenu(
  		std::make_shared<LambdaClickHandler>([=] {
  			controller->show(Box(AboutBox));
  		}));

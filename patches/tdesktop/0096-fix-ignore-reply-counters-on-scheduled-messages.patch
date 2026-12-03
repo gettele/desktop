@@ -8,10 +8,10 @@ Subject: [PATCH] fix: ignore reply counters on scheduled messages
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
-index 35d3b923684d4a23a814e8b9ecf4a21496acf4d7..1cdf43344a96d10c6c96cad2d64052252f3c7081 100644
+index 8df1ef0e52a688be51edd477633ae92c2e4a7ef7..b42951bdfaffe3fcb363f26f3e0b9ed3a9f0d10d 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -4353,7 +4353,7 @@ void HistoryItem::setPostAuthor(const QString &postAuthor) {
+@@ -4364,7 +4364,7 @@ void HistoryItem::setPostAuthor(const QString &postAuthor) {
  }
  
  void HistoryItem::setReplies(HistoryMessageRepliesData &&data, bool notify) {

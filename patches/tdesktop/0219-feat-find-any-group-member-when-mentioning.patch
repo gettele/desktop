@@ -15,10 +15,10 @@ Subject: [PATCH] feat: find any group member when mentioning
  create mode 100644 Telegram/SourceFiles/tele/tele_mention_search.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index aa06b197902241c80c5b20e61a9ca455ba0640e4..1e02c5909a3113e90820647490bc04ba1e9aef62 100644
+index b68bee4bea04f3c90221d43407973d2a1f1b6e64..c4d7dcbeb43cea69a166d058c6dac192cc3872ab 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2964,6 +2964,8 @@ PRIVATE
+@@ -3092,6 +3092,8 @@ PRIVATE
      tele/tele_lowercase.h
      tele/tele_maps.cpp
      tele/tele_maps.h
@@ -28,7 +28,7 @@ index aa06b197902241c80c5b20e61a9ca455ba0640e4..1e02c5909a3113e90820647490bc04ba
      tele/tele_menu_apply.h
      tele/tele_menu_editor.cpp
 diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
-index 6738f71f78016dfd1acb6b6881ac0aa413c013ca..525b68cf0ce8be569f057b8dc8bf83c3b186376d 100644
+index 0a6f6be6279334b1c38b25944edb0e4eb12bf272..c8eedc31c5d0aa4a8771edc83ee3bb989e7b5940 100644
 --- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 @@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -39,7 +39,7 @@ index 6738f71f78016dfd1acb6b6881ac0aa413c013ca..525b68cf0ce8be569f057b8dc8bf83c3
  #include "tele/tele_shortcuts.h"
  #include "tele/tele_username_aliases.h"
  #include "ui/effects/message_sending_animation_common.h"
-@@ -307,6 +308,10 @@ FieldAutocomplete::FieldAutocomplete(
+@@ -308,6 +309,10 @@ FieldAutocomplete::FieldAutocomplete(
  		}
  		updateFiltered();
  	}, lifetime());
@@ -50,7 +50,7 @@ index 6738f71f78016dfd1acb6b6881ac0aa413c013ca..525b68cf0ce8be569f057b8dc8bf83c3
  }
  
  std::shared_ptr<Show> FieldAutocomplete::uiShow() const {
-@@ -392,6 +397,7 @@ void FieldAutocomplete::showFiltered(
+@@ -393,6 +398,7 @@ void FieldAutocomplete::showFiltered(
  	_user = peer->asUser();
  	_channel = peer->asChannel();
  	if (query.isEmpty()) {
@@ -58,7 +58,7 @@ index 6738f71f78016dfd1acb6b6881ac0aa413c013ca..525b68cf0ce8be569f057b8dc8bf83c3
  		_type = Type::Mentions;
  		rowsUpdated(
  			MentionRows(),
-@@ -661,6 +667,12 @@ void FieldAutocomplete::updateFiltered(bool resetScroll) {
+@@ -662,6 +668,12 @@ void FieldAutocomplete::updateFiltered(bool resetScroll) {
  					pushMentionRow(user, Source::MentionCandidate);
  				}
  			}
@@ -71,7 +71,7 @@ index 6738f71f78016dfd1acb6b6881ac0aa413c013ca..525b68cf0ce8be569f057b8dc8bf83c3
  		}
  		auto aliasIndex = 0;
  		for (const auto &[alias, user] : Tele::UsernameAliasMentions(
-@@ -1070,6 +1082,10 @@ void FieldAutocomplete::setSendMenuDetails(
+@@ -1071,6 +1083,10 @@ void FieldAutocomplete::setSendMenuDetails(
  	_inner->setSendMenuDetails(std::move(callback));
  }
  
@@ -82,7 +82,7 @@ index 6738f71f78016dfd1acb6b6881ac0aa413c013ca..525b68cf0ce8be569f057b8dc8bf83c3
  bool FieldAutocomplete::eventFilter(QObject *obj, QEvent *e) {
  	const auto hidden = isHidden();
  	const auto moderate = Core::App().settings().moderateModeEnabled();
-@@ -2120,6 +2136,7 @@ void InitFieldAutocomplete(
+@@ -2121,6 +2137,7 @@ void InitFieldAutocomplete(
  
  	raw->setModerateKeyActivateCallback(
  		std::move(descriptor.moderateKeyActivateCallback));
@@ -131,10 +131,10 @@ index 83bf3b1dd4b057c3e0cfb75eed68816671559575..f4ffff0d1f55a0afa254a24d4719df63
  void InitFieldAutocomplete(
  	std::unique_ptr<FieldAutocomplete> &autocomplete,
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 4273715c065d75b288213052420ca9e6345db786..0f99417223fc331b2b25b1504dfb66203180c141 100644
+index c8ff48d3f4361b39aa19d9d893022aa9db18665d..dd2f713e5e7d072b704b826ffe2dd7e2d1729de7 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -3528,6 +3528,7 @@ void ComposeControls::initFieldAutocomplete() {
+@@ -3547,6 +3547,7 @@ void ComposeControls::initFieldAutocomplete() {
  				return _moderateKeyActivateCallback(key);
  			})
  			: nullptr),

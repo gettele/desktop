@@ -21,10 +21,10 @@ Subject: [PATCH] feat: set or remove chat backgrounds only for you
  create mode 100644 Telegram/SourceFiles/tele/tele_chat_backgrounds.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7d5a15258ce61b372ff4e1e90b3d1127922b9426..dab69eb6c85ced3a2066770e00cf516027bece4c 100644
+index e8c6751880a992d8895bc068199a21d46a0c0d66..9fc25a77c8793cfb397199eb69b3419e63e54b82 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2799,6 +2799,8 @@ PRIVATE
+@@ -2927,6 +2927,8 @@ PRIVATE
      tele/tele_calls.h
      tele/tele_changelog.cpp
      tele/tele_changelog.h
@@ -34,10 +34,10 @@ index 7d5a15258ce61b372ff4e1e90b3d1127922b9426..dab69eb6c85ced3a2066770e00cf5160
      tele/tele_crash.h
      tele/tele_deleted.cpp
 diff --git a/Telegram/SourceFiles/boxes/background_box.cpp b/Telegram/SourceFiles/boxes/background_box.cpp
-index 037af6339938580283bcd679f720ab83f05bfd3d..b04d729d38c16cc6290e82e7872eadca8cde8b23 100644
+index cdc67ef8f0c3cc010174c4c227b3dbc9e38bb2a3..5371423051c513ba02f661261c5396f0e6dcfeac 100644
 --- a/Telegram/SourceFiles/boxes/background_box.cpp
 +++ b/Telegram/SourceFiles/boxes/background_box.cpp
-@@ -152,9 +152,11 @@ private:
+@@ -153,9 +153,11 @@ private:
  BackgroundBox::BackgroundBox(
  	QWidget*,
  	not_null<Window::SessionController*> controller,
@@ -51,7 +51,7 @@ index 037af6339938580283bcd679f720ab83f05bfd3d..b04d729d38c16cc6290e82e7872eadca
  }
  
  void BackgroundBox::prepare() {
-@@ -222,7 +224,7 @@ void BackgroundBox::prepare() {
+@@ -223,7 +225,7 @@ void BackgroundBox::prepare() {
  }
  
  void BackgroundBox::chooseFromFile() {
@@ -60,7 +60,7 @@ index 037af6339938580283bcd679f720ab83f05bfd3d..b04d729d38c16cc6290e82e7872eadca
  		? u"Image files (*"_q
  		: u"Theme files (*.tdesktop-theme *.tdesktop-palette *"_q;
  	auto filters = QStringList(
-@@ -235,7 +237,7 @@ void BackgroundBox::chooseFromFile() {
+@@ -236,7 +238,7 @@ void BackgroundBox::chooseFromFile() {
  			return;
  		}
  
@@ -69,7 +69,7 @@ index 037af6339938580283bcd679f720ab83f05bfd3d..b04d729d38c16cc6290e82e7872eadca
  			const auto filePath = result.paths.front();
  			const auto hasExtension = [&](QLatin1String extension) {
  				return filePath.endsWith(extension, Qt::CaseInsensitive);
-@@ -261,7 +263,10 @@ void BackgroundBox::chooseFromFile() {
+@@ -262,7 +264,10 @@ void BackgroundBox::chooseFromFile() {
  		_controller->show(Box<BackgroundPreviewBox>(
  			_controller,
  			local,
@@ -81,7 +81,7 @@ index 037af6339938580283bcd679f720ab83f05bfd3d..b04d729d38c16cc6290e82e7872eadca
  	};
  	FileDialog::GetOpenPath(
  		this,
-@@ -330,7 +335,10 @@ void BackgroundBox::chosen(const Data::WallPaper &paper) {
+@@ -331,7 +336,10 @@ void BackgroundBox::chosen(const Data::WallPaper &paper) {
  	_controller->show(Box<BackgroundPreviewBox>(
  		_controller,
  		paper,
@@ -115,10 +115,10 @@ index 8aa63ff9164ab80b4afda7d2efbd843e3638fe54..6b442d4d255958ce525c79f2f5701eaf
  
  };
 diff --git a/Telegram/SourceFiles/boxes/background_preview_box.cpp b/Telegram/SourceFiles/boxes/background_preview_box.cpp
-index ef6591759767f340b720edf9cea3472ceaa2b019..3e7a5caaacaa2547a6b3d06dbba3621dd9e405cf 100644
+index 57cbe1717d48664b3932c9ffbc4b01eb45556156..56c1f240eaee892795b0a9b2d3f7007636bc244b 100644
 --- a/Telegram/SourceFiles/boxes/background_preview_box.cpp
 +++ b/Telegram/SourceFiles/boxes/background_preview_box.cpp
-@@ -191,6 +191,7 @@ BackgroundPreviewBox::BackgroundPreviewBox(
+@@ -192,6 +192,7 @@ BackgroundPreviewBox::BackgroundPreviewBox(
  , _controller(controller)
  , _forPeer(args.forPeer)
  , _fromMessageId(args.fromMessageId)
@@ -126,7 +126,7 @@ index ef6591759767f340b720edf9cea3472ceaa2b019..3e7a5caaacaa2547a6b3d06dbba3621d
  , _chatStyle(std::make_unique<Ui::ChatStyle>(
  	controller->session().colorIndicesValue()))
  , _serviceHistory(_controller->session().data().history(
-@@ -218,7 +219,7 @@ BackgroundPreviewBox::BackgroundPreviewBox(
+@@ -219,7 +220,7 @@ BackgroundPreviewBox::BackgroundPreviewBox(
  , _appNightMode(Window::Theme::IsNightModeValue())
  , _boxDarkMode(_appNightMode.current())
  , _dimmingIntensity(std::clamp(_paper.patternIntensity(), 0, 100))
@@ -135,7 +135,7 @@ index ef6591759767f340b720edf9cea3472ceaa2b019..3e7a5caaacaa2547a6b3d06dbba3621d
  	&& (_paper.document() || _paper.localThumbnail())
  	&& !_paper.isPattern()) {
  	if (_media) {
-@@ -576,7 +577,11 @@ void BackgroundPreviewBox::recreateBlurCheckbox() {
+@@ -577,7 +578,11 @@ void BackgroundPreviewBox::recreateBlurCheckbox() {
  }
  
  void BackgroundPreviewBox::apply() {
@@ -149,7 +149,7 @@ index ef6591759767f340b720edf9cea3472ceaa2b019..3e7a5caaacaa2547a6b3d06dbba3621d
  	} else {
  		applyForEveryone();
 diff --git a/Telegram/SourceFiles/boxes/background_preview_box.h b/Telegram/SourceFiles/boxes/background_preview_box.h
-index 96150c6ba052563a210a2363b124c8b502dd8ce8..5470dc4402c7335fccd4a8302b03239570e5ef84 100644
+index e3a73cc7e42c67a76350fc968ee8339588bd248e..7af3dfdca72f61124a727520a4368b46c30c4637 100644
 --- a/Telegram/SourceFiles/boxes/background_preview_box.h
 +++ b/Telegram/SourceFiles/boxes/background_preview_box.h
 @@ -36,6 +36,7 @@ class FadeWrap;
@@ -969,17 +969,17 @@ index 56be81723c6c6d849488f2bbc6b98716bcf5db7d..33f64472daac36649ac304d2bb8011a7
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/window/section_widget.cpp b/Telegram/SourceFiles/window/section_widget.cpp
-index 2ab6d4994d102f319ffb81553ab48f579e843105..3772c703183b1fdcd0ac05019c4a2ea7b388fa50 100644
+index b5c544e2c50a05ef56286b307da25ceccf456eb6..d0add8e44d5e0543763c0b4370de314ded02f2a2 100644
 --- a/Telegram/SourceFiles/window/section_widget.cpp
 +++ b/Telegram/SourceFiles/window/section_widget.cpp
-@@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_session.h"
+@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "menu/menu_send.h"
  #include "settings/sections/settings_premium.h"
+ #include "ui/chat/chat_theme.h"
 +#include "tele/tele_chat_backgrounds.h"
  #include "ui/text/text_custom_emoji.h"
  #include "ui/toast/toast.h"
- #include "window/section_memento.h"
+ #include "ui/painter.h"
 @@ -604,7 +605,7 @@ auto ChatThemeValueFromPeer(
  	) | rpl::distinct_until_changed();
  
@@ -990,18 +990,18 @@ index 2ab6d4994d102f319ffb81553ab48f579e843105..3772c703183b1fdcd0ac05019c4a2ea7
  	) | rpl::map([=](
  			std::shared_ptr<Ui::ChatTheme> &&cloud,
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 9bddb8c679b84a7e888bdc223dfa7d20c2cf7bc2..3e47da304e3556946d093e45d7397e937af34b51 100644
+index 85e5c2082381d86b48f1590f32111a3d18a7c13d..5e7ebfe940d809e4e5338906bc876c3e110b7e7c 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -130,6 +130,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/peers/edit_peer_info_box.h"
- #include "boxes/peers/manage_community_box.h"
- #include "boxes/premium_preview_box.h"
+@@ -134,6 +134,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_session_controller.h"
+ 
+ #include "styles/style_boxes.h"
 +#include "tele/tele_chat_backgrounds.h"
  #include "tele/tele_deleted_section.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_ignored.h"
-@@ -1984,6 +1985,7 @@ void Filler::fillHistoryActions() {
+@@ -2016,6 +2017,7 @@ void Filler::fillHistoryActions() {
  	addCreatePoll();
  	addCreateTodoList();
  	addThemeEdit();
@@ -1009,7 +1009,7 @@ index 9bddb8c679b84a7e888bdc223dfa7d20c2cf7bc2..3e47da304e3556946d093e45d7397e93
  	addToggleNoForwards();
  	addViewDiscussion();
  	addDirectMessages();
-@@ -2033,6 +2035,7 @@ void Filler::fillRepliesActions() {
+@@ -2065,6 +2067,7 @@ void Filler::fillRepliesActions() {
  		addInfo();
  		Tele::AddJumpToFirstAction(_controller, _topic, _addAction);
  		addManageTopic();

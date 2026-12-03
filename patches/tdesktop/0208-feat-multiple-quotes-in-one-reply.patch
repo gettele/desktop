@@ -16,10 +16,10 @@ Subject: [PATCH] feat: multiple quotes in one reply
  9 files changed, 224 insertions(+), 19 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 9d37a8415d00b642ab13a846f2108302a214249c..249abfa61d4aa7afb9aa065a829798a6df32118c 100644
+index 171095ef6c5539afd17725d371cd13f69a89c689..29f53fea7ecea7188412a57951b5dd971c4008ce 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -10870,6 +10870,16 @@ void HistoryWidget::replyToMessage(FullReplyTo id) {
+@@ -10948,6 +10948,16 @@ void HistoryWidget::replyToMessage(FullReplyTo id) {
  	if (const auto item = session().data().message(id.messageId)) {
  		if (Tele::SkipReplyTo(item)) {
  			return;
@@ -37,10 +37,10 @@ index 9d37a8415d00b642ab13a846f2108302a214249c..249abfa61d4aa7afb9aa065a829798a6
  			replyToMessage(item, id);
  		} else if (item->allowsForward()) {
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 7370570eb8b10ebbb5d371518c116c439337b978..4273715c065d75b288213052420ca9e6345db786 100644
+index 9862d3eb2e3c7eb3dc4961ec2d63d68b049306ad..c8ff48d3f4361b39aa19d9d893022aa9db18665d 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -6301,6 +6301,16 @@ void ComposeControls::replyToMessage(FullReplyTo id) {
+@@ -6324,6 +6324,16 @@ void ComposeControls::replyToMessage(FullReplyTo id) {
  	} else if (const auto item = _history->owner().message(id.messageId)
  		; item && Tele::SkipReplyTo(item)) {
  		return;
@@ -58,7 +58,7 @@ index 7370570eb8b10ebbb5d371518c116c439337b978..4273715c065d75b288213052420ca9e6
  	id.topicRootId = _topicRootId;
  	id.monoforumPeerId = _monoforumPeerId;
 diff --git a/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp b/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
-index db57b0d0beb146607d1e27992876b4e26f69473e..d5c900e76859797356ee266e7e86bbfebffa0890 100644
+index b8432f842f492505fdf6d9da865324655c812e50..90191329f7cde16ba8e6f5b6f45b5d1a3404b5cf 100644
 --- a/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
 +++ b/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
 @@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

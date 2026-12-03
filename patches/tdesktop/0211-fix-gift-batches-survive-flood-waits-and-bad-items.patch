@@ -15,10 +15,10 @@ Subject: [PATCH] fix: gift batches survive flood waits and bad items
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_batch.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 830240617ee8f76659fc1656dafe5fd60aeae32f..6d808165ad89f52f790e9d035a30ea897042dd35 100644
+index a1c1e08591474569667fb867bde277cda85f70f3..182a70830d1c01f7206099f8f5cf7f274580fb4f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2882,6 +2882,8 @@ PRIVATE
+@@ -3010,6 +3010,8 @@ PRIVATE
      tele/tele_full_preview.h
      tele/tele_gif_video.cpp
      tele/tele_gif_video.h
@@ -28,10 +28,10 @@ index 830240617ee8f76659fc1656dafe5fd60aeae32f..6d808165ad89f52f790e9d035a30ea89
      tele/tele_gift_collection_link.h
      tele/tele_gift_fake_upgrade.cpp
 diff --git a/Telegram/SourceFiles/mtproto/mtp_instance.cpp b/Telegram/SourceFiles/mtproto/mtp_instance.cpp
-index cc929002d1093b27a42c5352243fbad86f922bd6..47181009f499077bc30728625a44ee95713ed603 100644
+index 83eef29730692a30fffc8abb3e71fbd5f3c53034..228737b9696c381df7f6332ccea15cb635b5f2d8 100644
 --- a/Telegram/SourceFiles/mtproto/mtp_instance.cpp
 +++ b/Telegram/SourceFiles/mtproto/mtp_instance.cpp
-@@ -592,7 +592,7 @@ void Instance::Private::teleFloodEvent(
+@@ -599,7 +599,7 @@ void Instance::Private::teleFloodEvent(
  		int seconds,
  		bool resent,
  		const QString &error) {

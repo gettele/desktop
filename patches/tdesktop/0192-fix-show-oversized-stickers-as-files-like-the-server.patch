@@ -15,10 +15,10 @@ Subject: [PATCH] fix: show oversized stickers as files like the server does
  create mode 100644 Telegram/SourceFiles/tele/tele_sticker_truth.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 8fa8194b1926b675f27a47a8f9876d787a135506..dbf5e3c50e172bcc667cb9dcfad57c760b2b998a 100644
+index 26fe0a2eb28fa581493c1c67f464583ed1eb892b..80104b2ff1c50155fca429f95bb224b322094011 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3011,6 +3011,8 @@ PRIVATE
+@@ -3139,6 +3139,8 @@ PRIVATE
      tele/tele_stars_tools.h
      tele/tele_sticker_captions.cpp
      tele/tele_sticker_captions.h
@@ -28,11 +28,11 @@ index 8fa8194b1926b675f27a47a8f9876d787a135506..dbf5e3c50e172bcc667cb9dcfad57c76
      tele/tele_streamer_mode.h
      tele/tele_streaming_audio.cpp
 diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/data/data_document.cpp
-index c8be91da7ce7917671b65d7616edc8d7affd6506..f2e0a7dfb5da9c3905adeef44a6c0e05198556b6 100644
+index a95211fb138227aed3eb6c24a601a6692827fc40..b6f492830892552c0b84fe5cabbeb6792d2bedcd 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
 @@ -44,6 +44,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/abstract_box.h" // Ui::hideLayer().
+ #include "window/window_session_controller.h"
  #include "tele/tele_download_folders.h"
  #include "tele/tele_download_paths.h"
 +#include "tele/tele_sticker_truth.h"
@@ -51,10 +51,10 @@ index c8be91da7ce7917671b65d7616edc8d7affd6506..f2e0a7dfb5da9c3905adeef44a6c0e05
  
  	auto wasVideoData = isVideoFile() ? std::move(_additional) : nullptr;
 diff --git a/Telegram/SourceFiles/data/data_media_types.cpp b/Telegram/SourceFiles/data/data_media_types.cpp
-index 696045f679f351a634036d56f303a6fd4d69a4bd..8e5a7c63bae46c62568b4aeb0daeb31b3a7e8e14 100644
+index cdaacbca97fea1b4707ce0a16458da31f9d0df84..b1b1268cb9a1c2b62b3ee8e489cf2f1c919d0395 100644
 --- a/Telegram/SourceFiles/data/data_media_types.cpp
 +++ b/Telegram/SourceFiles/data/data_media_types.cpp
-@@ -1482,11 +1482,12 @@ bool MediaFile::updateSentMedia(const MTPMessageMedia &media) {
+@@ -1483,11 +1483,12 @@ bool MediaFile::updateSentMedia(const MTPMessageMedia &media) {
  		return false;
  	}
  	const auto owner = &parent()->history()->owner();
@@ -69,12 +69,12 @@ index 696045f679f351a634036d56f303a6fd4d69a4bd..8e5a7c63bae46c62568b4aeb0daeb31b
  
  std::unique_ptr<HistoryView::Media> MediaFile::createView(
 diff --git a/Telegram/SourceFiles/storage/localimageloader.cpp b/Telegram/SourceFiles/storage/localimageloader.cpp
-index 7c73081e71dd9c451ad265cb2634f40543e54694..161e2c3c5f6437f4247788847a3d2bcedf81547a 100644
+index 2ebb14313970e038c4f36c7c120a779ddec383ea..b94a83d5a53a0e4fccd7972fd9b854f50f0d2f78 100644
 --- a/Telegram/SourceFiles/storage/localimageloader.cpp
 +++ b/Telegram/SourceFiles/storage/localimageloader.cpp
 @@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "mainwindow.h"
- #include "main/main_session.h"
+ #include "ui/image/image_prepare.h"
+ #include "window/themes/window_theme_preview.h"
  #include "tele/tele_gif_video.h"
 +#include "tele/tele_sticker_truth.h"
  

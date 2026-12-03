@@ -4,6 +4,12 @@ every tele patch, grouped by the release that brought it, newest first. [feature
 
 all 380 patches, newest release first.
 
+### tele 31 (unreleased)
+
+| # | what it does | where to toggle |
+|---|---|---|
+| [1014](../patches/Telegram/lib_ui/0012-feat-let-menus-detach-items-and-move-submenus.patch) | the part of the menu layout that lives in the ui library | with 169 |
+
 ### [tele 30](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.30)
 
 | # | what it does | where to toggle |
@@ -16,14 +22,13 @@ all 380 patches, newest release first.
 | [358](../patches/tdesktop/0358-feat-limit-the-total-media-size-of-an-export.patch) | the export box can cap the total size of downloaded media, and files past the cap are listed as not downloaded. exported stories can follow the media type and size settings too | always on |
 | [359](../patches/tdesktop/0359-feat-bring-back-the-classic-open-sans.patch) | use the open sans version telegram desktop had before 7.4.6, with its letter shapes and the sizes fonts picked in chat settings got from it | tele → debug, off, needs a restart |
 | [1013](../patches/Telegram/lib_ui/0011-feat-let-the-app-swap-the-bundled-open-sans.patch) | the part of classic open sans that lives in the ui library | with 359 |
-| [360](../patches/tdesktop/0360-fix-hevc-videos-no-longer-crash-linux-with-hardware-.patch) | hevc videos played with hardware decoding no longer crash tele on linux | always on |
-| [361](../patches/tdesktop/0361-fix-html-files-open-in-the-browser-again.patch) | html files open in the browser again instead of showing their source | with 316 |
-| [362](../patches/tdesktop/0362-feat-calcmula-reuses-the-answer-you-reply-to.patch) | a calcmula message that replies to @calcmulabot puts its answer in front of what you typed or in place of `#` or `?`, like the bot does, so `= in $` converts the answer. a quote from any message is used the same way, and the preview while typing shows the same result | with 43 |
-| [363](../patches/tdesktop/0363-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch) | deleting the message you are editing closes the editing bar, also when the deleted message stays in the chat | with 19 |
-| [364](../patches/tdesktop/0364-fix-reply-headers-say-via-before-the-bot.patch) | reply headers of messages sent through an inline bot say via before the bot's username | always on |
-| [365](../patches/tdesktop/0365-fix-turn-off-widgets-also-hides-widget-results-of-in.patch) | turn off widgets also hides widget results in inline bot lists | with 328 |
-| [366](../patches/tdesktop/0366-fix-emoji-folder-icons-keep-their-size-in-every-fold.patch) | emoji folder icons keep their size when folder tabs of different sizes are open, like the side bar and the tabs in the forward box | with 350 |
-| [367](../patches/tdesktop/0367-fix-compact-folders-show-emoji-icons-at-the-compact-.patch) | compact folders show emoji folder icons at the compact size, in the side bar and in the tabs | with 298 |
+| [360](../patches/tdesktop/0360-fix-html-files-open-in-the-browser-again.patch) | html files open in the browser again instead of showing their source | with 316 |
+| [361](../patches/tdesktop/0361-feat-calcmula-reuses-the-answer-you-reply-to.patch) | a calcmula message that replies to @calcmulabot puts its answer in front of what you typed or in place of `#` or `?`, like the bot does, so `= in $` converts the answer. a quote from any message is used the same way, and the preview while typing shows the same result | with 43 |
+| [362](../patches/tdesktop/0362-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch) | deleting the message you are editing closes the editing bar, also when the deleted message stays in the chat | with 19 |
+| [363](../patches/tdesktop/0363-fix-reply-headers-say-via-before-the-bot.patch) | reply headers of messages sent through an inline bot say via before the bot's username | always on |
+| [364](../patches/tdesktop/0364-fix-turn-off-widgets-also-hides-widget-results-of-in.patch) | turn off widgets also hides widget results in inline bot lists | with 328 |
+| [365](../patches/tdesktop/0365-fix-emoji-folder-icons-keep-their-size-in-every-fold.patch) | emoji folder icons keep their size when folder tabs of different sizes are open, like the side bar and the tabs in the forward box | with 350 |
+| [366](../patches/tdesktop/0366-fix-compact-folders-show-emoji-icons-at-the-compact-.patch) | compact folders show emoji folder icons at the compact size, in the side bar and in the tabs | with 298 |
 
 ### [tele 29](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.29)
 

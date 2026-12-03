@@ -22,10 +22,10 @@ Subject: [PATCH] feat: link usernames to profiles locally
  create mode 100644 Telegram/SourceFiles/tele/tele_username_aliases.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 96c59819dbfcbf0220dfc13e88006f8f0edc7d7f..ea7d695a2f0084c9b6ce98a196265dfa2ad57bcc 100644
+index 50f4043f3a7f4526055b376998f6e3e8b60dd037..864fb2480ed2aad38a3815fe756bf57ece5b7d2a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2858,6 +2858,8 @@ PRIVATE
+@@ -2986,6 +2986,8 @@ PRIVATE
      tele/tele_updater.cpp
      tele/tele_updater.h
      tele/tele_uploads.h
@@ -35,7 +35,7 @@ index 96c59819dbfcbf0220dfc13e88006f8f0edc7d7f..ea7d695a2f0084c9b6ce98a196265dfa
      tele/tele_view_tl.h
  )
 diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api/api_sending.cpp
-index a97c68994a2a6fd30855a168ef04792f97566818..67cabe3354eb1b646a81dc26794ff5c995eed8e7 100644
+index 7c45a28b3bc8191da5824ba827afef892f204656..e7909b23821fd67004433219fbcc9fec47bfbf02 100644
 --- a/Telegram/SourceFiles/api/api_sending.cpp
 +++ b/Telegram/SourceFiles/api/api_sending.cpp
 @@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -54,7 +54,7 @@ index a97c68994a2a6fd30855a168ef04792f97566818..67cabe3354eb1b646a81dc26794ff5c9
  	auto sentEntities = EntitiesToMTP(
  		session,
  		caption.entities,
-@@ -748,6 +750,7 @@ void SendMusicSelection(
+@@ -749,6 +751,7 @@ void SendMusicSelection(
  	};
  	TextUtilities::Trim(caption);
  	Tele::PrepareSentLinks(caption);
@@ -62,7 +62,7 @@ index a97c68994a2a6fd30855a168ef04792f97566818..67cabe3354eb1b646a81dc26794ff5c9
  
  	const auto api = &message.action.history->session().api();
  
-@@ -1233,6 +1236,7 @@ struct ConfirmedLocalFile {
+@@ -1237,6 +1240,7 @@ struct ConfirmedLocalFile {
  	auto caption = PrepareConfirmedFileCaption(history, session, file);
  	if (!isEditing) {
  		Tele::PrepareSentLinks(caption);
@@ -71,18 +71,18 @@ index a97c68994a2a6fd30855a168ef04792f97566818..67cabe3354eb1b646a81dc26794ff5c9
  	const auto flags = PrepareConfirmedFileFlags(
  		session,
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index 356c7ede10f4565cafe8ea25ea4605f1e902e985..8f47c0d1fd4827fa72f944b744c1476c1e8e04aa 100644
+index 3baf788a24bc21041aa624f25bb5d1259ea2a1b8..e339705190f1f82ddba5096f608212ef1d756fda 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_calcmula.h"
  #include "tele/tele_links.h"
- #include "tgw/tgw_storage.h"
  #include "tele/tele_deleted_reply.h"
 +#include "tele/tele_username_aliases.h"
  
  namespace {
  
-@@ -4875,6 +4876,7 @@ void ApiWrap::sendMessage(
+@@ -5026,6 +5027,7 @@ void ApiWrap::sendMessage(
  		_session->user()).flags;
  	TextUtilities::PrepareForSending(left, prepareFlags);
  	Tele::PrepareSentLinks(left);
@@ -91,7 +91,7 @@ index 356c7ede10f4565cafe8ea25ea4605f1e902e985..8f47c0d1fd4827fa72f944b744c1476c
  	auto lastMessage = (HistoryItem*)nullptr;
  
 diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
-index e3b508eebecf8a5da48485a6e3349143ced150b2..8ba0fa33a4fbb0911972264c1d362376b8c83aed 100644
+index 367e5d466240cb2ad38fd26878509fb41268f67f..278ca738e32db2c9cc90230962e0a5edc2f9877d 100644
 --- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 @@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -102,7 +102,7 @@ index e3b508eebecf8a5da48485a6e3349143ced150b2..8ba0fa33a4fbb0911972264c1d362376
  #include "ui/effects/message_sending_animation_common.h"
  #include "ui/effects/path_shift_gradient.h"
  #include "ui/image/image.h"
-@@ -229,6 +230,7 @@ struct FieldAutocomplete::MentionRow {
+@@ -230,6 +231,7 @@ struct FieldAutocomplete::MentionRow {
  	Source source = Source::MentionCandidate;
  	Ui::Text::String name;
  	Ui::PeerUserpicView userpic;
@@ -110,7 +110,7 @@ index e3b508eebecf8a5da48485a6e3349143ced150b2..8ba0fa33a4fbb0911972264c1d362376
  
  	[[nodiscard]] bool removable() const {
  		return (source == Source::InlineRecent)
-@@ -659,6 +661,16 @@ void FieldAutocomplete::updateFiltered(bool resetScroll) {
+@@ -660,6 +662,16 @@ void FieldAutocomplete::updateFiltered(bool resetScroll) {
  				}
  			}
  		}
@@ -127,7 +127,7 @@ index e3b508eebecf8a5da48485a6e3349143ced150b2..8ba0fa33a4fbb0911972264c1d362376
  	} else if (_type == Type::Hashtags) {
  		const auto listAllSuggestions = _filter.isEmpty();
  		const auto &recent = cRecentWriteHashtags();
-@@ -1301,7 +1313,9 @@ void FieldAutocomplete::Inner::paintRows(Painter &p, QRect clip) {
+@@ -1302,7 +1314,9 @@ void FieldAutocomplete::Inner::paintRows(Painter &p, QRect clip) {
  		if (!_mrows->empty()) {
  			auto &row = _mrows->at(i);
  			const auto user = row.user;
@@ -138,7 +138,7 @@ index e3b508eebecf8a5da48485a6e3349143ced150b2..8ba0fa33a4fbb0911972264c1d362376
  			auto first = (!filterIsEmpty
  				&& username.startsWith(filter, Qt::CaseInsensitive))
  				? ('@' + username.mid(0, filterSize))
-@@ -1613,8 +1627,13 @@ bool FieldAutocomplete::Inner::chooseAtIndex(
+@@ -1614,8 +1628,13 @@ bool FieldAutocomplete::Inner::chooseAtIndex(
  		}
  	} else if (!_mrows->empty()) {
  		if (index < _mrows->size()) {
@@ -155,10 +155,10 @@ index e3b508eebecf8a5da48485a6e3349143ced150b2..8ba0fa33a4fbb0911972264c1d362376
  		}
  	} else if (!_hrows->empty()) {
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index cf7eea245471dff3ef9f37a47e5eae843d38954e..04fa0613c271011d3ad31a065b6ae0db26d82d93 100644
+index 44df1928f5227b3e73e55221691a3f9ccf87f3d9..d11073693fca6280405d612c01e326318237fd66 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -82,6 +82,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_lowercase.h"
  #include "tele/tele_options.h"
  #include "tele/tele_peer_id.h"
@@ -166,7 +166,7 @@ index cf7eea245471dff3ef9f37a47e5eae843d38954e..04fa0613c271011d3ad31a065b6ae0db
  #include "ui/boxes/peer_qr_box.h"
  #include "ui/boxes/report_box_graphics.h"
  #include "ui/controls/userpic_button.h"
-@@ -1867,6 +1868,15 @@ BlockPart DetailsFiller::makeInfo() {
+@@ -1870,6 +1871,15 @@ BlockPart DetailsFiller::makeInfo() {
  			_peer,
  			controller);
  	}
@@ -1171,10 +1171,10 @@ index 0000000000000000000000000000000000000000..664a9918929ddd4b6b26414cdc111de4
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 3e47da304e3556946d093e45d7397e937af34b51..35d9d3c61afb26f71d1cc425f19d8ce567786f88 100644
+index 5e7ebfe940d809e4e5338906bc876c3e110b7e7c..cb0c0854e517e3d086ba60385a97ed52abc1963a 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -139,6 +139,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ghost.h"
  #include "tele/tele_ignored.h"
  #include "tele/tele_jump_to_first.h"
@@ -1182,7 +1182,7 @@ index 3e47da304e3556946d093e45d7397e937af34b51..35d9d3c61afb26f71d1cc425f19d8ce5
  #include "tele/tele_view_tl.h"
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -1975,6 +1976,7 @@ void Filler::fillHistoryActions() {
+@@ -2007,6 +2008,7 @@ void Filler::fillHistoryActions() {
  	addCreateTopic();
  	addInfo();
  	Tele::AddJumpToFirstAction(_controller, _thread, _addAction);
@@ -1190,7 +1190,7 @@ index 3e47da304e3556946d093e45d7397e937af34b51..35d9d3c61afb26f71d1cc425f19d8ce5
  	addViewAsTopics();
  	addManageChat();
  	addPostStory();
-@@ -2004,6 +2006,7 @@ void Filler::fillProfileActions() {
+@@ -2036,6 +2038,7 @@ void Filler::fillProfileActions() {
  	addNewContact();
  	addShareContact();
  	addEditContact();
@@ -1199,18 +1199,18 @@ index 3e47da304e3556946d093e45d7397e937af34b51..35d9d3c61afb26f71d1cc425f19d8ce5
  	addNewMembers();
  	addSendGift();
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index a5699e64590b2e21a9d33a76f6ef6b04f4e6691a..47038efd2d997869ab3337bde62e75a81c234cdd 100644
+index b8981815698724a55db85875bb253b19cd7f3b25..4c343d7412f8a4d7d519e611d6c1925213835db5 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
-@@ -131,6 +131,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "settings/sections/settings_premium.h"
- #include "settings/sections/settings_privacy_security.h"
+@@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller_link_info.h"
  #include "tele/tele_folders.h"
 +#include "tele/tele_username_aliases.h"
+ 
  #include "styles/style_chat_helpers.h"
- #include "styles/style_window.h"
  #include "styles/style_dialogs.h"
-@@ -581,6 +582,9 @@ void SessionNavigation::resolveUsername(
+@@ -589,6 +590,9 @@ void SessionNavigation::resolveUsername(
  		const QString &username,
  		Fn<void(not_null<PeerData*>)> done,
  		const QString &referral) {

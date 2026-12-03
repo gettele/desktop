@@ -16,10 +16,10 @@ Subject: [PATCH] feat: lowercase every interface text
  create mode 100644 Telegram/SourceFiles/tele/tele_lowercase.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3b3b3f85d2dbb65588042c39417648562535c492..d2a07b7a6d8a6e0baec2771ddb36888bb6f90bc5 100644
+index 44197d2f1fb1fa642967fc355c5f3e89babeebe2..bef2b8dc5956af18142f69e912dc214f681b0d12 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2799,6 +2799,8 @@ PRIVATE
+@@ -2927,6 +2927,8 @@ PRIVATE
      tele/tele_gifts.h
      tele/tele_ignored.cpp
      tele/tele_ignored.h

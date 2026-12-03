@@ -13,7 +13,7 @@ Subject: [PATCH] feat: copy and open transaction links from money transfer
  5 files changed, 75 insertions(+), 11 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 9ed35293f145acd148e9fdc8c01ea2754eacc196..f97a8bac107da81168816d0247d67b61164e51e6 100644
+index 5b374a098d45c5e4ab2668eb07f17b4c5b524d17..c736d83cdab123ac5e4a05442ab182619dd65f06 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
 @@ -155,6 +155,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -21,10 +21,10 @@ index 9ed35293f145acd148e9fdc8c01ea2754eacc196..f97a8bac107da81168816d0247d67b61
  #include "tele/tele_select_service.h"
  #include "tele/tele_send_order.h"
 +#include "tele/tele_wallet_links.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
- 
-@@ -3776,6 +3777,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3779,6 +3780,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  							Ui::Menu::CreateAddActionCallback(_menu));
  					}
  				}
@@ -36,18 +36,18 @@ index 9ed35293f145acd148e9fdc8c01ea2754eacc196..f97a8bac107da81168816d0247d67b61
  					const auto hasRestriction = hasCopyRestriction(item);
  					if (!hasRestriction
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 30edb282ab3de9a8900bf466ab19c4f499363f0f..aa394d06c1fb66ac5fb7dae1f4a55e09d5085c3e 100644
+index aab876763bedee1e3eb28d7fb3094bb8cbee8173..645d29438b322f717ae3085e06afa23a3a6bda95 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_read_log.h"
  #include "tele/tele_rich_quote.h"
  #include "tele/tele_send_order.h"
 +#include "tele/tele_wallet_links.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
- #include "styles/style_layers.h"
-@@ -1919,6 +1920,10 @@ void FillContextMenuItems(
+@@ -1933,6 +1934,10 @@ void FillContextMenuItems(
  					Ui::Menu::CreateAddActionCallback(result));
  			}
  		}

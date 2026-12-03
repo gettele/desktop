@@ -11,7 +11,7 @@ Subject: [PATCH] fix: explain a missing changelog instead of doing nothing
  4 files changed, 189 insertions(+), 28 deletions(-)
 
 diff --git a/Telegram/SourceFiles/tele/tele_changelog.cpp b/Telegram/SourceFiles/tele/tele_changelog.cpp
-index fd3783f4d1932f46632971cabec3d9f8cf311703..1b5d4a19ec3760b6f1c068e020227a7a13f3802b 100644
+index cc6002d4bc42b4d2c6628ce5ef9a8963c828a997..f86f9b8bc457c62be3e50b9f554778cd4fedefcb 100644
 --- a/Telegram/SourceFiles/tele/tele_changelog.cpp
 +++ b/Telegram/SourceFiles/tele/tele_changelog.cpp
 @@ -5,6 +5,7 @@
@@ -92,7 +92,7 @@ index fd3783f4d1932f46632971cabec3d9f8cf311703..1b5d4a19ec3760b6f1c068e020227a7a
  	std::optional<Notes> _notes;
  	bool _fetching = false;
  	bool _failed = false;
-@@ -99,6 +126,44 @@ QPointer<Changelog> Instance;
+@@ -101,6 +128,44 @@ QPointer<Changelog> Instance;
  		+ u"/tele-changelog.json"_q;
  }
  
@@ -137,7 +137,7 @@ index fd3783f4d1932f46632971cabec3d9f8cf311703..1b5d4a19ec3760b6f1c068e020227a7a
  [[nodiscard]] QString Category(const QJsonValue &value) {
  	const auto result = value.toString().trimmed();
  	return (result.size() > kMaxTitleLength) ? QString() : result;
-@@ -167,12 +232,13 @@ QPointer<Changelog> Instance;
+@@ -169,12 +234,13 @@ QPointer<Changelog> Instance;
  	return { Lower(notes.title + u" is here"_q) };
  }
  
@@ -156,7 +156,7 @@ index fd3783f4d1932f46632971cabec3d9f8cf311703..1b5d4a19ec3760b6f1c068e020227a7a
  }
  
  [[nodiscard]] TextWithEntities EntryText(const Entry &entry) {
-@@ -278,7 +344,7 @@ void AppendMessages(
+@@ -280,7 +346,7 @@ void AppendMessages(
  		result = PlainNotes(notes);
  	}
  	if (!result.empty()) {
@@ -165,7 +165,7 @@ index fd3783f4d1932f46632971cabec3d9f8cf311703..1b5d4a19ec3760b6f1c068e020227a7a
  	}
  	return result;
  }
-@@ -415,7 +481,7 @@ void Changelog::request(not_null<Main::Session*> session) {
+@@ -417,7 +483,7 @@ void Changelog::request(not_null<Main::Session*> session) {
  
  void Changelog::fetch() {
  	if (UpdatesOffForLaunch()) {
@@ -174,7 +174,7 @@ index fd3783f4d1932f46632971cabec3d9f8cf311703..1b5d4a19ec3760b6f1c068e020227a7a
  		return;
  	}
  	_fetching = true;
-@@ -439,11 +505,17 @@ void Changelog::fetch() {
+@@ -441,11 +507,17 @@ void Changelog::fetch() {
  		const auto code = reply->attribute(
  			QNetworkRequest::HttpStatusCodeAttribute).toInt();
  		if (*tooLarge) {
@@ -195,7 +195,7 @@ index fd3783f4d1932f46632971cabec3d9f8cf311703..1b5d4a19ec3760b6f1c068e020227a7a
  		} else {
  			fetched(reply->readAll());
  		}
-@@ -454,18 +526,59 @@ void Changelog::fetched(const QByteArray &data) {
+@@ -456,18 +528,59 @@ void Changelog::fetched(const QByteArray &data) {
  	_fetching = false;
  	auto notes = Parse(data);
  	if (!notes) {
@@ -257,7 +257,7 @@ index fd3783f4d1932f46632971cabec3d9f8cf311703..1b5d4a19ec3760b6f1c068e020227a7a
  }
  
  void Changelog::flush() {
-@@ -481,7 +594,9 @@ void Changelog::post(not_null<Main::Session*> session) {
+@@ -483,7 +596,9 @@ void Changelog::post(not_null<Main::Session*> session) {
  	const auto key = SessionKey(session);
  	const auto messages = Messages(session, *_notes);
  	const auto add = [=] {
@@ -268,7 +268,7 @@ index fd3783f4d1932f46632971cabec3d9f8cf311703..1b5d4a19ec3760b6f1c068e020227a7a
  		Store(key);
  	};
  	if (data->chatsListLoaded()) {
-@@ -503,4 +618,14 @@ void StartChangelog() {
+@@ -505,4 +620,14 @@ void StartChangelog() {
  	Instance = new Changelog();
  }
  

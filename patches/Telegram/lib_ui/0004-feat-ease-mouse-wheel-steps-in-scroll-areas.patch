@@ -16,10 +16,10 @@ Subject: [PATCH] feat: ease mouse wheel steps in scroll areas
  create mode 100644 ui/widgets/smooth_wheel.h
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 0e8d41f97320c712f9adeedbe7f43d04fd7f76fa..86103c198099f75258330e419a17731682858356 100644
+index 35a6b4f0464147dedd8dbad06a8452339ef20817..19295ff2ea674801f1d4235bdbe2ed5013008077 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -279,6 +279,8 @@ PRIVATE
+@@ -280,6 +280,8 @@ PRIVATE
      ui/widgets/scroll_math.h
      ui/widgets/side_bar_button.cpp
      ui/widgets/side_bar_button.h

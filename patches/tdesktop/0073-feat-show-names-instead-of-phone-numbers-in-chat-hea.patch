@@ -16,10 +16,10 @@ Subject: [PATCH] feat: show names instead of phone numbers in chat headers
  create mode 100644 Telegram/SourceFiles/tele/tele_phones.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b641d410ff6a1f69ff827119bf0ff533709dc3bd..902cf829cf088da90dd63e7e0df258ee1891a5b7 100644
+index 2557d1e42dad78e712ff1700482951b3229ae857..0174796ffc0ec12285b9085592e630c4ef3a89ba 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2845,6 +2845,8 @@ PRIVATE
+@@ -2973,6 +2973,8 @@ PRIVATE
      tele/tele_options.h
      tele/tele_peer_id.cpp
      tele/tele_peer_id.h
@@ -29,18 +29,18 @@ index b641d410ff6a1f69ff827119bf0ff533709dc3bd..902cf829cf088da90dd63e7e0df258ee
      tele/tele_rich_timestamps.h
      tele/tele_secret_media.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-index 537237dcb7571e2c5cce88202946674cc62d90f2..5ae827334d11b17c604f48ec57ba952f5bc0254e 100644
+index 78c12a26ae31aca415a96a1c05bf542afef430b3..39ee0d75c70b9207bc3c406f5b6dfbfb5b56f626 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "apiwrap.h"
- #include "api/api_chat_participants.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_calls.h"
 +#include "tele/tele_phones.h"
- #include "styles/style_window.h"
- #include "styles/style_dialogs.h"
+ 
  #include "styles/style_chat.h"
-@@ -98,7 +99,7 @@ QString TopBarNameText(
+ #include "styles/style_dialogs.h"
+@@ -99,7 +100,7 @@ QString TopBarNameText(
  			return tr::lng_hidden_author_messages(tr::now);
  		}
  	}

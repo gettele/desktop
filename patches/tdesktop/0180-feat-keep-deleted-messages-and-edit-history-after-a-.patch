@@ -19,10 +19,10 @@ Subject: [PATCH] feat: keep deleted messages and edit history after a restart
  create mode 100644 Telegram/SourceFiles/tele/tele_kept_store.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c0e9db04e3ba3f4ea868619b06158d7abbfa8370..77b6cc6c83336c1dc9cfc504858a8786a248f865 100644
+index 6c05b8348ba7004e81fc2f4006ab609e4204ba76..92b7eefd9416d4db6689d679d9013cd3aeeef81f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2891,6 +2891,8 @@ PRIVATE
+@@ -3019,6 +3019,8 @@ PRIVATE
      tele/tele_inline_text.h
      tele/tele_inline_via.cpp
      tele/tele_inline_via.h
@@ -32,18 +32,18 @@ index c0e9db04e3ba3f4ea868619b06158d7abbfa8370..77b6cc6c83336c1dc9cfc504858a8786
      tele/tele_local_drafts.h
      tele/tele_local_folders.cpp
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 04aaf6f52abe99f5b6072eebfc0f87116de2dbe1..7734edea74725c68752463d17e6a9866ea601c2f 100644
+index 0f5504a70847b32eebc8bd6e7b8140346adcd734..e49f7e60651b43624ff61860daccb46d82686d1e 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/layers/generic_box.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_bookmarks.h"
  #include "tele/tele_communities.h"
 +#include "tele/tele_kept_store.h"
  #include "tele/tele_local_pins.h"
  #include "tele/tele_mute.h"
  #include "tele/tele_no_ai.h"
-@@ -301,6 +302,7 @@ Session::Session(
+@@ -302,6 +303,7 @@ Session::Session(
  	Tele::SetupOnlineNotify(this);
  	Tele::SetupMute(this);
  	Tele::SetupMediaPastLimit(this);

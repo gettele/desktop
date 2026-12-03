@@ -18,10 +18,10 @@ Subject: [PATCH] feat: open the message menu next to the bubble
  create mode 100644 Telegram/SourceFiles/tele/tele_rmb_beside_bubble.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ab31396bd169fd936f15c0a67510a89d8522eced..5dafa2410ff2c1613cd65e27e66e5c3072156993 100644
+index b480f1de35dd1357773ca42b1ee2c8f25e820760..d10e31bcfc342b8486dfbe19e1f1f71193e70800 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2933,6 +2933,8 @@ PRIVATE
+@@ -3061,6 +3061,8 @@ PRIVATE
      tele/tele_recent_emoji.h
      tele/tele_rich_timestamps.cpp
      tele/tele_rich_timestamps.h
@@ -31,7 +31,7 @@ index ab31396bd169fd936f15c0a67510a89d8522eced..5dafa2410ff2c1613cd65e27e66e5c30
      tele/tele_screen_capture.h
      tele/tele_secret_media.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 347e10a4e7dcf3944764ce00a7b4467d0fec5ed5..8a12572dbe18b184750e9256386110984b74cb71 100644
+index 9607ca33d730c13478353213583f8282d4e15d16..8cdfb554c5e42d86daec1136ddc80fded3515947 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
 @@ -148,6 +148,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -39,10 +39,10 @@ index 347e10a4e7dcf3944764ce00a7b4467d0fec5ed5..8a12572dbe18b184750e925638611098
  #include "tele/tele_options.h"
  #include "tele/tele_protected.h"
 +#include "tele/tele_rmb_beside_bubble.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
- 
-@@ -2911,6 +2912,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -2914,6 +2915,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			return;
  		}
  	}
@@ -54,7 +54,7 @@ index 347e10a4e7dcf3944764ce00a7b4467d0fec5ed5..8a12572dbe18b184750e925638611098
  	auto selectedState = getSelectionState();
  
  	// -2 - has full selected items, but not over, -1 - has selection, but no over, 0 - no selection, 1 - over text, 2 - over full selected items
-@@ -3610,8 +3616,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3613,8 +3619,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				&& _dragStateItem) {
  				return groupLeaderOrSelf(_dragStateItem);
  			}
@@ -65,7 +65,7 @@ index 347e10a4e7dcf3944764ce00a7b4467d0fec5ed5..8a12572dbe18b184750e925638611098
  				: Element::HoveredLink()
  				? Element::HoveredLink()->data().get()
  				: nullptr;
-@@ -4019,8 +4025,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4021,8 +4027,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  	}
  	using namespace HistoryView::Reactions;
  	const auto desiredPosition = e->globalPos();
@@ -77,7 +77,7 @@ index 347e10a4e7dcf3944764ce00a7b4467d0fec5ed5..8a12572dbe18b184750e925638611098
  	const auto attached = reactItem
  		? AttachSelectorToMenu(
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-index 74ae4931fde40f2ed53c6bc322ca0141d47ea40d..6a0827674d4fdec96547d8015bc3702e4116a4f0 100644
+index cbd168ecd070a1b760ea81e98ddc2e8ae802606b..3072786447d00d69475b701c62e86a060c16596c 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 @@ -109,6 +109,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -85,10 +85,10 @@ index 74ae4931fde40f2ed53c6bc322ca0141d47ea40d..6a0827674d4fdec96547d8015bc3702e
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_protected.h"
 +#include "tele/tele_rmb_beside_bubble.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_window.h" // columnMaximalWidthLeft
- 
-@@ -4599,7 +4600,11 @@ void ListWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4693,7 +4694,11 @@ void ListWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  	request.link = link;
  	request.view = _overElement;
  	request.item = overItem;
@@ -101,7 +101,7 @@ index 74ae4931fde40f2ed53c6bc322ca0141d47ea40d..6a0827674d4fdec96547d8015bc3702e
  	request.point = _overState.point;
  	request.quote = (_overElement
  		&& _selectedTextItem == _overElement->data())
-@@ -4625,7 +4630,7 @@ void ListWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4719,7 +4724,7 @@ void ListWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  	using namespace HistoryView::Reactions;
  	const auto desiredPosition = e->globalPos();
  	const auto reactItem = (_overElement

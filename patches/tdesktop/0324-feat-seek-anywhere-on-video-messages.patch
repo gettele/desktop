@@ -14,10 +14,10 @@ Subject: [PATCH] feat: seek anywhere on video messages
  7 files changed, 33 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-index 3d72969c9e980f86b5d1beb8e8301931959944d2..60b13d2f398e405b7df8e73f4082aaa1d1533c77 100644
+index 8fc7ffb1ac71b1fc4805bb7787b2924123a29186..4ad5ab068cacac23706ae9fbda8c987e7908feeb 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -1790,7 +1790,8 @@ void Gif::updatePressed(QPoint point) {
+@@ -1791,7 +1791,8 @@ void Gif::updatePressed(QPoint point) {
  		} else if ((point - _seekPressPoint).manhattanLength()
  				<= QApplication::startDragDistance()) {
  			return;

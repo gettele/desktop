@@ -151,10 +151,10 @@ index 6394e3dd66834a5f335462c04bee596cfceb194a..04004c022aa1c2dfb12e9c56816e6633
  		"This isn't a tele settings file.": "Це не файл налаштувань tele.",
  		"This link doesn't point to a script.": "Це посилання не веде до скрипта.",
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4b915ddbc 100644
+index e413f0284b7d1efbc49d60a1edbdb3815b808551..1199d3b87e2d0ee4d70b0799830fa1233250afec 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-@@ -191,6 +191,12 @@ private:
+@@ -192,6 +192,12 @@ private:
  		QPoint point;
  		QPoint startPos;
  	};
@@ -167,7 +167,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	struct ShiftAnimation {
  		Ui::Animations::Simple xAnimation;
  		Ui::Animations::Simple yAnimation;
-@@ -212,6 +218,7 @@ private:
+@@ -213,6 +219,7 @@ private:
  		int visibleTop,
  		int visibleBottom) override;
  	void paintEvent(QPaintEvent *e) override;
@@ -175,7 +175,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	void mousePressEvent(QMouseEvent *e) override;
  	void mouseMoveEvent(QMouseEvent *e) override;
  	void mouseReleaseEvent(QMouseEvent *e) override;
-@@ -233,6 +240,9 @@ private:
+@@ -234,6 +241,9 @@ private:
  	void refreshAbout();
  	void refreshCollectionsTabs();
  	void teleShowFound();
@@ -185,7 +185,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  
  	void updateSelected();
  	int giftFromGlobalPos(const QPoint &p) const;
-@@ -309,6 +319,7 @@ private:
+@@ -310,6 +320,7 @@ private:
  	int _visibleTill = 0;
  
  	DragState _dragging;
@@ -193,7 +193,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	base::flat_map<int, ShiftAnimation> _shiftAnimations;
  	int _selected = -1;
  	int _pressedIndex = -1;
-@@ -376,7 +387,7 @@ InnerWidget::InnerWidget(
+@@ -377,7 +388,7 @@ InnerWidget::InnerWidget(
  		_addingToCollectionId ? nullptr : _scroll,
  		_window,
  		_peer,
@@ -202,7 +202,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  		[=] { return _collections; },
  		[=](int id) {
  			loadCollections();
-@@ -385,7 +396,8 @@ InnerWidget::InnerWidget(
+@@ -386,7 +397,8 @@ InnerWidget::InnerWidget(
  			} else {
  				_perCollection.erase(id);
  			}
@@ -212,7 +212,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  
  	if (peer->canManageGifts()) {
  		subscribeToUpdates();
-@@ -452,7 +464,8 @@ void InnerWidget::switchTo(int collectionId) {
+@@ -453,7 +465,8 @@ void InnerWidget::switchTo(int collectionId) {
  	const auto entries = collectionId
  		? &_perCollection[collectionId]
  		: &_all;
@@ -222,7 +222,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  		cancelDragging();
  	}
  	retryCollections();
-@@ -466,6 +479,9 @@ void InnerWidget::switchTo(int collectionId) {
+@@ -467,6 +480,9 @@ void InnerWidget::switchTo(int collectionId) {
  }
  
  void InnerWidget::teleShowFound() {
@@ -232,7 +232,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	const auto descriptor = _descriptor.current();
  	const auto searching = _teleSearch && _teleSearch->active();
  	const auto dating = _teleDates && _teleDates->active();
-@@ -570,6 +586,11 @@ void InnerWidget::subscribeToUpdates() {
+@@ -571,6 +587,11 @@ void InnerWidget::subscribeToUpdates() {
  				applyUpdateTo(entries, update);
  			}
  		}
@@ -244,7 +244,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	}, lifetime());
  }
  
-@@ -596,6 +617,9 @@ void InnerWidget::applyUpdateTo(
+@@ -597,6 +618,9 @@ void InnerWidget::applyUpdateTo(
  		return;
  	}
  	const auto index = int(i - begin(list));
@@ -254,7 +254,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	if (removal) {
  		list.erase(i);
  		if (entries.total > 0) {
-@@ -742,6 +766,9 @@ void InnerWidget::visibleTopBottomUpdated(
+@@ -743,6 +767,9 @@ void InnerWidget::visibleTopBottomUpdated(
  	_visibleFrom = visibleTop;
  	_visibleTill = visibleBottom;
  	validateButtons();
@@ -264,7 +264,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  }
  
  void InnerWidget::paintEvent(QPaintEvent *e) {
-@@ -892,6 +919,33 @@ void InnerWidget::refreshButtons() {
+@@ -893,6 +920,33 @@ void InnerWidget::refreshButtons() {
  	_viewsTillRow = 0;
  	resizeToWidth(width());
  	validateButtons();
@@ -298,7 +298,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  }
  
  std::unique_ptr<GiftButton> InnerWidget::createGiftButton() {
-@@ -1803,7 +1857,7 @@ void InnerWidget::removeGiftFromCollection(
+@@ -1804,7 +1858,7 @@ void InnerWidget::removeGiftFromCollection(
  					if (_entries->total > 0) {
  						--_entries->total;
  					}
@@ -307,7 +307,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  						cancelDragging();
  					}
  					refreshButtons();
-@@ -2108,6 +2162,16 @@ void InnerWidget::flushCollectionReorder() {
+@@ -2109,6 +2163,16 @@ void InnerWidget::flushCollectionReorder() {
  	_pendingCollectionReorder = false;
  }
  
@@ -324,7 +324,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  void InnerWidget::mousePressEvent(QMouseEvent *e) {
  	if (e->button() != Qt::LeftButton) {
  		return;
-@@ -2117,6 +2181,16 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
+@@ -2118,6 +2182,16 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
  		return;
  	}
  	_pressedIndex = index;
@@ -341,7 +341,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	const auto collectionId = _descriptor.current().collectionId;
  	const auto canDrag = !_addingToCollectionId
  		&& !Tele::GiftSelectionActive(this)
-@@ -2142,6 +2216,23 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
+@@ -2143,6 +2217,23 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
  }
  
  void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
@@ -365,7 +365,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	if (_dragging.index < 0) {
  		updateSelected();
  		return;
-@@ -2307,6 +2398,29 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
+@@ -2308,6 +2399,29 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
  }
  
  void InnerWidget::mouseReleaseEvent(QMouseEvent *e) {
@@ -395,7 +395,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	const auto pressedIndex = base::take(_pressedIndex);
  	if (mouseGrabber() == this) {
  		releaseMouse();
-@@ -2398,6 +2512,39 @@ void InnerWidget::mouseReleaseEvent(QMouseEvent *e) {
+@@ -2399,6 +2513,39 @@ void InnerWidget::mouseReleaseEvent(QMouseEvent *e) {
  	}
  }
  
@@ -435,7 +435,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  void InnerWidget::updateSelected() {
  	if (_dragging.enabled) {
  		return;
-@@ -2518,13 +2665,15 @@ void InnerWidget::reorderCollections(
+@@ -2519,13 +2666,15 @@ void InnerWidget::reorderCollections(
  }
  
  void InnerWidget::focusOutEvent(QFocusEvent *e) {
@@ -452,7 +452,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	if (mouseGrabber() == this) {
  		releaseMouse();
  	}
-@@ -2546,6 +2695,9 @@ void InnerWidget::updateScrollCallback() {
+@@ -2547,6 +2696,9 @@ void InnerWidget::updateScrollCallback() {
  	const auto oldTop = _scroll->scrollTop();
  	_scroll->scrollToY(oldTop + delta);
  	const auto newTop = _scroll->scrollTop();
@@ -462,7 +462,7 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  
  	if (newTop == 0 || newTop == _scroll->scrollTopMax()) {
  		_scrollAnimation.stop();
-@@ -2554,24 +2706,31 @@ void InnerWidget::updateScrollCallback() {
+@@ -2555,24 +2707,31 @@ void InnerWidget::updateScrollCallback() {
  
  void InnerWidget::checkForScrollAnimation() {
  	const auto delta = deltaFromEdge();
@@ -499,10 +499,10 @@ index 67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0..f3f57c3f9d9795ce778355ae48aa15f4
  	const auto scrollZone = 50;
  	const auto topDistance = mousePos.y() - scrollTop;
 diff --git a/Telegram/SourceFiles/settings/settings_credits_graphics.cpp b/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
-index 58b95377f4826c3b25a2befbfcf8b2b9627bf7b0..a12549c5b3211ceddd9a3c00f13b2b4238f16719 100644
+index 58cc6d65ea175fbd9957025e5564d3fab04f99fd..2dcfb87275bac47168e04546a04727d76cf29083 100644
 --- a/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
 +++ b/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
-@@ -306,6 +306,8 @@ void ConvertStarGift(
+@@ -308,6 +308,8 @@ void ConvertStarGift(
  	}).send();
  }
  
@@ -511,7 +511,7 @@ index 58b95377f4826c3b25a2befbfcf8b2b9627bf7b0..a12549c5b3211ceddd9a3c00f13b2b42
  [[nodiscard]] bool CanDeleteSavedStarGift(
  		not_null<PeerData*> owner,
  		const Data::SavedStarGift &data) {
-@@ -323,37 +325,43 @@ void ConvertStarGift(
+@@ -325,37 +327,43 @@ void ConvertStarGift(
  	return owner->isSelf() && data.mine;
  }
  
@@ -566,7 +566,7 @@ index 58b95377f4826c3b25a2befbfcf8b2b9627bf7b0..a12549c5b3211ceddd9a3c00f13b2b42
  void AddDeleteGiftMenuButton(
  		not_null<Ui::GenericBox*> box,
  		std::shared_ptr<ChatHelpers::Show> show,
-@@ -366,7 +374,9 @@ void AddDeleteGiftMenuButton(
+@@ -368,7 +376,9 @@ void AddDeleteGiftMenuButton(
  			return;
  		}
  		*busy = true;

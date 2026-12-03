@@ -137,10 +137,10 @@ index 4501aa2cd8768e2f7be95846493538f4b4444892..e7183cf61538402e2f7a591f7eb97809
  		Toggle(kOptionOnlineInBigGroups),
  		Toggle(kOptionLowercase),
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 5d3b97ffb5a2c0ef612a175230d73fa3362a1963..e8c8525f8c3f51a09fe27e0f211809eea1921ded 100644
+index b431b7338c8c847738c88b63a88d0c5a2e36a27e..7bbc87f2342345c27b5ef8e0642561e4a7ff383b 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
-@@ -3228,7 +3228,8 @@ void SessionController::showCalendar(ShowCalendarDescriptor &&descriptor) {
+@@ -3262,7 +3262,8 @@ void SessionController::showCalendar(ShowCalendarDescriptor &&descriptor) {
  		using Factory = Fn<void(QDate, Ui::CalendarImageSetter)>;
  		using CustomJump = Fn<void(const QDate &, Fn<void()>)>;
  		const auto hasMediaFilter = descriptor.mediaPhoto || descriptor.mediaVideo;

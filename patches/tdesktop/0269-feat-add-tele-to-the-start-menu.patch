@@ -14,10 +14,10 @@ Subject: [PATCH] feat: add tele to the start menu
  create mode 100644 Telegram/SourceFiles/tele/tele_start_menu.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e29488eeb718933fd4de008f3f3c63546016bd8a..34bf2b55f0193f109663a244f5214fa0f10e4a26 100644
+index 5b98134d930aea87aa54e4faf61b80cabada94d0..619d33755da18d9c619390a7f2d54336e0999fff 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3114,6 +3114,8 @@ PRIVATE
+@@ -3242,6 +3242,8 @@ PRIVATE
      tele/tele_spoilers.h
      tele/tele_stars_tools.cpp
      tele/tele_stars_tools.h
@@ -27,10 +27,10 @@ index e29488eeb718933fd4de008f3f3c63546016bd8a..34bf2b55f0193f109663a244f5214fa0
      tele/tele_start_param.h
      tele/tele_sticker_captions.cpp
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index bae0ad03ea4973ca892fa7d3d23635a57819a12b..f26fbd94624eaa00c88d049700a91db0d43cdde2 100644
+index 1c00d922ec2c2385b295e065a09d13206529c562..3ea233b4b68bfe86afd150d759d77d64408c1065 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -115,6 +115,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -119,6 +119,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_mtp_console.h"
  #include "tele/tele_counters.h"
  #include "tele/tele_freeze_watchdog.h"
@@ -38,7 +38,7 @@ index bae0ad03ea4973ca892fa7d3d23635a57819a12b..f26fbd94624eaa00c88d049700a91db0
  
  #include <QtCore/QStandardPaths>
  #include <QtCore/QMimeDatabase>
-@@ -374,6 +375,7 @@ void Application::run() {
+@@ -382,6 +383,7 @@ void Application::run() {
  	Tele::StartListKeys();
  	Tele::StartMtpConsole();
  	Tele::StartFreezeWatchdog();

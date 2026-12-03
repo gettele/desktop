@@ -110,10 +110,10 @@ index 95fbe21f8bba4f07595fa3e62231df4c61f98292..a3913fd6237e8c072fd94cd1778f7efc
  	});
  	Ui::AddTableRow(table, rpl::single(Lower(u"Gift ID"_q)), std::move(label));
 diff --git a/Telegram/SourceFiles/tele/tele_menu_editor.cpp b/Telegram/SourceFiles/tele/tele_menu_editor.cpp
-index 776e0012f5972c6eaa9c06fafe5ee34c03de246d..a396f70cafa8f7131b2de878d98f0edf38acb97d 100644
+index 0381ff7f1d7b216dbd9edb151a65296894f3ebc6..150e034293ec3f6b372cded1181c02d5bc227e80 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_editor.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_editor.cpp
-@@ -2127,9 +2127,12 @@ void MenuEditorBox(
+@@ -2130,9 +2130,12 @@ void MenuEditorBox(
  		popupBelow(presets);
  	});
  	const auto copy = [=] {
@@ -130,7 +130,7 @@ index 776e0012f5972c6eaa9c06fafe5ee34c03de246d..a396f70cafa8f7131b2de878d98f0edf
  	const auto paste = [=] {
  		const auto text = QGuiApplication::clipboard()->text();
 diff --git a/Telegram/SourceFiles/tele/tele_message_menu.cpp b/Telegram/SourceFiles/tele/tele_message_menu.cpp
-index cf1f8f07490b312c31dbfe0c308a1ab6b55d0138..d07df405b20a1569f376a0387355becbb113a9b2 100644
+index 858fc5d21913d69ac2e6112905478bcb6cf009a6..7f1be34841cb8b3ca0362d003d13d6bfe13aaffb 100644
 --- a/Telegram/SourceFiles/tele/tele_message_menu.cpp
 +++ b/Telegram/SourceFiles/tele/tele_message_menu.cpp
 @@ -34,12 +34,13 @@ namespace {
@@ -150,7 +150,7 @@ index cf1f8f07490b312c31dbfe0c308a1ab6b55d0138..d07df405b20a1569f376a0387355becb
  }
  
  [[nodiscard]] base::unique_qptr<Ui::Menu::ItemBase> MakeIdAction(
-@@ -62,12 +63,13 @@ void CopyMessageId(std::shared_ptr<Main::SessionShow> show, MsgId id) {
+@@ -59,12 +60,13 @@ void CopyMessageId(std::shared_ptr<Main::SessionShow> show, MsgId id) {
  void CopyEmojiIdToClipboard(
  		std::shared_ptr<Main::SessionShow> show,
  		DocumentId id) {

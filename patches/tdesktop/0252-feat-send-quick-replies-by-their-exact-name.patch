@@ -16,10 +16,10 @@ Subject: [PATCH] feat: send quick replies by their exact name
  9 files changed, 147 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
-index 525b68cf0ce8be569f057b8dc8bf83c3b186376d..e5b4f8fdd8e789c48ec59c59ef4420e79b618e53 100644
+index c8eedc31c5d0aa4a8771edc83ee3bb989e7b5940..81fa5642d91ee2f75e88a9ebfab3d0e3fa7dc2f4 100644
 --- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
-@@ -830,6 +830,7 @@ void FieldAutocomplete::updateFiltered(bool resetScroll) {
+@@ -831,6 +831,7 @@ void FieldAutocomplete::updateFiltered(bool resetScroll) {
  			}
  			if (int(brows.size()) > from) {
  				brows.insert(begin(brows) + from, { .user = self }); // Edit.
@@ -27,7 +27,7 @@ index 525b68cf0ce8be569f057b8dc8bf83c3b186376d..e5b4f8fdd8e789c48ec59c59ef4420e7
  			}
  		}
  	}
-@@ -2111,7 +2112,7 @@ void InitFieldAutocomplete(
+@@ -2112,7 +2113,7 @@ void InitFieldAutocomplete(
  		? &peer->owner().shortcutMessages()
  		: nullptr;
  	if (processShortcut) {
@@ -37,10 +37,10 @@ index 525b68cf0ce8be569f057b8dc8bf83c3b186376d..e5b4f8fdd8e789c48ec59c59ef4420e7
  	raw->botCommandChosen(
  	) | rpl::on_next([=](FieldAutocomplete::BotCommandChosen data) {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index fcf1df724045fe544f631a4151c449e8301e89a6..31a557bb2ef702ab4291571db164d63e3bd5c8e8 100644
+index 6beecbb657e298ce580173b3ce67dfb4fdcd0e71..bf002f1bf111508dbaa699549d57825163929c20 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -6097,6 +6097,8 @@ void HistoryWidget::send(Api::SendOptions options) {
+@@ -6165,6 +6165,8 @@ void HistoryWidget::send(Api::SendOptions options) {
  	} else if (const auto page = shownRichMessage()) {
  		sendRichDraft(page, options);
  		return;
@@ -50,10 +50,10 @@ index fcf1df724045fe544f631a4151c449e8301e89a6..31a557bb2ef702ab4291571db164d63e
  	if (!options.scheduled) {
  		auto action = Api::SendAction(_history, options);
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index d528b9f6e3cfe79b24ac8fda3eb2a2924cf8d1fc..7999bf6b8f1a981adf4eae26bfab3ab4cbbbf545 100644
+index 27a15a4bbfb1744a84f3c464c393293da0fb4306..19565e9f1ff7e0e986e01f1487d456c44d1c652f 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -2477,6 +2477,11 @@ void ChatWidget::send(Api::SendOptions options) {
+@@ -2512,6 +2512,11 @@ void ChatWidget::send(Api::SendOptions options) {
  	} else if (const auto page = _composeControls->shownRichMessage()) {
  		sendRichDraft(page, options);
  		return;

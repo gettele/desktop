@@ -12,7 +12,7 @@ Subject: [PATCH] fix: shared media calendar follows the open sublist
  5 files changed, 24 insertions(+), 4 deletions(-)
 
 diff --git a/Telegram/SourceFiles/data/data_search_calendar.cpp b/Telegram/SourceFiles/data/data_search_calendar.cpp
-index 5ce8cd9fd85f5e68820dec85be299b77755beb93..9522600693694ad66f02f485aebda31e97e486a2 100644
+index efdcfd3d9174dc80294bd18c68d03211d63ff11b..e22c6f573f598e843e3c7aa68f52691f197b307d 100644
 --- a/Telegram/SourceFiles/data/data_search_calendar.cpp
 +++ b/Telegram/SourceFiles/data/data_search_calendar.cpp
 @@ -32,9 +32,11 @@ namespace {
@@ -72,10 +72,10 @@ index 0823d173aa0822fdb937c8bc8d6235fe088cece0..c9436e00e43e42949633502d3826c058
  
  	MTP::Sender _api;
 diff --git a/Telegram/SourceFiles/info/media/info_media_widget.cpp b/Telegram/SourceFiles/info/media/info_media_widget.cpp
-index 33b1fc075e9769cd03a11224f9c8838856d12413..0019212564b156db1e39e45660390779ffaa23ae 100644
+index db4537e83e55ab108536b59efb655a9ab82555a7..1bd028030435e5e44a1dffa0c461946d6cfcf6da 100644
 --- a/Telegram/SourceFiles/info/media/info_media_widget.cpp
 +++ b/Telegram/SourceFiles/info/media/info_media_widget.cpp
-@@ -182,9 +182,13 @@ void Widget::fillTopBarMenu(const Ui::Menu::MenuCallback &addAction) {
+@@ -183,9 +183,13 @@ void Widget::fillTopBarMenu(const Ui::Menu::MenuCallback &addAction) {
  			_inner->zoomOut();
  		}, &st::menuIconZoomOut);
  	}
@@ -91,10 +91,10 @@ index 33b1fc075e9769cd03a11224f9c8838856d12413..0019212564b156db1e39e45660390779
  					controller()->key().peer())),
  			.date = QDate::currentDate(),
 diff --git a/Telegram/SourceFiles/info/profile/tabs/adapters/info_profile_tab_media.cpp b/Telegram/SourceFiles/info/profile/tabs/adapters/info_profile_tab_media.cpp
-index afc140eb6260d9a25c7d8999897920c7063bce1a..5842cd3f88687909cad0b414c17048d273c2009b 100644
+index 3c77828cb946ef1b93d2fed0293a84633c09817d..288101c0fc11f13ef0e16f3e1494309009e2ea93 100644
 --- a/Telegram/SourceFiles/info/profile/tabs/adapters/info_profile_tab_media.cpp
 +++ b/Telegram/SourceFiles/info/profile/tabs/adapters/info_profile_tab_media.cpp
-@@ -264,12 +264,18 @@ private:
+@@ -265,12 +265,18 @@ private:
  				list->zoomOut();
  			}, &st::menuIconZoomOut);
  		}
@@ -115,10 +115,10 @@ index afc140eb6260d9a25c7d8999897920c7063bce1a..5842cd3f88687909cad0b414c17048d2
  				.mediaPhoto = (type != SharedMediaType::Video),
  				.mediaVideo = (type != SharedMediaType::Photo),
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 1090d746615fe0453f230e03a0ae7dd9372784fb..cf4a9aff7ffae705eaadb2e7194b2efc13d97741 100644
+index e6023d35a49651eee6339a1ff286555e45bf8674..fa0c8955e4ea17148ab6827dce4b5fc7a4299f78 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
-@@ -3227,6 +3227,7 @@ void SessionController::showCalendar(ShowCalendarDescriptor &&descriptor) {
+@@ -3261,6 +3261,7 @@ void SessionController::showCalendar(ShowCalendarDescriptor &&descriptor) {
  		const auto search = std::make_shared<Api::SearchCalendarController>(
  			&session(),
  			history->peer->id,

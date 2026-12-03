@@ -7,7 +7,7 @@ Subject: [PATCH] feat: notify when people come online
  Telegram/CMakeLists.txt                       |   2 +
  Telegram/SourceFiles/main/main_session.cpp    |   2 +
  .../SourceFiles/settings/settings_tele.cpp    |  52 +++
- .../SourceFiles/tele/tele_online_notify.cpp   | 367 ++++++++++++++++++
+ .../SourceFiles/tele/tele_online_notify.cpp   | 368 ++++++++++++++++++
  .../SourceFiles/tele/tele_online_notify.h     |  27 ++
  Telegram/SourceFiles/tele/tele_options.cpp    |  10 +
  Telegram/SourceFiles/tele/tele_options.h      |   2 +
@@ -16,15 +16,15 @@ Subject: [PATCH] feat: notify when people come online
  .../window/notifications_manager_default.cpp  |  25 +-
  .../window/notifications_manager_default.h    |   8 +
  .../SourceFiles/window/window_peer_menu.cpp   |   3 +
- 12 files changed, 503 insertions(+), 2 deletions(-)
+ 12 files changed, 504 insertions(+), 2 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_online_notify.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_online_notify.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d4d5650d8444eb8054574dcd8068eb7ff839e79d..d07c14afefc63318434ac9b59432adf1309b3f7d 100644
+index 608ed4f899dcd43233304b1b3faaeef4e974f325..194c2732328cc3a089fc3fde03f1d27ed46f2cc6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2901,6 +2901,8 @@ PRIVATE
+@@ -3029,6 +3029,8 @@ PRIVATE
      tele/tele_new_settings.h
      tele/tele_no_ai.cpp
      tele/tele_no_ai.h
@@ -34,7 +34,7 @@ index d4d5650d8444eb8054574dcd8068eb7ff839e79d..d07c14afefc63318434ac9b59432adf1
      tele/tele_jump_to_first.h
      tele/tele_link_previews.cpp
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 0d624315fbd4e1f86de7b30675f0e3d92faa5d66..5f564a352d6cece7cae0b8fe5a9ee68bb80341d3 100644
+index 5fddbe36cfd43034571da0afe0fe44d6af33d606..7d596b5d86d8e106ca8ad40b4186635ba8fdb09b 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -44,8 +44,8 @@ index 0d624315fbd4e1f86de7b30675f0e3d92faa5d66..5f564a352d6cece7cae0b8fe5a9ee68b
 +#include "tele/tele_online_notify.h"
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
- #include "styles/style_layers.h"
-@@ -295,6 +296,7 @@ Session::Session(
+ 
+@@ -296,6 +297,7 @@ Session::Session(
  	Tele::SetupLocalPins(this);
  	Tele::SetupBookmarks(this);
  	Tele::SetupNoAi(this);
@@ -132,10 +132,10 @@ index 6630f1ba86a6ddfb53ed75daff0d7fb6f1d68644..a6f1e61f39e97f1b95aaf5fece80aeb1
  	AddGroupDivider(builder);
 diff --git a/Telegram/SourceFiles/tele/tele_online_notify.cpp b/Telegram/SourceFiles/tele/tele_online_notify.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..d02ac4b8306b0bdbd84653aa7758a40112829203
+index 0000000000000000000000000000000000000000..43a9c292c3017902dbaca76627ec73ff6d7ad16d
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_online_notify.cpp
-@@ -0,0 +1,367 @@
+@@ -0,0 +1,368 @@
 +#include "tele/tele_online_notify.h"
 +
 +#include "base/unixtime.h"
@@ -464,8 +464,9 @@ index 0000000000000000000000000000000000000000..d02ac4b8306b0bdbd84653aa7758a401
 +			[=] { SetWatched(user, !watched); },
 +			&st::menuIconNotifications,
 +			&st::menuIconNotifications);
-+		result->action()->setCheckable(true);
-+		result->action()->setChecked(watched);
++		result->setCheckable(true);
++		result->setChecked(watched);
++		FitMenuToggle(result.get());
 +		return base::unique_qptr<Ui::Menu::ItemBase>(std::move(result));
 +	} });
 +}
@@ -604,7 +605,7 @@ index 9cc1ad360ac4b428ad802144323843ad16a8ef52..386c0ff2bfb069fa5377485d21854a28
  		Toggle(kOptionConfirmSend),
  		Toggle(kOptionConfirmStickers),
 diff --git a/Telegram/SourceFiles/window/notifications_manager.h b/Telegram/SourceFiles/window/notifications_manager.h
-index 76f08a4c2bd5b44724b137d2ac4b4d8362712dbf..59e5bd264f32968def47df2ab751c6e041b21f22 100644
+index c86bdae5cc635f95fb814b3516e59932afd8f17f..b1e7bdf3158ab4fab590c175368cba6ef66537d0 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.h
 +++ b/Telegram/SourceFiles/window/notifications_manager.h
 @@ -436,6 +436,12 @@ public:
@@ -621,10 +622,10 @@ index 76f08a4c2bd5b44724b137d2ac4b4d8362712dbf..59e5bd264f32968def47df2ab751c6e0
  	using Manager::Manager;
  
 diff --git a/Telegram/SourceFiles/window/notifications_manager_default.cpp b/Telegram/SourceFiles/window/notifications_manager_default.cpp
-index 558777f609f9a7da466983012f4c7dc0ab9da780..dd43ad18fdd9669aa13f7cbefa2dc771d55e5b7c 100644
+index a3af2a0fb3a63cfe7317169e4813bf8fc58af071..471ab825b28ba95b6d97212cf239d032cb14f620 100644
 --- a/Telegram/SourceFiles/window/notifications_manager_default.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager_default.cpp
-@@ -111,6 +111,14 @@ Manager::QueuedNotification::QueuedNotification(NotificationFields &&fields)
+@@ -112,6 +112,14 @@ Manager::QueuedNotification::QueuedNotification(NotificationFields &&fields)
  	&& fields.item->isFromScheduled()) {
  }
  
@@ -639,7 +640,7 @@ index 558777f609f9a7da466983012f4c7dc0ab9da780..dd43ad18fdd9669aa13f7cbefa2dc771
  QPixmap Manager::hiddenUserpicPlaceholder() const {
  	if (_hiddenUserpicPlaceholder.isNull()) {
  		const auto ratio = style::DevicePixelRatio();
-@@ -259,6 +267,7 @@ void Manager::showNextFromQueue() {
+@@ -260,6 +268,7 @@ void Manager::showNextFromQueue() {
  			queued.reaction,
  			queued.forwardedCount,
  			queued.fromScheduled,
@@ -647,7 +648,7 @@ index 558777f609f9a7da466983012f4c7dc0ab9da780..dd43ad18fdd9669aa13f7cbefa2dc771
  			startPosition,
  			startShift,
  			shiftDirection));
-@@ -375,6 +384,13 @@ void Manager::doShowNotification(NotificationFields &&fields) {
+@@ -376,6 +385,13 @@ void Manager::doShowNotification(NotificationFields &&fields) {
  	showNextFromQueue();
  }
  
@@ -661,7 +662,7 @@ index 558777f609f9a7da466983012f4c7dc0ab9da780..dd43ad18fdd9669aa13f7cbefa2dc771
  void Manager::doClearAll() {
  	_queuedNotifications.clear();
  	for (const auto &notification : _notifications) {
-@@ -674,6 +690,7 @@ Notification::Notification(
+@@ -675,6 +691,7 @@ Notification::Notification(
  	const Data::ReactionId &reaction,
  	int forwardedCount,
  	bool fromScheduled,
@@ -669,7 +670,7 @@ index 558777f609f9a7da466983012f4c7dc0ab9da780..dd43ad18fdd9669aa13f7cbefa2dc771
  	QPoint startPosition,
  	int shift,
  	Direction shiftDirection)
-@@ -691,6 +708,7 @@ Notification::Notification(
+@@ -692,6 +709,7 @@ Notification::Notification(
  , _item(item)
  , _forwardedCount(forwardedCount)
  , _fromScheduled(fromScheduled)
@@ -677,7 +678,7 @@ index 558777f609f9a7da466983012f4c7dc0ab9da780..dd43ad18fdd9669aa13f7cbefa2dc771
  , _close(this, st::notifyClose)
  , _reply(this, tr::lng_notification_reply(), st::defaultBoxButton) {
  	_reply->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
-@@ -896,7 +914,7 @@ void Notification::paintText(Painter &p) {
+@@ -897,7 +915,7 @@ void Notification::paintText(Painter &p) {
  }
  
  void Notification::updateNotifyDisplay() {
@@ -686,7 +687,7 @@ index 558777f609f9a7da466983012f4c7dc0ab9da780..dd43ad18fdd9669aa13f7cbefa2dc771
  		return;
  	}
  
-@@ -963,7 +981,8 @@ void Notification::updateNotifyDisplay() {
+@@ -964,7 +982,8 @@ void Notification::updateNotifyDisplay() {
  		}
  
  		const auto composeText = !options.hideMessageText
@@ -696,7 +697,7 @@ index 558777f609f9a7da466983012f4c7dc0ab9da780..dd43ad18fdd9669aa13f7cbefa2dc771
  		if (composeText) {
  			auto old = base::take(_textCache);
  			_textCache = Ui::Text::String(itemWidth);
-@@ -980,6 +999,8 @@ void Notification::updateNotifyDisplay() {
+@@ -981,6 +1000,8 @@ void Notification::updateNotifyDisplay() {
  					_item,
  					_reaction,
  					options.hideMessageText))
@@ -706,7 +707,7 @@ index 558777f609f9a7da466983012f4c7dc0ab9da780..dd43ad18fdd9669aa13f7cbefa2dc771
  				? _item->toPreview({
  					.hideSender = reminder,
 diff --git a/Telegram/SourceFiles/window/notifications_manager_default.h b/Telegram/SourceFiles/window/notifications_manager_default.h
-index 7a2356101d1d082ac8d86c5b6791f96a022dbf16..6d29842413b5a608b055836f193ab530963d69bf 100644
+index 16df3e24068ff2747d461752916ab13ef723ff97..6d4afa71bc3d6339821c751366f9c67a03d9dc38 100644
 --- a/Telegram/SourceFiles/window/notifications_manager_default.h
 +++ b/Telegram/SourceFiles/window/notifications_manager_default.h
 @@ -52,6 +52,10 @@ public:
@@ -753,10 +754,10 @@ index 7a2356101d1d082ac8d86c5b6791f96a022dbf16..6d29842413b5a608b055836f193ab530
  	object_ptr<Ui::RoundButton> _reply;
  	object_ptr<Background> _background = { nullptr };
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 8df4c8e2314f5aed82cf228abbdebf459ea2d849..fcb1047db08af050434222df85f38c68311c87d4 100644
+index 249254bd6cc8ad14fdbaec927e5d333674bb41d7..835e31ff5dbd6fb28829eab7c0ac468134a9d8d2 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -140,6 +140,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -144,6 +144,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_local_names.h"
  #include "tele/tele_local_pins.h"
  #include "tele/tele_mtp_inspector.h"
@@ -764,7 +765,7 @@ index 8df4c8e2314f5aed82cf228abbdebf459ea2d849..fcb1047db08af050434222df85f38c68
  #include "tele/tele_show_pinned.h"
  #include "tele/tele_silent.h"
  #include "tele/tele_username_aliases.h"
-@@ -1984,6 +1985,7 @@ void Filler::fillHistoryActions() {
+@@ -2016,6 +2017,7 @@ void Filler::fillHistoryActions() {
  	addToggleMuteSubmenu(true);
  	Tele::AddGhostChatAction(_peer, _addAction);
  	Tele::AddSilentChatAction(_peer, _addAction);
@@ -772,7 +773,7 @@ index 8df4c8e2314f5aed82cf228abbdebf459ea2d849..fcb1047db08af050434222df85f38c68
  	addCreateTopic();
  	addInfo();
  	Tele::AddJumpToFirstAction(_controller, _thread, _addAction);
-@@ -2022,6 +2024,7 @@ void Filler::fillProfileActions() {
+@@ -2054,6 +2056,7 @@ void Filler::fillProfileActions() {
  	addEditContact();
  	Tele::AddUsernameAliasAction(_controller, _peer, _addAction);
  	Tele::AddLocalNameAction(_controller, _peer, _addAction);

@@ -13,10 +13,10 @@ Subject: [PATCH] fix: stop videos at their end
  create mode 100644 Telegram/SourceFiles/tele/tele_streaming_audio.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6d78e70cb76db946e68e79ef1ba5e50a1a025d55..b3252b80292259443e9e947a5add510fe9c6a364 100644
+index 7ffb8f1be81ea0ee8fdfbd7f6e2163cd63d9822b..df89ea029d35856a01adcd180163a0fef027c69b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2925,6 +2925,8 @@ PRIVATE
+@@ -3053,6 +3053,8 @@ PRIVATE
      tele/tele_shot_sharp.h
      tele/tele_spoilers.cpp
      tele/tele_spoilers.h
@@ -26,13 +26,13 @@ index 6d78e70cb76db946e68e79ef1ba5e50a1a025d55..b3252b80292259443e9e947a5add510f
      tele/tele_time.h
      tele/tele_title.cpp
 diff --git a/Telegram/SourceFiles/media/streaming/media_streaming_audio_track.cpp b/Telegram/SourceFiles/media/streaming/media_streaming_audio_track.cpp
-index 36d6b68cd4d47b1665beed2634a36f196b220cbd..8b22bd394a8d8599c93d21ee4dd13994be9080d4 100644
+index 633bcd4245fe352c0e78761e947d554860c4f021..d977c34077cf0d8063d9ba13f47d644b810b65bc 100644
 --- a/Telegram/SourceFiles/media/streaming/media_streaming_audio_track.cpp
 +++ b/Telegram/SourceFiles/media/streaming/media_streaming_audio_track.cpp
 @@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "media/audio/media_audio.h"
  #include "media/audio/media_child_ffmpeg_loader.h"
  #include "media/player/media_player_instance.h"
+ #include "media/streaming/media_streaming_utility.h"
 +#include "tele/tele_streaming_audio.h"
  
  namespace Media {

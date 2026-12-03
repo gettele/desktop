@@ -6,21 +6,21 @@ Subject: [PATCH] feat: compute messages starting with = via calcmula
 ---
  Telegram/CMakeLists.txt                       |   2 +
  Telegram/SourceFiles/api/api_sending.cpp      |  11 +
- Telegram/SourceFiles/apiwrap.cpp              |   7 +
+ Telegram/SourceFiles/apiwrap.cpp              |  10 +
  .../SourceFiles/settings/settings_tele.cpp    |   1 +
  Telegram/SourceFiles/tele/tele_calcmula.cpp   | 295 ++++++++++++++++++
  Telegram/SourceFiles/tele/tele_calcmula.h     |  27 ++
  Telegram/SourceFiles/tele/tele_options.cpp    |  12 +
  Telegram/SourceFiles/tele/tele_options.h      |   2 +
- 8 files changed, 357 insertions(+)
+ 8 files changed, 360 insertions(+)
  create mode 100644 Telegram/SourceFiles/tele/tele_calcmula.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_calcmula.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 412e8a913232d49c20aca91d33bccffe31a55a92..2de00c252f5d168fdf34c38473728a0042f39f46 100644
+index 7769db127f0bebc73ce28d4bc8f6f420f7d5f591..7fc4d42dab3969aad4e1f10ecee91a2db2c86beb 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2791,6 +2791,8 @@ PRIVATE
+@@ -2919,6 +2919,8 @@ PRIVATE
      tele/tele_bubble_badges.h
      tele/tele_button_payload.cpp
      tele/tele_button_payload.h
@@ -30,12 +30,12 @@ index 412e8a913232d49c20aca91d33bccffe31a55a92..2de00c252f5d168fdf34c38473728a00
      tele/tele_changelog.h
      tele/tele_crash.cpp
 diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api/api_sending.cpp
-index 5035f0f09fee41b39a9b6ca28316e0f42d819eb0..460a81edc5c2dce50c47750fe5d991f5f4532b3a 100644
+index 945d251011d9b1a4f72dcdf111d3a545386f754d..0f7f9da1d3f27bb62c0168f37a4172c74d7bf9a1 100644
 --- a/Telegram/SourceFiles/api/api_sending.cpp
 +++ b/Telegram/SourceFiles/api/api_sending.cpp
 @@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "mainwidget.h"
- #include "apiwrap.h"
+ #include "ui/text/text_entity.h" // TextWithEntities.
+ #include "ui/item_text_options.h" // Ui::ItemTextOptions.
  #include "tele/tele_ghost.h"
 +#include "tele/tele_calcmula.h"
  
@@ -59,18 +59,18 @@ index 5035f0f09fee41b39a9b6ca28316e0f42d819eb0..460a81edc5c2dce50c47750fe5d991f5
  	const auto peer = history->peer;
  	const auto session = &history->session();
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index f6896823f743d1812acc7d276e07615c0d26d019..e722c9292f8abea412217286bcec2d72f20b3535 100644
+index 3f93d568b7b1a16c6533376fe4fcb8c86a9b83b2..8c155dcbd6eba2e0feb769bb0677d6705bb3a056 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/storage_account.h"
+@@ -118,6 +118,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_session_controller.h"
  #include "tele/tele_secret_media.h"
  #include "tele/tele_ghost.h"
 +#include "tele/tele_calcmula.h"
- #include "tgw/tgw_storage.h"
  
  namespace {
-@@ -4406,6 +4407,9 @@ void ApiWrap::sendFiles(
+ 
+@@ -4537,6 +4538,9 @@ void ApiWrap::sendFiles(
  		SendMediaType type,
  		std::shared_ptr<SendingAlbum> album,
  		SendAction action) {
@@ -80,11 +80,14 @@ index f6896823f743d1812acc7d276e07615c0d26d019..e722c9292f8abea412217286bcec2d72
  	const auto &ephemeral = _session->ephemeralMessages();
  	if (album && !ephemeral.isEphemeralBotReply(action.replyTo.messageId)) {
  		const auto peer = action.history->peer;
-@@ -4814,6 +4818,9 @@ void ApiWrap::sendRichMessage(
- void ApiWrap::sendMessage(
- 		MessageToSend &&message,
- 		std::optional<MsgId> localMessageId) {
+@@ -4954,6 +4958,12 @@ void ApiWrap::sendMessage(
+ 		std::optional<MsgId> localMessageId,
+ 		Fn<void(bool)> finished,
+ 		bool commandOnly) {
 +	if (Tele::CalcmulaMessage(message)) {
++		if (finished) {
++			finished(true);
++		}
 +		return;
 +	}
  	const auto history = message.action.history;

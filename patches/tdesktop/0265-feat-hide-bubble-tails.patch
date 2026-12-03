@@ -17,10 +17,10 @@ Subject: [PATCH] feat: hide bubble tails
  10 files changed, 58 insertions(+), 7 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index e13ed930f1922a6b3b219bece998db10a0f2d6e0..2bf4a493e23464e06d82d09e72f2d97a297e6e36 100644
+index 7e82532ecbb940fc30ace9008d948eb2f46348e9..c801b2c981786f1a2a3dd3f485e453c83da80e19 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -6736,7 +6736,8 @@ Ui::BubbleRounding Message::countMessageRounding() const {
+@@ -6739,7 +6739,8 @@ Ui::BubbleRounding Message::countMessageRounding() const {
  		|| (rich && richMediaAtBottom())
  		|| (keyboard != nullptr)
  		|| item->isFakeAboutView()
@@ -31,18 +31,18 @@ index e13ed930f1922a6b3b219bece998db10a0f2d6e0..2bf4a493e23464e06d82d09e72f2d97a
  	using Corner = Ui::BubbleCornerRounding;
  	return Ui::BubbleRounding{
 diff --git a/Telegram/SourceFiles/settings/settings_scale_preview.cpp b/Telegram/SourceFiles/settings/settings_scale_preview.cpp
-index 0c3063e5d1c379a3483f571f56c4859457d0b2c3..1e78ecfe73557fe8bc4381709fef5afa3b06cb88 100644
+index 3faffe666d1d82cf1a8392d9be6a2b47de964aa7..676da8476618ba12802d93f6d817dcf8bc0ce16e 100644
 --- a/Telegram/SourceFiles/settings/settings_scale_preview.cpp
 +++ b/Telegram/SourceFiles/settings/settings_scale_preview.cpp
 @@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_peer_values.h"
+ #include "data/data_user.h"
  #include "history/history_item_components.h"
  #include "main/main_session.h"
 +#include "tele/tele_options.h"
  #include "ui/chat/chat_style.h"
  #include "ui/chat/chat_theme.h"
  #include "ui/image/image_prepare.h"
-@@ -759,8 +760,10 @@ void Preview::validateBubbleCache() {
+@@ -760,8 +761,10 @@ void Preview::validateBubbleCache() {
  	}
  	const auto radius = scaled(16); // st::bubbleRadiusLarge
  	_bubbleCorners = Ui::PrepareCornerPixmaps(radius, st::msgInBg);
@@ -191,7 +191,7 @@ index e78e2da4cb26d7382ca274dc813e1b5396f77927..83a8394dbf95c1ede9e51f68fe0f92d6
  	Ui::PaintBubble(p, Ui::SimpleBubble{
  		.st = context.st,
 diff --git a/Telegram/SourceFiles/ui/boxes/choose_font_box.cpp b/Telegram/SourceFiles/ui/boxes/choose_font_box.cpp
-index 56a7386cb666bac9412bdfafc9e9a2f02e20598e..bb80debe10aa6df760550dc7e3653dda2b88dbdb 100644
+index 4fdd540e25d5d0156cc2e7cb00be374f8f94d0ce..f337fc35cf3a0f66ea91be1eb018a68b50002edf 100644
 --- a/Telegram/SourceFiles/ui/boxes/choose_font_box.cpp
 +++ b/Telegram/SourceFiles/ui/boxes/choose_font_box.cpp
 @@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -202,7 +202,7 @@ index 56a7386cb666bac9412bdfafc9e9a2f02e20598e..bb80debe10aa6df760550dc7e3653dda
  #include "ui/boxes/confirm_box.h"
  #include "ui/chat/chat_style.h"
  #include "ui/effects/ripple_animation.h"
-@@ -575,7 +576,9 @@ std::vector<Selector::Entry> Selector::FullList(const QString &now) {
+@@ -576,7 +577,9 @@ std::vector<Selector::Entry> Selector::FullList(const QString &now) {
  		.replyBar = st::msgInReplyBarColor->c,
  		.replyNameFg = st::msgInServiceFg->c,
  		.textFg = st::historyTextInFg->c,
@@ -213,7 +213,7 @@ index 56a7386cb666bac9412bdfafc9e9a2f02e20598e..bb80debe10aa6df760550dc7e3653dda
  	};
  }
  
-@@ -638,7 +641,9 @@ void PreviewPainter::validateBubbleCache() {
+@@ -639,7 +642,9 @@ void PreviewPainter::validateBubbleCache() {
  	}
  	const auto radius = st::bubbleRadiusLarge;
  	_bubbleCorners = Ui::PrepareCornerPixmaps(radius, _msgBg.color());
@@ -225,18 +225,18 @@ index 56a7386cb666bac9412bdfafc9e9a2f02e20598e..bb80debe10aa6df760550dc7e3653dda
  		= Ui::PrepareCornerPixmaps(radius, _msgShadow.color()).p[3];
  }
 diff --git a/Telegram/SourceFiles/window/themes/window_theme_preview.cpp b/Telegram/SourceFiles/window/themes/window_theme_preview.cpp
-index e6e36389bf06ce4f812610d6819a1bf2854843ad..97d0a0252814eb3b6a7c744b654bd843c59023bf 100644
+index c00547ea673a364f127943434908b6ff596eedf8..259cecb8760511146a6b78467b2e74e14011c207 100644
 --- a/Telegram/SourceFiles/window/themes/window_theme_preview.cpp
 +++ b/Telegram/SourceFiles/window/themes/window_theme_preview.cpp
-@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/chat/message_bubble.h"
- #include "styles/style_chat_style.h"
- #include "styles/style_widgets.h"
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/empty_userpic.h"
+ #include "ui/painter.h"
+ #include "ui/rect.h"
 +#include "tele/tele_options.h"
- #include "styles/style_media_view.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -878,7 +879,7 @@ void Generator::paintBubble(const Bubble &bubble) {
+@@ -879,7 +880,7 @@ void Generator::paintBubble(const Bubble &bubble) {
  		}
  		if (bubble.attachToBottom) {
  			rounding.bottomRight = Corner::Small;
@@ -245,7 +245,7 @@ index e6e36389bf06ce4f812610d6819a1bf2854843ad..97d0a0252814eb3b6a7c744b654bd843
  			rounding.bottomRight = Corner::Tail;
  		}
  	} else {
-@@ -887,7 +888,7 @@ void Generator::paintBubble(const Bubble &bubble) {
+@@ -888,7 +889,7 @@ void Generator::paintBubble(const Bubble &bubble) {
  		}
  		if (bubble.attachToBottom) {
  			rounding.bottomLeft = Corner::Small;

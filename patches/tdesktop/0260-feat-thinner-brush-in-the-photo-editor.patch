@@ -17,10 +17,10 @@ Subject: [PATCH] feat: thinner brush in the photo editor
  create mode 100644 Telegram/SourceFiles/tele/tele_editor_brush.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 296ae19772df11e2d0731de4faa2f21d11a99d74..ff70ba92939eed64c282135b9c4ecd43c36ee051 100644
+index d43186c5011e2210b6e47ba2748278154f317b7d..f736a54535e603dff5a7ffadac2e0b98584dc2f3 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2871,6 +2871,8 @@ PRIVATE
+@@ -2999,6 +2999,8 @@ PRIVATE
      tele/tele_deleted_section.h
      tele/tele_edit_history.cpp
      tele/tele_edit_history.h
@@ -30,7 +30,7 @@ index 296ae19772df11e2d0731de4faa2f21d11a99d74..ff70ba92939eed64c282135b9c4ecd43
      tele/tele_editor_eyedropper.h
      tele/tele_emoji_panel.cpp
 diff --git a/Telegram/SourceFiles/editor/color_picker.cpp b/Telegram/SourceFiles/editor/color_picker.cpp
-index 0554fc5d808fa4d837441167074baa83d02603a8..62101b40df1f42b6f08af96428fac286114eb1a6 100644
+index 7ab1cc4df313610675ab8844c69063451599d281..4f3270d75ebcca5f325ad9f2e77123225b69351b 100644
 --- a/Telegram/SourceFiles/editor/color_picker.cpp
 +++ b/Telegram/SourceFiles/editor/color_picker.cpp
 @@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -39,9 +39,9 @@ index 0554fc5d808fa4d837441167074baa83d02603a8..62101b40df1f42b6f08af96428fac286
  #include "lottie/lottie_icon.h"
 +#include "tele/tele_editor_brush.h"
  #include "tele/tele_editor_eyedropper.h"
- #include "ui/abstract_button.h"
  #include "ui/layers/generic_box.h"
-@@ -1032,7 +1033,7 @@ float ColorPicker::sizeControlRatioFromY(int y) const {
+ #include "ui/widgets/color_editor.h"
+@@ -1033,7 +1034,7 @@ float ColorPicker::sizeControlRatioFromY(int y) const {
  		return 1.f;
  	}
  	const auto ratio = 1. - InterpolationRatio(top, bottom, y);
@@ -50,7 +50,7 @@ index 0554fc5d808fa4d837441167074baa83d02603a8..62101b40df1f42b6f08af96428fac286
  }
  
  int ColorPicker::sizeControlYFromRatio(float ratio) const {
-@@ -1042,7 +1043,8 @@ int ColorPicker::sizeControlYFromRatio(float ratio) const {
+@@ -1043,7 +1044,8 @@ int ColorPicker::sizeControlYFromRatio(float ratio) const {
  		return top;
  	}
  	const auto normalized = std::clamp(

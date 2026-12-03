@@ -24,10 +24,10 @@ Subject: [PATCH] feat: add optional composer editing helpers
  create mode 100644 Telegram/SourceFiles/tele/tele_composer_editing.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a858136ae80e7762191db2a6d84b8373d3399a26..7187f81cc222a980bffceb14caa62c025ebb54ef 100644
+index ec40bf064f33a92a92b4691abdf0b06938332432..c0c5cd3aced994d0f34caed7f441c088163d4e84 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3171,6 +3171,8 @@ PRIVATE
+@@ -3299,6 +3299,8 @@ PRIVATE
      tele/tele_name_badges.h
      tele/tele_options.cpp
      tele/tele_options.h
@@ -3315,7 +3315,7 @@ index 832028c2f0bdbc9d856787141452581158b0afcd..51a99fa9403f65c5d7a0784e351e4094
  		"Writes one line per smooth wheel glide to log.txt.": "Записує в log.txt один рядок на кожне плавне прокручування коліщатком.",
  		"Wrong password.": "Неправильний пароль.",
 diff --git a/Telegram/SourceFiles/boxes/edit_caption_box.cpp b/Telegram/SourceFiles/boxes/edit_caption_box.cpp
-index 2a56e94da342e5ad0f23fad4e981ff3b74efbde7..8baa1ceeb2238e830a3189a22f05b7094d16c0b2 100644
+index 86efefc3d8933eebf776d78c88dec35fdef8af38..15523d8459b01aeac5520779298f0171158642bc 100644
 --- a/Telegram/SourceFiles/boxes/edit_caption_box.cpp
 +++ b/Telegram/SourceFiles/boxes/edit_caption_box.cpp
 @@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -3326,7 +3326,7 @@ index 2a56e94da342e5ad0f23fad4e981ff3b74efbde7..8baa1ceeb2238e830a3189a22f05b709
  #include "tele/tele_link_rewrites.h"
  #include "tele/tele_send_files.h"
  #include "ui/chat/attach/attach_send_files_way.h"
-@@ -587,6 +588,7 @@ void EditCaptionBox::rebuildPreview() {
+@@ -588,6 +589,7 @@ void EditCaptionBox::rebuildPreview() {
  }
  
  void EditCaptionBox::setupField() {
@@ -3355,18 +3355,18 @@ index ff99054afbc38d3fcfd79c3494a573722c7fd9f8..ea86056622306677da6fa723c9313506
  		InitMessageFieldHandlers({
  			.session = &controller->session(),
 diff --git a/Telegram/SourceFiles/boxes/send_files_box.cpp b/Telegram/SourceFiles/boxes/send_files_box.cpp
-index 3dbb6d0a7c7c7f7aa8d8f8e19da4afa76bdda3a8..e49cdb4031ca0ee3cba4d4196e7af51712889b78 100644
+index efd6f807cbb353aa427637ea2f82166593ea3ed4..9108ab2e73efe8689f33d4bfcc1b012d2b601395 100644
 --- a/Telegram/SourceFiles/boxes/send_files_box.cpp
 +++ b/Telegram/SourceFiles/boxes/send_files_box.cpp
-@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/mime_type.h"
- #include "core/shortcuts.h"
- #include "core/ui_integration.h"
+@@ -53,6 +53,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/localstorage.h"
+ #include "storage/storage_folder_archive.h"
+ #include "storage/storage_media_prepare.h"
 +#include "tele/tele_composer_editing.h"
  #include "tele/tele_gif_video.h"
  #include "tele/tele_live_markdown.h"
  #include "tele/tele_audio_voice.h"
-@@ -2313,6 +2314,7 @@ void SendFilesBox::updateSendWayControls() {
+@@ -2352,6 +2353,7 @@ void SendFilesBox::updateSendWayControls() {
  }
  
  void SendFilesBox::setupCaption() {
@@ -3375,7 +3375,7 @@ index 3dbb6d0a7c7c7f7aa8d8f8e19da4afa76bdda3a8..e49cdb4031ca0ee3cba4d4196e7af517
  		return Data::AllowEmojiWithoutPremium(_toPeer, emoji);
  	};
 diff --git a/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp b/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
-index 2171b564bf7581a32a247977ef236d5a155bffef..d029d78e7c20f10d1db9f88f58d65fdff1664054 100644
+index b28e11c6ebf31f021f26a328e90e145b06a6cbc8..9c825886e9cb98ca68a13581a4e305fd41f46a48 100644
 --- a/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
 +++ b/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
 @@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -3386,7 +3386,7 @@ index 2171b564bf7581a32a247977ef236d5a155bffef..d029d78e7c20f10d1db9f88f58d65fdf
  #include "tele/tele_gif_video.h"
  #include "tele/tele_sticker_captions.h"
  #include "ui/chat/attach/attach_controls.h"
-@@ -74,6 +75,7 @@ void SetupCaptionFieldInBox(
+@@ -75,6 +76,7 @@ void SetupCaptionFieldInBox(
  		PeerData *panelPeer,
  		Fn<bool(not_null<DocumentData*>)> allowWithoutPremium,
  		PremiumFeature premiumFeature) {
@@ -3395,18 +3395,18 @@ index 2171b564bf7581a32a247977ef236d5a155bffef..d029d78e7c20f10d1db9f88f58d65fdf
  	struct State final {
  		base::unique_qptr<ChatHelpers::TabbedPanel> emojiPanel;
 diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-index 042fa02ea98ac34c6dfe9f7570c7743bf614f8e5..1fb682ff696358a6cd90c3aa1e0cbb3b013b471d 100644
+index 9d34bc917f2d7d8b8dc3d30e4b128713ba421a88..ffaa054a6ec44b85741d03523575d881825c5426 100644
 --- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-@@ -48,6 +48,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_session.h"
- #include "settings/settings_common.h"
- #include "settings/sections/settings_premium.h"
+@@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/ui_utility.h"
+ #include "ui/vertical_list.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_composer_editing.h"
  #include "tele/tele_link_rewrites.h"
  #include "tele/tele_live_markdown.h"
  #include "tele/tele_username_aliases.h"
-@@ -731,6 +732,7 @@ std::shared_ptr<Ui::ChatStyle> InitMessageField(
+@@ -732,6 +733,7 @@ std::shared_ptr<Ui::ChatStyle> InitMessageField(
  		.allowPremiumEmoji = std::move(allowPremiumEmoji),
  	});
  	InitMessageFieldGeometry(field);

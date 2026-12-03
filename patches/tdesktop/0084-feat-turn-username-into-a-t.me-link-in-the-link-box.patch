@@ -11,10 +11,10 @@ Subject: [PATCH] feat: turn @username into a t.me link in the link box
  4 files changed, 14 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-index 117dbb8690d6b9b808d2d43d2304110d0228a037..e043a59a959592b67604e85b9021b5f222602951 100644
+index 50424ee6fc6cb28d510dbfed4cfffb30ca436807..a8b5b06cb771b7948ac2ad9689166b100ade3202 100644
 --- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-@@ -221,7 +221,7 @@ void EditLinkBox(
+@@ -222,7 +222,7 @@ void EditLinkBox(
  
  	const auto submit = [=] {
  		const auto linkText = text->getTextWithTags();
@@ -24,17 +24,17 @@ index 117dbb8690d6b9b808d2d43d2304110d0228a037..e043a59a959592b67604e85b9021b5f2
  			text->showError();
  			return;
 diff --git a/Telegram/SourceFiles/iv/editor/iv_editor_widget.cpp b/Telegram/SourceFiles/iv/editor/iv_editor_widget.cpp
-index 32c8b34d2f575c0b2dd80bb4fe04dc48617887dc..b3d9c9eb5a517890148df78de91989764144e5c9 100644
+index dce760c32bc15ba74b4f7187965c088dacfb558e..6c4bf005a52432cff3901e0bd16a9f16ae380608 100644
 --- a/Telegram/SourceFiles/iv/editor/iv_editor_widget.cpp
 +++ b/Telegram/SourceFiles/iv/editor/iv_editor_widget.cpp
-@@ -77,6 +77,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/widgets/menu/menu_separator.h"
- #include "ui/widgets/popup_menu.h"
- #include "ui/widgets/scroll_area.h"
+@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/delayed_activation.h"
+ #include "ui/painter.h"
+ #include "ui/ui_utility.h"
 +#include "tele/tele_link_rewrites.h"
  
- #include "styles/palette.h"
  #include "styles/style_boxes.h"
+ #include "styles/style_chat.h"
 @@ -865,6 +866,7 @@ struct InputRule {
  }
  

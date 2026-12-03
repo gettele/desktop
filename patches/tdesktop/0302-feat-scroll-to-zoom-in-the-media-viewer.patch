@@ -12,10 +12,10 @@ Subject: [PATCH] feat: scroll to zoom in the media viewer
  5 files changed, 22 insertions(+), 2 deletions(-)
 
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 025d8417a9a5684654fa51871b4da72c1c6b440d..5d22117c71d743aeb6d855a93a8b7a7b3d51f70a 100644
+index 9c764a82b546876b9f64140fd8dba9fbbf87ec7c..5fa99b7e1dab520b46f7bacf7c69b3410e959d78 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -7780,18 +7780,20 @@ void OverlayWidget::handleWheelEvent(not_null<QWheelEvent*> e) {
+@@ -7996,18 +7996,20 @@ void OverlayWidget::handleWheelEvent(not_null<QWheelEvent*> e) {
  		&& ((e->source() == Qt::MouseEventNotSynthesized)
  			|| (e->source() == Qt::MouseEventSynthesizedBySystem));
  	const auto anchor = zoomAnchor(e->globalPosition());

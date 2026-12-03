@@ -6,7 +6,7 @@ Subject: [PATCH] fix: open custom emoji in rich and emoji-only messages
 ---
  Telegram/CMakeLists.txt                       |   2 +
  .../view/history_view_context_menu.cpp        |   2 +
- .../view/media/history_view_custom_emoji.cpp  |  73 ++++++-----
+ .../view/media/history_view_custom_emoji.cpp  |  72 ++++++-----
  .../view/media/history_view_custom_emoji.h    |   8 +-
  .../media/history_view_media_unwrapped.cpp    |  10 +-
  .../view/media/history_view_media_unwrapped.h |   3 +
@@ -14,15 +14,15 @@ Subject: [PATCH] fix: open custom emoji in rich and emoji-only messages
  .../iv/markdown/iv_markdown_article_text.cpp  |  22 +++-
  .../SourceFiles/tele/tele_custom_emoji.cpp    | 116 ++++++++++++++++++
  Telegram/SourceFiles/tele/tele_custom_emoji.h |  15 +++
- 10 files changed, 215 insertions(+), 45 deletions(-)
+ 10 files changed, 215 insertions(+), 44 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_custom_emoji.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_custom_emoji.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index eeb2ad7abbcbce557e54e593e228bfc2c5ba82a0..29b4d37494a13155e3ade9fc948ec1dcc4b0bfc7 100644
+index 5c999ea6fbd689450a7b770d214e5507226ca42b..e4da684c33d03f08be6916e24bfc630599afd929 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2815,6 +2815,8 @@ PRIVATE
+@@ -2943,6 +2943,8 @@ PRIVATE
      tele/tele_corner_buttons.h
      tele/tele_crash.cpp
      tele/tele_crash.h
@@ -32,18 +32,18 @@ index eeb2ad7abbcbce557e54e593e228bfc2c5ba82a0..29b4d37494a13155e3ade9fc948ec1dc
      tele/tele_debug_logs.h
      tele/tele_deleted.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 3d41bcfe0afe806236f3d1808ced7bf76fe117bd..921193359fb469897c10125445b9e962054af208 100644
+index cfd0260b3ffd883815ed1a03fe53d80d96c1deee..4e46ef25012fd352cd29570e74061bab85889058 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "tgw/tgw_selection.h"
- #include "apiwrap.h"
+@@ -118,6 +118,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_peer_menu_contact.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_button_payload.h"
 +#include "tele/tele_custom_emoji.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_edit_history.h"
  #include "tele/tele_secret_media.h"
-@@ -2887,6 +2888,7 @@ std::vector<StickerSetIdentifier> CollectEmojiPacks(
+@@ -2899,6 +2900,7 @@ std::vector<StickerSetIdentifier> CollectEmojiPacks(
  				push(data);
  			}
  		}
@@ -52,16 +52,10 @@ index 3d41bcfe0afe806236f3d1808ced7bf76fe117bd..921193359fb469897c10125445b9e962
  	default: Unexpected("Source in CollectEmojiPacks.");
  	}
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_custom_emoji.cpp b/Telegram/SourceFiles/history/view/media/history_view_custom_emoji.cpp
-index b65b4aa4c7444da465922ca5157f28e1257ff28d..7ca2fface767823687b988c2637fb8a353f8c7d6 100644
+index 04ef53ddb51313cc43d3a0e70d4bec7f3de50f8b..3be1e7a37e52d3c93b21d99d6c6da5fa3f905126 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_custom_emoji.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_custom_emoji.cpp
-@@ -15,12 +15,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_document.h"
- #include "data/stickers/data_custom_emoji.h"
- #include "main/main_session.h"
--#include "chat_helpers/stickers_emoji_pack.h"
- #include "chat_helpers/stickers_lottie.h"
- #include "ui/chat/chat_style.h"
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/text/text_isolated_emoji.h"
  #include "ui/painter.h"
  #include "ui/power_saving.h"
@@ -69,7 +63,7 @@ index b65b4aa4c7444da465922ca5157f28e1257ff28d..7ca2fface767823687b988c2637fb8a3
  
  namespace HistoryView {
  namespace {
-@@ -55,6 +55,18 @@ struct CustomEmojiSizeInfo {
+@@ -55,6 +56,18 @@ struct CustomEmojiSizeInfo {
  		: SizeTag::Normal;
  }
  
@@ -88,7 +82,7 @@ index b65b4aa4c7444da465922ca5157f28e1257ff28d..7ca2fface767823687b988c2637fb8a3
  } //namespace
  
  CustomEmoji::CustomEmoji(
-@@ -136,40 +148,39 @@ std::unique_ptr<Sticker> CustomEmoji::createStickerPart(
+@@ -136,40 +149,39 @@ std::unique_ptr<Sticker> CustomEmoji::createStickerPart(
  	return result;
  }
  
@@ -159,7 +153,7 @@ index b65b4aa4c7444da465922ca5157f28e1257ff28d..7ca2fface767823687b988c2637fb8a3
  
  CustomEmoji::~CustomEmoji() {
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_custom_emoji.h b/Telegram/SourceFiles/history/view/media/history_view_custom_emoji.h
-index 33fce87e9afabf2d22e4d1a8f29d8073918d0a12..563a56df16fd4d398961fa3eea202250df7bf996 100644
+index 0764be47f9ca9639a5ac881e4fb94733c1a17c8c..f4c61cdb64817f834bb275d88ccfd10a3fff9bca 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_custom_emoji.h
 +++ b/Telegram/SourceFiles/history/view/media/history_view_custom_emoji.h
 @@ -48,7 +48,7 @@ public:
@@ -189,10 +183,10 @@ index 33fce87e9afabf2d22e4d1a8f29d8073918d0a12..563a56df16fd4d398961fa3eea202250
  	bool _hasHeavyPart = false;
  	bool _resolving = false;
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp b/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp
-index 269853a89e3dfb6404362ecf6797a7a165d14707..fbe38fbc6ab42560f9f4a3822a25f0b760a55db8 100644
+index df05895a25f5c2eb4188f8499be2794cd74b6da1..75e145866e8215e05a1df94b16024d4c78ba675c 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp
-@@ -607,9 +607,13 @@ TextState UnwrappedMedia::textState(QPoint point, StateRequest request) const {
+@@ -608,9 +608,13 @@ TextState UnwrappedMedia::textState(QPoint point, StateRequest request) const {
  
  	// Link of content can be nullptr (e.g. sticker without stickerpack).
  	// So we have to process it to avoid overriding the previous result.
@@ -210,7 +204,7 @@ index 269853a89e3dfb6404362ecf6797a7a165d14707..fbe38fbc6ab42560f9f4a3822a25f0b7
  	return result;
  }
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.h b/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.h
-index c2d1b020086b1be91693a86c754190bcc89cb8b2..94f446e5d5d4fe0e9cd935216866af14fc581392 100644
+index 9ba434990df444927e1b6acb06e8679c4f4a20a1..473ea5e15af726188f5fe05e59ab5532cabc00d5 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.h
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.h
 @@ -36,6 +36,9 @@ public:
@@ -251,18 +245,18 @@ index 6997b8e42f64593d216ad4acdfa8ed2d18ab6c6a..992b3aa39ef9e3822c4b65bfe740388b
  		&& !result.state.link
  		&& !result.preparedLink
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_text.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_text.cpp
-index 82b75bfd529d126d39f3a7f7584a27ee0a2082bd..47fd953ac89acdff7d89bb4c544c4bb6713d1ab2 100644
+index 4e2814bf660516c59574d6f30d6a31d4c9a73887..68861f7c0aa9148708e53d446034af7df6fd94de 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_text.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_text.cpp
-@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/emoji_config.h"
  #include "ui/integration.h"
  #include "ui/painter.h"
 +#include "tele/tele_custom_emoji.h"
  #include "tele/tele_spoilers.h"
  
- #include "styles/palette.h"
-@@ -2478,12 +2479,23 @@ void SetTextLeaf(
+ #include "styles/style_iv.h"
+@@ -2479,12 +2480,23 @@ void SetTextLeaf(
  		&& !inlineButtonPaintState->editMode
  		&& ranges::any_of(text.entities, [](const EntityInText &entity) {
  			return (entity.type() == EntityType::CustomEmoji)

@@ -24,10 +24,10 @@ Subject: [PATCH] feat: hide birthday banners and effects
  create mode 100644 Telegram/SourceFiles/tele/tele_birthdays.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e0ecf7f7d450db2ca037f88b1eda676f0304fa04..6c0be555b7de37eb8bd3467e277fe0defe5d8859 100644
+index 5a409cdb7deffd5483120d42078e95720121a214..72d03b998b819940d36b3f4a9ff79cab882ade47 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2793,6 +2793,8 @@ PRIVATE
+@@ -2921,6 +2921,8 @@ PRIVATE
      tele/tele_audio_voice.h
      tele/tele_badges.cpp
      tele/tele_badges.h
@@ -37,7 +37,7 @@ index e0ecf7f7d450db2ca037f88b1eda676f0304fa04..6c0be555b7de37eb8bd3467e277fe0de
      tele/tele_bookmarks.h
      tele/tele_bookmarks_box.cpp
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_top_bar_suggestion.cpp b/Telegram/SourceFiles/dialogs/dialogs_top_bar_suggestion.cpp
-index deaaff7376a5b28c4cb6872d9f13d8d717403f4f..e9748ec928c34512257fe71a3bad5228c4b1e39a 100644
+index f175c81af350b13fe3383940437217be4a2b655c..6b38ac8355ee995dced630a42895f11849143e7f 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_top_bar_suggestion.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_top_bar_suggestion.cpp
 @@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -46,9 +46,9 @@ index deaaff7376a5b28c4cb6872d9f13d8d717403f4f..e9748ec928c34512257fe71a3bad5228
  #include "mainwindow.h"
 +#include "tele/tele_options.h"
  #include "tele/tele_rate_limits.h"
- #include "ui/ui_utility.h"
  #include "ui/wrap/slide_wrap.h"
-@@ -252,7 +253,8 @@ rpl::producer<Ui::SlideWrap<Ui::RpWidget>*> TopBarSuggestionValue(
+ #include "ui/ui_utility.h"
+@@ -253,7 +254,8 @@ rpl::producer<Ui::SlideWrap<Ui::RpWidget>*> TopBarSuggestionValue(
  			session->api().authorizations().unreviewedChanges(),
  			Data::AmPremiumValue(session) | rpl::skip(1) | rpl::to_empty,
  			session->giftAuctions().hasActiveChanges() | rpl::to_empty,
@@ -59,17 +59,17 @@ index deaaff7376a5b28c4cb6872d9f13d8d717403f4f..e9748ec928c34512257fe71a3bad5228
  			processCurrentSuggestion(processCurrentSuggestion);
  		}, lifetime);
 diff --git a/Telegram/SourceFiles/dialogs/suggestions/suggestion_birthday_contacts.cpp b/Telegram/SourceFiles/dialogs/suggestions/suggestion_birthday_contacts.cpp
-index 82f3c4711a23f63a5cffc2ee30e5deaeb30fa5c5..e8d6ad26fb2bb7a131b65abcc576c060edc75a00 100644
+index 6968c6082de1008ffdb0a1ef8c493b8c52859fb6..07c4d7f6730f593319479ef5185afb7e71d03288 100644
 --- a/Telegram/SourceFiles/dialogs/suggestions/suggestion_birthday_contacts.cpp
 +++ b/Telegram/SourceFiles/dialogs/suggestions/suggestion_birthday_contacts.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "history/view/history_view_group_call_bar.h"
  #include "lang/lang_keys.h"
  #include "main/main_session.h"
 +#include "tele/tele_options.h"
  #include "ui/controls/userpic_button.h"
- #include "ui/painter.h"
  #include "ui/text/text_utilities.h"
+ #include "ui/painter.h"
 @@ -31,7 +32,8 @@ constexpr auto kSugBirthdayContacts = "BIRTHDAY_CONTACTS_TODAY"_cs;
  
  bool Available(const Context &context) {
@@ -81,10 +81,10 @@ index 82f3c4711a23f63a5cffc2ee30e5deaeb30fa5c5..e8d6ad26fb2bb7a131b65abcc576c060
  }
  
 diff --git a/Telegram/SourceFiles/dialogs/suggestions/suggestion_birthday_setup.cpp b/Telegram/SourceFiles/dialogs/suggestions/suggestion_birthday_setup.cpp
-index fe4cefd82cf6ef292927ad48ea5a777ad480baa1..46d4154e8357d8498aa454cfbc199594bd772163 100644
+index d16682dbded19414e0365c2580948f12a7f4df14..c5238f5d0b2f2c21914e34e563362638e7e0a7f0 100644
 --- a/Telegram/SourceFiles/dialogs/suggestions/suggestion_birthday_setup.cpp
 +++ b/Telegram/SourceFiles/dialogs/suggestions/suggestion_birthday_setup.cpp
-@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "info/profile/info_profile_values.h"
  #include "lang/lang_keys.h"
  #include "main/main_session.h"
@@ -92,7 +92,7 @@ index fe4cefd82cf6ef292927ad48ea5a777ad480baa1..46d4154e8357d8498aa454cfbc199594
  #include "ui/text/text_utilities.h"
  #include "window/window_session_controller.h"
  
-@@ -26,7 +27,8 @@ constexpr auto kSugSetBirthday = "BIRTHDAY_SETUP"_cs;
+@@ -25,7 +26,8 @@ constexpr auto kSugSetBirthday = "BIRTHDAY_SETUP"_cs;
  
  bool Available(const Context &context) {
  	const auto session = context.session.get();
@@ -103,10 +103,10 @@ index fe4cefd82cf6ef292927ad48ea5a777ad480baa1..46d4154e8357d8498aa454cfbc199594
  }
  
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 31a557bb2ef702ab4291571db164d63e3bd5c8e8..de042cf892a6522c99e7e824547e16572b715aeb 100644
+index bf002f1bf111508dbaa699549d57825163929c20..18e47b11b959b5d38c5e579f93ea19ab4abfc153 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -186,6 +186,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -184,6 +184,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_drafts_compose.h"
  #include "tele/tele_docked_media.h"
  #include "tele/tele_audio_voice.h"
@@ -114,7 +114,7 @@ index 31a557bb2ef702ab4291571db164d63e3bd5c8e8..de042cf892a6522c99e7e824547e1657
  #include "tele/tele_field_resize.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
-@@ -3827,7 +3828,7 @@ void HistoryWidget::showHistory(
+@@ -3890,7 +3891,7 @@ void HistoryWidget::showHistory(
  				Info::Profile::BirthdayValue(
  					user
  				) | rpl::map(
@@ -123,7 +123,7 @@ index 31a557bb2ef702ab4291571db164d63e3bd5c8e8..de042cf892a6522c99e7e824547e1657
  				) | rpl::flatten_latest(
  				) | rpl::distinct_until_changed(
  				) | rpl::on_next([=] {
-@@ -4318,7 +4319,7 @@ void HistoryWidget::refreshSendGiftToggle() {
+@@ -4379,7 +4380,7 @@ void HistoryWidget::refreshSendGiftToggle() {
  		&& !user->isBot()
  		&& ((disallowed & Type::SendHide)
  			|| (session().user()->disallowedGiftTypes() & Type::SendHide)
@@ -133,10 +133,10 @@ index 31a557bb2ef702ab4291571db164d63e3bd5c8e8..de042cf892a6522c99e7e824547e1657
  	if (!_giftToUser && has) {
  		_giftToUser.create(this, st::historyGiftToUser);
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index d5ff1c9f5ac0348f8e4689bf19427e5d1d3ecf33..3e10384aa903f546fd043f2dc5fb90eef2daf70f 100644
+index 61ab766abc2337aab3a8aab7bc1c0e93e1875eab..d0daf96792ca46103bcff129e74fc9eca9f3a609 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -126,6 +126,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_drafts_compose.h"
  #include "tele/tele_docked_media.h"
  #include "tele/tele_audio_voice.h"
@@ -144,7 +144,7 @@ index d5ff1c9f5ac0348f8e4689bf19427e5d1d3ecf33..3e10384aa903f546fd043f2dc5fb90ee
  #include "tele/tele_emoji_panel.h"
  #include "tele/tele_field_resize.h"
  #include "tele/tele_inline_text.h"
-@@ -5927,7 +5928,7 @@ void ComposeControls::refreshSendGiftToggle() {
+@@ -5948,7 +5949,7 @@ void ComposeControls::refreshSendGiftToggle() {
  		&& !user->isBot()
  		&& ((disallowed & Type::SendHide)
  			|| (session().user()->disallowedGiftTypes() & Type::SendHide)
@@ -153,7 +153,7 @@ index d5ff1c9f5ac0348f8e4689bf19427e5d1d3ecf33..3e10384aa903f546fd043f2dc5fb90ee
  		&& ((disallowed & all) != all);
  	if (!_giftToUser && has) {
  		_giftToUser = base::make_unique_q<Ui::IconButton>(
-@@ -6539,7 +6540,7 @@ void ComposeControls::initWebpageProcess() {
+@@ -6565,7 +6566,7 @@ void ComposeControls::initWebpageProcess() {
  		Info::Profile::BirthdayValue(
  			user
  		) | rpl::map(
@@ -163,10 +163,10 @@ index d5ff1c9f5ac0348f8e4689bf19427e5d1d3ecf33..3e10384aa903f546fd043f2dc5fb90ee
  		) | rpl::distinct_until_changed(
  		) | rpl::on_next([=] {
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index d5893d449df0d938b5217d1acd0f8a95f8afbef5..b20734438814e6d8841546cba129dabeb47cd1e6 100644
+index 643744a8f887129cc8855faf3e7ef82522969d95..141e1b7ffe669988bae6b577d9474a43fbaa6d7e 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -79,6 +79,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "menu/menu_mute.h"
  #include "settings/settings_common.h"
  #include "support/support_helper.h"
@@ -174,7 +174,7 @@ index d5893d449df0d938b5217d1acd0f8a95f8afbef5..b20734438814e6d8841546cba129dabe
  #include "tele/tele_communities.h"
  #include "tele/tele_local_names.h"
  #include "tele/tele_lowercase.h"
-@@ -935,7 +936,7 @@ void DeleteContactNote(
+@@ -938,7 +939,7 @@ void DeleteContactNote(
  	rpl::duplicate(
  		birthday
  	) | rpl::map([](Data::Birthday value) {
@@ -184,18 +184,18 @@ index d5893d449df0d938b5217d1acd0f8a95f8afbef5..b20734438814e6d8841546cba129dabe
  	) | rpl::distinct_until_changed(
  	) | rpl::on_next([=](bool today) {
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index 1dfe025c9d257a3a5ead64ec6d47f6877856a359..c89c29dee482cd8646f24e845ace0fef87389425 100644
+index 7f108afe5b4c379012d4d97189c48567db16ab44..afe759c86e91a538b5ada016996f37133cb9c79a 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -108,6 +108,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -109,6 +109,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/themes/window_theme.h"
+ #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
- #include "ui/toast/toast.h"
- #include "boxes/sticker_set_box.h"
 +#include "tele/tele_birthdays.h"
  #include "tele/tele_calls.h"
  #include "tele/tele_options.h"
  #include "tele/tele_onlines.h"
-@@ -666,7 +667,7 @@ TopBar::TopBar(
+@@ -674,7 +675,7 @@ TopBar::TopBar(
  
  void TopBar::setupBirthdayEffect() {
  	const auto user = _peer->asUser();
@@ -205,13 +205,13 @@ index 1dfe025c9d257a3a5ead64ec6d47f6877856a359..c89c29dee482cd8646f24e845ace0fef
  	} else if (_wrap.current() == Wrap::Side) {
  		return;
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_values.cpp b/Telegram/SourceFiles/info/profile/info_profile_values.cpp
-index 01e692c51a1cb58c54b059cfe57771d557ecb75f..d5df0145c07b11ee6ad135dabbb701b547dcb0bf 100644
+index 0b93f334625bd61b3df388bcae9aa46144ef2c8d..871a9884fed2be23c95212740cd6aea8820e9dda 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_values.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_values.cpp
 @@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_premium_limits.h"
- #include "boxes/peers/edit_peer_permissions_box.h"
- #include "base/unixtime.h"
+ #include "ui/text/format_values.h" // Ui::FormatPhone
+ #include "ui/text/text_utilities.h"
+ #include "ui/wrap/slide_wrap.h"
 +#include "tele/tele_birthdays.h"
  #include "tele/tele_streamer_mode.h"
  #include "tele/tele_username_aliases.h"

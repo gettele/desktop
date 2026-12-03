@@ -17,10 +17,10 @@ Subject: [PATCH] feat: translate your message before sending
  create mode 100644 Telegram/SourceFiles/tele/tele_translate_out.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 4439a9702a2759c12b79b0849c421cc5418abca8..2ace25aee0739c480dc253025dd63fc227f3db55 100644
+index 53e5c86ced22bf2ac0c2bc8c4aa77b26ace77ce4..6f572629f62924d1f8eb3713aebc308497aaf084 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2985,6 +2985,8 @@ PRIVATE
+@@ -3113,6 +3113,8 @@ PRIVATE
      tele/tele_title_box.h
      tele/tele_title_template.cpp
      tele/tele_title_template.h
@@ -30,18 +30,18 @@ index 4439a9702a2759c12b79b0849c421cc5418abca8..2ace25aee0739c480dc253025dd63fc2
      tele/tele_updater.h
      tele/tele_uploads.h
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index f49909335d6db9675fa06bdd43b1d00f8a9a656a..18aa988d71c345996585770971dc60d6b82f8f92 100644
+index 6b9d84ccb8a58a03a23e223059fec7c494c339dc..95bb855972845db5f77ac5ea71cb48da7b98b0c3 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -177,6 +177,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/storage_media_prepare.h"
+@@ -175,6 +175,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/boxes/confirm_box.h"
  #include "tele/tele_calcmula_preview.h"
  #include "tele/tele_link_previews.h"
 +#include "tele/tele_translate_out.h"
  #include "tele/tele_calls.h"
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_drafts_compose.h"
-@@ -574,6 +575,7 @@ HistoryWidget::HistoryWidget(
+@@ -590,6 +591,7 @@ HistoryWidget::HistoryWidget(
  				: FullMsgId();
  		},
  	});
@@ -49,7 +49,7 @@ index f49909335d6db9675fa06bdd43b1d00f8a9a656a..18aa988d71c345996585770971dc60d6
  	_teleDrafts = std::make_unique<Tele::ComposeDrafts>(
  		Tele::ComposeDraftsDescriptor{
  			.parent = this,
-@@ -6417,6 +6419,7 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
+@@ -6493,6 +6495,7 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
  	Tele::ComposeDraftsMenu(_teleDrafts.get(), result);
  	Tele::ComposeDockedMenu(_teleDocked.get(), result);
  	Tele::CalcmulaMenu(_field.data(), result);
@@ -58,10 +58,10 @@ index f49909335d6db9675fa06bdd43b1d00f8a9a656a..18aa988d71c345996585770971dc60d6
  }
  
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 85f14901413ab4db6166837b4936ce7f64d87ffb..9903f4d2951480b311ca5b7d7fb116acfe08cb3f 100644
+index 2751d7936a603f0916090590ad10e269357e5986..53aa70e1298fa32351ba025a2f4bcda035e9f304 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -113,6 +113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "support/support_common.h"
  #include "tele/tele_calcmula_preview.h"
  #include "tele/tele_link_previews.h"
@@ -69,7 +69,7 @@ index 85f14901413ab4db6166837b4936ce7f64d87ffb..9903f4d2951480b311ca5b7d7fb116ac
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_drafts_compose.h"
-@@ -3422,6 +3423,7 @@ void ComposeControls::initField() {
+@@ -3441,6 +3442,7 @@ void ComposeControls::initField() {
  		.processor = [=] { return _preview.get(); },
  		.editing = [=] { return _header->editMsgId(); },
  	});
@@ -77,7 +77,7 @@ index 85f14901413ab4db6166837b4936ce7f64d87ffb..9903f4d2951480b311ca5b7d7fb116ac
  	Data::AmPremiumValue(&session()) | rpl::on_next([=] {
  		checkCharsLimitation();
  		updateAiButtonVisibility();
-@@ -5168,6 +5170,7 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+@@ -5193,6 +5195,7 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  	Tele::ComposeDraftsMenu(_teleDrafts.get(), result);
  	Tele::ComposeDockedMenu(_teleDocked.get(), result);
  	Tele::CalcmulaMenu(_field, result);

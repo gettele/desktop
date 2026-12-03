@@ -18,10 +18,10 @@ Subject: [PATCH] feat: open the emoji panel and attach menu by click only
  create mode 100644 Telegram/SourceFiles/tele/tele_emoji_panel.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 902cf829cf088da90dd63e7e0df258ee1891a5b7..b15af7c1a1270417f1dc95f5333b714b47a517c0 100644
+index 0174796ffc0ec12285b9085592e630c4ef3a89ba..17b4091d7d09fe976188700e4ec0280c0405d8cd 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2819,6 +2819,8 @@ PRIVATE
+@@ -2947,6 +2947,8 @@ PRIVATE
      tele/tele_edit_history.h
      tele/tele_editor_eyedropper.cpp
      tele/tele_editor_eyedropper.h
@@ -31,18 +31,18 @@ index 902cf829cf088da90dd63e7e0df258ee1891a5b7..b15af7c1a1270417f1dc95f5333b714b
      tele/tele_edit_history_section.h
      tele/tele_folders.cpp
 diff --git a/Telegram/SourceFiles/chat_helpers/tabbed_panel.cpp b/Telegram/SourceFiles/chat_helpers/tabbed_panel.cpp
-index 5c67148ad039eb669a68d00c828805045fb65c86..74a653c01b836a2954d7a19dcae3bfc6568eaf93 100644
+index 003e808c41155430a63c33b82cec9e5c68e7db05..26b5aa1ec256e8813a9071786ca2dff51562dc25 100644
 --- a/Telegram/SourceFiles/chat_helpers/tabbed_panel.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/tabbed_panel.cpp
 @@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_stickers.h"
- #include "core/application.h"
- #include "base/options.h"
+ #include "ui/widgets/shadow.h"
+ #include "ui/ui_utility.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_emoji_panel.h"
+ 
  #include "styles/style_chat_helpers.h"
  
- namespace ChatHelpers {
-@@ -273,7 +274,7 @@ bool TabbedPanel::preventAutoHide() const {
+@@ -274,7 +275,7 @@ bool TabbedPanel::preventAutoHide() const {
  
  void TabbedPanel::leaveEventHook(QEvent *e) {
  	Core::App().unregisterLeaveSubscription(this);
@@ -51,7 +51,7 @@ index 5c67148ad039eb669a68d00c828805045fb65c86..74a653c01b836a2954d7a19dcae3bfc6
  		return;
  	}
  	if (_a_show.animating() || _a_opacity.animating()) {
-@@ -478,7 +479,8 @@ void TabbedPanel::showStarted() {
+@@ -483,7 +484,8 @@ void TabbedPanel::showStarted() {
  }
  
  bool TabbedPanel::eventFilter(QObject *obj, QEvent *e) {
@@ -62,18 +62,18 @@ index 5c67148ad039eb669a68d00c828805045fb65c86..74a653c01b836a2954d7a19dcae3bfc6
  	} else if (e->type() == QEvent::Enter) {
  		otherEnter();
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index f32e882b6dcb6df4dfd59d6982f2e94391b9c1c6..c99166c2149eed7ea4139cd0b8843c8ab418d6e8 100644
+index 70af86e0c66afa9914cbfc29d2374bbc9a384f84..5c407acfc6a8312a7b6d23c9258252242bf87567 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -179,6 +179,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -177,6 +177,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
  #include "tele/tele_deleted_reply.h"
 +#include "tele/tele_emoji_panel.h"
- #include "media/audio/media_audio.h"
- #include "media/audio/media_audio_capture.h"
- #include "media/player/media_player_instance.h"
-@@ -3762,7 +3763,7 @@ void HistoryWidget::setHistory(History *history) {
+ #include "ui/boxes/report_box_graphics.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "ui/chat/attach/attach_send_files_way.h"
+@@ -3825,7 +3826,7 @@ void HistoryWidget::setHistory(History *history) {
  	if (was && !now) {
  		_attachToggle->removeEventFilter(_attachBotsMenu.get());
  		_attachBotsMenu->hideFast();
@@ -82,7 +82,7 @@ index f32e882b6dcb6df4dfd59d6982f2e94391b9c1c6..c99166c2149eed7ea4139cd0b8843c8a
  		_attachToggle->installEventFilter(_attachBotsMenu.get());
  	}
  
-@@ -3866,7 +3867,7 @@ void HistoryWidget::refreshAttachBotsMenu() {
+@@ -3929,7 +3930,7 @@ void HistoryWidget::refreshAttachBotsMenu() {
  	}
  	_attachBotsMenu->setOrigin(
  		Ui::PanelAnimation::Origin::BottomLeft);
@@ -92,18 +92,18 @@ index f32e882b6dcb6df4dfd59d6982f2e94391b9c1c6..c99166c2149eed7ea4139cd0b8843c8a
  	}
  	_attachBotsMenu->heightValue(
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index e84b98adf877ecdab75b21ecd0e705469ad5761a..9d203938cfa3b64bffca4b0c76514fc2d83a6a91 100644
+index c035a705ea4fe4c94a90a1b75c922a93f270743e..7132b1974aa06fb146d68de239004fcc676e58d4 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "settings/sections/settings_premium.h"
+@@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/storage_account.h"
  #include "support/support_common.h"
  #include "tele/tele_deleted_reply.h"
 +#include "tele/tele_emoji_panel.h"
  #include "support/support_helper.h"
- #include "ui/item_text_options.h"
- #include "ui/text/text_options.h"
-@@ -5794,7 +5795,7 @@ void ComposeControls::updateAttachBotsMenu() {
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/chat/choose_send_as.h"
+@@ -5817,7 +5818,7 @@ void ComposeControls::updateAttachBotsMenu() {
  	}
  	_attachBotsMenu->setOrigin(
  		Ui::PanelAnimation::Origin::BottomLeft);

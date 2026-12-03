@@ -79,7 +79,7 @@ index 8e1ab80d788f742a0629f37c935877c1bf81c10c..292ee1c2f48008f225179d8da56648fa
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_shot.cpp b/Telegram/SourceFiles/tele/tele_shot.cpp
-index 14171f0d4b0ec690c6602858b91019cf574f1c5f..c30921c5d7e1e3182408d5d95514ad57e5b0c326 100644
+index aa10b283c7e1d13bbc580a3d269cb8fa504ba187..decebcd13a299aa686ca655f4d3c2efc6c2048cf 100644
 --- a/Telegram/SourceFiles/tele/tele_shot.cpp
 +++ b/Telegram/SourceFiles/tele/tele_shot.cpp
 @@ -31,6 +31,7 @@

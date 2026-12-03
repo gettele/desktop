@@ -8,10 +8,10 @@ Subject: [PATCH] fix: retry loading gift collections
  1 file changed, 15 insertions(+)
 
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index 26099e21ad6d775f35a884895c644b06dd18523f..a607839f3843e22982eeda723b5b6c9200fb603e 100644
+index 016ef903be109596632642f1c741646004ad2797..5bdd89248723575975e023731c3f6d0fffc7131d 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-@@ -63,6 +63,7 @@ constexpr auto kPreloadPages = 2;
+@@ -64,6 +64,7 @@ constexpr auto kPreloadPages = 2;
  constexpr auto kPerPage = 50;
  constexpr auto kScrollFactor = 0.05;
  constexpr auto kPreloadButtonRows = 2;
@@ -19,7 +19,7 @@ index 26099e21ad6d775f35a884895c644b06dd18523f..a607839f3843e22982eeda723b5b6c92
  
  [[nodiscard]] GiftDescriptor DescriptorForGift(
  		not_null<PeerData*> to,
-@@ -218,6 +219,7 @@ private:
+@@ -219,6 +220,7 @@ private:
  	void applyUpdateTo(Entries &entries, const Data::GiftUpdate &update);
  	void switchTo(int collectionId);
  	void loadCollections();
@@ -27,7 +27,7 @@ index 26099e21ad6d775f35a884895c644b06dd18523f..a607839f3843e22982eeda723b5b6c92
  	void loadMore();
  	void loaded(const MTPpayments_SavedStarGifts &result);
  	void markInCollection(const Data::SavedStarGift &gift);
-@@ -289,6 +291,7 @@ private:
+@@ -290,6 +292,7 @@ private:
  	Fn<void()> _collectionsLoadedCallback;
  	QString _offset;
  	bool _collectionsLoaded = false;
@@ -35,7 +35,7 @@ index 26099e21ad6d775f35a884895c644b06dd18523f..a607839f3843e22982eeda723b5b6c92
  
  	rpl::event_stream<Descriptor> _descriptorChanges;
  	rpl::event_stream<bool> _notifyEnabled;
-@@ -451,6 +454,7 @@ void InnerWidget::switchTo(int collectionId) {
+@@ -452,6 +455,7 @@ void InnerWidget::switchTo(int collectionId) {
  	if (entries != _entries.get() && _dragging.index >= 0) {
  		cancelDragging();
  	}
@@ -43,7 +43,7 @@ index 26099e21ad6d775f35a884895c644b06dd18523f..a607839f3843e22982eeda723b5b6c92
  	_collectionsLoadedCallback = nullptr;
  	_api.request(base::take(_loadMoreRequestId)).cancel();
  	_entries = entries;
-@@ -518,17 +522,27 @@ void InnerWidget::loadCollections() {
+@@ -519,17 +523,27 @@ void InnerWidget::loadCollections() {
  		}, [&](const MTPDpayments_starGiftCollectionsNotModified &) {
  		});
  		_collectionsLoaded = true;
@@ -71,7 +71,7 @@ index 26099e21ad6d775f35a884895c644b06dd18523f..a607839f3843e22982eeda723b5b6c92
  void InnerWidget::subscribeToUpdates() {
  	_peer->owner().giftUpdates(
  	) | rpl::on_next([=](const Data::GiftUpdate &update) {
-@@ -719,6 +733,7 @@ void InnerWidget::markUnpinned(std::vector<Entry>::iterator i) {
+@@ -720,6 +734,7 @@ void InnerWidget::markUnpinned(std::vector<Entry>::iterator i) {
  void InnerWidget::visibleTopBottomUpdated(
  		int visibleTop,
  		int visibleBottom) {

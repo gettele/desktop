@@ -15,18 +15,18 @@ Subject: [PATCH] feat: send right away on double enter
  8 files changed, 75 insertions(+), 2 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 21f9f5248f9aabfdd12168ba5b7d1053a6b7c01f..47cd13467257a65c37f63bd0696071361f0c9e71 100644
+index 6992bbbc23f916c43a7df2ceae35f9b04d5e974b..c7d5e01eb6cd08b82b71da7037111cc417ecb732 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -185,6 +185,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -183,6 +183,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_emoji_panel.h"
  #include "tele/tele_inline_text.h"
 +#include "tele/tele_send_order.h"
- #include "media/audio/media_audio.h"
- #include "media/audio/media_audio_capture.h"
- #include "media/player/media_player_instance.h"
-@@ -485,7 +486,9 @@ HistoryWidget::HistoryWidget(
+ #include "ui/boxes/report_box_graphics.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "ui/chat/attach/attach_send_files_way.h"
+@@ -501,7 +502,9 @@ HistoryWidget::HistoryWidget(
  	_reportMessages->addClickHandler([=] { reportSelectedMessages(); });
  	_field->submits(
  	) | rpl::on_next([=](Qt::KeyboardModifiers modifiers) {
@@ -38,18 +38,18 @@ index 21f9f5248f9aabfdd12168ba5b7d1053a6b7c01f..47cd13467257a65c37f63bd069607136
  	_field->cancelled(
  	) | rpl::on_next([=] {
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index a7fdb456895ece0bd73946273f4f1452560657d2..19839aa3e228696dc6951528fdf83bff348295be 100644
+index 1a6367b67dac7a4bf66075e5975db0df42e9d62b..8f1d2ef8f64d1156b456633d9d9c0f23c8accef0 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -118,6 +118,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_docked_media.h"
  #include "tele/tele_emoji_panel.h"
  #include "tele/tele_inline_text.h"
 +#include "tele/tele_send_order.h"
  #include "support/support_helper.h"
- #include "ui/item_text_options.h"
- #include "ui/text/text_options.h"
-@@ -3329,6 +3330,9 @@ void ComposeControls::initField() {
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/chat/choose_send_as.h"
+@@ -3348,6 +3349,9 @@ void ComposeControls::initField() {
  	updateSubmitSettings();
  	_field->submits(
  	) | rpl::on_next([=](Qt::KeyboardModifiers modifiers) {

@@ -20,10 +20,10 @@ Subject: [PATCH] feat: choose when links get previews and set your own
  create mode 100644 Telegram/SourceFiles/tele/tele_link_previews.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 65c2a4d40436a936c5ee7e2dfe60bedb281c40ad..4014c158cd9d2cffc7342af6b2c557f98c955c07 100644
+index ca9084a999d40870f3948d34682303e522706ee7..565e09eeb6eea19b1450af1e57890054c57d24dd 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2849,6 +2849,8 @@ PRIVATE
+@@ -2977,6 +2977,8 @@ PRIVATE
      tele/tele_message_menu.h
      tele/tele_jump_to_first.cpp
      tele/tele_jump_to_first.h
@@ -33,18 +33,18 @@ index 65c2a4d40436a936c5ee7e2dfe60bedb281c40ad..4014c158cd9d2cffc7342af6b2c557f9
      tele/tele_link_rewrites.h
      tele/tele_link_rewrites_box.cpp
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index c60756d1ffebd0efe5789110a05f0e47a5b39c5b..c4d72a3269d0e660702672f17426377dd93498a9 100644
+index 815c9cdf42aedec8052a13b2191396119e92d63c..0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -176,6 +176,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/storage_folder_archive.h"
- #include "storage/storage_media_prepare.h"
+@@ -174,6 +174,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tgw/tgw_scroll.h"
+ #include "ui/boxes/confirm_box.h"
  #include "tele/tele_calcmula_preview.h"
 +#include "tele/tele_link_previews.h"
  #include "tele/tele_calls.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
-@@ -541,6 +542,16 @@ HistoryWidget::HistoryWidget(
+@@ -557,6 +558,16 @@ HistoryWidget::HistoryWidget(
  		},
  		.send = [=] { sendWithModifiers(Qt::KeyboardModifiers()); },
  	});
@@ -62,18 +62,18 @@ index c60756d1ffebd0efe5789110a05f0e47a5b39c5b..c4d72a3269d0e660702672f17426377d
  		checkCharsLimitation();
  		updateAiButtonVisibility();
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index c5f8441ab7f44b42847b0bd7dfb4099191240f8e..d079f4189593e337d2b2642af65ed842b45c2fa8 100644
+index abbc3cb5f591d514e1aae69f959a4ff2420e6006..e416fa27547457892c0af45a8c773afcd334f7d0 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "settings/sections/settings_premium.h"
+@@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/storage_account.h"
  #include "support/support_common.h"
  #include "tele/tele_calcmula_preview.h"
 +#include "tele/tele_link_previews.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_emoji_panel.h"
  #include "support/support_helper.h"
-@@ -3299,6 +3300,12 @@ void ComposeControls::initField() {
+@@ -3318,6 +3319,12 @@ void ComposeControls::initField() {
  		},
  		.send = [=] { _fieldSubmits.fire({}); },
  	});
@@ -87,7 +87,7 @@ index c5f8441ab7f44b42847b0bd7dfb4099191240f8e..d079f4189593e337d2b2642af65ed842
  		checkCharsLimitation();
  		updateAiButtonVisibility();
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_draft_options.cpp b/Telegram/SourceFiles/history/view/controls/history_view_draft_options.cpp
-index a6d40aadda055eb0c04111256296370360740993..2c0aab97453eb89ec656690c833d883770826b61 100644
+index 673b88177f274ed3ccb0598a935e7326d6d48f95..12555bb72041243088aa8d9aa97c7608be86bb80 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_draft_options.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_draft_options.cpp
 @@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -98,7 +98,7 @@ index a6d40aadda055eb0c04111256296370360740993..2c0aab97453eb89ec656690c833d8837
  #include "ui/chat/chat_style.h"
  #include "ui/chat/chat_theme.h"
  #include "ui/effects/path_shift_gradient.h"
-@@ -1216,6 +1217,20 @@ void DraftOptionsBox(
+@@ -1217,6 +1218,20 @@ void DraftOptionsBox(
  			});
  		}
  

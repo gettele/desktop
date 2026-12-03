@@ -24,10 +24,10 @@ Subject: [PATCH] feat: show usernames for invisible names
  create mode 100644 Telegram/SourceFiles/tele/tele_invisible.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 31608ae7296c317407106113fd1071bb5c7dd7f0..830240617ee8f76659fc1656dafe5fd60aeae32f 100644
+index 28809059aca221f926ecafa45870263e3c2f8847..a1c1e08591474569667fb867bde277cda85f70f3 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2938,6 +2938,8 @@ PRIVATE
+@@ -3066,6 +3066,8 @@ PRIVATE
      tele/tele_inline_text.h
      tele/tele_inline_via.cpp
      tele/tele_inline_via.h
@@ -37,7 +37,7 @@ index 31608ae7296c317407106113fd1071bb5c7dd7f0..830240617ee8f76659fc1656dafe5fd6
      tele/tele_kept_store.h
      tele/tele_list_keys.cpp
 diff --git a/Telegram/SourceFiles/data/data_channel.cpp b/Telegram/SourceFiles/data/data_channel.cpp
-index 0ed04996e752e84adb135680b1b99830528a2a82..8d05aa608a869c769bf20c55cd8e97eb7420ffc8 100644
+index 78d536161f8fdf773cc30859428f298b7173bc2e..924cc76c37943e2c8d080317fe061211d18f31e0 100644
 --- a/Telegram/SourceFiles/data/data_channel.cpp
 +++ b/Telegram/SourceFiles/data/data_channel.cpp
 @@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -62,16 +62,16 @@ index 0ed04996e752e84adb135680b1b99830528a2a82..8d05aa608a869c769bf20c55cd8e97eb
  
  void ChannelData::setUsername(const QString &username) {
 diff --git a/Telegram/SourceFiles/data/data_chat.cpp b/Telegram/SourceFiles/data/data_chat.cpp
-index d4688404bf21072c74d82a6226bff353a8aab444..af6b2b59674074adbd4c0058baea159c73e5a9a5 100644
+index 3c22f3786c5b3a2c94dc610296776d2e4177f74a..4c6c7232e433e6b8ac3698c383289391c72f4114 100644
 --- a/Telegram/SourceFiles/data/data_chat.cpp
 +++ b/Telegram/SourceFiles/data/data_chat.cpp
-@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/notify/data_notify_settings.h"
+@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
  #include "history/history.h"
  #include "main/main_session.h"
 +#include "tele/tele_invisible.h"
- #include "apiwrap.h"
- #include "api/api_invite_links.h"
+ 
+ namespace {
  
 @@ -109,7 +110,11 @@ bool ChatData::anyoneCanAddMembers() const {
  }
@@ -87,18 +87,18 @@ index d4688404bf21072c74d82a6226bff353a8aab444..af6b2b59674074adbd4c0058baea159c
  
  void ChatData::applyEditAdmin(not_null<UserData*> user, bool isAdmin) {
 diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
-index 56b6f87093211cca4d151f70631b8ca2855ff091..2fc18efab6ba2bcf5c7f8b9f344a8057f66e2fe1 100644
+index 25b715cd536ade2f2479f96a95c8e3ad9e5e2e78..0fa751d09272ba8a9c174bd8dbc01efe3b1d7464 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
 @@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/storage_facade.h"
- #include "storage/storage_shared_media.h"
+ #include "window/notifications_manager.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_changelog_chat.h"
 +#include "tele/tele_invisible.h"
  #include "tele/tele_local_names.h"
  #include "tele/tele_shot_sharp.h"
  
-@@ -1373,7 +1374,7 @@ const QString &PeerData::name() const {
+@@ -1395,7 +1396,7 @@ const QString &PeerData::name() const {
  
  const QString &PeerData::shortName() const {
  	if (const auto user = asUser()) {
@@ -108,18 +108,18 @@ index 56b6f87093211cca4d151f70631b8ca2855ff091..2fc18efab6ba2bcf5c7f8b9f344a8057
  		}
  		return user->firstName.isEmpty() ? user->lastName : user->firstName;
 diff --git a/Telegram/SourceFiles/data/data_user.cpp b/Telegram/SourceFiles/data/data_user.cpp
-index ec0129f11882d365275f72c4e9be4d397a1f73cc..ac6f24231c596d5cf75dfa36ca32e33612e0183a 100644
+index a3a305f3121049ac74d96c5ff9898c50009e22e0..6981f3af5b30590a100d28db0f0780d3e41ac241 100644
 --- a/Telegram/SourceFiles/data/data_user.cpp
 +++ b/Telegram/SourceFiles/data/data_user.cpp
 @@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "apiwrap.h"
- #include "lang/lang_keys.h"
+ #include "storage/storage_account.h"
+ #include "storage/storage_user_photos.h"
  #include "tele/tele_badges.h"
 +#include "tele/tele_invisible.h"
  #include "tele/tele_local_names.h"
  #include "wallet/wallet_own_card.h"
  #include "wallet/wallet_session.h"
-@@ -423,9 +424,10 @@ void UserData::setName(
+@@ -469,9 +470,10 @@ void UserData::setName(
  			lastName = newLastName;
  		}
  	}
@@ -133,18 +133,18 @@ index ec0129f11882d365275f72c4e9be4d397a1f73cc..ac6f24231c596d5cf75dfa36ca32e336
  }
  
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_entry.cpp b/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
-index 2474fa2790f713175fa64775c72a3fbb75d30a9e..1a0ea00cc5d0ba5045b933870f18abd2743e7d76 100644
+index e0e84a388bf03ae1c1a29e331c5cb8a064226c66..296affeccafc9f9fdb183fa61abb7a00ef3cd2ac 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
 @@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/text/format_values.h"
+ #include "ui/text/text_options.h"
  #include "ui/ui_utility.h"
- #include "history/history.h"
- #include "history/history_item.h"
 +#include "tele/tele_invisible.h"
  #include "tele/tele_local_pins.h"
- #include "styles/style_dialogs.h" // st::dialogsTextWidthMin
  
-@@ -335,7 +336,8 @@ const Ui::Text::String &Entry::chatListNameText() const {
+ #include "styles/style_dialogs.h" // st::dialogsTextWidthMin
+@@ -336,7 +337,8 @@ const Ui::Text::String &Entry::chatListNameText() const {
  	const auto version = chatListNameVersion();
  	if (_chatListNameVersion < version) {
  		_chatListNameVersion = version;
@@ -155,18 +155,18 @@ index 2474fa2790f713175fa64775c72a3fbb75d30a9e..1a0ea00cc5d0ba5045b933870f18abd2
  			chatListName(),
  			Ui::NameTextOptions());
 diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-index 5ae827334d11b17c604f48ec57ba952f5bc0254e..506b5f9d145ff6a0b5bc47e70ca280ef8743bae4 100644
+index 39ee0d75c70b9207bc3c406f5b6dfbfb5b56f626..48053f9836cd303eeee5a3934e26f0b4a441e54b 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "apiwrap.h"
- #include "api/api_chat_participants.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_calls.h"
 +#include "tele/tele_invisible.h"
  #include "tele/tele_phones.h"
- #include "styles/style_window.h"
- #include "styles/style_dialogs.h"
-@@ -680,7 +681,8 @@ void TopBarWidget::paintTopBar(Painter &p) {
+ 
+ #include "styles/style_chat.h"
+@@ -685,7 +686,8 @@ void TopBarWidget::paintTopBar(Painter &p) {
  	} else if (namePeer) {
  		if (_titleNameVersion < namePeer->nameVersion()) {
  			_titleNameVersion = namePeer->nameVersion();
@@ -1163,18 +1163,18 @@ index 41554d1ac97ace99be5603b267bb6f1289dc174f..eaf98a615cff88d8c1dc1f9de8c18ec4
  	case Kind::Toggle:
  	case Kind::Internal: break;
 diff --git a/Telegram/SourceFiles/ui/widgets/marquee_label.cpp b/Telegram/SourceFiles/ui/widgets/marquee_label.cpp
-index d2b779975a01b159b8ddb3222b97159a3f9bc0b4..a32e48a62dae4345db1bf884149c00384c5eac66 100644
+index 4f0325909e51c9dd045b30902c347f643216acbb..8fb9e607b35484c75d37599e03f6b8659fa29610 100644
 --- a/Telegram/SourceFiles/ui/widgets/marquee_label.cpp
 +++ b/Telegram/SourceFiles/ui/widgets/marquee_label.cpp
 @@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/text/text_entity.h"
- #include "ui/text/text_options.h"
- #include "ui/widgets/popup_menu.h"
+ #include "ui/inactive_press.h"
+ #include "ui/integration.h"
+ #include "ui/painter.h"
 +#include "tele/tele_invisible.h"
+ 
  #include "styles/style_marquee_label.h"
  #include "styles/style_widgets.h"
- 
-@@ -95,7 +96,7 @@ QString MarqueeLabel::accessibilityName() {
+@@ -96,7 +97,7 @@ QString MarqueeLabel::accessibilityName() {
  }
  
  void MarqueeLabel::setText(const QString &text) {

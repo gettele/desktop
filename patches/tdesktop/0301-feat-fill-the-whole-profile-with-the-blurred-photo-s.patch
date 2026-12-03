@@ -18,18 +18,18 @@ Subject: [PATCH] feat: fill the whole profile with the blurred photo's colour
  11 files changed, 535 insertions(+), 6 deletions(-)
 
 diff --git a/Telegram/SourceFiles/info/info_layer_widget.cpp b/Telegram/SourceFiles/info/info_layer_widget.cpp
-index 4ad4fab661b3d10bbbfbd182f024ef9d8f43ab44..82229eed0638d0a37b34d24b8f789a7af35340dd 100644
+index b61954d38db1c841d5638092d519225903776532..11d7204e7726333db96e6b4693c253f3e0efad40 100644
 --- a/Telegram/SourceFiles/info/info_layer_widget.cpp
 +++ b/Telegram/SourceFiles/info/info_layer_widget.cpp
 @@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "window/main_window.h"
- #include "main/main_session.h"
- #include "core/application.h"
+ #include "window/section_widget.h"
+ #include "window/window_controller.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_profile_photo_bg.h"
+ 
  #include "styles/style_info.h"
  #include "styles/style_layers.h"
- 
-@@ -368,7 +369,7 @@ void LayerWidget::paintEvent(QPaintEvent *e) {
+@@ -375,7 +376,7 @@ void LayerWidget::paintEvent(QPaintEvent *e) {
  		if (clip.intersects(bottom)) {
  			if (const auto rounding = _contentWrap->bottomSkipRounding()) {
  				rounding->paint(p, rect(), RectPart::FullBottom);
@@ -38,7 +38,7 @@ index 4ad4fab661b3d10bbbfbd182f024ef9d8f43ab44..82229eed0638d0a37b34d24b8f789a7a
  				Ui::FillRoundRect(p, bottom, st::boxBg, {
  					.p = { QPixmap(), QPixmap(), corners.p[2], corners.p[3] }
  				});
-@@ -378,6 +379,13 @@ void LayerWidget::paintEvent(QPaintEvent *e) {
+@@ -385,6 +386,13 @@ void LayerWidget::paintEvent(QPaintEvent *e) {
  		const auto rounding = _contentWrap->bottomSkipRounding();
  		const auto &color = rounding ? rounding->color() : st::boxBg;
  		p.fillRect(0, height() - radius, width(), radius, color);
@@ -53,10 +53,10 @@ index 4ad4fab661b3d10bbbfbd182f024ef9d8f43ab44..82229eed0638d0a37b34d24b8f789a7a
  	if (_contentWrap->animatingShow()) {
  		const auto top = QRect{ 0, 0, width(), radius };
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index b515a80a5693bc80a79d497dbac60a8e5dc4da90..2009d0292071a3bf00fd54d4a8a1392c5a9a8ff4 100644
+index 1c452f6dfec044d90ed867f7cbf8b5a0011c40e7..eb938d0337f33497fe8f5c9c2ab00aecaa967892 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -499,6 +499,10 @@ TopBar::TopBar(
+@@ -501,6 +501,10 @@ TopBar::TopBar(
  	_photoBg = Tele::MakeProfilePhotoBg(
  		_peer,
  		!_topic && !_savedMessages && _source != Source::Preview);
@@ -67,7 +67,7 @@ index b515a80a5693bc80a79d497dbac60a8e5dc4da90..2009d0292071a3bf00fd54d4a8a1392c
  
  	if (_peer->isMegagroup() || _peer->isChat()) {
  		_statusLabel->setMembersLinkCallback([=, peer = _peer] {
-@@ -3153,6 +3157,7 @@ void TopBar::paintEvent(QPaintEvent *e) {
+@@ -3176,6 +3180,7 @@ void TopBar::paintEvent(QPaintEvent *e) {
  		} else {
  			p.drawImage(x, y, _cachedGradient);
  		}
@@ -76,7 +76,7 @@ index b515a80a5693bc80a79d497dbac60a8e5dc4da90..2009d0292071a3bf00fd54d4a8a1392c
  	if (_patternEmoji && _patternEmoji->ready()) {
  		paintAnimatedPattern(p, clipBounds, geometry);
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
-index 68a649d3d7ba99d6d1fe33d3e054647de19a6d3b..0920edde1eaf46d3d7832f1ef20037ccf3f6f326 100644
+index 6a4b31f9da4c88fd7b3bddaf75026d20984128ce..d87bf497b70c880d1ad8d41db661d4c1ace9e976 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
 @@ -90,6 +90,7 @@ struct MenuCallback;

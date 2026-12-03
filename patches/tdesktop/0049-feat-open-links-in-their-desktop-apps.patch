@@ -16,10 +16,10 @@ Subject: [PATCH] feat: open links in their desktop apps
  create mode 100644 Telegram/SourceFiles/tele/tele_app_links.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 16e6a5ae607ca7439f9838fce852a737e7212f23..c0db10ba3a273b7ef4dbe3493db5bb31dd2ab00f 100644
+index d12fe6dff55ba067e67d7e28070e45a9907fd767..8c877837ca6bf90021e850e8c34cab1b0cd50d39 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2781,6 +2781,8 @@ PRIVATE
+@@ -2909,6 +2909,8 @@ PRIVATE
      settings/settings_tele.h
      tele/tele_account_badges.cpp
      tele/tele_account_badges.h
@@ -29,10 +29,10 @@ index 16e6a5ae607ca7439f9838fce852a737e7212f23..c0db10ba3a273b7ef4dbe3493db5bb31
      tele/tele_app_name.h
      tele/tele_badges.cpp
 diff --git a/Telegram/SourceFiles/core/ui_integration.cpp b/Telegram/SourceFiles/core/ui_integration.cpp
-index f504a14f338831a2cf55f7fd2f6170b4a43265f2..5708b55270a4745e97a1f4d66d8c49447a7c5eaf 100644
+index 16901b8a00a0190516be72e8e179d1daed0eaeaa..3fcc29e07e36de1c059b6e1a668d77de74543fd0 100644
 --- a/Telegram/SourceFiles/core/ui_integration.cpp
 +++ b/Telegram/SourceFiles/core/ui_integration.cpp
-@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h"
  #include "mainwindow.h"
  #include "base/unixtime.h"
@@ -40,7 +40,7 @@ index f504a14f338831a2cf55f7fd2f6170b4a43265f2..5708b55270a4745e97a1f4d66d8c4944
  #include "styles/style_chat_helpers.h"
  
  #include <QtCore/QDateTime>
-@@ -489,6 +490,9 @@ bool UiIntegration::handleUrlClick(
+@@ -526,6 +527,9 @@ bool UiIntegration::handleUrlClick(
  		}
  	}
  

@@ -64,7 +64,7 @@ index e4948c26de2a4178bc9ae29ddbdeac2164a9d0af..e7605c4681c1b8a5c72614545ecd9299
  	resolver->resolved(
  	) | rpl::filter([=](const QString &resolved) {
 diff --git a/Telegram/SourceFiles/tele/tele_shot.cpp b/Telegram/SourceFiles/tele/tele_shot.cpp
-index 62d482efd3617ad73cda4e8c527195b948464905..be06c58074f6693b63367eb8572ccba9d1f0abdc 100644
+index 12945d0e588db50733bfb67a3634b9c90d0e89c2..9f98907206d728d0786ff0e2f740ac329fe3e786 100644
 --- a/Telegram/SourceFiles/tele/tele_shot.cpp
 +++ b/Telegram/SourceFiles/tele/tele_shot.cpp
 @@ -32,7 +32,6 @@

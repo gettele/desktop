@@ -33,10 +33,10 @@ Subject: [PATCH] feat: export and import tele settings
  create mode 100644 Telegram/SourceFiles/tele/tele_settings_io_box.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5f2e4ae15df86ef7fb17436759d4ab2bfc840270..5191d807ec2d2f2833b88f9db61f8e8d728d8366 100644
+index 421f8b716848b5e7d489ef359215a497b4718515..6c7febb9e911bdf00032614b4de3279c4ee97c30 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2903,6 +2903,10 @@ PRIVATE
+@@ -3031,6 +3031,10 @@ PRIVATE
      tele/tele_send_files.h
      tele/tele_send_order.cpp
      tele/tele_send_order.h

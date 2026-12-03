@@ -8,7 +8,7 @@ Subject: [PATCH] feat: show skipped messages in shots
  1 file changed, 163 insertions(+), 5 deletions(-)
 
 diff --git a/Telegram/SourceFiles/tele/tele_shot.cpp b/Telegram/SourceFiles/tele/tele_shot.cpp
-index de7f20d21013a8a6ff03ae4db2ccea93fcbc434e..0a4200b65d3c74e3aea997912b0ed04489228295 100644
+index 0819dc3ed658739674ff5043422465eeb633816e..2f2a074abd7628911462f2d34f639e66e1b7d4d4 100644
 --- a/Telegram/SourceFiles/tele/tele_shot.cpp
 +++ b/Telegram/SourceFiles/tele/tele_shot.cpp
 @@ -87,9 +87,12 @@ constexpr auto kMaxScale = 4;
@@ -320,7 +320,7 @@ index de7f20d21013a8a6ff03ae4db2ccea93fcbc434e..0a4200b65d3c74e3aea997912b0ed044
  	addDivider();
  
  	const auto showGroup = addGroup(u"Show"_q);
-@@ -1772,7 +1916,8 @@ void AddShot(
+@@ -1773,7 +1917,8 @@ void AddShot(
  		std::vector<FullMsgId> ids,
  		Context context,
  		int chatWidth,
@@ -330,7 +330,7 @@ index de7f20d21013a8a6ff03ae4db2ccea93fcbc434e..0a4200b65d3c74e3aea997912b0ed044
  	const auto session = &controller->session();
  	const auto items = CollectItems(session, ids);
  	if (items.empty() || ranges::any_of(items, Restricted)) {
-@@ -1780,6 +1925,7 @@ void AddShot(
+@@ -1781,6 +1926,7 @@ void AddShot(
  	}
  	InsertShotAction(menu, [=] {
  		auto items = CollectItems(session, ids);
@@ -338,7 +338,7 @@ index de7f20d21013a8a6ff03ae4db2ccea93fcbc434e..0a4200b65d3c74e3aea997912b0ed044
  		if (clearSelection) {
  			clearSelection();
  		}
-@@ -1788,6 +1934,7 @@ void AddShot(
+@@ -1789,6 +1935,7 @@ void AddShot(
  				ShotBox,
  				controller,
  				std::move(items),
@@ -346,7 +346,7 @@ index de7f20d21013a8a6ff03ae4db2ccea93fcbc434e..0a4200b65d3c74e3aea997912b0ed044
  				context,
  				chatWidth));
  		}
-@@ -1833,7 +1980,11 @@ void AddShotAction(
+@@ -1834,7 +1981,11 @@ void AddShotAction(
  			std::move(selected),
  			Context::History,
  			chatWidth,
@@ -359,7 +359,7 @@ index de7f20d21013a8a6ff03ae4db2ccea93fcbc434e..0a4200b65d3c74e3aea997912b0ed044
  	}
  }
  
-@@ -1859,7 +2010,14 @@ void AddShotAction(
+@@ -1860,7 +2011,14 @@ void AddShotAction(
  			std::move(ids),
  			list->delegate()->listContext(),
  			list->width(),

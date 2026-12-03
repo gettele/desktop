@@ -22,10 +22,10 @@ Subject: [PATCH] feat: hide or confirm call and voice chat buttons
  create mode 100644 Telegram/SourceFiles/tele/tele_calls.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3d52b12e31d00746e19e706751c4d1eb833b7246..ecc1b01fcf7add7a94e3cd8ce1cf9cd14ecdca0c 100644
+index d6f9976b0adecaf39fef18e01f0ec6d6210970b6..7c45123dffe0b0cc8736f37bd71dfabb01e3caf7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2795,6 +2795,8 @@ PRIVATE
+@@ -2923,6 +2923,8 @@ PRIVATE
      tele/tele_button_payload.h
      tele/tele_calcmula.cpp
      tele/tele_calcmula.h
@@ -35,18 +35,18 @@ index 3d52b12e31d00746e19e706751c4d1eb833b7246..ecc1b01fcf7add7a94e3cd8ce1cf9cd1
      tele/tele_changelog.h
      tele/tele_crash.cpp
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-index 39fbef8bf88b12b4acab076a719078aea4c89ec1..13f782b87466cacb1faa385ab2c12faaf96fff5f 100644
+index fda8acfeecf9d155344b713872031928e37ccccf..e0a12e08c218ac10cd273c1fe3ca7e931674f686 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 @@ -98,6 +98,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "info/profile/info_profile_values.h"
- #include "info/info_memento.h"
- #include "inline_bots/bot_attach_web_view.h"
+ #include "window/window_main_menu.h"
+ #include "window/window_session_controller.h"
+ #include "window/window_slide_animation.h"
 +#include "tele/tele_calls.h"
  #include "tele/tele_folders.h"
  #include "tele/tele_updater.h"
- #include "styles/style_dialogs.h"
-@@ -2473,7 +2474,9 @@ void Widget::refreshTopBars() {
+ 
+@@ -2479,7 +2480,9 @@ void Widget::refreshTopBars() {
  			_forumGroupCallBar->joinClicks()
  		) | rpl::on_next([=] {
  			if (peer->groupCall()) {
@@ -58,18 +58,18 @@ index 39fbef8bf88b12b4acab076a719078aea4c89ec1..13f782b87466cacb1faa385ab2c12faa
  		}, _forumGroupCallBar->lifetime());
  
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 7bf468956093f5811931d8d5a9ceab5b2414bda5..ab13f7535caed81dbb42493807952997651be375 100644
+index 4ef62b5b238d0d4e311c1ee5b54580010360ad22..a02574a9051a0712c22740a8874a241f1a757ef5 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -175,6 +175,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/file_upload.h"
- #include "storage/storage_folder_archive.h"
- #include "storage/storage_media_prepare.h"
+@@ -173,6 +173,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "support/support_preload.h"
+ #include "tgw/tgw_scroll.h"
+ #include "ui/boxes/confirm_box.h"
 +#include "tele/tele_calls.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
- #include "media/audio/media_audio.h"
-@@ -10191,7 +10192,9 @@ void HistoryWidget::setupGroupCallBar() {
+ #include "ui/boxes/report_box_graphics.h"
+@@ -10269,7 +10270,9 @@ void HistoryWidget::setupGroupCallBar() {
  	) | rpl::on_next([=] {
  		const auto peer = _history->peer;
  		if (peer->groupCall()) {
@@ -81,7 +81,7 @@ index 7bf468956093f5811931d8d5a9ceab5b2414bda5..ab13f7535caed81dbb42493807952997
  	}, _groupCallBar->lifetime());
  
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_top_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_top_controls.cpp
-index 6febf180586ce26916c0e0421a75e1e813353e8c..b0e37b74ccbecb28760db6b5893f5bedf697445c 100644
+index d623f3a5c21dbc3be7be7ce883147b417d9d6b0f..6023f9beca2cf11aeeb33bbd3d1b034af57c9f56 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_top_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_top_controls.cpp
 @@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -89,10 +89,10 @@ index 6febf180586ce26916c0e0421a75e1e813353e8c..b0e37b74ccbecb28760db6b5893f5bed
  #include "main/main_session.h"
  #include "main/main_session_settings.h"
 +#include "tele/tele_calls.h"
- #include "styles/style_chat.h"
- #include "styles/style_chat_helpers.h"
  #include "ui/chat/group_call_bar.h"
-@@ -507,7 +508,9 @@ void TopControls::setupGroupCallBar() {
+ #include "ui/chat/pinned_bar.h"
+ #include "ui/chat/requests_bar.h"
+@@ -508,7 +509,9 @@ void TopControls::setupGroupCallBar() {
  		_groupCallBar->joinClicks()
  	) | rpl::on_next([=] {
  		if (const auto peer = _history->peer; peer->groupCall()) {
@@ -104,18 +104,18 @@ index 6febf180586ce26916c0e0421a75e1e813353e8c..b0e37b74ccbecb28760db6b5893f5bed
  	}, _groupCallBar->lifetime());
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_group_call_bar.cpp b/Telegram/SourceFiles/history/view/history_view_group_call_bar.cpp
-index 565f0d83799b6a693d048906a238d09655b4f034..a09fb575e84a44cb0b83965f85d4ae721c689bd2 100644
+index f08499b50b12a357adfd8083d839683b4500b0f3..935093110f5c6bb49ac8256afb7e830dfb25dc69 100644
 --- a/Telegram/SourceFiles/history/view/history_view_group_call_bar.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_group_call_bar.cpp
 @@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "calls/group/calls_group_call.h"
- #include "calls/calls_instance.h"
- #include "core/application.h"
+ #include "ui/chat/group_call_bar.h"
+ #include "ui/chat/group_call_userpics.h"
+ #include "ui/painter.h"
 +#include "tele/tele_calls.h"
+ 
  #include "styles/style_chat_helpers.h"
  
- namespace HistoryView {
-@@ -422,7 +423,7 @@ rpl::producer<Ui::GroupCallBarContent> GroupCallBarContentByPeer(
+@@ -423,7 +424,7 @@ rpl::producer<Ui::GroupCallBarContent> GroupCallBarContentByPeer(
  		int userpicSize,
  		bool showInForum) {
  	const auto channel = peer->asChannel();
@@ -124,7 +124,7 @@ index 565f0d83799b6a693d048906a238d09655b4f034..a09fb575e84a44cb0b83965f85d4ae72
  		peer->session().changes().peerFlagsValue(
  			peer,
  			Data::PeerUpdate::Flag::GroupCall),
-@@ -445,7 +446,7 @@ rpl::producer<Ui::GroupCallBarContent> GroupCallBarContentByPeer(
+@@ -446,7 +447,7 @@ rpl::producer<Ui::GroupCallBarContent> GroupCallBarContentByPeer(
  		}
  		call->reloadIfStale();
  		return GroupCallBarContentByCall(call, userpicSize);
@@ -134,19 +134,19 @@ index 565f0d83799b6a693d048906a238d09655b4f034..a09fb575e84a44cb0b83965f85d4ae72
  
  } // namespace HistoryView
 diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-index 768f22d5f5fe0847808958803e08a27aba777db6..537237dcb7571e2c5cce88202946674cc62d90f2 100644
+index 98f1e6cdf92d45e040b350886cacb372bc7fa7d8..78c12a26ae31aca415a96a1c05bf542afef430b3 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 @@ -67,7 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "support/support_helper.h"
- #include "apiwrap.h"
- #include "api/api_chat_participants.h"
+ #include "window/window_columns.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
 -#include "tele/tele_options.h"
 +#include "tele/tele_calls.h"
- #include "styles/style_window.h"
- #include "styles/style_dialogs.h"
+ 
  #include "styles/style_chat.h"
-@@ -152,7 +152,11 @@ TopBarWidget::TopBarWidget(
+ #include "styles/style_dialogs.h"
+@@ -153,7 +153,11 @@ TopBarWidget::TopBarWidget(
  	_delete->setClickedCallback([=] { _deleteSelection.fire({}); });
  	_delete->setWidthChangedCallback([=] { updateControlsGeometry(); });
  	_clear->setClickedCallback([=] { _clearSelection.fire({}); });
@@ -159,7 +159,7 @@ index 768f22d5f5fe0847808958803e08a27aba777db6..537237dcb7571e2c5cce88202946674c
  	_call->setAcceptBoth(true, true);
  	_call->addClickHandler([=](Qt::MouseButton button) {
  		if (button == Qt::RightButton) {
-@@ -261,7 +265,7 @@ TopBarWidget::TopBarWidget(
+@@ -266,7 +270,7 @@ TopBarWidget::TopBarWidget(
  		updateConnectingState();
  	}, lifetime());
  
@@ -168,7 +168,7 @@ index 768f22d5f5fe0847808958803e08a27aba777db6..537237dcb7571e2c5cce88202946674c
  	) | rpl::on_next([=] {
  		updateControlsVisibility();
  	}, lifetime());
-@@ -328,7 +332,9 @@ void TopBarWidget::groupCall() {
+@@ -333,7 +337,9 @@ void TopBarWidget::groupCall() {
  		if (HasGroupCallMenu(peer)) {
  			showGroupCallMenu(peer);
  		} else {
@@ -179,7 +179,7 @@ index 768f22d5f5fe0847808958803e08a27aba777db6..537237dcb7571e2c5cce88202946674c
  		}
  	}
  }
-@@ -1445,7 +1451,7 @@ void TopBarWidget::updateControlsVisibility() {
+@@ -1454,7 +1460,7 @@ void TopBarWidget::updateControlsVisibility() {
  	_call->setVisible(historyMode
  		&& callsEnabled
  		&& !_chooseForReportReason
@@ -188,7 +188,7 @@ index 768f22d5f5fe0847808958803e08a27aba777db6..537237dcb7571e2c5cce88202946674c
  	const auto groupCallsEnabled = [&] {
  		if (const auto peer = _activeChat.key.peer()) {
  			if (!peer->isUser() && peer->canManageGroupCall()) {
-@@ -1459,7 +1465,8 @@ void TopBarWidget::updateControlsVisibility() {
+@@ -1468,7 +1474,8 @@ void TopBarWidget::updateControlsVisibility() {
  	}();
  	_groupCall->setVisible(historyMode
  		&& groupCallsEnabled
@@ -199,19 +199,19 @@ index 768f22d5f5fe0847808958803e08a27aba777db6..537237dcb7571e2c5cce88202946674c
  	if (_membersShowArea) {
  		_membersShowArea->setVisible(!_chooseForReportReason);
 diff --git a/Telegram/SourceFiles/info/info_wrap_widget.cpp b/Telegram/SourceFiles/info/info_wrap_widget.cpp
-index cd320bbd94e9a4287c4d5a0d9808f7ce6bf59479..690d15b2767cb5c28a448907340f76ee6c7f64d6 100644
+index edd3fc6a99340bac5cb9739d1fcec1ee22a089b8..f1c373858c632acf0e5f6bcdbf74b74dcd24b01f 100644
 --- a/Telegram/SourceFiles/info/info_wrap_widget.cpp
 +++ b/Telegram/SourceFiles/info/info_wrap_widget.cpp
 @@ -54,7 +54,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
- #include "lang/lang_numbers_animation.h"
- #include "menu/menu_send.h"
+ #include "ui/ui_utility.h"
+ #include "window/window_session_controller.h"
+ #include "window/window_slide_animation.h"
 -#include "tele/tele_options.h"
 +#include "tele/tele_calls.h"
+ 
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
  #include "styles/style_info.h"
- #include "styles/style_layers.h"
-@@ -661,7 +661,7 @@ void WrapWidget::addProfileCallsButton() {
+@@ -676,7 +676,7 @@ void WrapWidget::addProfileCallsButton() {
  	if (!user
  		|| user->sharedMediaInfo()
  		|| user->isInaccessible()
@@ -220,7 +220,7 @@ index cd320bbd94e9a4287c4d5a0d9808f7ce6bf59479..690d15b2767cb5c28a448907340f76ee
  		return;
  	}
  
-@@ -680,7 +680,9 @@ void WrapWidget::addProfileCallsButton() {
+@@ -695,7 +695,9 @@ void WrapWidget::addProfileCallsButton() {
  					? st::infoLayerTopBarCall
  					: st::infoTopBarCall))
  		)->addClickHandler([=] {
@@ -232,18 +232,18 @@ index cd320bbd94e9a4287c4d5a0d9808f7ce6bf59479..690d15b2767cb5c28a448907340f76ee
  	}, _topBar->lifetime());
  
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index 9c7cb9bafbd511be9b28f2c5382c849d511417d1..1db3feec0fe8c4fa8c4ec70b19190411a0354ad1 100644
+index 33f19c5223681c7ee705222edcb60c96746ddb6b..c8341b2eca214221c6d969c304ea4183a6b2164c 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -108,6 +108,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -109,6 +109,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/themes/window_theme.h"
+ #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
- #include "ui/toast/toast.h"
- #include "boxes/sticker_set_box.h"
 +#include "tele/tele_calls.h"
  #include "tele/tele_options.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_chat_helpers.h"
-@@ -576,6 +577,10 @@ TopBar::TopBar(
+@@ -584,6 +585,10 @@ TopBar::TopBar(
  		) | rpl::on_next([=] {
  			setupActions(controller);
  		}, lifetime());
@@ -254,7 +254,7 @@ index 9c7cb9bafbd511be9b28f2c5382c849d511417d1..1db3feec0fe8c4fa8c4ec70b19190411
  	}
  	if (_source == Source::Community) {
  		Shortcuts::Requests(
-@@ -1318,13 +1323,15 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
+@@ -1341,13 +1346,15 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
  		&& !user->sharedMediaInfo()
  		&& !user->isInaccessible()
  		&& user->callsStatus() != UserData::CallsStatus::Disabled
@@ -272,7 +272,7 @@ index 9c7cb9bafbd511be9b28f2c5382c849d511417d1..1db3feec0fe8c4fa8c4ec70b19190411
  		});
  		call->setAccessibleName(tr::lng_profile_action_short_call(tr::now));
  		buttons.push_back(call);
-@@ -1411,8 +1418,9 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
+@@ -1434,8 +1441,9 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
  	if (chechMax()) {
  		return;
  	}
@@ -284,7 +284,7 @@ index 9c7cb9bafbd511be9b28f2c5382c849d511417d1..1db3feec0fe8c4fa8c4ec70b19190411
  		const auto broadcast = peer->isBroadcast();
  		const auto text = broadcast
  			? tr::lng_profile_action_short_live_stream(tr::now)
-@@ -1422,7 +1430,9 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
+@@ -1445,7 +1453,9 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
  			text,
  			st::infoProfileTopBarActionLiveStream);
  		liveStream->setClickedCallback([=] {

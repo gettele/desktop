@@ -18,10 +18,10 @@ Subject: [PATCH] feat: add an option to hide stories everywhere
  create mode 100644 Telegram/SourceFiles/tele/tele_options.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c561f107a73b654deafd7f4a301401585181ba6d..5023a8d0b95d3fdba0427717a271a3fe163671a4 100644
+index 61f9d066349ccdfe53ec13d71d4070c7b1d92ddd..22f61daa61d8ddc86f4af2cdaba3fbd473eee057 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2781,6 +2781,8 @@ PRIVATE
+@@ -2909,6 +2909,8 @@ PRIVATE
      settings/settings_tele.h
      tele/tele_build.cpp
      tele/tele_build.h
@@ -31,18 +31,18 @@ index c561f107a73b654deafd7f4a301401585181ba6d..5023a8d0b95d3fdba0427717a271a3fe
  set_source_files_properties(${src_loc}/tele/tele_build.cpp
  PROPERTIES
 diff --git a/Telegram/SourceFiles/data/data_media_types.cpp b/Telegram/SourceFiles/data/data_media_types.cpp
-index 48795daf55af55ecaea3be2d815a419b5744f732..7bf8b4f9a9cd3effa269b2ff1cd43cd63f213381 100644
+index b071c6945c5e41c5c941ee493a3269f61c79c9fc..038dbd0d6133f9289ce5c1bf0345166e7189cac6 100644
 --- a/Telegram/SourceFiles/data/data_media_types.cpp
 +++ b/Telegram/SourceFiles/data/data_media_types.cpp
 @@ -82,6 +82,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/file_upload.h"
+ #include "ui/toast/toast.h"
+ #include "ui/emoji_config.h"
  #include "window/window_session_controller.h" // SessionController::uiShow.
- #include "apiwrap.h"
 +#include "tele/tele_options.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_dialogs.h"
- 
-@@ -2989,6 +2990,9 @@ FullStoryId MediaStory::storyId() const {
+@@ -3060,6 +3061,9 @@ FullStoryId MediaStory::storyId() const {
  }
  
  bool MediaStory::storyExpired(bool revalidate) {
@@ -52,7 +52,7 @@ index 48795daf55af55ecaea3be2d815a419b5744f732..7bf8b4f9a9cd3effa269b2ff1cd43cd6
  	if (revalidate) {
  		const auto stories = &parent()->history()->owner().stories();
  		if (const auto maybeStory = stories->lookup(_storyId)) {
-@@ -3066,6 +3070,13 @@ std::unique_ptr<HistoryView::Media> MediaStory::createView(
+@@ -3137,6 +3141,13 @@ std::unique_ptr<HistoryView::Media> MediaStory::createView(
  		not_null<HistoryView::Element*> message,
  		not_null<HistoryItem*> realParent,
  		HistoryView::Element *replacing) {
@@ -67,11 +67,11 @@ index 48795daf55af55ecaea3be2d815a419b5744f732..7bf8b4f9a9cd3effa269b2ff1cd43cd6
  	const auto stories = &parent()->history()->owner().stories();
  	const auto maybeStory = stories->lookup(_storyId);
 diff --git a/Telegram/SourceFiles/data/data_stories.cpp b/Telegram/SourceFiles/data/data_stories.cpp
-index bf49370a28ad52514f921d8b515e4a6c3ba73ef2..43306875b33f535d9e8c842076eeecc36c9de73d 100644
+index 8231c64c2ee11b920d961910816ab0901bed391f..5b9434b2a93dcdffcc7dff3614ba108cace647a6 100644
 --- a/Telegram/SourceFiles/data/data_stories.cpp
 +++ b/Telegram/SourceFiles/data/data_stories.cpp
 @@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_session.h"
+ #include "storage/storage_account.h"
  #include "ui/layers/show.h"
  #include "ui/text/text_utilities.h"
 +#include "tele/tele_options.h"
@@ -108,10 +108,10 @@ index bf49370a28ad52514f921d8b515e4a6c3ba73ef2..43306875b33f535d9e8c842076eeecc3
  	const auto maxId = data.vmax_id().value_or_empty();
  	const auto live = data.is_live();
 diff --git a/Telegram/SourceFiles/main/main_app_config.cpp b/Telegram/SourceFiles/main/main_app_config.cpp
-index 5833ee0ca4990f9fba868bf96e85bb8d03aeacdf..034b5d894632b500e892eb642f929adb78d0b1a8 100644
+index 14907e2195553e586c91e8c2110980d76bcc49d0..bb70bf54ba20846305c2b03bb3fe13a0a29e978a 100644
 --- a/Telegram/SourceFiles/main/main_app_config.cpp
 +++ b/Telegram/SourceFiles/main/main_app_config.cpp
-@@ -312,6 +312,9 @@ int AppConfig::storiesAlbumLimit() const {
+@@ -317,6 +317,9 @@ int AppConfig::storiesAlbumLimit() const {
  }
  
  bool AppConfig::storiesPostingAvailable() const {
@@ -122,10 +122,10 @@ index 5833ee0ca4990f9fba868bf96e85bb8d03aeacdf..034b5d894632b500e892eb642f929adb
  	return (value != u"disabled"_q);
  }
 diff --git a/Telegram/SourceFiles/media/stories/media_stories_post.cpp b/Telegram/SourceFiles/media/stories/media_stories_post.cpp
-index 966bf31046371df7c521bb9227f907a28d1b69f3..09bf197b830e7181ae159ae81f53158def03b1a2 100644
+index fdf65c622dc46f6c596b894e7d03b49ada26be5a..ae2186b14af7bb4069748c5caf1458b1e7b4a559 100644
 --- a/Telegram/SourceFiles/media/stories/media_stories_post.cpp
 +++ b/Telegram/SourceFiles/media/stories/media_stories_post.cpp
-@@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -53,6 +53,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "storage/file_download_web.h"
  #include "storage/localimageloader.h"
  #include "storage/storage_media_prepare.h"
@@ -133,7 +133,7 @@ index 966bf31046371df7c521bb9227f907a28d1b69f3..09bf197b830e7181ae159ae81f53158d
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/image/image.h"
  #include "ui/layers/generic_box.h"
-@@ -1244,7 +1245,8 @@ void ChooseStoryMedia(
+@@ -1264,7 +1265,8 @@ void ChooseStoryMedia(
  }
  
  bool CanPostStory(not_null<PeerData*> peer) {
@@ -144,18 +144,18 @@ index 966bf31046371df7c521bb9227f907a28d1b69f3..09bf197b830e7181ae159ae81f53158d
  }
  
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 19a08bea71c39f81f3db6ba966c315a63276bbe3..041fbffd7b7b3be8e832cc5baeb88905a88053cd 100644
+index 38d47fe24d2901a9e8f2ac88151b6fec34bb0d30..97360dab1a15708e477877dd222c7429e097989f 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -124,6 +124,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "styles/style_media_view.h"
  #include "styles/style_menu_icons.h"
  #include "styles/style_ttl_media.h"
- #include "platform/platform_text_recognition.h"
 +#include "tele/tele_options.h"
  
  #include <QGraphicsOpacityEffect>
  
-@@ -4678,6 +4679,9 @@ void OverlayWidget::activate() {
+@@ -4770,6 +4771,9 @@ void OverlayWidget::activate() {
  
  void OverlayWidget::show(OpenRequest request) {
  	const auto story = request.story();

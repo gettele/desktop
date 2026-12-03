@@ -9,10 +9,10 @@ Subject: [PATCH] feat: let the app swap the bundled open sans
  2 files changed, 15 insertions(+)
 
 diff --git a/ui/style/style_core_font.cpp b/ui/style/style_core_font.cpp
-index 68b905b8c906ea448e15de252cca7b7bb4c53bb1..6e0e91d616e550ba03a3c60c9f9ad8ec106b0a7b 100644
+index b91cbce1c71ddc8eb0f15d65163d3e87eee7d1e1..079ef2ad458e0aab4cb98a3fef8184ca3164c3e9 100644
 --- a/ui/style/style_core_font.cpp
 +++ b/ui/style/style_core_font.cpp
-@@ -47,6 +47,7 @@ constexpr auto kSubSuperMultiplier = 0.75;
+@@ -51,6 +51,7 @@ constexpr auto kSubSuperMultiplier = 0.75;
  
  QString Custom;
  bool CustomFix = false;
@@ -20,7 +20,7 @@ index 68b905b8c906ea448e15de252cca7b7bb4c53bb1..6e0e91d616e550ba03a3c60c9f9ad8ec
  
  } // namespace
  
-@@ -63,6 +64,10 @@ void SetCustomFontFix(bool enabled) {
+@@ -67,6 +68,10 @@ void SetCustomFontFix(bool enabled) {
  	CustomFix = enabled;
  }
  
@@ -31,7 +31,7 @@ index 68b905b8c906ea448e15de252cca7b7bb4c53bb1..6e0e91d616e550ba03a3c60c9f9ad8ec
  namespace internal {
  
  struct ResolvedFont {
-@@ -390,8 +395,17 @@ void StartFonts() {
+@@ -410,8 +415,17 @@ void StartFonts() {
  	const auto name = u"Open Sans"_q;
  
  	for (const auto &file : QDir(u":/gui/fonts/"_q).entryInfoList()) {

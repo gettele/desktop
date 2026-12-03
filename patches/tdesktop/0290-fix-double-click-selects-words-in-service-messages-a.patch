@@ -11,10 +11,10 @@ Subject: [PATCH] fix: double-click selects words in service messages and
  3 files changed, 34 insertions(+), 5 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index 6dfaf02216bd2500f1b576370358bad86ab07b12..962d6336cea801f11bb1a4415d9da581435d0cc6 100644
+index 9ffdecfecc02b16e6b79e617292db23cad653c7f..fca74a7b2ff7f25b7efc883e03c6970d6471aa0f 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -3292,11 +3292,15 @@ MessageSelection Element::selectionFromStates(
+@@ -3311,11 +3311,15 @@ MessageSelection Element::selectionFromStates(
  		|| current.selectionCursor.isRichPage()) {
  		return {};
  	}
@@ -36,10 +36,10 @@ index 6dfaf02216bd2500f1b576370358bad86ab07b12..962d6336cea801f11bb1a4415d9da581
  
  TextForMimeData Element::selectedText(
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media_generic.cpp b/Telegram/SourceFiles/history/view/media/history_view_media_generic.cpp
-index 3e2af3a74b28fa52ec8979d7cf3b9462860fd40d..4c8401abb466afadafb05bf5bde2bcf7fd5296fd 100644
+index 342568e45e3c10def563960993d4cbfebd338cad..e4785e26bebce45a21388bb59f01ecec4ca258db 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media_generic.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media_generic.cpp
-@@ -296,6 +296,28 @@ TextSelection MediaGeneric::adjustSelection(
+@@ -297,6 +297,28 @@ TextSelection MediaGeneric::adjustSelection(
  		TextSelectType type) const {
  	if (selection == FullSelection) {
  		return selection;
@@ -69,10 +69,10 @@ index 3e2af3a74b28fa52ec8979d7cf3b9462860fd40d..4c8401abb466afadafb05bf5bde2bcf7
  	auto offset = uint16(0);
  	auto firstFrom = std::optional<uint16>();
 diff --git a/Telegram/SourceFiles/wallet/wallet_content.cpp b/Telegram/SourceFiles/wallet/wallet_content.cpp
-index bc36e8c5f2bc0555db0d3af9bc4c4f49e6344c97..891e8ec6317a6847ebab2012c5133e79ea417d50 100644
+index 4413cd6352e143c2d725e80e28efc164ad9d81eb..624c15fd024b8f01345dd46844a2675f47808d5a 100644
 --- a/Telegram/SourceFiles/wallet/wallet_content.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_content.cpp
-@@ -3859,6 +3859,9 @@ void AddDetailsComment(
+@@ -3830,6 +3830,9 @@ void AddDetailsComment(
  			item,
  			std::move(originCurrent)))
  		: object_ptr<Ui::FlatLabel>(layout, comment, st::walletCommentLabel);

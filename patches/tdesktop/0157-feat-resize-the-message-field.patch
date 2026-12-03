@@ -21,10 +21,10 @@ Subject: [PATCH] feat: resize the message field
  create mode 100644 Telegram/SourceFiles/tele/tele_field_resize.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 97faa999e412311418dc4de73371e25b4ac44f11..d3212a8bd656f8323780236d1a4a31d11380c547 100644
+index eae1404f8794656a19f9e3d347ab874069832ffd..738986e518a82a3a8b66a4442fa2b538d43fb2e4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2865,6 +2865,8 @@ PRIVATE
+@@ -2993,6 +2993,8 @@ PRIVATE
      tele/tele_emoji_panel.h
      tele/tele_edit_history_section.cpp
      tele/tele_edit_history_section.h
@@ -34,10 +34,10 @@ index 97faa999e412311418dc4de73371e25b4ac44f11..d3212a8bd656f8323780236d1a4a31d1
      tele/tele_folders.h
      tele/tele_gif_video.cpp
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f8a9a656a 100644
+index e6d5e9eb56aa7bf80b824e21a1c43dae5860ca2d..6b9d84ccb8a58a03a23e223059fec7c494c339dc 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -182,6 +182,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -180,6 +180,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_drafts_compose.h"
  #include "tele/tele_docked_media.h"
  #include "tele/tele_audio_voice.h"
@@ -45,7 +45,7 @@ index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
  #include "tele/tele_deleted_reply.h"
-@@ -618,6 +619,26 @@ HistoryWidget::HistoryWidget(
+@@ -634,6 +635,26 @@ HistoryWidget::HistoryWidget(
  			},
  			.sendMenuDetails = [=] { return sendMenuDetails(); },
  		});
@@ -72,7 +72,7 @@ index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f
  	Data::AmPremiumValue(&session()) | rpl::on_next([=] {
  		checkCharsLimitation();
  		updateAiButtonVisibility();
-@@ -7422,7 +7443,10 @@ void HistoryWidget::toggleKeyboard(bool manual) {
+@@ -7492,7 +7513,10 @@ void HistoryWidget::toggleKeyboard(bool manual) {
  			_kbScroll->hide();
  			_kbShown = false;
  
@@ -84,7 +84,7 @@ index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f
  
  			_kbReplyTo = nullptr;
  			if (!readyToForward()
-@@ -7449,7 +7473,10 @@ void HistoryWidget::toggleKeyboard(bool manual) {
+@@ -7519,7 +7543,10 @@ void HistoryWidget::toggleKeyboard(bool manual) {
  		_kbScroll->hide();
  		_kbShown = false;
  
@@ -96,7 +96,7 @@ index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f
  
  		_kbReplyTo = (false
  			|| _peer->isChat()
-@@ -7474,7 +7501,10 @@ void HistoryWidget::toggleKeyboard(bool manual) {
+@@ -7544,7 +7571,10 @@ void HistoryWidget::toggleKeyboard(bool manual) {
  		const auto kbheight = std::min(
  			_keyboard->height(),
  			maxheight - (maxheight / 2));
@@ -108,7 +108,7 @@ index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f
  
  		_kbReplyTo = (false
  			|| _peer->isChat()
-@@ -9372,7 +9402,10 @@ void HistoryWidget::updateBotKeyboard(History *h, bool force) {
+@@ -9450,7 +9480,10 @@ void HistoryWidget::updateBotKeyboard(History *h, bool force) {
  			const auto kbheight = hasMarkup
  				? std::min(_keyboard->height(), maxheight - (maxheight / 2))
  				: 0;
@@ -120,7 +120,7 @@ index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f
  			_kbShown = hasMarkup;
  			_kbReplyTo = (_peer->isChat()
  					|| _peer->isChannel()
-@@ -9391,7 +9424,10 @@ void HistoryWidget::updateBotKeyboard(History *h, bool force) {
+@@ -9469,7 +9502,10 @@ void HistoryWidget::updateBotKeyboard(History *h, bool force) {
  				_botKeyboardShow->show();
  				_botCommandStart->hide();
  			}
@@ -132,7 +132,7 @@ index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f
  			_kbShown = false;
  			_kbReplyTo = nullptr;
  			if (!readyToForward()
-@@ -9410,7 +9446,10 @@ void HistoryWidget::updateBotKeyboard(History *h, bool force) {
+@@ -9488,7 +9524,10 @@ void HistoryWidget::updateBotKeyboard(History *h, bool force) {
  			_botKeyboardShow->hide();
  			_botCommandStart->setVisible(!_editMsgId);
  		}
@@ -144,7 +144,7 @@ index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f
  		_kbShown = false;
  		_kbReplyTo = nullptr;
  		if (!readyToForward()
-@@ -9473,7 +9512,7 @@ int HistoryWidget::computeMaxFieldHeight() const {
+@@ -9551,7 +9590,7 @@ int HistoryWidget::computeMaxFieldHeight() const {
  		- Tele::ComposeDockedHeight(_teleDocked.get())
  		- (2 * st::historySendPadding)
  		- st::historyReplyHeight; // at least this height for history.
@@ -154,10 +154,10 @@ index 08587dec7ef5b606a0ec77f67419d620f05687a0..f49909335d6db9675fa06bdd43b1d00f
  
  bool HistoryWidget::cornerButtonsIgnoreVisibility() {
 diff --git a/Telegram/SourceFiles/history/history_widget.h b/Telegram/SourceFiles/history/history_widget.h
-index e77ef185a410b58434b7479fadf4461bf1dc779f..668a5e5214317189423848b6f9ec935c13c5d903 100644
+index 6363269dd68106f75007635064280daebc551467..9591694a693815301d4cd05bc5bb731b0feab562 100644
 --- a/Telegram/SourceFiles/history/history_widget.h
 +++ b/Telegram/SourceFiles/history/history_widget.h
-@@ -151,6 +151,7 @@ struct VoiceToSend;
+@@ -152,6 +152,7 @@ struct VoiceToSend;
  namespace Tele {
  class ComposeDrafts;
  class ComposeDocked;
@@ -165,7 +165,7 @@ index e77ef185a410b58434b7479fadf4461bf1dc779f..668a5e5214317189423848b6f9ec935c
  } // namespace Tele
  
  class BotKeyboard;
-@@ -1061,5 +1062,6 @@ private:
+@@ -1066,5 +1067,6 @@ private:
  
  	std::unique_ptr<Tele::ComposeDrafts> _teleDrafts;
  	std::unique_ptr<Tele::ComposeDocked> _teleDocked;
@@ -173,10 +173,10 @@ index e77ef185a410b58434b7479fadf4461bf1dc779f..668a5e5214317189423848b6f9ec935c
  
  };
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 30e72ea88bce4be2a0dc0c342bdd8c4dcf5f871b..85f14901413ab4db6166837b4936ce7f64d87ffb 100644
+index 6148e3880d0c162a1a485f4f3995a5ab30101cb6..2751d7936a603f0916090590ad10e269357e5986 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -123,6 +123,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -119,6 +119,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_docked_media.h"
  #include "tele/tele_audio_voice.h"
  #include "tele/tele_emoji_panel.h"
@@ -184,7 +184,7 @@ index 30e72ea88bce4be2a0dc0c342bdd8c4dcf5f871b..85f14901413ab4db6166837b4936ce7f
  #include "tele/tele_inline_text.h"
  #include "tele/tele_send_order.h"
  #include "tele/tele_silent.h"
-@@ -1841,7 +1842,7 @@ bool ComposeControls::fieldHeaderShownCurrent() const {
+@@ -1851,7 +1852,7 @@ bool ComposeControls::fieldHeaderShownCurrent() const {
  
  void ComposeControls::setFieldMaxHeight(int height) {
  	const auto oldFieldHeight = _field->height();
@@ -193,15 +193,15 @@ index 30e72ea88bce4be2a0dc0c342bdd8c4dcf5f871b..85f14901413ab4db6166837b4936ce7f
  	updateControlsGeometry(_wrap->size());
  	if (_field->height() != oldFieldHeight) {
  		updateControlsGeometry(_wrap->size());
-@@ -2554,6 +2555,7 @@ void ComposeControls::showFinished() {
- }
- 
- void ComposeControls::raisePanels() {
+@@ -2566,6 +2567,7 @@ void ComposeControls::raisePanels() {
+ 	if (_sendAsFileTooltipManager) {
+ 		_sendAsFileTooltipManager->showFinished();
+ 	}
 +	Tele::FieldResizeRaise(_teleFieldResize.get());
  	if (_autocomplete) {
  		_autocomplete->raise();
  	}
-@@ -2962,6 +2964,26 @@ void ComposeControls::init() {
+@@ -2977,6 +2979,26 @@ void ComposeControls::init() {
  	_tabbedSelectorToggle->setAccessibleName(tr::lng_emoji_sticker_gif(tr::now));
  
  	initField();
@@ -228,7 +228,7 @@ index 30e72ea88bce4be2a0dc0c342bdd8c4dcf5f871b..85f14901413ab4db6166837b4936ce7f
  	initTabbedSelector();
  	initSendButton();
  	initAiButton();
-@@ -5288,7 +5310,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
+@@ -5303,7 +5325,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
  				= _richDraftPreview->resizeGetHeight(
  				fieldWidth,
  				_st.field.heightMin,
@@ -238,7 +238,7 @@ index 30e72ea88bce4be2a0dc0c342bdd8c4dcf5f871b..85f14901413ab4db6166837b4936ce7f
  		const auto newComposeHeight = composeFieldHeight();
  		if (oldComposeHeight != newComposeHeight) {
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
-index 188ed9234e7b41f91fe6b2f50506dd00e57e02f8..dd00ac9b02fdb4febfe1b4be9ad4c2fc8bd3890f 100644
+index b93b843908867cd9d7809bbb2770af24e4263969..4f69a4decece2a2d290a596d66ac7ada94d7a6f7 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
 @@ -111,6 +111,7 @@ enum class SendProgressType;
@@ -249,7 +249,7 @@ index 188ed9234e7b41f91fe6b2f50506dd00e57e02f8..dd00ac9b02fdb4febfe1b4be9ad4c2fc
  } // namespace Tele
  
  namespace HistoryView::Controls {
-@@ -707,6 +708,7 @@ private:
+@@ -708,6 +709,7 @@ private:
  
  	std::unique_ptr<Tele::ComposeDrafts> _teleDrafts;
  	std::unique_ptr<Tele::ComposeDocked> _teleDocked;
@@ -258,18 +258,18 @@ index 188ed9234e7b41f91fe6b2f50506dd00e57e02f8..dd00ac9b02fdb4febfe1b4be9ad4c2fc
  };
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 558e69f2bac0a9a89e5991824d7d72e53afc6dd4..5da0f063e421e6c0502c4fb7a231daec6278cc99 100644
+index be2bcda98234bf8fa6400debe7f4307d9521ae25..a0a11d466524727b4abab4c39d97fa7cdaefb184 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -126,6 +126,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -136,6 +136,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
  #include "tele/tele_deleted_reply.h"
 +#include "tele/tele_field_resize.h"
  #include "tele/tele_silent.h"
  #include "tele/tele_options.h"
- #include "inline_bots/inline_bot_result.h"
-@@ -3685,7 +3686,7 @@ int ChatWidget::computeMaxFieldHeightForKeyboard(
+ #include "styles/style_chat.h"
+@@ -3744,7 +3745,7 @@ int ChatWidget::computeMaxFieldHeightForKeyboard(
  		- (2 * st::historySendPadding)
  		- st::historyReplyHeight;
  	return std::min(
@@ -278,7 +278,7 @@ index 558e69f2bac0a9a89e5991824d7d72e53afc6dd4..5da0f063e421e6c0502c4fb7a231daec
  		std::max(0, available));
  }
  
-@@ -4624,7 +4625,7 @@ void ChatWidget::updateControlsGeometry() {
+@@ -4730,7 +4731,7 @@ void ChatWidget::updateControlsGeometry() {
  			bottom -= kbHeight;
  		} else {
  			_composeControls->setFieldMaxHeight(

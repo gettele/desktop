@@ -11,7 +11,7 @@ Subject: [PATCH] fix: show tele menu items only when their feature is on
  Telegram/SourceFiles/tele/tele_counters.cpp   |   7 +-
  .../tele/tele_download_folders.cpp            |  15 +-
  .../SourceFiles/tele/tele_drafts_compose.cpp  |   6 +-
- Telegram/SourceFiles/tele/tele_ghost.cpp      |  21 ++
+ Telegram/SourceFiles/tele/tele_ghost.cpp      |  22 ++
  Telegram/SourceFiles/tele/tele_gif_video.cpp  |  10 +-
  Telegram/SourceFiles/tele/tele_ignored.cpp    |   4 +-
  .../SourceFiles/tele/tele_inline_text.cpp     |   3 +-
@@ -25,7 +25,7 @@ Subject: [PATCH] fix: show tele menu items only when their feature is on
  .../SourceFiles/tele/tele_show_pinned.cpp     |   3 +-
  .../SourceFiles/tele/tele_translate_out.cpp   |   2 +-
  .../tele/tele_username_aliases.cpp            |   2 +-
- 21 files changed, 387 insertions(+), 31 deletions(-)
+ 21 files changed, 388 insertions(+), 31 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
 index cf1bfb71b328b8d95909f0886ca2464b1dd83d4a..5c693d471c66669a347e79f890b16b2e1b0fce6c 100644
@@ -172,7 +172,7 @@ index cf1bfb71b328b8d95909f0886ca2464b1dd83d4a..5c693d471c66669a347e79f890b16b2e
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_audio_voice.cpp b/Telegram/SourceFiles/tele/tele_audio_voice.cpp
-index 46b82d59e74a26d0dc9c9568dd1bd9764ad04217..1a67d5d0a7093153018e9c83eae1ace3d43ae5c8 100644
+index eb67f8996522b59f7b262883aa049710ff4863ff..cc8324b14a22a97d4b0ef45452f5e7293877a25b 100644
 --- a/Telegram/SourceFiles/tele/tele_audio_voice.cpp
 +++ b/Telegram/SourceFiles/tele/tele_audio_voice.cpp
 @@ -22,6 +22,7 @@
@@ -183,7 +183,7 @@ index 46b82d59e74a26d0dc9c9568dd1bd9764ad04217..1a67d5d0a7093153018e9c83eae1ace3
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/toast/toast.h"
  #include "ui/widgets/fields/input_field.h"
-@@ -732,7 +733,9 @@ void AddSendAsVoiceAction(
+@@ -735,7 +736,9 @@ void AddSendAsVoiceAction(
  		not_null<SendFilesBox*> box,
  		not_null<Ui::PopupMenu*> menu,
  		int index) {
@@ -194,7 +194,7 @@ index 46b82d59e74a26d0dc9c9568dd1bd9764ad04217..1a67d5d0a7093153018e9c83eae1ace3
  }
  
  void AddDockedVoiceAction(
-@@ -742,7 +745,7 @@ void AddDockedVoiceAction(
+@@ -745,7 +748,7 @@ void AddDockedVoiceAction(
  		Fn<Data::Thread*()> thread,
  		const Ui::PreparedFile &file,
  		Fn<void()> sent) {
@@ -230,7 +230,7 @@ index 03956bfae11a1c29279e403c6e7979ef77de35ac..31dc86fc21ea69d52782e7005f965e9a
  	}
  	const auto now = PeerSpec(peer);
 diff --git a/Telegram/SourceFiles/tele/tele_counters.cpp b/Telegram/SourceFiles/tele/tele_counters.cpp
-index 6a01a9856653392c6b21fb71e9256c4fd6adc577..5eda81f041344e6ff9c29069e6b5e5b0e598ff49 100644
+index a4392815f11de0a71f7369e83106ce0e15556925..c935d7c787a7df185ff53bf0aac15416295dba4d 100644
 --- a/Telegram/SourceFiles/tele/tele_counters.cpp
 +++ b/Telegram/SourceFiles/tele/tele_counters.cpp
 @@ -38,7 +38,9 @@ namespace {
@@ -330,7 +330,7 @@ index 292ee1c2f48008f225179d8da56648faffa94ebb..8284fe9879fb64ec9c2704377faade29
  	}
  	const auto normal = details;
 diff --git a/Telegram/SourceFiles/tele/tele_ghost.cpp b/Telegram/SourceFiles/tele/tele_ghost.cpp
-index fcfa48c504e30df6ce4ef9f7b0b41af493902c36..ccc1adea686eded6e18fe1b3ae1b2b6bfc6f9454 100644
+index fcfa48c504e30df6ce4ef9f7b0b41af493902c36..cc0cb4ea3fbffcc0fe595952204f861dc11a789c 100644
 --- a/Telegram/SourceFiles/tele/tele_ghost.cpp
 +++ b/Telegram/SourceFiles/tele/tele_ghost.cpp
 @@ -27,6 +27,7 @@
@@ -341,7 +341,7 @@ index fcfa48c504e30df6ce4ef9f7b0b41af493902c36..ccc1adea686eded6e18fe1b3ae1b2b6b
  #include "ui/widgets/popup_menu.h"
  #include "ui/wrap/vertical_layout.h"
  #include "styles/style_media_player.h"
-@@ -632,6 +633,26 @@ void AddGhostChatAction(
+@@ -632,6 +633,27 @@ void AddGhostChatAction(
  		return;
  	}
  	const auto now = ChatGhostOverride(peer);
@@ -359,8 +359,9 @@ index fcfa48c504e30df6ce4ef9f7b0b41af493902c36..ccc1adea686eded6e18fe1b3ae1b2b6b
 +				},
 +				&st::menuIconStealth,
 +				&st::menuIconStealth);
-+			result->action()->setCheckable(true);
-+			result->action()->setChecked(always);
++			result->setCheckable(true);
++			result->setChecked(always);
++			FitMenuToggle(result.get());
 +			return base::unique_qptr<Ui::Menu::ItemBase>(std::move(result));
 +		} });
 +		return;
@@ -487,7 +488,7 @@ index c3801d9afb446a40e1420c4db4e53ca65fb1cfba..16b1c88c9965bdf1e4b75decd2fcd658
  	}
  	const auto weak = base::make_weak(controller);
 diff --git a/Telegram/SourceFiles/tele/tele_mute.cpp b/Telegram/SourceFiles/tele/tele_mute.cpp
-index 6ca6f13dadf0c603ed1ac565256e6bbe27b6c8a9..d6d6144f1ec5dd1d255607579b1e80a4d87cc365 100644
+index 778b1fb2a2f4b70105b496268a3a5d96ef1dcf1c..995facd6e76135c8687ec0913501dd122a5dd7b2 100644
 --- a/Telegram/SourceFiles/tele/tele_mute.cpp
 +++ b/Telegram/SourceFiles/tele/tele_mute.cpp
 @@ -15,6 +15,7 @@

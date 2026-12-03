@@ -4032,7 +4032,7 @@ index e9abfd45d7163b5ac148ff49ff2375ab489c409c..c86425a145444c0677a7e7cd8b3b9870
  			]
  		}
 diff --git a/Telegram/SourceFiles/data/data_chat_participant_status.cpp b/Telegram/SourceFiles/data/data_chat_participant_status.cpp
-index 3ce03e9c6cc11db0988682dedd8bb55f95ff40b7..8c27d47778c97647dccd4a2aa0c5d6acbc861c39 100644
+index 53f8c92f2e8286d6d73274b7db607f51ceb1e025..52e77e83fb754bd8fe08b3dd4272cdc328315e02 100644
 --- a/Telegram/SourceFiles/data/data_chat_participant_status.cpp
 +++ b/Telegram/SourceFiles/data/data_chat_participant_status.cpp
 @@ -231,7 +231,7 @@ bool CanSendAnyOf(
@@ -4063,10 +4063,10 @@ index 3ce03e9c6cc11db0988682dedd8bb55f95ff40b7..8c27d47778c97647dccd4a2aa0c5d6ac
  	} else if (const auto user = peer->asUser()) {
  		if (user->isInaccessible()) {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index cf23551e32fca98ca86376e26b4b7a6cfab58dc2..9d5c8fca42b13bea516a6d1336faffb0c7705b15 100644
+index 1d5d3c40c3c004d163d55f4f2e587604713c23f3..2b45f911f6f6a812f3a6f50e265d40c736b095f4 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -7233,10 +7233,7 @@ bool HistoryWidget::isReportMessages() const {
+@@ -7313,10 +7313,7 @@ bool HistoryWidget::isReportMessages() const {
  }
  
  bool HistoryWidget::isBlocked() const {

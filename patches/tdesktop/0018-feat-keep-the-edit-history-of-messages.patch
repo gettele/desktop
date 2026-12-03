@@ -18,10 +18,10 @@ Subject: [PATCH] feat: keep the edit history of messages
  create mode 100644 Telegram/SourceFiles/tele/tele_edit_history.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 8af3b8bc969c17c71c5b74014b565be9b140f999..35f1809e13b011d47251368d7ba926023c6e2e3d 100644
+index cf649cc22242fc7b76861b85ec702d31ded1d357..1a36f0d6c4c960186a21378c08eb0acf10ad29f5 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2789,6 +2789,8 @@ PRIVATE
+@@ -2917,6 +2917,8 @@ PRIVATE
      tele/tele_bubble_badges.h
      tele/tele_button_payload.cpp
      tele/tele_button_payload.h
@@ -31,18 +31,18 @@ index 8af3b8bc969c17c71c5b74014b565be9b140f999..35f1809e13b011d47251368d7ba92602
      tele/tele_gifts.h
      tele/tele_ignored.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 37ed467d7926b9e64e0cf164b8041ec180af8659..979f8e4b4e1fe55ba10c38c94b8dcbc87de6a8ea 100644
+index f1da133816f1988b9b8cc0e1ea8c6026960767c6..32f55d529dd103d502236671f253755438ca7b0a 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
 @@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_histories.h"
- #include "data/data_changes.h"
- #include "dialogs/ui/dialogs_video_userpic.h"
+ #include "window/window_controller.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_edit_history.h"
  #include "tele/tele_ignored.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_menu_icons.h"
-@@ -3100,6 +3101,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3103,6 +3104,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				}
  			}, &st::menuIconEdit);
  		}
@@ -54,18 +54,18 @@ index 37ed467d7926b9e64e0cf164b8041ec180af8659..979f8e4b4e1fe55ba10c38c94b8dcbc8
  			const auto text = item->factcheckText();
  			const auto phrase = text.empty()
 diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
-index 69d95939776a4a5095f2ace32fb8e098149f2671..68df8d6f1eb6c71c6bf3dec1e16e2829f0b65fb9 100644
+index 35d7420f5eec2fd4f1da3e450479c4dc24640cb9..daa1fbedf2a945ee20621333d52bf460d5839f48 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -87,6 +87,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "payments/payments_non_panel_process.h" // ProcessNonPanelPaymentFormFactory.
- #include "platform/platform_notifications_manager.h"
+@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "spellcheck/spellcheck_highlight_syntax.h"
+ #include "storage/file_upload.h"
+ #include "storage/storage_shared_media.h"
 +#include "tele/tele_edit_history.h"
  #include "tgw/tgw_media.h"
- 
- #include "styles/style_chat.h"
-@@ -2445,6 +2446,7 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
+ #include "ui/text/format_values.h"
+ #include "ui/text/text_isolated_emoji.h"
+@@ -2451,6 +2452,7 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
  		return;
  	}
  	history()->session().ephemeralMessages().revertAnchored(this);
@@ -74,18 +74,18 @@ index 69d95939776a4a5095f2ace32fb8e098149f2671..68df8d6f1eb6c71c6bf3dec1e16e2829
  	int keyboardTop = -1;
  	//if (!pendingResize()) {// #TODO edit bot message
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 5e6d2e171a1ffe065dd68b83b309d5b95935659b..51b8e2cbed48a74a7bf00e2ce5c8b481e97bb722 100644
+index 8f602bf97659206bd68169e17e9f984a07684caf..380ed6b4c89f0617138bf5967c4115765b218cf8 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -115,6 +115,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "tgw/tgw_log_box.h"
- #include "tgw/tgw_selection.h"
- #include "apiwrap.h"
+@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_peer_menu.h"
+ #include "window/window_peer_menu_contact.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_edit_history.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
- #include "styles/style_layers.h"
-@@ -1388,6 +1389,7 @@ void AddTopMessageActions(
+@@ -1381,6 +1382,7 @@ void AddTopMessageActions(
  	AddGoToMessageAction(menu, request, list);
  	AddViewRepliesAction(menu, request, list);
  	AddEditMessageAction(menu, request, list);

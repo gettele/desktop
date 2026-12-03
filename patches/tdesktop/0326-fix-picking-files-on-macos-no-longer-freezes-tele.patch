@@ -13,10 +13,10 @@ Subject: [PATCH] fix: picking files on macos no longer freezes tele
  create mode 100644 Telegram/SourceFiles/tele/tele_file_dialog.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 92aa668ccb43bcf4edb6d2d2fa3048e911c2150d..188efc3555fac27daf03f0f895ef12db6ead641a 100644
+index b360dc2fd1853edaf6640e274db5b5b88bb42981..637a182ba976589299c14cc6903fa3a16362beb3 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3000,6 +3000,8 @@ PRIVATE
+@@ -3128,6 +3128,8 @@ PRIVATE
      tele/tele_failed_sends.h
      tele/tele_field_resize.cpp
      tele/tele_field_resize.h
@@ -26,10 +26,10 @@ index 92aa668ccb43bcf4edb6d2d2fa3048e911c2150d..188efc3555fac27daf03f0f895ef12db
      tele/tele_folders.cpp
      tele/tele_folders.h
 diff --git a/Telegram/SourceFiles/core/file_utilities.cpp b/Telegram/SourceFiles/core/file_utilities.cpp
-index f7faeae603899c205c74029bb6a1c37aa6d12c12..394d1a15fcef8f8d0e4a4f9c4d6eade4bdf440a6 100644
+index 6471355fe01bc5e9d9ec3b745fff0395b75c5fbf..17ac0e07a425f072dd6ca11e1517533e544fda9b 100644
 --- a/Telegram/SourceFiles/core/file_utilities.cpp
 +++ b/Telegram/SourceFiles/core/file_utilities.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/delayed_activation.h"
  #include "mainwindow.h"
  #include "tele/tele_download_paths.h"
@@ -37,7 +37,7 @@ index f7faeae603899c205c74029bb6a1c37aa6d12c12..394d1a15fcef8f8d0e4a4f9c4d6eade4
  
  #include <QtCore/QCoreApplication>
  #include <QtCore/QStandardPaths>
-@@ -275,6 +276,9 @@ void GetOpenPath(
+@@ -280,6 +281,9 @@ void GetOpenPath(
  		Fn<void(OpenResult &&result)> callback,
  		Fn<void()> failed) {
  	InvokeQueued(QCoreApplication::instance(), [=] {
@@ -47,7 +47,7 @@ index f7faeae603899c205c74029bb6a1c37aa6d12c12..394d1a15fcef8f8d0e4a4f9c4d6eade4
  		auto files = QStringList();
  		auto remoteContent = QByteArray();
  		Ui::PreventDelayedActivation();
-@@ -309,6 +313,9 @@ void GetOpenPaths(
+@@ -314,6 +318,9 @@ void GetOpenPaths(
  		Fn<void(OpenResult &&result)> callback,
  		Fn<void()> failed) {
  	InvokeQueued(QCoreApplication::instance(), [=] {
@@ -57,7 +57,7 @@ index f7faeae603899c205c74029bb6a1c37aa6d12c12..394d1a15fcef8f8d0e4a4f9c4d6eade4
  		auto files = QStringList();
  		auto remoteContent = QByteArray();
  		Ui::PreventDelayedActivation();
-@@ -340,6 +347,15 @@ void GetWritePath(
+@@ -345,6 +352,15 @@ void GetWritePath(
  		Fn<void(QString &&result)> callback,
  		Fn<void()> failed) {
  	InvokeQueued(QCoreApplication::instance(), [=] {
@@ -73,7 +73,7 @@ index f7faeae603899c205c74029bb6a1c37aa6d12c12..394d1a15fcef8f8d0e4a4f9c4d6eade4
  		auto file = QString();
  		if (filedialogGetSaveFile(parent, file, caption, filter, initialPath)) {
  			if (callback) {
-@@ -358,6 +374,14 @@ void GetFolder(
+@@ -363,6 +379,14 @@ void GetFolder(
  		Fn<void(QString &&result)> callback,
  		Fn<void()> failed) {
  	InvokeQueued(QCoreApplication::instance(), [=] {

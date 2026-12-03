@@ -21,10 +21,10 @@ Subject: [PATCH] feat: filter long lists by date
  create mode 100644 Telegram/SourceFiles/tele/tele_list_dates.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 32bac0c626dec7713f4dd8dc8d715749d04b9f70..8fa8194b1926b675f27a47a8f9876d787a135506 100644
+index 400cff7dff2e01d315708d7ed77a521cbc5a16d4..26fe0a2eb28fa581493c1c67f464583ed1eb892b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2951,6 +2951,8 @@ PRIVATE
+@@ -3079,6 +3079,8 @@ PRIVATE
      tele/tele_launch_flags.h
      tele/tele_links.cpp
      tele/tele_links.h
@@ -34,18 +34,18 @@ index 32bac0c626dec7713f4dd8dc8d715749d04b9f70..8fa8194b1926b675f27a47a8f9876d78
      tele/tele_list_previews.h
      tele/tele_name_badges.cpp
 diff --git a/Telegram/SourceFiles/data/data_search_controller.cpp b/Telegram/SourceFiles/data/data_search_controller.cpp
-index 5c1869566dd0551bdf9679aa71c2e1be8392dd93..590cac92fc035e35de59adbffce360428cd1328f 100644
+index aa1bebffae82e71d96262c56302088b0f5f72729..0683175c19d2d9d0ff9a310a7db9fb12021a6f7a 100644
 --- a/Telegram/SourceFiles/data/data_search_controller.cpp
 +++ b/Telegram/SourceFiles/data/data_search_controller.cpp
 @@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "history/history.h"
  #include "history/history_item.h"
- #include "apiwrap.h"
+ #include "main/main_session.h"
 +#include "tele/tele_list_dates.h"
  
  namespace Api {
  namespace {
-@@ -178,6 +179,11 @@ std::optional<SearchRequest> PrepareSearchRequest(
+@@ -215,6 +216,11 @@ std::optional<SearchRequest> PrepareSearchRequest(
  		offsetId.bare,
  		int64(0),
  		int64(0x3FFFFFFF)));
@@ -57,7 +57,7 @@ index 5c1869566dd0551bdf9679aa71c2e1be8392dd93..590cac92fc035e35de59adbffce36042
  	using Flag = MTPmessages_Search::Flag;
  	return MTPmessages_Search(
  		MTP_flags((topicRootId ? Flag::f_top_msg_id : Flag(0))
-@@ -191,8 +197,8 @@ std::optional<SearchRequest> PrepareSearchRequest(
+@@ -228,8 +234,8 @@ std::optional<SearchRequest> PrepareSearchRequest(
  		MTPVector<MTPReaction>(), // saved_reaction
  		MTP_int(topicRootId),
  		filter,
@@ -69,18 +69,18 @@ index 5c1869566dd0551bdf9679aa71c2e1be8392dd93..590cac92fc035e35de59adbffce36042
  		MTP_int(addOffset),
  		MTP_int(limit),
 diff --git a/Telegram/SourceFiles/info/media/info_media_list_widget.cpp b/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
-index 577b0c708355939c8789eeb5c79b63083581eae4..a267779b6cf7e2d4cb6afda0ef3e2156e483fe8d 100644
+index 2b752577dba26845fba3ac4c15d7620826d89632..0fbc966adc3b57dec0fc48264effe13892cb9b6e 100644
 --- a/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
 +++ b/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
-@@ -74,6 +74,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/file_utilities.h"
- #include "core/application.h"
- #include "ui/toast/toast.h"
+@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "styles/style_chat.h"
+ #include "styles/style_chat_helpers.h"
+ #include "styles/style_credits.h" // giftBoxHiddenMark
 +#include "tele/tele_list_dates.h"
  #include "styles/style_info.h"
  #include "styles/style_layers.h"
  #include "styles/style_menu_icons.h"
-@@ -254,6 +255,9 @@ void ListWidget::start() {
+@@ -255,6 +256,9 @@ void ListWidget::start() {
  		) | rpl::on_next([this] {
  			restart();
  		}, lifetime());
@@ -91,18 +91,18 @@ index 577b0c708355939c8789eeb5c79b63083581eae4..a267779b6cf7e2d4cb6afda0ef3e2156
  		if (_provider->type() == Type::File) {
  			// For downloads manager.
 diff --git a/Telegram/SourceFiles/info/media/info_media_widget.cpp b/Telegram/SourceFiles/info/media/info_media_widget.cpp
-index 3e94a0f06c15c76b6cfb9f8f3aedde256eb79802..33b1fc075e9769cd03a11224f9c8838856d12413 100644
+index ae9c554fa0f8fd783704c7984dc43165e2be1aed..db4537e83e55ab108536b59efb655a9ab82555a7 100644
 --- a/Telegram/SourceFiles/info/media/info_media_widget.cpp
 +++ b/Telegram/SourceFiles/info/media/info_media_widget.cpp
 @@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_saved_sublist.h"
- #include "lang/lang_keys.h"
+ #include "ui/search_field_controller.h"
+ #include "ui/ui_utility.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_list_dates.h"
+ 
  #include "styles/style_menu_icons.h"
  
- namespace Info::Media {
-@@ -144,6 +145,7 @@ Widget::Widget(QWidget *parent, not_null<Controller*> controller)
+@@ -145,6 +146,7 @@ Widget::Widget(QWidget *parent, not_null<Controller*> controller)
  		return (e->modifiers() & Qt::ControlModifier)
  			&& _inner->processZoomWheel(e);
  	});
@@ -110,7 +110,7 @@ index 3e94a0f06c15c76b6cfb9f8f3aedde256eb79802..33b1fc075e9769cd03a11224f9c88388
  }
  
  rpl::producer<SelectedItems> Widget::selectedListValue() const {
-@@ -155,6 +157,7 @@ void Widget::selectionAction(SelectionAction action) {
+@@ -156,6 +158,7 @@ void Widget::selectionAction(SelectionAction action) {
  }
  
  void Widget::fillTopBarMenu(const Ui::Menu::MenuCallback &addAction) {
@@ -119,18 +119,18 @@ index 3e94a0f06c15c76b6cfb9f8f3aedde256eb79802..33b1fc075e9769cd03a11224f9c88388
  	if (HasVoiceFilter(type)) {
  		FillVoiceFilterMenu(
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index 8dcf800843ff400ce27a4fb28b6d4f3b71a50688..25eef7e9749459b2920102933fc091943f90cd60 100644
+index 01343d1798c3905ee34afa953cf7c7d7d0d5b205..230e528fd8e296176d410d206731ca7678759fc7 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "info/info_controller.h"
- #include "info/info_memento.h"
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "mtproto/sender.h"
+ #include "settings/settings_credits_graphics.h"
  #include "tele/tele_gift_search.h"
 +#include "tele/tele_list_dates.h"
  #include "ui/boxes/confirm_box.h"
  #include "ui/controls/sub_tabs.h"
- #include "ui/layers/generic_box.h"
-@@ -278,6 +279,7 @@ private:
+ #include "ui/effects/animations.h"
+@@ -279,6 +280,7 @@ private:
  	rpl::variable<Data::GiftsUpdate> _collectionChanges;
  	base::flat_set<Data::SavedStarGiftId> _inCollection;
  	std::unique_ptr<Tele::GiftListSearch> _teleSearch;
@@ -138,7 +138,7 @@ index 8dcf800843ff400ce27a4fb28b6d4f3b71a50688..25eef7e9749459b2920102933fc09194
  	Entries _teleFound;
  	int _teleTop = 0;
  
-@@ -425,6 +427,9 @@ InnerWidget::InnerWidget(
+@@ -426,6 +428,9 @@ InnerWidget::InnerWidget(
  		_teleSearch = Tele::MakeGiftListSearch(this, _peer, [=] {
  			teleShowFound();
  		});
@@ -148,7 +148,7 @@ index 8dcf800843ff400ce27a4fb28b6d4f3b71a50688..25eef7e9749459b2920102933fc09194
  	}
  
  	_descriptor.value(
-@@ -434,7 +439,8 @@ InnerWidget::InnerWidget(
+@@ -435,7 +440,8 @@ InnerWidget::InnerWidget(
  }
  
  void InnerWidget::switchTo(int collectionId) {
@@ -158,7 +158,7 @@ index 8dcf800843ff400ce27a4fb28b6d4f3b71a50688..25eef7e9749459b2920102933fc09194
  		teleShowFound();
  		return;
  	}
-@@ -455,7 +461,9 @@ void InnerWidget::switchTo(int collectionId) {
+@@ -456,7 +462,9 @@ void InnerWidget::switchTo(int collectionId) {
  
  void InnerWidget::teleShowFound() {
  	const auto descriptor = _descriptor.current();
@@ -169,7 +169,7 @@ index 8dcf800843ff400ce27a4fb28b6d4f3b71a50688..25eef7e9749459b2920102933fc09194
  		if (_entries == &_teleFound) {
  			_teleFound = Entries();
  			switchTo(descriptor.collectionId);
-@@ -465,10 +473,15 @@ void InnerWidget::teleShowFound() {
+@@ -466,10 +474,15 @@ void InnerWidget::teleShowFound() {
  	_collectionsLoadedCallback = nullptr;
  	_api.request(base::take(_loadMoreRequestId)).cancel();
  	const auto filter = descriptor.filter;
@@ -189,7 +189,7 @@ index 8dcf800843ff400ce27a4fb28b6d4f3b71a50688..25eef7e9749459b2920102933fc09194
  	_teleFound = Entries{
  		.filter = filter,
  		.total = int(found.size()),
-@@ -1382,7 +1395,9 @@ void InnerWidget::showGift(int index) {
+@@ -1383,7 +1396,9 @@ void InnerWidget::showGift(int index) {
  void InnerWidget::refreshAbout() {
  	if (_entries == &_teleFound) {
  		_collectionEmpty = false;
@@ -200,7 +200,7 @@ index 8dcf800843ff400ce27a4fb28b6d4f3b71a50688..25eef7e9749459b2920102933fc09194
  		resizeToWidth(width());
  		return;
  	}
-@@ -1839,6 +1854,9 @@ int InnerWidget::resizeGetHeight(int width) {
+@@ -1840,6 +1855,9 @@ int InnerWidget::resizeGetHeight(int width) {
  	auto result = _teleTop = _teleSearch
  		? _teleSearch->resizeGetHeight(width)
  		: 0;
@@ -210,7 +210,7 @@ index 8dcf800843ff400ce27a4fb28b6d4f3b71a50688..25eef7e9749459b2920102933fc09194
  	if (_collectionsTabs && !_collectionsTabs->isHidden()) {
  		result += padding.top();
  		_collectionsTabs->resizeToWidth(width);
-@@ -1893,6 +1911,9 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
+@@ -1894,6 +1912,9 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
  
  void InnerWidget::fillMenu(const Ui::Menu::MenuCallback &addAction) {
  	Tele::FillGiftSelectionMenu(this, addAction);
@@ -221,18 +221,18 @@ index 8dcf800843ff400ce27a4fb28b6d4f3b71a50688..25eef7e9749459b2920102933fc09194
  	const auto descriptor = _descriptor.current();
  	const auto filter = descriptor.filter;
 diff --git a/Telegram/SourceFiles/info/statistics/info_statistics_list_controllers.cpp b/Telegram/SourceFiles/info/statistics/info_statistics_list_controllers.cpp
-index a9587ea505e069fd3a6f40fe43ea9959a9a7b707..827c8604ec99e0070d57e8ef38930369d049be2e 100644
+index 36654006fb7f38a8999b808fb14c14b6dd31c913..77c8434a978af5986798987edf75368a8284fc62 100644
 --- a/Telegram/SourceFiles/info/statistics/info_statistics_list_controllers.cpp
 +++ b/Telegram/SourceFiles/info/statistics/info_statistics_list_controllers.cpp
 @@ -45,6 +45,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/widgets/popup_menu.h"
- #include "ui/wrap/slide_wrap.h"
- #include "ui/wrap/vertical_layout.h"
+ #include "ui/painter.h"
+ #include "ui/rect.h"
+ #include "ui/vertical_list.h"
 +#include "tele/tele_list_dates.h"
+ 
  #include "styles/style_boxes.h"
- #include "styles/style_color_indices.h"
  #include "styles/style_channel_earn.h"
-@@ -1318,6 +1319,7 @@ void CreditsController::loadMoreRows() {
+@@ -1319,6 +1320,7 @@ void CreditsController::loadMoreRows() {
  }
  
  void CreditsController::applySlice(const Data::CreditsStatusSlice &slice) {
@@ -240,7 +240,7 @@ index a9587ea505e069fd3a6f40fe43ea9959a9a7b707..827c8604ec99e0070d57e8ef38930369
  	_allLoaded = slice.allLoaded;
  	_apiToken = _subscription ? slice.tokenSubscriptions : slice.token;
  	_loadedCount = _loadedCount.current()
-@@ -1554,7 +1556,7 @@ void AddCreditsHistoryList(
+@@ -1555,7 +1557,7 @@ void AddCreditsHistoryList(
  	struct State final {
  		State(CreditsDescriptor d) : controller(std::move(d)) {
  		}
@@ -249,7 +249,7 @@ index a9587ea505e069fd3a6f40fe43ea9959a9a7b707..827c8604ec99e0070d57e8ef38930369
  		std::optional<PeerListWidgetsDelegate> subscriptionDelegate;
  		CreditsController controller;
  	};
-@@ -1614,6 +1616,19 @@ void AddCreditsHistoryList(
+@@ -1615,6 +1617,19 @@ void AddCreditsHistoryList(
  		state->controller.showMoreShownValue(),
  		anim::type::instant);
  	wrap->entity()->setClickedCallback(showMore);

@@ -8,7 +8,7 @@ Subject: [PATCH] fix: confirm stickers sent from sticker set boxes
  1 file changed, 9 insertions(+)
 
 diff --git a/Telegram/SourceFiles/boxes/sticker_set_box.cpp b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
-index 9d6779ac7e11cf3540e48c06276038407330a837..1b43e161e937624f98e673dfdf3c01a4c7b26555 100644
+index e304d6ac1adbeb1d72a177a5c6227b1e5b7ae3b3..598d3a101ef81e445143e23ec4a44618b3bfb9a5 100644
 --- a/Telegram/SourceFiles/boxes/sticker_set_box.cpp
 +++ b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -18,8 +18,8 @@ index 9d6779ac7e11cf3540e48c06276038407330a837..1b43e161e937624f98e673dfdf3c01a4
 +#include "tele/tele_confirm_send.h"
  #include "tele/tele_peer_id.h"
  #include "tele/tele_view_tl.h"
- #include "styles/style_chat.h"
-@@ -1712,6 +1713,9 @@ void StickerSetBox::Inner::mouseReleaseEvent(QMouseEvent *e) {
+ 
+@@ -1709,6 +1710,9 @@ void StickerSetBox::Inner::mouseReleaseEvent(QMouseEvent *e) {
  	const auto document = elementDocument(index);
  	if (!document) {
  		return;
@@ -29,7 +29,7 @@ index 9d6779ac7e11cf3540e48c06276038407330a837..1b43e161e937624f98e673dfdf3c01a4
  	}
  	chosen(index, document, {});
  }
-@@ -2390,6 +2394,11 @@ void StickerSetBox::Inner::paintSticker(
+@@ -2387,6 +2391,11 @@ void StickerSetBox::Inner::paintSticker(
  				Ui::StickerHoverCorners);
  			p.setOpacity(1);
  		}

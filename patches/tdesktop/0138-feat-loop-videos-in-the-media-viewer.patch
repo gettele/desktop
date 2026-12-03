@@ -18,10 +18,10 @@ Subject: [PATCH] feat: loop videos in the media viewer
  create mode 100644 Telegram/SourceFiles/tele/tele_viewer_loop.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a794ad33da3ece70c7a7ab00180f06281f738c30..bc10e05eb8339310c9ee7fb62eefcb11f371f22c 100644
+index dfa6e6b4bc69384d77fd8215c9ca13a16898f16b..f78bb35b8b5bcbcca90f0a880528d66d7ba3b456 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2970,6 +2970,8 @@ PRIVATE
+@@ -3098,6 +3098,8 @@ PRIVATE
      tele/tele_username_aliases.h
      tele/tele_verify_details.cpp
      tele/tele_verify_details.h
@@ -31,10 +31,10 @@ index a794ad33da3ece70c7a7ab00180f06281f738c30..bc10e05eb8339310c9ee7fb62eefcb11
      tele/tele_view_tl.h
      tele/tele_voice_fade.cpp
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 6d06f73fb5424912481a546ceea61c82ddcf40ef..10ffad66de8464ceaf814b4b37d198c7d5619104 100644
+index bbe20b33c2631ff5ba7d329e4582b5c29af6f2e6..9822e563ce4e7c6be48239a434f3dad1211e6948 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -5490,6 +5490,19 @@ void OverlayWidget::handleStreamingUpdate(Streaming::Update &&update) {
+@@ -5637,6 +5637,19 @@ void OverlayWidget::handleStreamingUpdate(Streaming::Update &&update) {
  		updatePlaybackState();
  		if (base::take(_ttlDeferredClose) == _displayGeneration) {
  			close();
@@ -54,7 +54,7 @@ index 6d06f73fb5424912481a546ceea61c82ddcf40ef..10ffad66de8464ceaf814b4b37d198c7
  		}
  	});
  }
-@@ -7576,6 +7589,10 @@ void OverlayWidget::handleKeyPress(not_null<QKeyEvent*> e) {
+@@ -7790,6 +7803,10 @@ void OverlayWidget::handleKeyPress(not_null<QKeyEvent*> e) {
  			activateControls();
  			seekRelativeTime(kSeekTimeMsLong);
  			return;
@@ -64,20 +64,20 @@ index 6d06f73fb5424912481a546ceea61c82ddcf40ef..10ffad66de8464ceaf814b4b37d198c7
 +			return;
  		} else if ((key == Qt::Key_Period || key == Qt::Key_Comma)
  			&& _streamed->instance.player().paused()) {
- 			activateControls();
+ 			if (e->isAutoRepeat()
 diff --git a/Telegram/SourceFiles/media/view/media_view_playback_controls.cpp b/Telegram/SourceFiles/media/view/media_view_playback_controls.cpp
-index 7f5a957e5968b3ffc60166cfd063e20cb5b3e2b7..b3452d41fb934b274f3fbb6886661b1017e14003 100644
+index f3c53117d31865f23e3efa4c838d1020a2bf6076..865ceb1e284d7720533c0fec6d83be4ab1813775 100644
 --- a/Telegram/SourceFiles/media/view/media_view_playback_controls.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_playback_controls.cpp
-@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/cached_round_corners.h"
- #include "lang/lang_keys.h"
+ 
  #include "styles/style_media_view.h"
 +#include "tele/tele_viewer_loop.h"
  
  namespace Media {
  namespace View {
-@@ -45,6 +46,7 @@ PlaybackControls::PlaybackControls(
+@@ -46,6 +47,7 @@ PlaybackControls::PlaybackControls(
  , _speedToggle((_speedControllable || !_qualitiesList.empty())
  	? object_ptr<Player::SettingsButton>(this, st::mediaviewSpeedButton)
  	: nullptr)
@@ -85,7 +85,7 @@ index 7f5a957e5968b3ffc60166cfd063e20cb5b3e2b7..b3452d41fb934b274f3fbb6886661b10
  , _fullScreenToggle(this, st::mediaviewFullScreenButton)
  , _pictureInPicture(this, st::mediaviewPipButton)
  , _playedAlready(this, st::mediaviewPlayProgressLabel)
-@@ -499,6 +501,8 @@ void PlaybackControls::resizeEvent(QResizeEvent *e) {
+@@ -500,6 +502,8 @@ void PlaybackControls::resizeEvent(QResizeEvent *e) {
  		_speedToggle->moveToRight(right, st::mediaviewButtonsTop);
  		right += _speedToggle->width() + st::mediaviewPipButtonSkip;
  	}
@@ -94,7 +94,7 @@ index 7f5a957e5968b3ffc60166cfd063e20cb5b3e2b7..b3452d41fb934b274f3fbb6886661b10
  	_pictureInPicture->moveToRight(right, st::mediaviewButtonsTop);
  	right += _pictureInPicture->width() + st::mediaviewFullScreenButtonSkip;
  	_fullScreenToggle->moveToRight(right, st::mediaviewButtonsTop);
-@@ -555,6 +559,7 @@ bool PlaybackControls::dragging() const {
+@@ -556,6 +560,7 @@ bool PlaybackControls::dragging() const {
  		|| _playPauseResume->isOver()
  		|| _volumeToggle->isOver()
  		|| (_speedToggle && _speedToggle->isOver())
@@ -103,7 +103,7 @@ index 7f5a957e5968b3ffc60166cfd063e20cb5b3e2b7..b3452d41fb934b274f3fbb6886661b10
  		|| _pictureInPicture->isOver()
  		|| hasMenu();
 diff --git a/Telegram/SourceFiles/media/view/media_view_playback_controls.h b/Telegram/SourceFiles/media/view/media_view_playback_controls.h
-index f4a4b0e7bdea90ba712ca16eeddc1a93e9bc026e..1175d8de2ae9f7ba25938b6db740e1204edbc29e 100644
+index f0ccd51bbd200559838a88253017df08a81424dc..822a0bba4b998fdb86008c24a5b352c185463b00 100644
 --- a/Telegram/SourceFiles/media/view/media_view_playback_controls.h
 +++ b/Telegram/SourceFiles/media/view/media_view_playback_controls.h
 @@ -135,6 +135,7 @@ private:

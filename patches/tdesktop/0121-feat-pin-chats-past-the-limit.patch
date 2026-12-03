@@ -23,10 +23,10 @@ Subject: [PATCH] feat: pin chats past the limit
  create mode 100644 Telegram/SourceFiles/tele/tele_local_pins.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index f441ad11324b5c9c5d05a9988f9d527f4b134807..7ecb7cf4f8fb5ef35b59588ad8d40ac560959e20 100644
+index bd900f595caa492c3e85e7efb5bfad870c717583..54160adc7025e54bb13d51c60f01cbde481340a5 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2867,6 +2867,8 @@ PRIVATE
+@@ -2995,6 +2995,8 @@ PRIVATE
      tele/tele_local_drafts.h
      tele/tele_local_names.cpp
      tele/tele_local_names.h
@@ -36,18 +36,18 @@ index f441ad11324b5c9c5d05a9988f9d527f4b134807..7ecb7cf4f8fb5ef35b59588ad8d40ac5
      tele/tele_lowercase.h
      tele/tele_menu_order.cpp
 diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
-index eab2ad8a6a1cb678081d921fb7215a1b5a7a8f59..9301b3df70d2b81641f0a09a2f90522557d152ac 100644
+index 181d4cf87cc390426fc24af1bee354472f58062b..0bae757dc4c0a190746e26b0f84d8a194e67f759 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
-@@ -97,6 +97,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "spellcheck/spellcheck_highlight_syntax.h"
+@@ -98,6 +98,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/notifications_manager.h"
  #include "tele/tele_badges.h"
  #include "tele/tele_deleted.h"
 +#include "tele/tele_local_pins.h"
  
- namespace Data {
- namespace {
-@@ -3062,6 +3063,9 @@ void Session::reorderTwoPinnedChats(
+ namespace Test {
+ 
+@@ -3099,6 +3100,9 @@ void Session::reorderTwoPinnedChats(
  	Expects(key1.entry()->folderKnown() && key2.entry()->folderKnown());
  	Expects(filterId || (key1.entry()->folder() == key2.entry()->folder()));
  
@@ -58,18 +58,18 @@ index eab2ad8a6a1cb678081d921fb7215a1b5a7a8f59..9301b3df70d2b81641f0a09a2f905225
  	const auto list = topic
  		? topic->forum()->topicsList()
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_entry.cpp b/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
-index 2fe437a3edc6e1589e52347d9c09aaf01554323b..2474fa2790f713175fa64775c72a3fbb75d30a9e 100644
+index 2a47f889e281396f580f2ef55470f65533da820f..e0e84a388bf03ae1c1a29e331c5cb8a064226c66 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_entry.cpp
 @@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/text/format_values.h"
+ #include "ui/text/text_options.h"
  #include "ui/ui_utility.h"
- #include "history/history.h"
- #include "history/history_item.h"
 +#include "tele/tele_local_pins.h"
+ 
  #include "styles/style_dialogs.h" // st::dialogsTextWidthMin
  
- namespace Dialogs {
-@@ -247,7 +248,9 @@ int Entry::lookupPinnedIndex(FilterId filterId) const {
+@@ -248,7 +249,9 @@ int Entry::lookupPinnedIndex(FilterId filterId) const {
  
  uint64 Entry::computeSortPosition(FilterId filterId) const {
  	const auto index = lookupPinnedIndex(filterId);
@@ -81,18 +81,18 @@ index 2fe437a3edc6e1589e52347d9c09aaf01554323b..2474fa2790f713175fa64775c72a3fbb
  
  bool Entry::hasUnreadUnmutedForSort() const {
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-index 61b669a8286b5291c8b91ac2e8cef1bbd2d540c2..7c8d0ba8abfdc4c6d7e9baec4f4929d88945261c 100644
+index ee6289d4a0dfc4f289656247d3d21c73bade31d7..1997fbe9ac7f335cee72444db6b3f3e642f58771 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -98,6 +98,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/peer_list_box.h"
+@@ -106,6 +106,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_session_controller.h"
  #include "tele/tele_communities.h"
  #include "tele/tele_corner_buttons.h"
 +#include "tele/tele_local_pins.h"
  #include "tele/tele_options.h"
  #include "tele/tele_username_aliases.h"
- #include "api/api_chat_filters.h"
-@@ -2930,6 +2931,8 @@ int InnerWidget::countPinnedIndex(Row *ofRow) {
+ 
+@@ -2988,6 +2989,8 @@ int InnerWidget::countPinnedIndex(Row *ofRow) {
  void InnerWidget::savePinnedOrder() {
  	if (_savedSublists && _savedSublists->parentChat()) {
  		return;
@@ -102,7 +102,7 @@ index 61b669a8286b5291c8b91ac2e8cef1bbd2d540c2..7c8d0ba8abfdc4c6d7e9baec4f4929d8
  	const auto &newOrder = pinnedChatsOrder();
  	if (newOrder.size() != _pinnedOnDragStart.size()) {
 diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
-index 78ecd9595b2812d250a72f4656ddab5a8101d4cb..ce48e267ec5424db505fdb9b1e37b50abc791da2 100644
+index eb72b0cee3057b15674bf1890241d7d7432e5300..c05859c18dd6f4ef5de53f360a54e724134e2e2b 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 @@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -110,10 +110,10 @@ index 78ecd9595b2812d250a72f4656ddab5a8101d4cb..ce48e267ec5424db505fdb9b1e37b50a
  #include "tele/tele_corner_buttons.h"
  #include "tele/tele_docked_media.h"
 +#include "tele/tele_local_pins.h"
- #include "ui/empty_userpic.h"
- #include "ui/painter.h"
- #include "ui/rect.h"
-@@ -241,7 +242,12 @@ int PaintBadges(
+ #include "ui/text/format_values.h"
+ #include "ui/text/text_options.h"
+ #include "ui/text/text_utilities.h"
+@@ -242,7 +243,12 @@ int PaintBadges(
  			st::dialogsPinnedIcon,
  			context.active,
  			context.selected);
@@ -127,7 +127,7 @@ index 78ecd9595b2812d250a72f4656ddab5a8101d4cb..ce48e267ec5424db505fdb9b1e37b50a
  		right -= icon.width() + st::dialogsUnreadPadding;
  	}
  	if ((!narrow || (painted < 2))
-@@ -472,6 +478,7 @@ void PaintRow(
+@@ -473,6 +479,7 @@ void PaintRow(
  		BadgesState badgesState,
  		base::flags<Flag> flags,
  		PaintItemCallback &&paintItemCallback) {
@@ -135,7 +135,7 @@ index 78ecd9595b2812d250a72f4656ddab5a8101d4cb..ce48e267ec5424db505fdb9b1e37b50a
  	const auto supportMode = entry->session().supportMode();
  	if (supportMode) {
  		draft = nullptr;
-@@ -698,8 +705,9 @@ void PaintRow(
+@@ -699,8 +706,9 @@ void PaintRow(
  				st::dialogsPinnedIcon,
  				context.active,
  				context.selected);
@@ -146,7 +146,7 @@ index 78ecd9595b2812d250a72f4656ddab5a8101d4cb..ce48e267ec5424db505fdb9b1e37b50a
  				context.width - context.st->padding.right() - icon.width(),
  				texttop,
  				context.width);
-@@ -800,7 +808,7 @@ void PaintRow(
+@@ -801,7 +809,7 @@ void PaintRow(
  				st::dialogsPinnedIcon,
  				context.active,
  				context.selected);
@@ -155,7 +155,7 @@ index 78ecd9595b2812d250a72f4656ddab5a8101d4cb..ce48e267ec5424db505fdb9b1e37b50a
  			availableWidth -= icon.width() + st::dialogsUnreadPadding;
  		}
  
-@@ -844,8 +852,9 @@ void PaintRow(
+@@ -845,8 +853,9 @@ void PaintRow(
  				st::dialogsPinnedIcon,
  				context.active,
  				context.selected);
@@ -167,18 +167,18 @@ index 78ecd9595b2812d250a72f4656ddab5a8101d4cb..ce48e267ec5424db505fdb9b1e37b50a
  				texttop,
  				context.width);
 diff --git a/Telegram/SourceFiles/history/view/history_view_subsection_tabs.cpp b/Telegram/SourceFiles/history/view/history_view_subsection_tabs.cpp
-index 82ec97fbe4ccf19fa561250e740bfcce8f4220b3..56e11ca3edfecab61eb100b6cabd412fb90d1311 100644
+index 58eb799dd7d329364bce79e1e247defca864faa3..5a2cea76a5716b7618717c70476b7b736a3e603d 100644
 --- a/Telegram/SourceFiles/history/view/history_view_subsection_tabs.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_subsection_tabs.cpp
 @@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_session_settings.h"
  #include "main/main_session.h"
+ #include "main/main_session_settings.h"
  #include "tele/tele_corner_buttons.h"
 +#include "tele/tele_local_pins.h"
- #include "ui/controls/subsection_tabs_slider_reorder.h"
  #include "ui/controls/subsection_tabs_slider.h"
- #include "ui/dynamic_image.h"
-@@ -1104,6 +1105,9 @@ void SubsectionTabs::applyReorder(
+ #include "ui/controls/subsection_tabs_slider_reorder.h"
+ #include "ui/effects/ripple_animation.h"
+@@ -1105,6 +1106,9 @@ void SubsectionTabs::applyReorder(
  				}
  			}
  		}
@@ -189,18 +189,18 @@ index 82ec97fbe4ccf19fa561250e740bfcce8f4220b3..56e11ca3edfecab61eb100b6cabd412f
  		session().api().savePinnedOrder(forum);
  	}
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index b19f03c545f4f0934d107c42be5f412d891c0c9b..1f8449156edd870a4413bbfc8700b1f752425815 100644
+index c914ef2561265ee06cec5e62bb85a6f08bb432a4..ea93bc047db8186aa003a719fad396476a9d7002 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/text/text_utilities.h"
- #include "ui/layers/generic_box.h"
+ #include "window/window_lock_widgets.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_communities.h"
 +#include "tele/tele_local_pins.h"
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
- #include "styles/style_layers.h"
-@@ -289,6 +290,7 @@ Session::Session(
+ 
+@@ -290,6 +291,7 @@ Session::Session(
  	Tele::SetupPunctualScheduled(this);
  	Tele::SetupProtectedCopies(this);
  	Tele::SetupCommunities(this);
@@ -1378,10 +1378,10 @@ index fc7333aab5545af34b83cc85677a9bb227c6cd34..32a6b46cc1e024f6446affe579e4414c
  			.id = kOptionCallButton,
  			.kind = Kind::Choice,
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 32d54315bbe4fa7e1482fd5cb14b4ba18328fb61..8823e3506ba2315620023b2b4aa6f2bace6490c9 100644
+index a51f2686cfc04969c12bc2f4e3f0416873daab3d..826f0866b821884ad0903ed59bbdb97a85d35864 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -141,6 +141,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ignored.h"
  #include "tele/tele_jump_to_first.h"
  #include "tele/tele_local_names.h"
@@ -1389,7 +1389,7 @@ index 32d54315bbe4fa7e1482fd5cb14b4ba18328fb61..8823e3506ba2315620023b2b4aa6f2ba
  #include "tele/tele_mtp_inspector.h"
  #include "tele/tele_username_aliases.h"
  #include "tele/tele_view_tl.h"
-@@ -452,6 +453,9 @@ void TogglePinnedThread(
+@@ -458,6 +459,9 @@ void TogglePinnedThread(
  	if (!entry->folderKnown()) {
  		return;
  	}
@@ -1399,7 +1399,7 @@ index 32d54315bbe4fa7e1482fd5cb14b4ba18328fb61..8823e3506ba2315620023b2b4aa6f2ba
  	const auto owner = &entry->owner();
  	const auto isPinned = !entry->isPinnedDialog(FilterId());
  	if (isPinned && PinnedLimitReached(controller, entry)) {
-@@ -475,7 +479,7 @@ void TogglePinnedThread(
+@@ -481,7 +485,7 @@ void TogglePinnedThread(
  			if (onToggled) {
  				onToggled();
  			}
@@ -1408,7 +1408,7 @@ index 32d54315bbe4fa7e1482fd5cb14b4ba18328fb61..8823e3506ba2315620023b2b4aa6f2ba
  		if (isPinned) {
  			controller->content()->dialogsToUp();
  		}
-@@ -490,7 +494,7 @@ void TogglePinnedThread(
+@@ -496,7 +500,7 @@ void TogglePinnedThread(
  			if (onToggled) {
  				onToggled();
  			}
@@ -1417,7 +1417,7 @@ index 32d54315bbe4fa7e1482fd5cb14b4ba18328fb61..8823e3506ba2315620023b2b4aa6f2ba
  	} else if (const auto sublist = entry->asSublist()) {
  		const auto flags = isPinned
  			? MTPmessages_ToggleSavedDialogPin::Flag::f_pinned
-@@ -503,7 +507,7 @@ void TogglePinnedThread(
+@@ -509,7 +513,7 @@ void TogglePinnedThread(
  			if (onToggled) {
  				onToggled();
  			}
@@ -1426,7 +1426,7 @@ index 32d54315bbe4fa7e1482fd5cb14b4ba18328fb61..8823e3506ba2315620023b2b4aa6f2ba
  		//if (isPinned) {
  		//	controller->content()->dialogsToUp();
  		//}
-@@ -4727,6 +4731,10 @@ void TogglePinnedThread(
+@@ -4663,6 +4667,10 @@ void TogglePinnedThread(
  		return;
  	}
  

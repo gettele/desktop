@@ -18,10 +18,10 @@ Subject: [PATCH] feat: select service messages
  create mode 100644 Telegram/SourceFiles/tele/tele_select_service.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 954db84a10f6c5aefc17ff5d5ce33323643eb5ad..e6512918e6a7e05e909062eda9b3224b4e2f8e71 100644
+index 518b3411ab4ac85bf793dc6426eae50afde92372..474712d29ee00605a136ed41cc09162d40ecff4f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3017,6 +3017,8 @@ PRIVATE
+@@ -3145,6 +3145,8 @@ PRIVATE
      tele/tele_screen_capture.h
      tele/tele_secret_media.cpp
      tele/tele_secret_media.h
@@ -31,7 +31,7 @@ index 954db84a10f6c5aefc17ff5d5ce33323643eb5ad..e6512918e6a7e05e909062eda9b3224b
      tele/tele_send_files.h
      tele/tele_send_order.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 51b7bc55bbbcafe4090d18b2b0075fff3e399e5c..03a87081f353f75684c706534637faac65d8ade8 100644
+index 906be06e2b9f82c8eb085892107d1fd508b37e1d..30839e8146ce9bdb686829025a9cd764412a025d 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
 @@ -150,6 +150,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -39,10 +39,10 @@ index 51b7bc55bbbcafe4090d18b2b0075fff3e399e5c..03a87081f353f75684c706534637faac
  #include "tele/tele_rich_quote.h"
  #include "tele/tele_rmb_beside_bubble.h"
 +#include "tele/tele_select_service.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
- 
-@@ -4258,6 +4259,7 @@ HistorySelectedTextParts HistoryInner::getSelectedTextParts() const {
+@@ -4260,6 +4261,7 @@ HistorySelectedTextParts HistoryInner::getSelectedTextParts() const {
  	if (_mouseAction == MouseAction::Selecting && _dragSelFrom && _dragSelTo) {
  		applyDragSelection(&selected);
  	}
@@ -50,7 +50,7 @@ index 51b7bc55bbbcafe4090d18b2b0075fff3e399e5c..03a87081f353f75684c706534637faac
  
  	if (selected.empty()) {
  		if (const auto view = viewByItem(_selectedTextItem)) {
-@@ -5457,7 +5459,7 @@ MessageIdsList HistoryInner::getSelectedItems() const {
+@@ -5463,7 +5465,7 @@ MessageIdsList HistoryInner::getSelectedItems() const {
  		_selected.begin(),
  		_selected.end()
  	) | views::filter([](const auto &item) {
@@ -60,10 +60,10 @@ index 51b7bc55bbbcafe4090d18b2b0075fff3e399e5c..03a87081f353f75684c706534637faac
  		return item->fullId();
  	}) | to_vector;
 diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
-index bc6d98b310bdc5ef063205c8befe267691c060ba..06aaa919706f67e72a144588504c2038c9d9716c 100644
+index ce92eb288ba9400c5f0b0a38a263f3156cc91239..9bc08ff31d680fcb747eb0b29c2f9edae1513818 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -3630,7 +3630,7 @@ bool HistoryItem::canDeleteForEveryone(TimeId now) const {
+@@ -3641,7 +3641,7 @@ bool HistoryItem::canDeleteForEveryone(TimeId now) const {
  
  bool HistoryItem::canBeSelected() const {
  	return (isRegular() || isEphemeral())
@@ -73,10 +73,10 @@ index bc6d98b310bdc5ef063205c8befe267691c060ba..06aaa919706f67e72a144588504c2038
  }
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index b8c363e638dbe6d21523f434a52a77d8196f9d32..b72ef9d61a6da3b60786a13c0e01fb28b0e95856 100644
+index fad070c1710436c7e9f96d975089fa334c3005bf..aeb94989ad2fe6b287f2af041e5ce537f4fa7865 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -1333,7 +1333,8 @@ bool AddSelectMessageAction(
+@@ -1326,7 +1326,8 @@ bool AddSelectMessageAction(
  		return false;
  	} else if (!item
  		|| (item->isLocal() && !item->isEphemeral())
@@ -87,7 +87,7 @@ index b8c363e638dbe6d21523f434a52a77d8196f9d32..b72ef9d61a6da3b60786a13c0e01fb28
  		|| list->hasSelectRestriction()) {
  		return false;
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-index 9924715f944ba9476512faa3f3328da78e018531..228136a99a283c121efaeaca5384fc5aa5bea45e 100644
+index 48e8f079f4b4190fc8b324cc39cbc4bbf3233b31..5fd050384e77c08eecf898036b8688479725656c 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 @@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -95,10 +95,10 @@ index 9924715f944ba9476512faa3f3328da78e018531..228136a99a283c121efaeaca5384fc5a
  #include "tele/tele_protected.h"
  #include "tele/tele_rmb_beside_bubble.h"
 +#include "tele/tele_select_service.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_window.h" // columnMaximalWidthLeft
- 
-@@ -3943,6 +3944,7 @@ HistorySelectedTextParts ListWidget::getSelectedTextParts() const {
+@@ -4036,6 +4037,7 @@ HistorySelectedTextParts ListWidget::getSelectedTextParts() const {
  	if (_mouseAction == MouseAction::Selecting && !_dragSelected.empty()) {
  		applyDragSelection(selected);
  	}
@@ -107,18 +107,18 @@ index 9924715f944ba9476512faa3f3328da78e018531..228136a99a283c121efaeaca5384fc5a
  	if (selected.empty()) {
  		if (const auto view = viewForItem(_selectedTextItem)) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_service_message.cpp b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
-index 69f5cb1b864ec7a66b3a55106747b65649d703a3..00f468f53c101fdb1dbac31fee87988b36c8db4d 100644
+index 9dfe4eb7d8e8a642b93e671eeb2ffe0620a96c03..a9b454b5557dc12bd031d1e24388662fd30eab8a 100644
 --- a/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 @@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
+ #include "ui/ui_utility.h"
  #include "tele/tele_bookmarks.h"
  #include "tele/tele_deleted.h"
 +#include "tele/tele_select_service.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_info.h"
- 
-@@ -653,6 +654,7 @@ void Service::draw(Painter &p, const PaintContext &context) const {
+@@ -654,6 +655,7 @@ void Service::draw(Painter &p, const PaintContext &context) const {
  	Tele::PaintBookmarkServiceIcon(p, context, this, g);
  
  	paintHighlight(p, context, g.height());
@@ -127,10 +127,10 @@ index 69f5cb1b864ec7a66b3a55106747b65649d703a3..00f468f53c101fdb1dbac31fee87988b
  	const auto gestureShift = context.gestureHorizontal.visualTranslationFor(
  		data()->id.bare);
 diff --git a/Telegram/SourceFiles/menu/menu_item_download_files.cpp b/Telegram/SourceFiles/menu/menu_item_download_files.cpp
-index dd18622ae69beebaa76741b0e647aec2c1134641..653749b96c65a5faf7c7e22a2f06f5ddec766ee1 100644
+index 316a3bf7afa238ead0ae63fb9ab200d621d87b69..a1e0461f38edb06714fff3c6b75ee8c400cf127f 100644
 --- a/Telegram/SourceFiles/menu/menu_item_download_files.cpp
 +++ b/Telegram/SourceFiles/menu/menu_item_download_files.cpp
-@@ -48,7 +48,7 @@ using Photos = std::vector<std::pair<not_null<PhotoData*>, FullMsgId>>;
+@@ -50,7 +50,7 @@ using Photos = std::vector<std::pair<not_null<PhotoData*>, FullMsgId>>;
  		Photos &photos) {
  	if (!item) {
  		return false;

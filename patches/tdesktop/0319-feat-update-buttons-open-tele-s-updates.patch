@@ -14,10 +14,10 @@ Subject: [PATCH] feat: update buttons open tele's updates
  create mode 100644 Telegram/SourceFiles/tele/tele_update_buttons.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7033f2623d91dc087dcca72a6504e856be3903f4..059c15670b583cb559f9408b638c4398e5c3751d 100644
+index 452aa4cb22227c785a21ec3408c965742b21b110..0fc7315f049828fad948ba509cc44e58b9228de9 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3291,6 +3291,8 @@ PRIVATE
+@@ -3419,6 +3419,8 @@ PRIVATE
      tele/tele_translate_out.h
      tele/tele_unsorted_folder.cpp
      tele/tele_unsorted_folder.h
@@ -27,18 +27,18 @@ index 7033f2623d91dc087dcca72a6504e856be3903f4..059c15670b583cb559f9408b638c4398
      tele/tele_updater.h
      tele/tele_upload_retry.cpp
 diff --git a/Telegram/SourceFiles/core/update_checker.cpp b/Telegram/SourceFiles/core/update_checker.cpp
-index d53c0d1a6a2e3030f48771ce3b574179bb461d03..ca0bbd8b04a5439e1b3c6f6971cdfe04b4de3f8b 100644
+index 1c6c0d7e44a3b744d92b8c68bfccf302a2b6f589..47abde1c78572d95696d47322a8ba5902c2dfdd0 100644
 --- a/Telegram/SourceFiles/core/update_checker.cpp
 +++ b/Telegram/SourceFiles/core/update_checker.cpp
-@@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "settings/sections/settings_advanced.h"
+@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "settings/settings_intro.h"
+ #include "test/test_agent.h"
  #include "ui/layers/box_content.h"
 +#include "tele/tele_update_buttons.h"
  
  #include <QtCore/QJsonDocument>
  #include <QtCore/QJsonObject>
-@@ -2339,6 +2340,9 @@ ReadyUpdateInstall prepareReadyUpdate() {
+@@ -2345,6 +2346,9 @@ ReadyUpdateInstall prepareReadyUpdate() {
  #endif // Q_OS_MACOS || Q_OS_WIN
  
  void UpdateApplication() {
@@ -49,7 +49,7 @@ index d53c0d1a6a2e3030f48771ce3b574179bb461d03..ca0bbd8b04a5439e1b3c6f6971cdfe04
  		const auto url = [&] {
  #ifdef OS_WIN_STORE
 diff --git a/Telegram/SourceFiles/history/history_item_helpers.cpp b/Telegram/SourceFiles/history/history_item_helpers.cpp
-index 1f371ddee701c90d5d55072b6fb2e6bcc5841822..37cd67b14054f0dbd5b42d811b2fbab675f2c173 100644
+index ba4ab50abd7b2e3ff4a037d989430e11f01e3730..3d9459eabf7c2eec99d13889503c468b173d2ad3 100644
 --- a/Telegram/SourceFiles/history/history_item_helpers.cpp
 +++ b/Telegram/SourceFiles/history/history_item_helpers.cpp
 @@ -1470,7 +1470,7 @@ bool CanHoldItemNotification(not_null<const HistoryItem*> item) {

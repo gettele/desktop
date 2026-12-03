@@ -13,7 +13,7 @@ Subject: [PATCH] fix: say why a download couldn't be saved
  6 files changed, 126 insertions(+), 17 deletions(-)
 
 diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/data/data_document.cpp
-index f2e0a7dfb5da9c3905adeef44a6c0e05198556b6..de560f6ef8b50da3d66e575d2638c9b4ad063548 100644
+index b6f492830892552c0b84fe5cabbeb6792d2bedcd..7c67796d1ac0349264ba7ff28f0b823433e07fa0 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
 @@ -1360,7 +1360,9 @@ void DocumentData::handleLoaderUpdates() {
@@ -51,7 +51,7 @@ index f2e0a7dfb5da9c3905adeef44a6c0e05198556b6..de560f6ef8b50da3d66e575d2638c9b4
  		finishLoad();
  		status = FileDownloadFailed;
 diff --git a/Telegram/SourceFiles/storage/file_download.cpp b/Telegram/SourceFiles/storage/file_download.cpp
-index b18fbcb30070381432b222d52a2bebd82dc80253..baf844b9eb836d4db2bf6219cfec1d4d6b1cbcb2 100644
+index 0a8503b28efb49aa8649d4fbad2599f402c80e53..dd6da53934eca4433ec8e7157f90056c770e4c07 100644
 --- a/Telegram/SourceFiles/storage/file_download.cpp
 +++ b/Telegram/SourceFiles/storage/file_download.cpp
 @@ -349,6 +349,9 @@ void FileLoader::cancel() {

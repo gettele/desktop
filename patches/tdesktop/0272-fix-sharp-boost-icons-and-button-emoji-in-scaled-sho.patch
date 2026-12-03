@@ -9,7 +9,7 @@ Subject: [PATCH] fix: sharp boost icons and button emoji in scaled shots
  2 files changed, 51 insertions(+)
 
 diff --git a/Telegram/SourceFiles/tele/tele_shot.cpp b/Telegram/SourceFiles/tele/tele_shot.cpp
-index be06c58074f6693b63367eb8572ccba9d1f0abdc..de7f20d21013a8a6ff03ae4db2ccea93fcbc434e 100644
+index 9f98907206d728d0786ff0e2f740ac329fe3e786..0819dc3ed658739674ff5043422465eeb633816e 100644
 --- a/Telegram/SourceFiles/tele/tele_shot.cpp
 +++ b/Telegram/SourceFiles/tele/tele_shot.cpp
 @@ -179,6 +179,48 @@ private:

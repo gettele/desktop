@@ -9,10 +9,10 @@ Subject: [PATCH] feat: move show peer ids into tele settings
  2 files changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_experimental.cpp b/Telegram/SourceFiles/settings/settings_experimental.cpp
-index 7799aa05b487ffd45c4994701a5c073c2be4460a..5ee063577aaa0b5227f80ceddc9cdb21d9a6d7fc 100644
+index 4844230aa72cfdce0ce669c2b1cc84faf681d7dc..b46590d6ddca97096910a640e3cfd7c616504b9f 100644
 --- a/Telegram/SourceFiles/settings/settings_experimental.cpp
 +++ b/Telegram/SourceFiles/settings/settings_experimental.cpp
-@@ -468,7 +468,6 @@ void SetupExperimental(
+@@ -469,7 +469,6 @@ void SetupExperimental(
  			u"Profile"_q,
  			{
  				Window::kOptionViewProfileInChatsListContextMenu,

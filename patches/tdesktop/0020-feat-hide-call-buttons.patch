@@ -13,18 +13,18 @@ Subject: [PATCH] feat: hide call buttons
  6 files changed, 36 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-index 6a1fae913f325b150e60b9c7eba01774f7cfb3c5..768f22d5f5fe0847808958803e08a27aba777db6 100644
+index 54eec9d467f39ec303697bc1a3347686e3f470bd..98f1e6cdf92d45e040b350886cacb372bc7fa7d8 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 @@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "support/support_helper.h"
- #include "apiwrap.h"
- #include "api/api_chat_participants.h"
+ #include "window/window_columns.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_options.h"
- #include "styles/style_window.h"
- #include "styles/style_dialogs.h"
+ 
  #include "styles/style_chat.h"
-@@ -260,6 +261,11 @@ TopBarWidget::TopBarWidget(
+ #include "styles/style_dialogs.h"
+@@ -265,6 +266,11 @@ TopBarWidget::TopBarWidget(
  		updateConnectingState();
  	}, lifetime());
  
@@ -36,7 +36,7 @@ index 6a1fae913f325b150e60b9c7eba01774f7cfb3c5..768f22d5f5fe0847808958803e08a27a
  	setCursor(style::cur_pointer);
  	_call->setAccessibleName(tr::lng_profile_action_short_call(tr::now));
  	_groupCall->setAccessibleName(tr::lng_group_call_title(tr::now));
-@@ -1438,7 +1444,8 @@ void TopBarWidget::updateControlsVisibility() {
+@@ -1447,7 +1453,8 @@ void TopBarWidget::updateControlsVisibility() {
  	}();
  	_call->setVisible(historyMode
  		&& callsEnabled
@@ -47,18 +47,18 @@ index 6a1fae913f325b150e60b9c7eba01774f7cfb3c5..768f22d5f5fe0847808958803e08a27a
  		if (const auto peer = _activeChat.key.peer()) {
  			if (!peer->isUser() && peer->canManageGroupCall()) {
 diff --git a/Telegram/SourceFiles/info/info_wrap_widget.cpp b/Telegram/SourceFiles/info/info_wrap_widget.cpp
-index 170b6c418b6cb5058ce3f8bc3fdea58753450f21..cd320bbd94e9a4287c4d5a0d9808f7ce6bf59479 100644
+index 3f43d936d530ce47b6325323c3acc4992f0dc7f1..edd3fc6a99340bac5cb9739d1fcec1ee22a089b8 100644
 --- a/Telegram/SourceFiles/info/info_wrap_widget.cpp
 +++ b/Telegram/SourceFiles/info/info_wrap_widget.cpp
 @@ -54,6 +54,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
- #include "lang/lang_numbers_animation.h"
- #include "menu/menu_send.h"
+ #include "ui/ui_utility.h"
+ #include "window/window_session_controller.h"
+ #include "window/window_slide_animation.h"
 +#include "tele/tele_options.h"
+ 
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
  #include "styles/style_info.h"
- #include "styles/style_layers.h"
-@@ -657,7 +658,10 @@ void WrapWidget::addProfileCallsButton() {
+@@ -672,7 +673,10 @@ void WrapWidget::addProfileCallsButton() {
  
  	const auto peer = key().peer();
  	const auto user = peer ? peer->asUser() : nullptr;
@@ -71,18 +71,18 @@ index 170b6c418b6cb5058ce3f8bc3fdea58753450f21..cd320bbd94e9a4287c4d5a0d9808f7ce
  	}
  
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index fd105d634c2a4ec844dafe087db4b50a71090b65..cd76b2f54df23e71c39f6051bd6810b92b98bcef 100644
+index 16b406f5c04e2314175e168500f4aba73818a47e..ebf41229bb4f35eaed2262e164ff9b823be29d7f 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -108,6 +108,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -109,6 +109,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/themes/window_theme.h"
+ #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
- #include "ui/toast/toast.h"
- #include "boxes/sticker_set_box.h"
 +#include "tele/tele_options.h"
+ 
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
- #include "styles/style_info.h"
-@@ -1311,7 +1312,8 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
+@@ -1334,7 +1335,8 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
  		&& user
  		&& !user->sharedMediaInfo()
  		&& !user->isInaccessible()

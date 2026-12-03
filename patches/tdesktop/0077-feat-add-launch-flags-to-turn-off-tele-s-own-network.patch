@@ -23,10 +23,10 @@ Subject: [PATCH] feat: add launch flags to turn off tele's own network use
  create mode 100644 Telegram/SourceFiles/tele/tele_launch_flags.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 99560145496ce4a20ff3993bf21d87ae1854d3c3..4e73bb7d9768c2d9e9bf8b00945b5f674c7f96cc 100644
+index 809c5e952f1360c56100568616065d4c4efc9828..9767d95b74cbcc8bd5bf8396a9fb0ee835551b62 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2847,6 +2847,8 @@ PRIVATE
+@@ -2975,6 +2975,8 @@ PRIVATE
      tele/tele_link_rewrites.h
      tele/tele_link_rewrites_box.cpp
      tele/tele_link_rewrites_box.h
@@ -67,7 +67,7 @@ index 6951a153629a764a65c798a74703afc5e324e2bc..1999e80966d965a84087d5153dd0b304
  
  	for (int i = 0; i < 5; ++i) {
 diff --git a/Telegram/SourceFiles/core/launcher.cpp b/Telegram/SourceFiles/core/launcher.cpp
-index 7602771a5750b14fc0fef3064efbefe6afccc8e0..df21a20d1c3628645344cf3f124e51a839a64f5a 100644
+index be6ee56d23b402886e108975d57a7678606a1bd4..99cb4c7e8808a675710bb549ca57fdd57b2eedab 100644
 --- a/Telegram/SourceFiles/core/launcher.cpp
 +++ b/Telegram/SourceFiles/core/launcher.cpp
 @@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -78,7 +78,7 @@ index 7602771a5750b14fc0fef3064efbefe6afccc8e0..df21a20d1c3628645344cf3f124e51a8
  #include "base/concurrent_timer.h"
  #include "base/options.h"
  
-@@ -603,6 +604,9 @@ void Launcher::processArguments() {
+@@ -600,6 +601,9 @@ void Launcher::processArguments() {
  		{ "-fixprevious"    , KeyFormat::NoValues },
  		{ "-cleanup"        , KeyFormat::NoValues },
  		{ "-noupdate"       , KeyFormat::NoValues },
@@ -88,7 +88,7 @@ index 7602771a5750b14fc0fef3064efbefe6afccc8e0..df21a20d1c3628645344cf3f124e51a8
  		{ "-tosettings"     , KeyFormat::NoValues },
  		{ "-startintray"    , KeyFormat::NoValues },
  		{ "-quit"           , KeyFormat::NoValues },
-@@ -652,6 +656,7 @@ void Launcher::processArguments() {
+@@ -649,6 +653,7 @@ void Launcher::processArguments() {
  		: parseResult.contains("-cleanup") ? LaunchModeCleanup
  		: LaunchModeNormal;
  	gNoStartUpdate = parseResult.contains("-noupdate");
@@ -274,7 +274,7 @@ index 205d1f2734a702dc9c9bf7ebd949d34c7d794c90..c21af856b236cb9f8f92af5f1115b4d5
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_changelog.cpp b/Telegram/SourceFiles/tele/tele_changelog.cpp
-index 509a3840d6c563658314135410a262e0fd46350a..fd3783f4d1932f46632971cabec3d9f8cf311703 100644
+index 89dd4cf6ce9287e378d12f12fd471e2c8ad85e1a..cc6002d4bc42b4d2c6628ce5ef9a8963c828a997 100644
 --- a/Telegram/SourceFiles/tele/tele_changelog.cpp
 +++ b/Telegram/SourceFiles/tele/tele_changelog.cpp
 @@ -10,6 +10,7 @@
@@ -285,7 +285,7 @@ index 509a3840d6c563658314135410a262e0fd46350a..fd3783f4d1932f46632971cabec3d9f8
  #include "tele/tele_lowercase.h"
  #include "tele/tele_options.h"
  #include "ui/text/text.h"
-@@ -413,6 +414,10 @@ void Changelog::request(not_null<Main::Session*> session) {
+@@ -415,6 +416,10 @@ void Changelog::request(not_null<Main::Session*> session) {
  }
  
  void Changelog::fetch() {

@@ -16,10 +16,10 @@ Subject: [PATCH] feat: hide the mentions and reactions buttons
  create mode 100644 Telegram/SourceFiles/tele/tele_corner_buttons.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ea7d695a2f0084c9b6ce98a196265dfa2ad57bcc..41e60eed6dcb8c23cdc8ab59755ac8e3680fa5c5 100644
+index 864fb2480ed2aad38a3815fe756bf57ece5b7d2a..abbde68ef229bc8d7c74ef2e7fd2262ad9e4a013 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2801,6 +2801,8 @@ PRIVATE
+@@ -2929,6 +2929,8 @@ PRIVATE
      tele/tele_changelog.h
      tele/tele_chat_backgrounds.cpp
      tele/tele_chat_backgrounds.h
@@ -29,18 +29,18 @@ index ea7d695a2f0084c9b6ce98a196265dfa2ad57bcc..41e60eed6dcb8c23cdc8ab59755ac8e3
      tele/tele_crash.h
      tele/tele_deleted.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_corner_buttons.cpp b/Telegram/SourceFiles/history/view/history_view_corner_buttons.cpp
-index 3fa5e74298d577324c860bd10d74040da0004ebb..bd17e563c6787c5042e9a79c72e776f4406dc2ea 100644
+index 82315830b3be59ddf467bcc0b1b6551192f1459d..1e50b6529d0ef79f7872a1246b6b1d61bd52b135 100644
 --- a/Telegram/SourceFiles/history/view/history_view_corner_buttons.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_corner_buttons.cpp
 @@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_forum_topic.h"
- #include "lang/lang_keys.h"
- #include "ui/toast/toast.h"
+ #include "ui/widgets/popup_menu.h"
+ #include "ui/widgets/scroll_area.h"
+ #include "ui/widgets/shadow.h"
 +#include "tele/tele_corner_buttons.h"
+ 
  #include "styles/style_chat_helpers.h"
  #include "styles/style_widgets.h"
- 
-@@ -275,6 +276,10 @@ CornerButtons::CornerButtons(
+@@ -276,6 +277,10 @@ CornerButtons::CornerButtons(
  	SendMenu::SetupUnreadPollVotesMenu(_pollVotes.widget.data(), [=] {
  		return _delegate->cornerButtonsThread();
  	});
@@ -51,7 +51,7 @@ index 3fa5e74298d577324c860bd10d74040da0004ebb..bd17e563c6787c5042e9a79c72e776f4
  }
  
  void CornerButtons::updateAccessibleDescription(CornerButton &button) {
-@@ -473,7 +478,9 @@ void CornerButtons::updateUnreadThingsVisibility() {
+@@ -474,7 +479,9 @@ void CornerButtons::updateUnreadThingsVisibility() {
  	const auto updateWithCount = [&](Type type, int count) {
  		updateVisibility(
  			type,

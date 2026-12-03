@@ -13,10 +13,10 @@ Subject: [PATCH] feat: copy a gift collection's link
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_collection_link.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d7dc6801ccea95c688de5cc9757a155bff4b3e15..31608ae7296c317407106113fd1071bb5c7dd7f0 100644
+index dbdd3b8001e55e5bd24bf8d37769b6698c9d4e98..28809059aca221f926ecafa45870263e3c2f8847 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2882,6 +2882,8 @@ PRIVATE
+@@ -3010,6 +3010,8 @@ PRIVATE
      tele/tele_full_preview.h
      tele/tele_gif_video.cpp
      tele/tele_gif_video.h
@@ -26,18 +26,18 @@ index d7dc6801ccea95c688de5cc9757a155bff4b3e15..31608ae7296c317407106113fd1071bb
      tele/tele_gift_fake_upgrade.h
      tele/tele_gift_grid.cpp
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index 25eef7e9749459b2920102933fc091943f90cd60..26099e21ad6d775f35a884895c644b06dd18523f 100644
+index 230e528fd8e296176d410d206731ca7678759fc7..016ef903be109596632642f1c741646004ad2797 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "info/peer_gifts/info_peer_gifts_common.h"
- #include "info/info_controller.h"
- #include "info/info_memento.h"
+@@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "main/main_session.h"
+ #include "mtproto/sender.h"
+ #include "settings/settings_credits_graphics.h"
 +#include "tele/tele_gift_collection_link.h"
  #include "tele/tele_gift_search.h"
  #include "tele/tele_list_dates.h"
  #include "ui/boxes/confirm_box.h"
-@@ -1133,6 +1134,7 @@ void InnerWidget::showMenuForCollection(int id) {
+@@ -1134,6 +1135,7 @@ void InnerWidget::showMenuForCollection(int id) {
  	addAction(tr::lng_gift_collection_add_button(tr::now), [=] {
  		editCollectionGifts(id);
  	}, &st::menuIconGiftPremium);
@@ -45,7 +45,7 @@ index 25eef7e9749459b2920102933fc091943f90cd60..26099e21ad6d775f35a884895c644b06
  	if (const auto username = _peer->username(); !username.isEmpty()) {
  		addAction(tr::lng_gift_collection_share(tr::now), [=] {
  			shareCollectionLink(username, id);
-@@ -1699,6 +1701,7 @@ void InnerWidget::refreshCollectionsTabs() {
+@@ -1700,6 +1702,7 @@ void InnerWidget::refreshCollectionsTabs() {
  
  		_collectionsTabs->contextMenuRequests(
  		) | rpl::on_next([=](const QString &id) {

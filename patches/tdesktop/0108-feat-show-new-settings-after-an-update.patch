@@ -19,10 +19,10 @@ Subject: [PATCH] feat: show new settings after an update
  create mode 100644 Telegram/SourceFiles/tele/tele_new_settings.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e31fe56b194f3f6b1aafb4050238c5d9233fefea..ee49bdfd7aa71759ceffb35d37ad575228c57715 100644
+index 3cccb90cd0dadc49d5aaa8594b368a02bc646b5c..ee5dc419382d7478687606d6cfa1e7a9d25ec938 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2877,6 +2877,8 @@ PRIVATE
+@@ -3005,6 +3005,8 @@ PRIVATE
      tele/tele_mtp_inspector.h
      tele/tele_mtp_log.cpp
      tele/tele_mtp_log.h
@@ -918,7 +918,7 @@ index 5c8bd2d49852c9bfa5e80385c31db3692420650a..f97d59bdd7f99efb902820f8876a75e1
  
  } // namespace Settings
 diff --git a/Telegram/SourceFiles/tele/tele_changelog.cpp b/Telegram/SourceFiles/tele/tele_changelog.cpp
-index 1b5d4a19ec3760b6f1c068e020227a7a13f3802b..f26d597dba8afc357e778e36940696c6e548bd73 100644
+index f86f9b8bc457c62be3e50b9f554778cd4fedefcb..9a7a24b91cc464e503e3341a553978230b0311d0 100644
 --- a/Telegram/SourceFiles/tele/tele_changelog.cpp
 +++ b/Telegram/SourceFiles/tele/tele_changelog.cpp
 @@ -13,6 +13,7 @@
@@ -929,7 +929,7 @@ index 1b5d4a19ec3760b6f1c068e020227a7a13f3802b..f26d597dba8afc357e778e36940696c6
  #include "tele/tele_options.h"
  #include "ui/basic_click_handlers.h"
  #include "ui/layers/generic_box.h"
-@@ -239,6 +240,12 @@ void AddButtons(ChangelogMessage &message, const Notes &notes) {
+@@ -241,6 +242,12 @@ void AddButtons(ChangelogMessage &message, const Notes &notes) {
  			.url = notes.url,
  		});
  	}
@@ -942,7 +942,7 @@ index 1b5d4a19ec3760b6f1c068e020227a7a13f3802b..f26d597dba8afc357e778e36940696c6
  }
  
  [[nodiscard]] TextWithEntities EntryText(const Entry &entry) {
-@@ -612,6 +619,7 @@ void Changelog::post(not_null<Main::Session*> session) {
+@@ -614,6 +621,7 @@ void Changelog::post(not_null<Main::Session*> session) {
  } // namespace
  
  void StartChangelog() {

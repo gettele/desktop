@@ -34,10 +34,10 @@ index 984cdca411717e811df71c91d36f9efa4006f4f1..503322631d7de3c4bfc771bfdefed539
  	router.add(u"settings"_q, {
  		.path = u"privacy"_q,
 diff --git a/Telegram/SourceFiles/settings/settings_builder.cpp b/Telegram/SourceFiles/settings/settings_builder.cpp
-index 20b6e6dad9c927c8267377e0727f2325a607b508..c0f07733ca5902e036504442e09e2ee98063329d 100644
+index 230c9c1fd783eb14b8bb7bd5272bf9976f3e2aa4..7278f6ef088f1d437fdc32d446236f6495e0e42c 100644
 --- a/Telegram/SourceFiles/settings/settings_builder.cpp
 +++ b/Telegram/SourceFiles/settings/settings_builder.cpp
-@@ -101,7 +101,7 @@ std::vector<SearchEntry> SearchRegistry::collectAll(
+@@ -102,7 +102,7 @@ std::vector<SearchEntry> SearchRegistry::collectAll(
  	for (const auto &[sectionId, meta] : _sections) {
  		if (meta->parentId) {
  			result.push_back({
@@ -46,7 +46,7 @@ index 20b6e6dad9c927c8267377e0727f2325a607b508..c0f07733ca5902e036504442e09e2ee9
  				.section = sectionId,
  				.icon = { meta->icon },
  			});
-@@ -116,7 +116,11 @@ std::vector<SearchEntry> SearchRegistry::collectAll(
+@@ -117,7 +117,11 @@ std::vector<SearchEntry> SearchRegistry::collectAll(
  
  QString SearchRegistry::sectionTitle(Type sectionId) const {
  	const auto it = _sections.find(sectionId);

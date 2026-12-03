@@ -16,10 +16,10 @@ Subject: [PATCH] feat: jump to the first message of a chat
  create mode 100644 Telegram/SourceFiles/tele/tele_jump_to_first.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e09bece78f13906b90dd51af9de2152e65c6e80b..815d210cab2ef91bcda0f6abdf40a749270019bf 100644
+index 0f777f3c0952f98d4c7e89ae8b9d77b218065dfe..9ad8a4a9812404c3f3d46b8bf4decca0f135373e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2805,6 +2805,8 @@ PRIVATE
+@@ -2933,6 +2933,8 @@ PRIVATE
      tele/tele_lowercase.h
      tele/tele_message_menu.cpp
      tele/tele_message_menu.h
@@ -187,18 +187,18 @@ index eaf058704d83cdd7117c6ddd98b0de88bc418e1e..db0fc99215c2a3c9dd163d3a98de82cd
  [[nodiscard]] bool PeerIdsWithoutSpaces();
  [[nodiscard]] bool BotApiPeerIds();
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index ac1032bd653870cf2e6f8be51c1a317302a702d6..d824bd9958d098cd357c6fa48ce06e8549625133 100644
+index dfe37fe96f0ea4858039045d4bedb02fc1132363..053bd0e98c0539decac8b35af3510055dff16d85 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -132,6 +132,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/premium_preview_box.h"
+@@ -136,6 +136,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "styles/style_boxes.h"
  #include "tele/tele_deleted_section.h"
  #include "tele/tele_ignored.h"
 +#include "tele/tele_jump_to_first.h"
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_credits.h"
-@@ -1969,6 +1970,7 @@ void Filler::fillHistoryActions() {
+@@ -2001,6 +2002,7 @@ void Filler::fillHistoryActions() {
  	addToggleMuteSubmenu(true);
  	addCreateTopic();
  	addInfo();
@@ -206,7 +206,7 @@ index ac1032bd653870cf2e6f8be51c1a317302a702d6..d824bd9958d098cd357c6fa48ce06e85
  	addViewAsTopics();
  	addManageChat();
  	addPostStory();
-@@ -2026,6 +2028,7 @@ void Filler::fillProfileActions() {
+@@ -2058,6 +2060,7 @@ void Filler::fillProfileActions() {
  void Filler::fillRepliesActions() {
  	if (_topic) {
  		addInfo();

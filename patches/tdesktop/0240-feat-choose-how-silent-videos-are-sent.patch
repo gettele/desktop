@@ -16,7 +16,7 @@ Subject: [PATCH] feat: choose how silent videos are sent
  9 files changed, 70 insertions(+), 2 deletions(-)
 
 diff --git a/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp b/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
-index be82b5b74757cbce2f2013da4b4fba82a44515cf..2171b564bf7581a32a247977ef236d5a155bffef 100644
+index 2d983480cdccf80a5a5d1f3fbd7a356525108f5d..b28e11c6ebf31f021f26a328e90e145b06a6cbc8 100644
 --- a/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
 +++ b/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
 @@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -27,7 +27,7 @@ index be82b5b74757cbce2f2013da4b4fba82a44515cf..2171b564bf7581a32a247977ef236d5a
  #include "tele/tele_sticker_captions.h"
  #include "ui/chat/attach/attach_controls.h"
  #include "ui/chat/attach/attach_prepare.h"
-@@ -313,6 +314,7 @@ struct State final {
+@@ -314,6 +315,7 @@ struct State final {
  			file.size = content.size();
  			file.content = std::move(content);
  			Storage::PrepareDetails(file, previewWidth, sideLimit);
@@ -64,13 +64,13 @@ index 66ca3bdbbc53116559e820737e8d68550b40ea9f..7d372e17b7831c1c45159cef46dc7da6
  		builder,
  		::Tele::kOptionAudioVoice,
 diff --git a/Telegram/SourceFiles/storage/storage_media_prepare.cpp b/Telegram/SourceFiles/storage/storage_media_prepare.cpp
-index 07cea58eb9ed83576c2c3866d2558ca7be4fb0cf..c7a67627a97ed6b2e3438d1235518ac52f4e62a3 100644
+index 519a437b39c7ded5fbcb1993429765732bd54d09..73ff5d7d84fd316a8ec05bef346767285113bb21 100644
 --- a/Telegram/SourceFiles/storage/storage_media_prepare.cpp
 +++ b/Telegram/SourceFiles/storage/storage_media_prepare.cpp
 @@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/image/image_prepare.h"
+ #include "storage/localimageloader.h"
  #include "ui/chat/attach/attach_prepare.h"
- #include "core/crash_reports.h"
+ #include "ui/image/image_prepare.h"
 +#include "tele/tele_gif_video.h"
  
  #include <QtCore/QSemaphore>

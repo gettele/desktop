@@ -8,7 +8,7 @@ Subject: [PATCH] fix: send mkv files as videos
  1 file changed, 1 insertion(+)
 
 diff --git a/Telegram/SourceFiles/storage/localimageloader.cpp b/Telegram/SourceFiles/storage/localimageloader.cpp
-index b249a0b19af93e7994546d6ddbf1147e69b0667b..7c73081e71dd9c451ad265cb2634f40543e54694 100644
+index cf0e2d90e53b4d6bc0baff51b039ccf6190ab1e0..2ebb14313970e038c4f36c7c120a779ddec383ea 100644
 --- a/Telegram/SourceFiles/storage/localimageloader.cpp
 +++ b/Telegram/SourceFiles/storage/localimageloader.cpp
 @@ -637,6 +637,7 @@ bool FileLoadTask::IsVideoFile(

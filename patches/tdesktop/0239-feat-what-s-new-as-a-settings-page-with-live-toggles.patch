@@ -3387,10 +3387,10 @@ index f97d59bdd7f99efb902820f8876a75e153a731b2..cb468530eb73835459246460fd6aaa13
  
  } // namespace Settings
 diff --git a/Telegram/SourceFiles/tele/tele_changelog.cpp b/Telegram/SourceFiles/tele/tele_changelog.cpp
-index bff77f74baf678784edab0d0393bbf853fdd8709..942986e96ec45180ce5af338a51fcdd18af451b7 100644
+index db998f4587673b9b82fba7080cc4824724d8c1ea..27b5e29c1bdd6935c3cb1778e5722eb52e5d4113 100644
 --- a/Telegram/SourceFiles/tele/tele_changelog.cpp
 +++ b/Telegram/SourceFiles/tele/tele_changelog.cpp
-@@ -168,12 +168,11 @@ void ShowMissing(
+@@ -170,12 +170,11 @@ void ShowMissing(
  
  void ShowFallback(
  		not_null<Window::SessionController*> controller,
@@ -3404,7 +3404,7 @@ index bff77f74baf678784edab0d0393bbf853fdd8709..942986e96ec45180ce5af338a51fcdd1
  	}
  }
  
-@@ -565,7 +564,7 @@ void Changelog::fail(const QString &error, Missing missing) {
+@@ -567,7 +566,7 @@ void Changelog::fail(const QString &error, Missing missing) {
  	_waiting.clear();
  	for (const auto &opening : base::take(_opening)) {
  		if (const auto controller = opening.controller.get()) {
@@ -3413,7 +3413,7 @@ index bff77f74baf678784edab0d0393bbf853fdd8709..942986e96ec45180ce5af338a51fcdd1
  		}
  	}
  }
-@@ -576,14 +575,8 @@ void Changelog::open(
+@@ -578,14 +577,8 @@ void Changelog::open(
  	if (_notes) {
  		show(controller, params);
  		return;
@@ -3429,7 +3429,7 @@ index bff77f74baf678784edab0d0393bbf853fdd8709..942986e96ec45180ce5af338a51fcdd1
  		return;
  	}
  	_opening.push_back({ base::make_weak(controller), params });
-@@ -603,7 +596,7 @@ void Changelog::show(
+@@ -605,7 +598,7 @@ void Changelog::show(
  	if (HasChangelog(session)) {
  		ShowChangelogHistory(controller, params);
  	} else {
@@ -3438,7 +3438,7 @@ index bff77f74baf678784edab0d0393bbf853fdd8709..942986e96ec45180ce5af338a51fcdd1
  	}
  }
  
-@@ -652,7 +645,7 @@ void OpenChangelog(
+@@ -654,7 +647,7 @@ void OpenChangelog(
  	if (const auto instance = Instance.data()) {
  		instance->open(controller, params);
  	} else {
@@ -4145,10 +4145,10 @@ index 1ff1903ada74e80b194b26f6665a19d43166e92d..f2f7daf78d0ba81062475913b4357aa8
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 2debc33e37161dd89c869b2152fe140265c18316..57c3264aa11fa5d0f54526289c9302155ca4fe37 100644
+index dd214318ca38eba35f1d85610e16bd94de67b5fb..f6af7706fc350d36449bc14fe96141e8621e11e4 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
-@@ -73,10 +73,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -74,10 +74,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_build.h"
@@ -4158,9 +4158,9 @@ index 2debc33e37161dd89c869b2152fe140265c18316..57c3264aa11fa5d0f54526289c930215
  #include "tele/tele_gift_studio_menu.h"
 +#include "tele/tele_new_settings.h"
  #include "tele/tele_streamer_mode.h"
+ 
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
- #include "styles/style_menu_icons.h"
-@@ -429,7 +429,7 @@ MainMenu::MainMenu(
+@@ -431,7 +431,7 @@ MainMenu::MainMenu(
  	_version->setLink(
  		3,
  		std::make_shared<LambdaClickHandler>([=] {

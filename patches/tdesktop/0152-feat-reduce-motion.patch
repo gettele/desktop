@@ -19,10 +19,10 @@ Subject: [PATCH] feat: reduce motion
  create mode 100644 Telegram/SourceFiles/tele/tele_reduce_motion.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 9f408f0a3f7dd3983760baa04973245a69970e30..d4d5650d8444eb8054574dcd8068eb7ff839e79d 100644
+index 09b192be9a2b9e3e4cee6586b99412a5d054f9b0..608ed4f899dcd43233304b1b3faaeef4e974f325 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2933,6 +2933,8 @@ PRIVATE
+@@ -3061,6 +3061,8 @@ PRIVATE
      tele/tele_read_log.h
      tele/tele_recent_emoji.cpp
      tele/tele_recent_emoji.h
@@ -32,10 +32,10 @@ index 9f408f0a3f7dd3983760baa04973245a69970e30..d4d5650d8444eb8054574dcd8068eb7f
      tele/tele_rich_timestamps.h
      tele/tele_rmb_beside_bubble.cpp
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 36d846df76a6915c73fa55f4757dbf7d191b2a74..5fcb9b85be8bbe3e7a10a71cb650b0eaa0a74ef1 100644
+index 2f16f6a87ebed8fb58ea69400780956eec14fcb1..6c692371be31946122c73b9c076afe9111e98342 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -110,6 +110,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -114,6 +114,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_updater.h"
  #include "tele/tele_changelog.h"
  #include "tele/tele_badges.h"
@@ -43,7 +43,7 @@ index 36d846df76a6915c73fa55f4757dbf7d191b2a74..5fcb9b85be8bbe3e7a10a71cb650b0ea
  #include "tele/tele_counters.h"
  
  #include <QtCore/QStandardPaths>
-@@ -366,6 +367,7 @@ void Application::run() {
+@@ -374,6 +375,7 @@ void Application::run() {
  	Tele::StartUpdater();
  	Tele::StartChangelog();
  	Tele::StartBadges();
@@ -52,11 +52,11 @@ index 36d846df76a6915c73fa55f4757dbf7d191b2a74..5fcb9b85be8bbe3e7a10a71cb650b0ea
  	if (MediaControlsManager::Supported()) {
  		_mediaControlsManager = std::make_unique<MediaControlsManager>();
 diff --git a/Telegram/SourceFiles/history/view/history_view_emoji_interactions.cpp b/Telegram/SourceFiles/history/view/history_view_emoji_interactions.cpp
-index 2c62c9afde79a63f1ca72de61454f97e3cf384ec..ad7801db9ad8e3cf1a6872ba8280192a2f6762e0 100644
+index 5983a1321a24cf6fdbc29b60470d6d58ccbbafb8..a025562c8c6766e19bf4e91ac44ff76a64d8162f 100644
 --- a/Telegram/SourceFiles/history/view/history_view_emoji_interactions.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_emoji_interactions.cpp
 @@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/random.h"
+ #include "main/main_session.h"
  #include "ui/power_saving.h"
  #include "ui/ui_utility.h"
 +#include "tele/tele_options.h"
@@ -74,18 +74,18 @@ index 2c62c9afde79a63f1ca72de61454f97e3cf384ec..ad7801db9ad8e3cf1a6872ba8280192a
  		playEffect(view, resolved);
  	} else if (view->data()->effectId()) {
 diff --git a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
-index 2330789e1f864875971fa6e9b4b1fa628cdcf254..6f89c3b67bf34e3ca4a5d99372c78d0ecccf3fca 100644
+index fa435b7db8ea3eaf988a59690dddfe196507aed3..a30be4c779d62bbaed4bb5f89027f4a8e9ed8379 100644
 --- a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
 +++ b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
 @@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/painter.h"
- #include "ui/rect.h"
  #include "ui/power_saving.h"
+ #include "ui/rect.h"
 +#include "tele/tele_options.h"
  #include "tele/tele_shot_sharp.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_chat_helpers.h"
-@@ -823,6 +824,9 @@ void InlineList::clickHandlerPressedChanged(
+@@ -824,6 +825,9 @@ void InlineList::clickHandlerPressedChanged(
  void InlineList::animate(
  		Ui::ReactionFlyAnimationArgs &&args,
  		Fn<void()> repaint) {

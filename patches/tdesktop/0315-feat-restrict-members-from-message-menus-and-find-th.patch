@@ -21,10 +21,10 @@ Subject: [PATCH] feat: restrict members from message menus and find them by id
  create mode 100644 Telegram/SourceFiles/tele/tele_restrict.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 17ef773ab49301e41f1ae5d95eccec74b5259521..7d68e96856d5cb1ebb3ece2977874be381d8424a 100644
+index 34d7055bf5937811e18803b15768940daf1687fe..e225d250a50fb40ee34b50425ccd2db3d902d2af 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3207,6 +3207,8 @@ PRIVATE
+@@ -3335,6 +3335,8 @@ PRIVATE
      tele/tele_regex_search.h
      tele/tele_remove_mine.cpp
      tele/tele_remove_mine.h
@@ -34,18 +34,18 @@ index 17ef773ab49301e41f1ae5d95eccec74b5259521..7d68e96856d5cb1ebb3ece2977874be3
      tele/tele_rich_quote.h
      tele/tele_rich_timestamps.cpp
 diff --git a/Telegram/SourceFiles/boxes/peers/add_participants_box.cpp b/Telegram/SourceFiles/boxes/peers/add_participants_box.cpp
-index 7ab48a7fc7a42faaff200d7049045e9734954b8d..0c1e7d082523055eac085b94514ec8c9328f5eb4 100644
+index 4d8092e0a66947eead2807aeeafef5ecfe96a51e..fedc9cb06d6bccf71fb999409e2cdcfc9bb6959f 100644
 --- a/Telegram/SourceFiles/boxes/peers/add_participants_box.cpp
 +++ b/Telegram/SourceFiles/boxes/peers/add_participants_box.cpp
-@@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_session.h"
- #include "mtproto/mtproto_config.h"
- #include "settings/sections/settings_premium.h"
+@@ -42,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/widgets/gradient_round_button.h"
+ #include "ui/wrap/padding_wrap.h"
+ #include "ui/painter.h"
 +#include "tele/tele_restrict.h"
  #include "window/window_session_controller.h"
- #include "info/profile/info_profile_icon.h"
- #include "apiwrap.h"
-@@ -1764,6 +1765,13 @@ void AddSpecialBoxSearchController::searchQuery(const QString &query) {
+ 
+ #include "styles/style_boxes.h"
+@@ -1765,6 +1766,13 @@ void AddSpecialBoxSearchController::searchQuery(const QString &query) {
  		_chatsContactsAdded = false;
  		_chatMembersAdded = false;
  		_globalLoaded = false;
@@ -60,18 +60,18 @@ index 7ab48a7fc7a42faaff200d7049045e9734954b8d..0c1e7d082523055eac085b94514ec8c9
  			_timer.callOnce(AutoSearchTimeout);
  		} else {
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 7debc6408690af02479b672f80cd3a03331e5774..769ed2b6c51e01c635db4776be85a05e0de00831 100644
+index d7c95dacf3a5d9cf500822c8d8f7bfa0ce84157a..bd2048eb73f7854eeff4883c6df1c35de79e276f 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
 @@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_changes.h"
- #include "dialogs/ui/dialogs_video_userpic.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
  #include "tele/scripting/tele_script_local.h"
 +#include "tele/tele_restrict.h"
  #include "tele/tele_bookmarks.h"
  #include "tele/tele_button_payload.h"
  #include "tele/tele_copy_markdown.h"
-@@ -3750,6 +3751,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3753,6 +3754,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  					blockSenderItem(itemId);
  				}, &st::menuIconBlock);
  			}
@@ -81,7 +81,7 @@ index 7debc6408690af02479b672f80cd3a03331e5774..769ed2b6c51e01c635db4776be85a05e
  		}
  	} else { // maybe cursor on some text history item?
  		const auto albumPartItem = _dragStateItem;
-@@ -4083,6 +4087,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4085,6 +4089,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  					blockSenderAsGroup(itemId);
  				}, &st::menuIconBlock);
  			}
@@ -92,18 +92,18 @@ index 7debc6408690af02479b672f80cd3a03331e5774..769ed2b6c51e01c635db4776be85a05e
  			addSelectMessageAction(Element::Moused()->data());
  		}
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index aa394d06c1fb66ac5fb7dae1f4a55e09d5085c3e..79d5b70b6eef0617b203881614e31a0e0755bada 100644
+index 645d29438b322f717ae3085e06afa23a3a6bda95..fc4324e67e8dd037782d1f1f1c5a0535ed80f6b2 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "tgw/tgw_selection.h"
- #include "apiwrap.h"
+@@ -118,6 +118,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_peer_menu_contact.h"
+ #include "window/window_session_controller.h"
  #include "tele/secret/secret_chats.h"
 +#include "tele/tele_restrict.h"
  #include "tele/tele_bookmarks.h"
  #include "tele/tele_button_payload.h"
  #include "tele/tele_copy_markdown.h"
-@@ -1438,6 +1439,9 @@ void AddMessageActions(
+@@ -1431,6 +1432,9 @@ void AddMessageActions(
  	AddSaveRichHtmlAction(menu, request, list);
  	AddReportAction(menu, request, list);
  	AddBlockSenderAction(menu, request, list);
@@ -452,18 +452,18 @@ index b7d9c439af7317e4234b84e564737b9924ebd5a0..527378545c0fc3c0d3a0e0b01429d1df
  		Toggle(kOptionRmbBesideBubble),
  		Toggle(kOptionShot),
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 7920928bec29a89ea7b94af9830b4f656bddd131..ab4a87cad95e387a9cbdebdb991abc079367d0c4 100644
+index 8e27dd213bc15f5bf188bb7cfae196eb4307a7ce..d3c80b6f37990d3c6c512b2d02fcd7742b06ba73 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -131,6 +131,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/peers/manage_community_box.h"
- #include "boxes/premium_preview_box.h"
+@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include "styles/style_boxes.h"
  #include "tele/secret/secret_chats.h"
 +#include "tele/tele_restrict.h"
  #include "tele/tele_bookmarks.h"
  #include "tele/tele_changelog_chat.h"
  #include "tele/tele_chat_backgrounds.h"
-@@ -4645,6 +4646,7 @@ void FillSenderUserpicMenu(
+@@ -4581,6 +4582,7 @@ void FillSenderUserpicMenu(
  		}
  	}
  	Tele::AddIgnoreAction(peer, addAction);

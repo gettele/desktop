@@ -12,18 +12,18 @@ Subject: [PATCH] feat: use aliases for inline bots
  5 files changed, 22 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-index e043a59a959592b67604e85b9021b5f222602951..287f71d48af9b4eb4497a9e089641c3c405c96af 100644
+index a8b5b06cb771b7948ac2ad9689166b100ade3202..740ef42ca08bd4e370fc1218bc0c9317ce745b47 100644
 --- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-@@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "settings/settings_common.h"
- #include "settings/sections/settings_premium.h"
+@@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/vertical_list.h"
+ #include "window/window_session_controller.h"
  #include "tele/tele_link_rewrites.h"
 +#include "tele/tele_username_aliases.h"
- #include "styles/style_layers.h"
+ 
  #include "styles/style_boxes.h"
  #include "styles/style_chat.h"
-@@ -897,7 +898,8 @@ InlineBotQuery ParseInlineBotQuery(
+@@ -901,7 +902,8 @@ InlineBotQuery ParseInlineBotQuery(
  			auto username = base::StringViewMid(text, inlineUsernameStart, inlineUsernameLength);
  			if (username != result.username) {
  				result.username = username.toString();
@@ -34,18 +34,18 @@ index e043a59a959592b67604e85b9021b5f222602951..287f71d48af9b4eb4497a9e089641c3c
  						result.bot = user;
  					} else {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 47cd13467257a65c37f63bd0696071361f0c9e71..0c73d9d5b53050fbe5c9aac3f42e5c7c0eb75c76 100644
+index c7d5e01eb6cd08b82b71da7037111cc417ecb732..c550ecace535ae31537a77a553040a3745750760 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -186,6 +186,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -184,6 +184,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_emoji_panel.h"
  #include "tele/tele_inline_text.h"
  #include "tele/tele_send_order.h"
 +#include "tele/tele_username_aliases.h"
- #include "media/audio/media_audio.h"
- #include "media/audio/media_audio_capture.h"
- #include "media/player/media_player_instance.h"
-@@ -2229,7 +2230,7 @@ void HistoryWidget::updateInlineBotQuery() {
+ #include "ui/boxes/report_box_graphics.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "ui/chat/attach/attach_send_files_way.h"
+@@ -2292,7 +2293,7 @@ void HistoryWidget::updateInlineBotQuery() {
  			_inlineBotResolveRequestId = _api.request(
  				MTPcontacts_ResolveUsername(
  					MTP_flags(0),
@@ -55,18 +55,18 @@ index 47cd13467257a65c37f63bd0696071361f0c9e71..0c73d9d5b53050fbe5c9aac3f42e5c7c
  			).done([=](const MTPcontacts_ResolvedPeer &result) {
  				const auto &data = result.data();
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 19839aa3e228696dc6951528fdf83bff348295be..f60ba5983e701ffe6f4e2c2444ff9b94a4232a23 100644
+index 8f1d2ef8f64d1156b456633d9d9c0f23c8accef0..e7e1779c2560f38673c805e718c2bc5c0c0451f8 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -123,6 +123,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -119,6 +119,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_emoji_panel.h"
  #include "tele/tele_inline_text.h"
  #include "tele/tele_send_order.h"
 +#include "tele/tele_username_aliases.h"
  #include "support/support_helper.h"
- #include "ui/item_text_options.h"
- #include "ui/text/text_options.h"
-@@ -6666,7 +6667,7 @@ void ComposeControls::updateInlineBotQuery() {
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/chat/choose_send_as.h"
+@@ -6692,7 +6693,7 @@ void ComposeControls::updateInlineBotQuery() {
  			_inlineBotResolveRequestId = api.request(
  				MTPcontacts_ResolveUsername(
  					MTP_flags(0),

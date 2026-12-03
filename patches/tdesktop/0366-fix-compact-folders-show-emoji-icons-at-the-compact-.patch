@@ -109,10 +109,10 @@ index 9b913c8532f7451d757a5a502aa04ebd72da14f8..4f752541569ae8edc4d382e1269bc807
  	QPainter &p,
  	const style::icon &icon,
 diff --git a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_slider.cpp b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_slider.cpp
-index ab71b30c9390f6a4466413df03370300c34101bb..b04b80ef9b4e15e9af28c780802d3037ff286e04 100644
+index 8a131522f5abc6eca6d0ac7214407b37bd64d39b..eb1688dea7fd260dcd2503d706899ca8f7336562 100644
 --- a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_slider.cpp
 +++ b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_slider.cpp
-@@ -317,7 +317,17 @@ void ChatsFiltersTabs::paintEvent(QPaintEvent *e) {
+@@ -318,7 +318,17 @@ void ChatsFiltersTabs::paintEvent(QPaintEvent *e) {
  					active);
  				const auto &entry = _sectionIcons[index];
  				const auto &paintEmoji = entry.paintEmoji;
@@ -132,10 +132,10 @@ index ab71b30c9390f6a4466413df03370300c34101bb..b04b80ef9b4e15e9af28c780802d3037
  					&& ((_tabsMode != ChatsFiltersTabsMode::IconsOnly)
  						|| !Tele::PaintFolderTabIcon(
 diff --git a/Telegram/SourceFiles/window/window_filters_menu.cpp b/Telegram/SourceFiles/window/window_filters_menu.cpp
-index c223558d59c3c6dc02d3d0dd2c2729d5167f0cac..0aee4f453ad83410c7321aea8c5e1a77929d7d87 100644
+index 62c32abed4598a8a3ef0b74fc8dfd37ddd5a10ce..f1990810bbee76d3c04599568be25b75885abe66 100644
 --- a/Telegram/SourceFiles/window/window_filters_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_filters_menu.cpp
-@@ -627,7 +627,8 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
+@@ -628,7 +628,8 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
  		: Ui::FilterIcon::All);
  	Tele::SetFolderBarIcon(raw, icons.normal, icons.active);
  	if (titleIcon && titleIcon->document) {

@@ -13,10 +13,10 @@ Subject: [PATCH] fix: show server badges on the personal channel in profiles
  create mode 100644 Telegram/SourceFiles/tele/tele_name_badges.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 56dcb194334221a9196a07abe8b893334bb239e0..e31fe56b194f3f6b1aafb4050238c5d9233fefea 100644
+index b1be9cdd53f354707a8c9ce7bec8b496347e93c3..3cccb90cd0dadc49d5aaa8594b368a02bc646b5c 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2889,6 +2889,8 @@ PRIVATE
+@@ -3017,6 +3017,8 @@ PRIVATE
      tele/tele_launch_flags.h
      tele/tele_links.cpp
      tele/tele_links.h
@@ -26,10 +26,10 @@ index 56dcb194334221a9196a07abe8b893334bb239e0..e31fe56b194f3f6b1aafb4050238c5d9
      tele/tele_options.h
      tele/tele_peer_id.cpp
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index 5fa28bfb9ae389eb66074ac87046159218181933..519cb341e1cde2423e97610ae62d34a502cefe8f 100644
+index 3125eb924969a83e081ce29036d8b10f4729912c..650d011280b016e28b9f795ae4c2ddfedc5d62f0 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -80,6 +80,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "support/support_helper.h"
  #include "tele/tele_local_names.h"
  #include "tele/tele_lowercase.h"
@@ -37,7 +37,7 @@ index 5fa28bfb9ae389eb66074ac87046159218181933..519cb341e1cde2423e97610ae62d34a5
  #include "tele/tele_options.h"
  #include "tele/tele_peer_id.h"
  #include "tele/tele_username_aliases.h"
-@@ -1984,6 +1985,11 @@ BlockPart DetailsFiller::makePersonalChannel(not_null<UserData*> user) {
+@@ -1987,6 +1988,11 @@ BlockPart DetailsFiller::makePersonalChannel(not_null<UserData*> user) {
  			st::infoLabel,
  			st::infoLabeled,
  			st::infoProfilePersonalChannelPadding);
@@ -49,7 +49,7 @@ index 5fa28bfb9ae389eb66074ac87046159218181933..519cb341e1cde2423e97610ae62d34a5
  		onlyChannelWrap->entity()->add(std::move(line.wrap));
  
  		line.text->setClickHandlerFilter([=](
-@@ -2059,6 +2065,10 @@ BlockPart DetailsFiller::makePersonalChannel(not_null<UserData*> user) {
+@@ -2062,6 +2068,10 @@ BlockPart DetailsFiller::makePersonalChannel(not_null<UserData*> user) {
  				line,
  				NameValue(item->history()->peer),
  				st::infoPersonalChannelNameLabel);
@@ -60,7 +60,7 @@ index 5fa28bfb9ae389eb66074ac87046159218181933..519cb341e1cde2423e97610ae62d34a5
  
  			const auto preview = Ui::CreateChild<Ui::RpWidget>(line);
  			auto &lifetime = preview->lifetime();
-@@ -2117,12 +2127,11 @@ BlockPart DetailsFiller::makePersonalChannel(not_null<UserData*> user) {
+@@ -2120,12 +2130,11 @@ BlockPart DetailsFiller::makePersonalChannel(not_null<UserData*> user) {
  				const auto top = stLabeled.top();
  				date->moveToRight(right, top, size.width());
  

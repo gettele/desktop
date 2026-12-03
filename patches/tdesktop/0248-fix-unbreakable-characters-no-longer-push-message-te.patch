@@ -3356,10 +3356,10 @@ index 9eb6919d858f8a51e8207acf3c2260c76d2f39f7..0cb04b7cdd915dbb70efe36850117f6c
  			]
  		}
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index 1b36bb6457a6255fdefd61add9a3874512646ad2..e20c9ff38be0993362bc21e43a4e705ea46de8b1 100644
+index 247e5c1b90bbd8fcd5edc5d8e014492d9e894e08..46e459b5bd040a77dbaf425a873db55cf17788db 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -1933,7 +1933,13 @@ int Element::textHeightFor(int textWidth) const {
+@@ -1952,7 +1952,13 @@ int Element::textHeightFor(int textWidth) const {
  			}
  		} else {
  			const auto result = _text.countSize(textWidth);
@@ -3375,10 +3375,10 @@ index 1b36bb6457a6255fdefd61add9a3874512646ad2..e20c9ff38be0993362bc21e43a4e705e
  		}
  	}
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 2aebf10ad47b5c24fcd4966b94c2f3c3b6f74329..e13ed930f1922a6b3b219bece998db10a0f2d6e0 100644
+index 62051647af21eae118e44a07abfaf40e9bd30dbd..7e82532ecbb940fc30ace9008d948eb2f46348e9 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -3212,9 +3212,14 @@ void Message::paintText(
+@@ -3215,9 +3215,14 @@ void Message::paintText(
  	}
  
  	auto highlightRequest = context.computeHighlightCache();
@@ -3394,7 +3394,7 @@ index 2aebf10ad47b5c24fcd4966b94c2f3c3b6f74329..e13ed930f1922a6b3b219bece998db10
  		.palette = &stm->textPalette,
  		.pre = stm->preCache.get(),
  		.blockquote = context.quoteCache(
-@@ -3232,6 +3237,7 @@ void Message::paintText(
+@@ -3235,6 +3240,7 @@ void Message::paintText(
  		.useFullWidth = true,
  		.linePostprocess = linePostprocess ? &*linePostprocess : nullptr,
  	});

@@ -15,10 +15,10 @@ Subject: [PATCH] feat: more ghost mode options
  8 files changed, 172 insertions(+), 6 deletions(-)
 
 diff --git a/Telegram/SourceFiles/api/api_updates.cpp b/Telegram/SourceFiles/api/api_updates.cpp
-index 7672fbd0d77471d5692c91a76df9d01916cde5a1..fbc632e465849d10218e4f4f7a2608c6cfc3cbe2 100644
+index 9e6fa15c751511d985b1cf7e253e41e3f525cb8b..f818859795f46219008ce786f2257ae5871d2206 100644
 --- a/Telegram/SourceFiles/api/api_updates.cpp
 +++ b/Telegram/SourceFiles/api/api_updates.cpp
-@@ -1802,6 +1802,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
+@@ -1803,6 +1803,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
  					// registerMessageSentData.
  					return;
  				} else {
@@ -27,10 +27,10 @@ index 7672fbd0d77471d5692c91a76df9d01916cde5a1..fbc632e465849d10218e4f4f7a2608c6
  						id.peer,
  						newId);
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index 360156fd90dea715d76ddb1eed380657f56704f9..b8fb0cdd92f8d2f80f7d6b08056a6ea6831d96ab 100644
+index bc7e95ec850b0c47966f74fb39159fefca7d00e1..481697c7634bceef6c02996d008bd5f25adfd23f 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -1498,7 +1498,7 @@ void ApiWrap::markContentsRead(
+@@ -1527,7 +1527,7 @@ void ApiWrap::markContentsRead(
  		if (Tele::KeepsSecretMedia(item)
  			|| !item->markContentsRead(true)
  			|| !item->isRegular()
@@ -39,7 +39,7 @@ index 360156fd90dea715d76ddb1eed380657f56704f9..b8fb0cdd92f8d2f80f7d6b08056a6ea6
  			continue;
  		}
  		if (const auto channel = item->history()->peer->asChannel()) {
-@@ -1526,7 +1526,7 @@ void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {
+@@ -1555,7 +1555,7 @@ void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {
  	if (Tele::KeepsSecretMedia(item)
  		|| !item->markContentsRead(true)
  		|| !item->isRegular()
@@ -49,17 +49,17 @@ index 360156fd90dea715d76ddb1eed380657f56704f9..b8fb0cdd92f8d2f80f7d6b08056a6ea6
  	}
  	const auto ids = MTP_vector<MTPint>(1, MTP_int(item->id));
 diff --git a/Telegram/SourceFiles/data/data_message_reactions.cpp b/Telegram/SourceFiles/data/data_message_reactions.cpp
-index 4b98ce6179d814a0450214523a9fc2dc75b4ae07..09dde131b8addb3c0146669c661a1278344e9be4 100644
+index 6b774e7eca77688066130b44dc112f34b774a28e..6921daa2f43a1aa4f35925f9c1806519d6c80c51 100644
 --- a/Telegram/SourceFiles/data/data_message_reactions.cpp
 +++ b/Telegram/SourceFiles/data/data_message_reactions.cpp
-@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/call_delayed.h"
- #include "base/unixtime.h"
- #include "apiwrap.h"
+@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/localimageloader.h"
+ #include "ui/image/image_location_factory.h"
+ #include "ui/animated_icon.h"
 +#include "tele/tele_ghost.h"
+ 
  #include "styles/style_chat.h"
  
- #include "base/random.h"
 @@ -2251,6 +2252,7 @@ bool MessageReactions::change(
  			});
  		});

@@ -14,7 +14,7 @@ Subject: [PATCH] feat: copy the owner id of sticker sets
  7 files changed, 62 insertions(+)
 
 diff --git a/Telegram/SourceFiles/boxes/sticker_set_box.cpp b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
-index 23e34281c04e774f542af74eaaf08f7ea53171d8..9d6779ac7e11cf3540e48c06276038407330a837 100644
+index fae5c73d0e33fff322b30abc040552461fd29bf2..e304d6ac1adbeb1d72a177a5c6227b1e5b7ae3b3 100644
 --- a/Telegram/SourceFiles/boxes/sticker_set_box.cpp
 +++ b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -23,9 +23,9 @@ index 23e34281c04e774f542af74eaaf08f7ea53171d8..9d6779ac7e11cf3540e48c0627603840
  #include "window/window_session_controller.h"
 +#include "tele/tele_peer_id.h"
  #include "tele/tele_view_tl.h"
+ 
  #include "styles/style_chat.h"
- #include "styles/style_chat_helpers.h"
-@@ -1098,6 +1099,7 @@ void StickerSetBox::updateButtons() {
+@@ -1095,6 +1096,7 @@ void StickerSetBox::updateButtons() {
  					tr::lng_context_copy_link(tr::now),
  					copyLink,
  					&st::menuIconCopy);

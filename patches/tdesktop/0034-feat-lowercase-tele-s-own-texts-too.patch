@@ -56,10 +56,10 @@ index 03e025f6e6c5d035592393f89702bcca24b92030..843cb0b1891890dad39b28c621f4f93d
  	resize(sizeHint());
  }
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index d9a383bea51010b0c51d11bfa5998b5707cfedd6..cf7eea245471dff3ef9f37a47e5eae843d38954e 100644
+index 37800f546407e231aea97716542948b1b09b4168..44df1928f5227b3e73e55221691a3f9ccf87f3d9 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -79,6 +79,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "menu/menu_mute.h"
  #include "settings/settings_common.h"
  #include "support/support_helper.h"
@@ -67,7 +67,7 @@ index d9a383bea51010b0c51d11bfa5998b5707cfedd6..cf7eea245471dff3ef9f37a47e5eae84
  #include "tele/tele_options.h"
  #include "tele/tele_peer_id.h"
  #include "ui/boxes/peer_qr_box.h"
-@@ -1860,7 +1861,7 @@ BlockPart DetailsFiller::makeInfo() {
+@@ -1863,7 +1864,7 @@ BlockPart DetailsFiller::makeInfo() {
  	if (!_topic && ShowPeerIdBelowAbout.value()) {
  		Tele::SetupPeerIdLabel(
  			addInfoOneLine(
@@ -76,7 +76,7 @@ index d9a383bea51010b0c51d11bfa5998b5707cfedd6..cf7eea245471dff3ef9f37a47e5eae84
  				Tele::PeerIdTextValue(_peer),
  				QString()).text,
  			_peer,
-@@ -1869,7 +1870,7 @@ BlockPart DetailsFiller::makeInfo() {
+@@ -1872,7 +1873,7 @@ BlockPart DetailsFiller::makeInfo() {
  	if (!_topic && Tele::ShowDc()) {
  		Tele::SetupPeerDcLabel(
  			addInfoOneLine(
@@ -86,17 +86,17 @@ index d9a383bea51010b0c51d11bfa5998b5707cfedd6..cf7eea245471dff3ef9f37a47e5eae84
  				QString()).text,
  			_peer,
 diff --git a/Telegram/SourceFiles/intro/intro_start.cpp b/Telegram/SourceFiles/intro/intro_start.cpp
-index 49a477144e4a3a7494582e31b979554bcfa8a223..be9392d75f764e8acc96511e500a69e6743adc2e 100644
+index 333d4e859674ea475d3a753d313787cdc9ea7a62..1ee1c19475a206ec76b8753c53f8b94b33403a08 100644
 --- a/Telegram/SourceFiles/intro/intro_start.cpp
 +++ b/Telegram/SourceFiles/intro/intro_start.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "intro/intro_phone.h"
- #include "ui/widgets/buttons.h"
- #include "ui/widgets/labels.h"
+ #include "intro/intro_qr.h"
+ #include "lang/lang_keys.h"
 +#include "tele/tele_lowercase.h"
  #include "main/main_account.h"
  #include "main/main_app_config.h"
- 
+ #include "ui/widgets/buttons.h"
 @@ -26,7 +27,7 @@ StartWidget::StartWidget(
  	setMouseTracking(true);
  	setTitleText(rpl::single(u"tele"_q));
@@ -107,18 +107,18 @@ index 49a477144e4a3a7494582e31b979554bcfa8a223..be9392d75f764e8acc96511e500a69e6
  }
  
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index d076dbe243fe6ff5e34dca55b3efbaf473510bbe..537277aa12eb561c7b21e5c58365f9f56c99e841 100644
+index ee1ec0b5afc6b49d255baf9019225d0379fe0518..3dd5fa50c3ca31a00d1190660b8e3013273e2ad0 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -124,6 +124,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "styles/style_media_view.h"
  #include "styles/style_menu_icons.h"
  #include "styles/style_ttl_media.h"
- #include "platform/platform_text_recognition.h"
 +#include "tele/tele_lowercase.h"
  #include "tele/tele_options.h"
  #include "tele/tele_secret_media.h"
  #include "tele/tele_view_tl.h"
-@@ -4685,7 +4686,7 @@ void OverlayWidget::show(OpenRequest request) {
+@@ -4777,7 +4778,7 @@ void OverlayWidget::show(OpenRequest request) {
  	if (story && Tele::HideStories()) {
  		return;
  	} else if (story && story->call() && Tele::InvisibleStories()) {
@@ -127,7 +127,7 @@ index d076dbe243fe6ff5e34dca55b3efbaf473510bbe..537277aa12eb561c7b21e5c58365f9f5
  		return;
  	}
  	const auto document = story ? story->document() : request.document();
-@@ -5054,7 +5055,7 @@ void OverlayWidget::displayVideoStream(
+@@ -5184,7 +5185,7 @@ void OverlayWidget::displayVideoStream(
  		const std::shared_ptr<Data::GroupCall> &call,
  		anim::activation activation) {
  	if (_stories && Tele::InvisibleStories()) {
@@ -768,7 +768,7 @@ index 04e5160d642b550ad0f9001c4afb66a11c3dbd36..744c8ef3988ac57ea6420b2c1eb1ff30
  		const auto strongThread = weakThread.get();
  		if (!strong || !strongThread) {
 diff --git a/Telegram/SourceFiles/tele/tele_message_menu.cpp b/Telegram/SourceFiles/tele/tele_message_menu.cpp
-index 145be78a1919b81e854e02d91f5610f3f8ec751c..986abc17e3b9eea5ca842c4a3998957faae351e4 100644
+index e51f6988b441e8f51ee49d44949eb54d64650cb5..91864981485979e3b63e7ec47b2a35ad6178dae8 100644
 --- a/Telegram/SourceFiles/tele/tele_message_menu.cpp
 +++ b/Telegram/SourceFiles/tele/tele_message_menu.cpp
 @@ -4,6 +4,7 @@

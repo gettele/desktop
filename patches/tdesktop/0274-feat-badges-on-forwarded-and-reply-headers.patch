@@ -2697,7 +2697,7 @@ index 0cb04b7cdd915dbb70efe36850117f6c2659190d..41a80d836a38aeb9608ebd5a5955f349
  			]
  		}
 diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
-index c4db83c3330eee40b76add6e913cb41644087e0b..fbb3bba7e019b8c7868dd619a7c2707fb29ec80c 100644
+index 6562b37058645a5b3ee2619443c1d291792b370e..4b1e15a7bb9338c614ce5aba60dc428a5876a90b 100644
 --- a/Telegram/SourceFiles/history/history_item_components.cpp
 +++ b/Telegram/SourceFiles/history/history_item_components.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -2708,7 +2708,7 @@ index c4db83c3330eee40b76add6e913cb41644087e0b..fbb3bba7e019b8c7868dd619a7c2707f
  #include "tele/tele_button_payload.h"
  #include "tele/tele_rich_timestamps.h"
  #include "tele/tele_shot_sharp.h"
-@@ -302,13 +303,17 @@ bool HiddenSenderInfo::paintCustomUserpic(
+@@ -304,13 +305,17 @@ bool HiddenSenderInfo::paintCustomUserpic(
  
  TextWithEntities HistoryMessageForwarded::phrase(
  		const HistoryMessageVia *via,
@@ -2728,7 +2728,7 @@ index c4db83c3330eee40b76add6e913cb41644087e0b..fbb3bba7e019b8c7868dd619a7c2707f
  	auto result = std::move(userpic);
  	if (!originalPostAuthor.isEmpty()) {
  		result.append(
-@@ -409,9 +414,9 @@ void HistoryMessageForwarded::create(
+@@ -411,9 +416,9 @@ void HistoryMessageForwarded::create(
  	}
  	text.setMarkedText(
  		st::fwdTextStyle,
@@ -2741,7 +2741,7 @@ index c4db83c3330eee40b76add6e913cb41644087e0b..fbb3bba7e019b8c7868dd619a7c2707f
  	text.setLink(
  		1,
 diff --git a/Telegram/SourceFiles/history/history_item_components.h b/Telegram/SourceFiles/history/history_item_components.h
-index 45d263d2176a0aeabc3d7ff3095b1e08b2356250..30241b7d1c5744b5adce329e64bf4996b67c2b22 100644
+index 729df3a4d46abf1c6fefdfd16717a43b1f180174..1cf4010af292b1e8aa5351cd8c12447714e75cf5 100644
 --- a/Telegram/SourceFiles/history/history_item_components.h
 +++ b/Telegram/SourceFiles/history/history_item_components.h
 @@ -208,7 +208,8 @@ struct HistoryMessageForwarded
@@ -2755,10 +2755,10 @@ index 45d263d2176a0aeabc3d7ff3095b1e08b2356250..30241b7d1c5744b5adce329e64bf4996
  	[[nodiscard]] bool forwardOfForward() const {
  		return savedFromSender || savedFromHiddenSenderInfo;
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 2bf4a493e23464e06d82d09e72f2d97a297e6e36..e56b9e1010eda9f63d0c14bc8bd7a6c99c51fe2b 100644
+index c801b2c981786f1a2a3dd3f485e453c83da80e19..39d7d9139f6e98f0d781c8484813e411f1d5ace6 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -1409,6 +1409,11 @@ QRect Message::effectIconGeometry() const {
+@@ -1412,6 +1412,11 @@ QRect Message::effectIconGeometry() const {
  
  QSize Message::performCountOptimalSize() {
  	const auto item = data();
@@ -2770,7 +2770,7 @@ index 2bf4a493e23464e06d82d09e72f2d97a297e6e36..e56b9e1010eda9f63d0c14bc8bd7a6c9
  
  	const auto replyData = item->Get<HistoryMessageReply>();
  	const auto &summary = item->summaryEntry();
-@@ -2345,6 +2350,18 @@ void Message::draw(Painter &p, const PaintContext &context) const {
+@@ -2348,6 +2353,18 @@ void Message::draw(Painter &p, const PaintContext &context) const {
  			}
  		}
  	}
@@ -2790,7 +2790,7 @@ index 2bf4a493e23464e06d82d09e72f2d97a297e6e36..e56b9e1010eda9f63d0c14bc8bd7a6c9
  		p.translate(-gestureShift, 0);
  		if (context.reactionInfo && context.reactionInfo->effectPaint) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.h b/Telegram/SourceFiles/history/view/history_view_message.h
-index 78ba64ddcca4674ba50ce03dc5cb69eb3f3b24e8..58436850f7238658f4518aaabb7166821e3b3b5f 100644
+index 7f2d3e4393598741cc372626f69ab9d31097222f..7f5a601beea069ef4bad7c7870880014c4a1794a 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.h
 +++ b/Telegram/SourceFiles/history/view/history_view_message.h
 @@ -559,6 +559,7 @@ private:
@@ -2802,7 +2802,7 @@ index 78ba64ddcca4674ba50ce03dc5cb69eb3f3b24e8..58436850f7238658f4518aaabb716682
  	mutable uint32 _fromNameVersion : 16 = 0;
  	uint32 _nonTextMaxWidth : 16 = 0;
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-index c150a10990ddf4bdd0e93d0705cbe5c978d119b1..06c041a46e9f388f45644ab67274dc841039cf52 100644
+index c1608169940efff8706017cf0bf0fba65154535f..a7b65933585576b177ebfa5a790ea3bc603b1371 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
 @@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -2812,8 +2812,8 @@ index c150a10990ddf4bdd0e93d0705cbe5c978d119b1..06c041a46e9f388f45644ab67274dc84
 +#include "tele/tele_bubble_badges.h"
  #include "tele/tele_shot_sharp.h"
  #include "tele/tele_spoilers.h"
- #include "styles/style_chat.h"
-@@ -621,7 +622,8 @@ bool Reply::isNameUpdated(
+ 
+@@ -622,7 +623,8 @@ bool Reply::isNameUpdated(
  		return true;
  	}
  	if (const auto from = sender(view, data)) {
@@ -2823,7 +2823,7 @@ index c150a10990ddf4bdd0e93d0705cbe5c978d119b1..06c041a46e9f388f45644ab67274dc84
  			updateName(view, data, from);
  			return true;
  		}
-@@ -677,7 +679,9 @@ void Reply::updateName(
+@@ -678,7 +680,9 @@ void Reply::updateName(
  	if (displayAsExternal && !groupNameAdded && !fields.storyId) {
  		nameFull.append(PeerEmoji(sender));
  	}
@@ -2834,7 +2834,7 @@ index c150a10990ddf4bdd0e93d0705cbe5c978d119b1..06c041a46e9f388f45644ab67274dc84
  	if (groupNameAdded) {
  		nameFull.append(' ').append(PeerEmoji(externalPeer));
  		nameFull.append(externalPeer->name());
-@@ -699,9 +703,10 @@ void Reply::updateName(
+@@ -700,9 +704,10 @@ void Reply::updateName(
  		st::fwdTextStyle,
  		nameFull,
  		Ui::NameTextOptions(),

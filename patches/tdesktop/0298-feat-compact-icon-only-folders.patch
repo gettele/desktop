@@ -21,10 +21,10 @@ Subject: [PATCH] feat: compact icon-only folders
  create mode 100644 Telegram/SourceFiles/tele/tele_compact_folders.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b9f895c050f18be8087e9ddf3fedcaf1a36d1f94..200e42537ee6db144d544961df3aa5ddaa6ee47c 100644
+index 5d0dc784d0af0b2cf5a70314685c98d99b06e5fc..e50c25b98e35299e4465bc7746ffe4d7943c5c79 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2854,6 +2854,8 @@ PRIVATE
+@@ -2982,6 +2982,8 @@ PRIVATE
      tele/tele_confirm_send.h
      tele/tele_communities.cpp
      tele/tele_communities.h
@@ -692,7 +692,7 @@ index daf7971f08fe80c0280a92ea9e1e78385e4299c6..421e7f8e6d237549c23e6ccd2a470b50
  		Toggle(kOptionFullChatPreview),
  		Toggle(kOptionListDates),
 diff --git a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_slider.cpp b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_slider.cpp
-index cfd19ac5d6810b3fa10773bef996f94994c6e937..ab71b30c9390f6a4466413df03370300c34101bb 100644
+index 17d4637e737960608d7ac46a4ec8490388cdf2f0..8a131522f5abc6eca6d0ac7214407b37bd64d39b 100644
 --- a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_slider.cpp
 +++ b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_slider.cpp
 @@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -702,8 +702,8 @@ index cfd19ac5d6810b3fa10773bef996f94994c6e937..ab71b30c9390f6a4466413df03370300
 +#include "tele/tele_compact_folders.h"
  #include "ui/effects/ripple_animation.h"
  #include "ui/widgets/side_bar_button.h"
- #include "styles/style_dialogs.h"
-@@ -50,6 +51,13 @@ ChatsFiltersTabs::ChatsFiltersTabs(
+ 
+@@ -51,6 +52,13 @@ ChatsFiltersTabs::ChatsFiltersTabs(
  		}
  		update();
  	}, lifetime());
@@ -717,7 +717,7 @@ index cfd19ac5d6810b3fa10773bef996f94994c6e937..ab71b30c9390f6a4466413df03370300
  	Ui::DiscreteSlider::setSelectOnPress(false);
  }
  
-@@ -112,7 +120,7 @@ int ChatsFiltersTabs::iconExtraWidth(
+@@ -113,7 +121,7 @@ int ChatsFiltersTabs::iconExtraWidth(
  		? 0
  		: (_tabsMode == ChatsFiltersTabsMode::TextAndIcons)
  		? (icon->width() + _iconSkip)
@@ -726,7 +726,7 @@ index cfd19ac5d6810b3fa10773bef996f94994c6e937..ab71b30c9390f6a4466413df03370300
  }
  
  int ChatsFiltersTabs::badgeExtraWidth(int index) const {
-@@ -310,8 +318,15 @@ void ChatsFiltersTabs::paintEvent(QPaintEvent *e) {
+@@ -311,8 +319,15 @@ void ChatsFiltersTabs::paintEvent(QPaintEvent *e) {
  				const auto &entry = _sectionIcons[index];
  				const auto &paintEmoji = entry.paintEmoji;
  				const auto rect = myrtlrect(QRect(pos, size));
@@ -745,18 +745,18 @@ index cfd19ac5d6810b3fa10773bef996f94994c6e937..ab71b30c9390f6a4466413df03370300
  				}
  			}
 diff --git a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
-index ce4427398ac1a1a3f18d68664142cdad10c2e620..965fa6e2659415dda09a340cd66ac901ba2a42d4 100644
+index 7783d3c0884c8b8323512755af8c7793684c0aab..fcca506fc1932934ea9f784e8b9eda405b622042 100644
 --- a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
 +++ b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
 @@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "menu/menu_mark_as_read.h"
  #include "main/main_session.h"
+ #include "menu/menu_mark_as_read.h"
  #include "settings/sections/settings_folders.h"
 +#include "tele/tele_compact_folders.h"
  #include "tele/tele_folders.h"
  #include "tele/tele_local_folders.h"
  #include "tele/tele_menu_apply.h"
-@@ -240,9 +241,9 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+@@ -238,9 +239,9 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
  	const auto slider = scroll->setOwnedWidget(
  		object_ptr<Ui::ChatsFiltersTabs>(
  			parent,
@@ -769,18 +769,18 @@ index ce4427398ac1a1a3f18d68664142cdad10c2e620..965fa6e2659415dda09a340cd66ac901
  	const auto reassignUnreadValue = [=] {
  		state->reorderLifetime.destroy();
 diff --git a/Telegram/SourceFiles/window/window_filters_favorite.cpp b/Telegram/SourceFiles/window/window_filters_favorite.cpp
-index 5c1c26d5686878cc47ace79675daeab2dbb8b3a0..3d2d5258a7c1dbb01eab9dfbcaf00de27dd6298b 100644
+index adb337c120745469ef072206529e4b4e4ef1f075..313ddb4608b2371d06697f96f21ddc0028503c5f 100644
 --- a/Telegram/SourceFiles/window/window_filters_favorite.cpp
 +++ b/Telegram/SourceFiles/window/window_filters_favorite.cpp
 @@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_stickers_set.h"
+ #include "data/data_user.h"
  #include "lang/lang_keys.h"
  #include "main/main_session.h"
 +#include "tele/tele_compact_folders.h"
- #include "ui/basic_click_handlers.h"
- #include "ui/dynamic_image.h"
- #include "ui/dynamic_thumbnails.h"
-@@ -284,7 +285,8 @@ void FolderFavoriteButton::paintEvent(QPaintEvent *e) {
+ #include "ui/layers/generic_box.h"
+ #include "ui/widgets/fields/input_field.h"
+ #include "ui/widgets/menu/menu_add_action_callback.h"
+@@ -285,7 +286,8 @@ void FolderFavoriteButton::paintEvent(QPaintEvent *e) {
  	using Mode = Ui::ChatsFiltersTabsMode;
  	const auto mode = tabsMode();
  	if (_thumbnail && mode != Mode::TextOnly) {
@@ -791,18 +791,18 @@ index 5c1c26d5686878cc47ace79675daeab2dbb8b3a0..3d2d5258a7c1dbb01eab9dfbcaf00de2
  		const auto y = (_st.iconPosition.y() < 0)
  			? (height() - size) / 2
 diff --git a/Telegram/SourceFiles/window/window_filters_menu.cpp b/Telegram/SourceFiles/window/window_filters_menu.cpp
-index c3489899e2ec92ffebca0397db492941737130c4..c223558d59c3c6dc02d3d0dd2c2729d5167f0cac 100644
+index 63130c40ba40d9934a8cba00d2745424002c2bb9..62c32abed4598a8a3ef0b74fc8dfd37ddd5a10ce 100644
 --- a/Telegram/SourceFiles/window/window_filters_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_filters_menu.cpp
-@@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/premium_limits_box.h"
- #include "settings/sections/settings_folders.h"
- #include "storage/storage_media_prepare.h"
+@@ -45,6 +45,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_main_menu.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_compact_folders.h"
  #include "tele/tele_folders.h"
  #include "tele/tele_local_folders.h"
  #include "tele/tele_menu_apply.h"
-@@ -108,7 +109,10 @@ FiltersMenu::FiltersMenu(
+@@ -109,7 +110,10 @@ FiltersMenu::FiltersMenu(
  : _session(session)
  , _parent(parent)
  , _outer(_parent)
@@ -814,7 +814,7 @@ index c3489899e2ec92ffebca0397db492941737130c4..c223558d59c3c6dc02d3d0dd2c2729d5
  , _scroll(&_outer)
  , _container(
  	_scroll.setOwnedWidget(
-@@ -125,6 +129,10 @@ FiltersMenu::FiltersMenu(
+@@ -126,6 +130,10 @@ FiltersMenu::FiltersMenu(
  FiltersMenu::~FiltersMenu() = default;
  
  void FiltersMenu::setup() {
@@ -825,7 +825,7 @@ index c3489899e2ec92ffebca0397db492941737130c4..c223558d59c3c6dc02d3d0dd2c2729d5
  	setupDragAndDrop();
  	setupMainMenuIcon();
  	_menu.setIsMenuButton(true);
-@@ -149,7 +157,7 @@ void FiltersMenu::setup() {
+@@ -150,7 +158,7 @@ void FiltersMenu::setup() {
  
  	_parent->heightValue(
  	) | rpl::on_next([=](int height) {
@@ -834,7 +834,7 @@ index c3489899e2ec92ffebca0397db492941737130c4..c223558d59c3c6dc02d3d0dd2c2729d5
  		_outer.setGeometry({ 0, 0, width, height });
  		_menu.resizeToWidth(width);
  		_menu.move(0, 0);
-@@ -246,7 +254,7 @@ void FiltersMenu::setupMainMenuIcon() {
+@@ -247,7 +255,7 @@ void FiltersMenu::setupMainMenuIcon() {
  			: !state.allMuted
  			? &st::windowFiltersMainMenuUnread
  			: &st::windowFiltersMainMenuUnreadMuted;
@@ -843,7 +843,7 @@ index c3489899e2ec92ffebca0397db492941737130c4..c223558d59c3c6dc02d3d0dd2c2729d5
  	}, _outer.lifetime());
  }
  
-@@ -560,7 +568,8 @@ const style::SideBarButton &FiltersMenu::buttonStyle() const {
+@@ -561,7 +569,8 @@ const style::SideBarButton &FiltersMenu::buttonStyle() const {
  	switch (tabsMode()) {
  	case Mode::TextOnly: return st::windowFiltersButtonTextOnly;
  	case Mode::TextAndIcons: return st::windowFiltersButton;
@@ -853,7 +853,7 @@ index c3489899e2ec92ffebca0397db492941737130c4..c223558d59c3c6dc02d3d0dd2c2729d5
  	}
  	return st::windowFiltersButton;
  }
-@@ -607,13 +616,16 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
+@@ -608,13 +617,16 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
  		: container->add(std::move(prepared));
  	auto button = base::unique_qptr<Ui::SideBarButton>(std::move(added));
  	const auto raw = button.get();
@@ -871,7 +871,7 @@ index c3489899e2ec92ffebca0397db492941737130c4..c223558d59c3c6dc02d3d0dd2c2729d5
  	if (titleIcon && titleIcon->document) {
  		raw->setIconPainter(
  			Ui::MakeFilterEmojiIcon(
-@@ -648,7 +660,10 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
+@@ -649,7 +661,10 @@ base::unique_qptr<Ui::SideBarButton> FiltersMenu::prepareButton(
  				: (count > 999)
  				? "99+"
  				: QString::number(count);
@@ -884,10 +884,10 @@ index c3489899e2ec92ffebca0397db492941737130c4..c223558d59c3c6dc02d3d0dd2c2729d5
  				raw->setAccessibleName(count
  					? tr::lng_filter_unread_chats(
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 6ae4ea2635147ce066127ce12f069af779968cf6..5d3b97ffb5a2c0ef612a175230d73fa3362a1963 100644
+index 21553c6037aef8f983993c53050bd316fac464b6..b431b7338c8c847738c88b63a88d0c5a2e36a27e 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
-@@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/secret/secret_chats.h"
  #include "tele/tele_changelog_chat.h"
  #include "tele/tele_communities.h"
@@ -895,7 +895,7 @@ index 6ae4ea2635147ce066127ce12f069af779968cf6..5d3b97ffb5a2c0ef612a175230d73fa3
  #include "tele/tele_folders.h"
  #include "tele/tele_local_folders.h"
  #include "tele/tele_options.h"
-@@ -1876,6 +1877,11 @@ SessionController::SessionController(
+@@ -1884,6 +1885,11 @@ SessionController::SessionController(
  		checkOpenedFilter();
  		crl::on_main(this, processFiltersMenu);
  	}, lifetime());
@@ -907,7 +907,7 @@ index 6ae4ea2635147ce066127ce12f069af779968cf6..5d3b97ffb5a2c0ef612a175230d73fa3
  	Tele::SetupFolderTabs(this);
  
  	session->data().itemIdChanged(
-@@ -3517,11 +3523,11 @@ not_null<MainWidget*> SessionController::content() const {
+@@ -3551,11 +3557,11 @@ not_null<MainWidget*> SessionController::content() const {
  }
  
  int SessionController::filtersWidth() const {

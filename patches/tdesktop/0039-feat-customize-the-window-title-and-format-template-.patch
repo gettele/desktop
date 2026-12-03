@@ -18,10 +18,10 @@ Subject: [PATCH] feat: customize the window title and format template values
  create mode 100644 Telegram/SourceFiles/tele/tele_title_template.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a953cec17f99cb6ea03a89b99b12b005ec8456ed..2bca1a164cb78a27760758803e644794d66339b9 100644
+index 58f57d7608ad3bfa7aff0bd3487d02e389f6686b..017d8edd292a57c1cbd0fa69025b8c7da6827b66 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2827,6 +2827,8 @@ PRIVATE
+@@ -2955,6 +2955,8 @@ PRIVATE
      tele/tele_time.h
      tele/tele_title.cpp
      tele/tele_title.h
@@ -1262,10 +1262,10 @@ index 0000000000000000000000000000000000000000..b226ba5e1026ac14a8561a293e9ddbdb
 +
 +} // namespace Tele::Titles
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
-index 24e73c402fc94c0240414827227698c491ded8ad..b16b3beacd619f92ce8980bd30d513150059dd68 100644
+index 6f4fdb48d7b639e811fc70b8b5c7f072a8f300b1..1589663897fb978c5b338a39d5e5a50eef20843b 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
 +++ b/Telegram/SourceFiles/window/main_window.cpp
-@@ -585,6 +585,11 @@ void MainWindow::init() {
+@@ -589,6 +589,11 @@ void MainWindow::init() {
  	}
  	refreshTitleWidget();
  	setupCanaryTitleLabel();
@@ -1277,7 +1277,7 @@ index 24e73c402fc94c0240414827227698c491ded8ad..b16b3beacd619f92ce8980bd30d51315
  
  	updateTitle();
  	updateWindowIcon();
-@@ -969,6 +974,10 @@ void MainWindow::updateTitle() {
+@@ -973,6 +978,10 @@ void MainWindow::updateTitle() {
  	if (Core::Quitting()) {
  		return;
  	}
@@ -1286,5 +1286,5 @@ index 24e73c402fc94c0240414827227698c491ded8ad..b16b3beacd619f92ce8980bd30d51315
 +		return;
 +	}
  
- 	const auto suffix = nativeTitleSuffix();
- 	const auto settings = Core::App().settings().windowTitleContent();
+ 	const auto applyTitle = [&](
+ 			const QString &text,

@@ -19,10 +19,10 @@ Subject: [PATCH] feat: live previews in settings
  create mode 100644 Telegram/SourceFiles/tele/tele_profile_preview.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 670a7d8dd48220e6e48b8a234eb28ec9c71695e8..fa8edf1de06dcfcbd88e7031c682d11db2972bbc 100644
+index 6edd5f2d4f889ebf908208d69c41781c8e0faba3..b68048f34d66b3de3e9bbe291e9ca429e202c00e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2942,6 +2942,8 @@ PRIVATE
+@@ -3070,6 +3070,8 @@ PRIVATE
      tele/tele_gifts.h
      tele/tele_ghost.cpp
      tele/tele_ghost.h
@@ -31,7 +31,7 @@ index 670a7d8dd48220e6e48b8a234eb28ec9c71695e8..fa8edf1de06dcfcbd88e7031c682d11d
      tele/tele_ghost_pending.cpp
      tele/tele_ghost_pending.h
      tele/tele_hidden_words.cpp
-@@ -3038,6 +3040,8 @@ PRIVATE
+@@ -3166,6 +3168,8 @@ PRIVATE
      tele/tele_phones.h
      tele/tele_pin_sets.cpp
      tele/tele_pin_sets.h
@@ -1314,7 +1314,7 @@ index b9496e606f637a3da23089e6f57ab106bc7f4c84..228948e1fd84285ecc88ad6cb6f99c9a
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_profile_preview.cpp b/Telegram/SourceFiles/tele/tele_profile_preview.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..9d179d703c50ea6b109bf4db8f005eecf15631aa
+index 0000000000000000000000000000000000000000..9044b604de98d4ccbdd7ac9737a3eb00a7ff5d0b
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_profile_preview.cpp
 @@ -0,0 +1,198 @@
@@ -1386,9 +1386,9 @@ index 0000000000000000000000000000000000000000..9d179d703c50ea6b109bf4db8f005eec
 +		[=] { option->set(!option->value()); },
 +		icon,
 +		icon);
-+	item->action()->setCheckable(true);
-+	item->action()->setChecked(option->value());
-+	item->action()->setEnabled(enabled);
++	item->setCheckable(true);
++	item->setChecked(option->value());
++	item->setEnabled(enabled);
 +	FitMenuToggle(item.get());
 +	menu->addAction(std::move(item));
 +}

@@ -13,10 +13,10 @@ Subject: [PATCH] fix: retry failed upload parts
  create mode 100644 Telegram/SourceFiles/tele/tele_upload_retry.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6d808165ad89f52f790e9d035a30ea897042dd35..c4e442f089de25452bca623e251ef7ca62c27f1b 100644
+index 182a70830d1c01f7206099f8f5cf7f274580fb4f..28cf26f2ef3bdeb5d20e62bbe32c95367972b5b0 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3096,6 +3096,8 @@ PRIVATE
+@@ -3224,6 +3224,8 @@ PRIVATE
      tele/tele_unsorted_folder.h
      tele/tele_updater.cpp
      tele/tele_updater.h
@@ -26,13 +26,13 @@ index 6d808165ad89f52f790e9d035a30ea897042dd35..c4e442f089de25452bca623e251ef7ca
      tele/tele_username_aliases.cpp
      tele/tele_username_aliases.h
 diff --git a/Telegram/SourceFiles/storage/file_upload.cpp b/Telegram/SourceFiles/storage/file_upload.cpp
-index 3d3f5876ef9c68437a1057ea44206269a65db9be..c59ae3057c93c7df781a7a23367f0b78df3c657e 100644
+index 9a76a1cf50370fdee432283d1a662e29c98cd6a1..a70f937a274647d835c5860946dabf33650d892a 100644
 --- a/Telegram/SourceFiles/storage/file_upload.cpp
 +++ b/Telegram/SourceFiles/storage/file_upload.cpp
 @@ -31,7 +31,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_session.h"
- #include "storage/storage_account.h"
- #include "apiwrap.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "ui/image/image_location_factory.h"
+ #include "ui/toast/toast.h"
 +#include "base/call_delayed.h"
  #include "tele/tele_download_folders.h"
 +#include "tele/tele_upload_retry.h"

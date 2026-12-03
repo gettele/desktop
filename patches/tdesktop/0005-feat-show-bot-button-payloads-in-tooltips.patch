@@ -16,10 +16,10 @@ Subject: [PATCH] feat: show bot button payloads in tooltips
  create mode 100644 Telegram/SourceFiles/tele/tele_button_payload.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5023a8d0b95d3fdba0427717a271a3fe163671a4..79b63feb0872583c1f51137b34a15c234192c44d 100644
+index 22f61daa61d8ddc86f4af2cdaba3fbd473eee057..463d19491a85786d81b47ba49a0c2b423b3895ab 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2781,6 +2781,8 @@ PRIVATE
+@@ -2909,6 +2909,8 @@ PRIVATE
      settings/settings_tele.h
      tele/tele_build.cpp
      tele/tele_build.h
@@ -29,7 +29,7 @@ index 5023a8d0b95d3fdba0427717a271a3fe163671a4..79b63feb0872583c1f51137b34a15c23
      tele/tele_options.h
  )
 diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
-index 1bbfaa203b16955f99ef3326b85dab8a5cea7c09..21d9bbbc952065a6f4eb1ed8e9cb7dca92799985 100644
+index 7480a7ef29bf6483b55dc49733d24f498a405410..b4cde48f7c2f49a675f0eb4d86e764eaeea9350d 100644
 --- a/Telegram/SourceFiles/history/history_item_components.cpp
 +++ b/Telegram/SourceFiles/history/history_item_components.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -38,9 +38,9 @@ index 1bbfaa203b16955f99ef3326b85dab8a5cea7c09..21d9bbbc952065a6f4eb1ed8e9cb7dca
  #include "history/history_item_components.h"
 +#include "tele/tele_button_payload.h"
  
+ #include "api/api_bot.h"
  #include "api/api_text_entities.h"
- #include "base/qt/qt_key_modifiers.h"
-@@ -848,6 +849,13 @@ QString ReplyMarkupClickHandler::buttonText() const {
+@@ -851,6 +852,13 @@ QString ReplyMarkupClickHandler::buttonText() const {
  }
  
  QString ReplyMarkupClickHandler::tooltip() const {

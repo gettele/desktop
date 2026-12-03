@@ -20,10 +20,10 @@ Subject: [PATCH] feat: never block screen capture
  create mode 100644 Telegram/SourceFiles/tele/tele_screen_capture.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ee49bdfd7aa71759ceffb35d37ad575228c57715..2b616f95b5c130113728d150dcacaea5c13e4a03 100644
+index ee5dc419382d7478687606d6cfa1e7a9d25ec938..819d74cf7d0a70dc7b6974f7d4ec61a8a112be97 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2903,6 +2903,8 @@ PRIVATE
+@@ -3031,6 +3031,8 @@ PRIVATE
      tele/tele_punctual_scheduled.h
      tele/tele_rich_timestamps.cpp
      tele/tele_rich_timestamps.h
@@ -64,7 +64,7 @@ index c729d41aba3539bead688863092a38090716a350..1d8064d52c1a5dcbfd41d409e9b2f536
  };
  
 diff --git a/Telegram/SourceFiles/platform/mac/specific_mac.mm b/Telegram/SourceFiles/platform/mac/specific_mac.mm
-index 6c7059ddc1bc4ebaa880756ffa2ef604478d01b9..a84adcb3ba549f84f918546139d64cbf9abfd1e9 100644
+index d0561f1799415b994f9e91324029db95a1601659..a0d8601df3b8781b6bad01ccb69dea81f49ebbd9 100644
 --- a/Telegram/SourceFiles/platform/mac/specific_mac.mm
 +++ b/Telegram/SourceFiles/platform/mac/specific_mac.mm
 @@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -75,7 +75,7 @@ index 6c7059ddc1bc4ebaa880756ffa2ef604478d01b9..a84adcb3ba549f84f918546139d64cbf
  
  #include <QtCore/QDirIterator>
  #include <QtGui/QDesktopServices>
-@@ -515,6 +516,7 @@ bool AmbientScreenshotProtectionSupported() {
+@@ -516,6 +517,7 @@ bool AmbientScreenshotProtectionSupported() {
  }
  
  void SetWindowScreenshotProtection(not_null<QWidget*> window, bool enabled) {
@@ -84,7 +84,7 @@ index 6c7059ddc1bc4ebaa880756ffa2ef604478d01b9..a84adcb3ba549f84f918546139d64cbf
  	if (!handle) {
  		return;
 diff --git a/Telegram/SourceFiles/platform/win/specific_win.cpp b/Telegram/SourceFiles/platform/win/specific_win.cpp
-index b0b0b54d35f828d10496ada559df1362b86d8c1d..2af0a9c6849d42272693409f45af7883bd265634 100644
+index b4b55f294ea8e2a4756f6012e1b16ae9df4ea721..535fed73d80cc759809f3316cdd2fe55bfc6b8d9 100644
 --- a/Telegram/SourceFiles/platform/win/specific_win.cpp
 +++ b/Telegram/SourceFiles/platform/win/specific_win.cpp
 @@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

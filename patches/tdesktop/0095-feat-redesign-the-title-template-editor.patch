@@ -13,10 +13,10 @@ Subject: [PATCH] feat: redesign the title template editor
  create mode 100644 Telegram/SourceFiles/tele/tele_title_box.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d3d092f03e89b54c72ae1920616952d7b8901028..ad9610c9d84105838a46002fad64fd22f72b75c7 100644
+index 874b0646535f9dddf2f24fdd6f2cc31e0709b704..97741d239e51cf81562ab10ad429fdedb1671570 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2899,6 +2899,8 @@ PRIVATE
+@@ -3027,6 +3027,8 @@ PRIVATE
      tele/tele_time.h
      tele/tele_title.cpp
      tele/tele_title.h

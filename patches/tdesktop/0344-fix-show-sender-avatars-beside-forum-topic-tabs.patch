@@ -9,10 +9,10 @@ Subject: [PATCH] fix: show sender avatars beside forum topic tabs
  2 files changed, 16 insertions(+), 8 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 9d5c8fca42b13bea516a6d1336faffb0c7705b15..6f45a25e9b9221284c98bf19613f20a02c8d3f7c 100644
+index 2b45f911f6f6a812f3a6f50e265d40c736b095f4..e4a2487488562cead20683316ee3bc941be9fb15 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -10933,12 +10933,16 @@ void HistoryWidget::validateSubsectionTabs() {
+@@ -11008,12 +11008,16 @@ void HistoryWidget::validateSubsectionTabs() {
  		_subsectionTabs = nullptr;
  		updateControlsGeometry();
  	}, _subsectionTabsLifetime);
@@ -32,10 +32,10 @@ index 9d5c8fca42b13bea516a6d1336faffb0c7705b15..6f45a25e9b9221284c98bf19613f20a0
  	orderWidgets();
  }
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 36548b1915e456cf727f1a0e1fa343daaa3de991..5194b14b2df371f6e325134b07ecad1aebdfcc60 100644
+index 29909db1869db99dae60a7f610f180b34339988e..1e9d2e37e53d58b935796995296f5195fd9d347c 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -3051,17 +3051,21 @@ void ChatWidget::validateSubsectionTabs() {
+@@ -3107,17 +3107,21 @@ void ChatWidget::validateSubsectionTabs() {
  		_subsectionTabs = nullptr;
  		updateControlsGeometry();
  	}, _subsectionTabsLifetime);

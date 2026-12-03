@@ -8,7 +8,7 @@ Subject: [PATCH] feat: merge consecutive messages
  Telegram/Resources/tele/translations/ru.json  |  15 +
  Telegram/Resources/tele/translations/uk.json  |  15 +
  Telegram/SourceFiles/api/api_common.h         |   2 +
- Telegram/SourceFiles/apiwrap.cpp              |   5 +
+ Telegram/SourceFiles/apiwrap.cpp              |   8 +
  .../SourceFiles/history/history_widget.cpp    |   7 +-
  .../history_view_compose_controls.cpp         |   5 +
  .../view/history_view_chat_section.cpp        |   7 +-
@@ -21,15 +21,15 @@ Subject: [PATCH] feat: merge consecutive messages
  Telegram/SourceFiles/tele/tele_options.cpp    | 108 +++
  Telegram/SourceFiles/tele/tele_options.h      |  14 +
  .../SourceFiles/tele/tele_settings_io.cpp     |  13 +
- 17 files changed, 1007 insertions(+), 2 deletions(-)
+ 17 files changed, 1010 insertions(+), 2 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_merge_messages.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_merge_messages.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d8df44dfa2f8576ad207d5414c01d688baba6e51..aab72585f6e5132459eb3ff5d5b09a0207404b8f 100644
+index 9d369904a07afab09c977a44236d1444f61b52af..5c83d22d75cf0d28be13a7d69b1b0d64bc213b96 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3121,6 +3121,8 @@ PRIVATE
+@@ -3249,6 +3249,8 @@ PRIVATE
      tele/tele_menu_layout.h
      tele/tele_menu_registry.cpp
      tele/tele_menu_registry.h
@@ -231,7 +231,7 @@ index 59df5e08570c29cb057db4ea00b44882e47a4586..766a3675472a9d5897e26f457375615c
  		"no \"tgs\": 1 key": "немає ключа \"tgs\": 1",
  		"no %1 encoder": "no %1 encoder",
 diff --git a/Telegram/SourceFiles/api/api_common.h b/Telegram/SourceFiles/api/api_common.h
-index 9f5c5593cea96a3a50100eaa3afbd06df2beff1d..e21746ccd375df42bab229053d344e5bfaa29cd6 100644
+index f23db72398d4de1c15cbb4e5ad3394f296bbb35c..5ee95813c5f54f1b01dc1193992b1d09540c95e9 100644
 --- a/Telegram/SourceFiles/api/api_common.h
 +++ b/Telegram/SourceFiles/api/api_common.h
 @@ -39,6 +39,8 @@ struct SendOptions {
@@ -244,10 +244,10 @@ index 9f5c5593cea96a3a50100eaa3afbd06df2beff1d..e21746ccd375df42bab229053d344e5b
  	SuggestOptions suggest;
  
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index 0d8971ed5c96baa3a9df13f308e3f1b3be5ea7bf..9e539c63399f2de3708dfbd8ec536c8c45ef92db 100644
+index 45994822f5c898a6674b955eae210c856866c49c..34779f797ac47ebbc45f5ecc6a96c36cdc60f0e5 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ghost.h"
  #include "tele/tele_inline_via.h"
  #include "tele/tele_calcmula.h"
@@ -255,29 +255,32 @@ index 0d8971ed5c96baa3a9df13f308e3f1b3be5ea7bf..9e539c63399f2de3708dfbd8ec536c8c
  #include "tele/tele_changelog_chat.h"
  #include "tele/tele_links.h"
  #include "tele/tele_local_drafts.h"
-@@ -4873,6 +4874,8 @@ void ApiWrap::sendMessage(
- 		std::optional<MsgId> localMessageId) {
- 	if (Tele::Secret::InterceptSend(message)) {
+@@ -5016,6 +5017,8 @@ void ApiWrap::sendMessage(
+ 			finished(true);
+ 		}
  		return;
 +	} else if (Tele::MergeResending()) {
 +		// The text already went through the hooks below.
  	} else if (Tele::Scripting::InterceptSendMessage(
  			_session,
  			message,
-@@ -4880,6 +4883,8 @@ void ApiWrap::sendMessage(
- 		return;
- 	} else if (Tele::CalcmulaMessage(message)) {
+@@ -5029,6 +5032,11 @@ void ApiWrap::sendMessage(
+ 			finished(true);
+ 		}
  		return;
 +	} else if (Tele::MergeIntoLastMessage(message)) {
++		if (finished) {
++			finished(true);
++		}
 +		return;
  	}
  	Tele::CountSentEmoji(message.action.history, message.textWithTags);
  	Tele::QuoteDeletedReply(message);
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 6f45a25e9b9221284c98bf19613f20a02c8d3f7c..e728ad3a4281e6d4135b4faac2dd70394ecd0138 100644
+index e4a2487488562cead20683316ee3bc941be9fb15..6743eb167ac04ccbc50dfec79db33f49465a4b2b 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -185,6 +185,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -183,6 +183,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_link_previews.h"
  #include "tele/tele_live_markdown.h"
  #include "tele/tele_translate_out.h"
@@ -285,7 +288,7 @@ index 6f45a25e9b9221284c98bf19613f20a02c8d3f7c..e728ad3a4281e6d4135b4faac2dd7039
  #include "tele/tele_calls.h"
  #include "tele/tele_start_param.h"
  #include "tele/tele_confirm_send.h"
-@@ -6326,6 +6327,7 @@ void HistoryWidget::sendTextWithTags(
+@@ -6396,6 +6397,7 @@ void HistoryWidget::sendTextWithTags(
  	}
  
  	auto message = Api::MessageToSend(prepareSendAction(options));
@@ -293,7 +296,7 @@ index 6f45a25e9b9221284c98bf19613f20a02c8d3f7c..e728ad3a4281e6d4135b4faac2dd7039
  	message.textWithTags = textWithTags;
  	if (useWebPageDraft && _preview) {
  		message.webPage = _preview->draft();
-@@ -6355,7 +6357,9 @@ void HistoryWidget::sendTextWithTags(
+@@ -6425,7 +6427,9 @@ void HistoryWidget::sendTextWithTags(
  	const auto hasText = !message.textWithTags.text.trimmed().isEmpty();
  
  	auto wasScrollBottom = std::optional<int>();
@@ -304,7 +307,7 @@ index 6f45a25e9b9221284c98bf19613f20a02c8d3f7c..e728ad3a4281e6d4135b4faac2dd7039
  		auto from = Ui::PrepareTextSending(
  			_field,
  			textWithTags,
-@@ -6527,6 +6531,7 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
+@@ -6603,6 +6607,7 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
  	Tele::ComposeDockedMenu(_teleDocked.get(), result);
  	Tele::CalcmulaMenu(_field.data(), result);
  	Tele::TranslateOutMenu(_field.data(), result);
@@ -313,10 +316,10 @@ index 6f45a25e9b9221284c98bf19613f20a02c8d3f7c..e728ad3a4281e6d4135b4faac2dd7039
  }
  
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 88bfb602da313acd4191d3fa493bcc5b54505997..c6f0566a71c12fd331a93f34b5890ce88feada0d 100644
+index 8076cf1a64296d85dfd731846564e0b6ffb22440..e797dc2e9dd80791ae22babfd09a5b6f9938b834 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -126,6 +126,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_link_previews.h"
  #include "tele/tele_live_markdown.h"
  #include "tele/tele_translate_out.h"
@@ -324,7 +327,7 @@ index 88bfb602da313acd4191d3fa493bcc5b54505997..c6f0566a71c12fd331a93f34b5890ce8
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_rich_quote.h"
  #include "tele/tele_confirm_send.h"
-@@ -5260,6 +5261,10 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+@@ -5285,6 +5286,10 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  	Tele::ComposeDockedMenu(_teleDocked.get(), result);
  	Tele::CalcmulaMenu(_field, result);
  	Tele::TranslateOutMenu(_field, result);
@@ -336,10 +339,10 @@ index 88bfb602da313acd4191d3fa493bcc5b54505997..c6f0566a71c12fd331a93f34b5890ce8
  }
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 5194b14b2df371f6e325134b07ecad1aebdfcc60..f3be861df079edf6f58c330b3de72c396fa8066b 100644
+index 1e9d2e37e53d58b935796995296f5195fd9d347c..cb41ccb124c9fa8b8ed708c598f80a4ae6bb9da8 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -131,6 +131,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -141,6 +141,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_rich_quote.h"
  #include "tele/tele_field_resize.h"
  #include "tele/tele_kept_chats.h"
@@ -347,7 +350,7 @@ index 5194b14b2df371f6e325134b07ecad1aebdfcc60..f3be861df079edf6f58c330b3de72c39
  #include "tele/tele_silent.h"
  #include "tele/tele_sticker_captions.h"
  #include "tele/tele_options.h"
-@@ -2742,6 +2743,7 @@ void ChatWidget::sendTextWithTags(
+@@ -2794,6 +2795,7 @@ void ChatWidget::sendTextWithTags(
  	}
  
  	auto message = Api::MessageToSend(prepareSendAction(options));
@@ -355,7 +358,7 @@ index 5194b14b2df371f6e325134b07ecad1aebdfcc60..f3be861df079edf6f58c330b3de72c39
  	message.textWithTags = textWithTags;
  	if (useCurrentWebPageDraft) {
  		message.webPage = _composeControls->webPageDraft();
-@@ -2792,7 +2794,10 @@ void ChatWidget::sendTextWithTags(
+@@ -2844,7 +2846,10 @@ void ChatWidget::sendTextWithTags(
  
  	const auto field = _composeControls->fieldForMention();
  	auto wasScrollBottom = std::optional<int>();
@@ -368,18 +371,18 @@ index 5194b14b2df371f6e325134b07ecad1aebdfcc60..f3be861df079edf6f58c330b3de72c39
  			field,
  			textWithTags,
 diff --git a/Telegram/SourceFiles/menu/menu_send.cpp b/Telegram/SourceFiles/menu/menu_send.cpp
-index 447da9caf495baa5fdb4f00abc376e7cce5ada04..17a9a1834c61800eab5d031421d6b0480918bb40 100644
+index c8141bc90672a80e6b02702b4740725f4d7d4c8e..45630d027f88c3989d91ee51b95108d6633cd04c 100644
 --- a/Telegram/SourceFiles/menu/menu_send.cpp
 +++ b/Telegram/SourceFiles/menu/menu_send.cpp
-@@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "settings/sections/settings_premium.h"
+@@ -54,6 +54,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/ui_utility.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_menu_apply.h"
 +#include "tele/tele_merge_messages.h"
  #include "tele/tele_silent.h"
  #include "window/themes/window_theme.h"
  #include "window/section_widget.h"
-@@ -776,6 +777,9 @@ FillMenuResult FillSendMenu(
+@@ -804,6 +805,9 @@ FillMenuResult FillSendMenu(
  			[=] { action({ .type = ActionType::ReplyToForward }, details); },
  			&icons.menuReply);
  	}
@@ -390,11 +393,11 @@ index 447da9caf495baa5fdb4f00abc376e7cce5ada04..17a9a1834c61800eab5d031421d6b048
  	if ((type != Type::Disabled)
  		&& ((details.spoiler != SpoilerState::None)
 diff --git a/Telegram/SourceFiles/menu/menu_send_details.h b/Telegram/SourceFiles/menu/menu_send_details.h
-index bcd8d7062dced761f65f40675bfb06d30a97104a..1ece7d1806768657dc6d7f9693d82fff8b6d2208 100644
+index 2ce9342c0bc4ad9257e86e05fd3a46754ef8b736..0b60fec90be0d78bfa2de53204aa98308ca3b270 100644
 --- a/Telegram/SourceFiles/menu/menu_send_details.h
 +++ b/Telegram/SourceFiles/menu/menu_send_details.h
-@@ -69,6 +69,7 @@ struct Details {
- 	bool replyToForward = false;
+@@ -70,6 +70,7 @@ struct Details {
+ 	std::optional<bool> silentByDefault;
  	Fn<void(not_null<Ui::PopupMenu*>)> teleMenu;
  	bool teleSilent = false;
 +	bool teleNoMerge = false;

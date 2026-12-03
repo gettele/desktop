@@ -9,10 +9,10 @@ Subject: [PATCH] feat: move tele tools to the bottom of the message menu
  2 files changed, 21 insertions(+), 17 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 03b9581c2f04614ee56aa0a558144314caac7418..4437f36926579dd77a2de8f84cf75feb8d99de4c 100644
+index 13ddfffd33d4d26c067597215bc53fb3d6e21013..0daf48ca4d2b32113236754e1c331216329f8e0c 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -3951,6 +3951,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3953,6 +3953,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			Menu::RateTranscribeCallbackFactory(rateTranscriptionItem)));
  	}
  
@@ -24,7 +24,7 @@ index 03b9581c2f04614ee56aa0a558144314caac7418..4437f36926579dd77a2de8f84cf75feb
  	if (!pollOptionLink.isEmpty() && leaderOrSelf && !_menu->empty()) {
  		const auto pollItemId = leaderOrSelf->fullId();
  		_menu->stashContent([=](not_null<Ui::PopupMenu*> menu) {
-@@ -3982,10 +3987,6 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3984,10 +3989,6 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				poll);
  		}
  	}
@@ -36,7 +36,7 @@ index 03b9581c2f04614ee56aa0a558144314caac7418..4437f36926579dd77a2de8f84cf75feb
  	if (_menu->empty()) {
  		_menu = nullptr;
 diff --git a/Telegram/SourceFiles/tele/tele_message_menu.cpp b/Telegram/SourceFiles/tele/tele_message_menu.cpp
-index 986abc17e3b9eea5ca842c4a3998957faae351e4..15c441d02972581c6450ce1ffffd3ec2483be61b 100644
+index 91864981485979e3b63e7ec47b2a35ad6178dae8..8253d5c66bc8aa745caa320a61151b305629c332 100644
 --- a/Telegram/SourceFiles/tele/tele_message_menu.cpp
 +++ b/Telegram/SourceFiles/tele/tele_message_menu.cpp
 @@ -10,7 +10,6 @@
@@ -47,7 +47,7 @@ index 986abc17e3b9eea5ca842c4a3998957faae351e4..15c441d02972581c6450ce1ffffd3ec2
  #include "ui/widgets/popup_menu.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_menu_icons.h"
-@@ -74,21 +73,25 @@ void InsertMessageTools(
+@@ -75,21 +74,25 @@ void InsertMessageTools(
  	if (!item || menu->empty() || !IsServerMsgId(item->id)) {
  		return;
  	}

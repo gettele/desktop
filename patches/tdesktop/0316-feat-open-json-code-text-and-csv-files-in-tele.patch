@@ -24,10 +24,10 @@ Subject: [PATCH] feat: open json, code, text and csv files in tele
  create mode 100644 Telegram/SourceFiles/tele/tele_quick_view.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7d68e96856d5cb1ebb3ece2977874be381d8424a..5d8b031b019636f20cc6b4ed71314e117fdb9b12 100644
+index e225d250a50fb40ee34b50425ccd2db3d902d2af..0480ff8e5d05a469d03fed9ce4031527392e49d6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3185,6 +3185,8 @@ PRIVATE
+@@ -3313,6 +3313,8 @@ PRIVATE
      tele/tele_protected.h
      tele/tele_punctual_scheduled.cpp
      tele/tele_punctual_scheduled.h
@@ -37,10 +37,10 @@ index 7d68e96856d5cb1ebb3ece2977874be381d8424a..5d8b031b019636f20cc6b4ed71314e11
      tele/tele_rate_limits.h
      tele/tele_raw_request.cpp
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp
-index 08f5cccc4604c9956fd8c8a20521beeae4727d49..b74c4f5cdd14b22fcc2711f6c37e39a16a6da11c 100644
+index b28eb2835cd59c8e53febb1241d7b774a71ae797..e57af32932f140686ea8b769183304537034e16b 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp
-@@ -1702,7 +1702,7 @@ int CodeBlockPreferredWidth(
+@@ -1717,7 +1717,7 @@ int CodeBlockPreferredWidth(
  		const style::Markdown &st,
  		LayoutContext context) {
  	const auto padding = BlockquotePadding(st.code.pre)
@@ -49,7 +49,7 @@ index 08f5cccc4604c9956fd8c8a20521beeae4727d49..b74c4f5cdd14b22fcc2711f6c37e39a1
  	const auto usePlaceholder = prepared.text.text.isEmpty()
  		&& !prepared.editPlaceholderText.isEmpty();
  	if (usePlaceholder) {
-@@ -2415,6 +2415,8 @@ void UpdateLaidOutLeafContent(
+@@ -2430,6 +2430,8 @@ void UpdateLaidOutLeafContent(
  		block->codeLinks = prepared.links;
  		block->copyText = prepared.text.text;
  		block->codeLanguage = prepared.codeLanguage;
@@ -58,7 +58,7 @@ index 08f5cccc4604c9956fd8c8a20521beeae4727d49..b74c4f5cdd14b22fcc2711f6c37e39a1
  		RepopulateCodeBlockLeaf(
  			*block,
  			formulas,
-@@ -2868,6 +2870,8 @@ LaidOutBlock LayoutCodeBlock(
+@@ -2883,6 +2885,8 @@ LaidOutBlock LayoutCodeBlock(
  	block.codeLinks = prepared.links;
  	block.copyText = block.codeText.text;
  	block.codeLanguage = prepared.codeLanguage;
@@ -67,7 +67,7 @@ index 08f5cccc4604c9956fd8c8a20521beeae4727d49..b74c4f5cdd14b22fcc2711f6c37e39a1
  	BuildOrReuseCachedTextLeaf(
  		&block.leaf,
  		&block.syntaxHighlightProcessId,
-@@ -3675,7 +3679,7 @@ LaidOutBlock LayoutGroupedMediaBlock(
+@@ -3688,7 +3692,7 @@ LaidOutBlock LayoutGroupedMediaBlock(
  	ClearBlockGeometry(block);
  	const auto &pre = st.code.pre;
  	const auto padding = BlockquotePadding(pre)
@@ -77,7 +77,7 @@ index 08f5cccc4604c9956fd8c8a20521beeae4727d49..b74c4f5cdd14b22fcc2711f6c37e39a1
  		width,
  		padding.left() + padding.right() + 1);
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.h b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.h
-index 8a8cb432f6ea9100a4b20ea6b6e8195bcf1a0b80..1260075f95637788e676421d9e193910554e1080 100644
+index d9b50b1860b4d3240b40e7dd759bf45aba6c5989..dbe50d2473ede46a06abc5a2994756258c1b1e75 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.h
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.h
 @@ -112,6 +112,8 @@ struct LaidOutBlock {
@@ -90,10 +90,10 @@ index 8a8cb432f6ea9100a4b20ea6b6e8195bcf1a0b80..1260075f95637788e676421d9e193910
  	ClickHandlerPtr preparedLinkHandler;
  	PreparedPlaceholderBlockId placeholderId;
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp
-index b1a87d50e1d8317f1338bbb8e83f063b190b42c0..0aab677e22a36a272ea05b123961988fe4bcbc9e 100644
+index c78c173bad2f64644b5b3408206cd829ab89f009..487709f7fdc1199b0e2805b77052cd7b17d25e26 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp
-@@ -1069,7 +1069,7 @@ void FinalizeDetailsWidths(
+@@ -1054,7 +1054,7 @@ void FinalizeDetailsWidths(
  		break;
  	case PreparedBlockKind::CodeBlock: {
  		const auto padding = BlockquotePadding(st.code.pre)
@@ -102,7 +102,7 @@ index b1a87d50e1d8317f1338bbb8e83f063b190b42c0..0aab677e22a36a272ea05b123961988f
  		visibleScrollViewportWidth = availableWidth
  			- HorizontalMarginsWidth(padding);
  		analysis.contentMinimumWidth = CodeBlockMinimumWidth(st);
-@@ -1443,7 +1443,7 @@ void FinalizeDetailsWidths(
+@@ -1433,7 +1433,7 @@ void FinalizeDetailsWidths(
  	} break;
  	case PreparedBlockKind::CodeBlock: {
  		const auto padding = BlockquotePadding(st.code.pre)
@@ -112,18 +112,18 @@ index b1a87d50e1d8317f1338bbb8e83f063b190b42c0..0aab677e22a36a272ea05b123961988f
  			- HorizontalMarginsWidth(padding);
  		analysis.contentMinimumWidth = CodeBlockMinimumWidth(st);
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_controller.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_controller.cpp
-index 2406c21fb8efee1332e99172d9204e63cc7d27e9..e7e29c64eb0eb638365717fabe21001879f781c1 100644
+index d526e8f0218793f37f2f5a82dd4a236797e9ae0f..66ecf6976dc9b25b39aa4adc660743ff05453702 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_controller.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_controller.cpp
-@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/wrap/fade_wrap.h"
  #include "ui/ui_utility.h"
- #include "logs.h"
  
 +#include "tele/tele_quick_view.h"
- #include "styles/palette.h"
  #include "styles/style_iv.h"
  #include "styles/style_menu_icons.h"
-@@ -162,7 +163,9 @@ struct ReadSource {
+ #include "styles/style_window.h"
+@@ -163,7 +164,9 @@ struct ReadSource {
  		const MarkdownParseLimits &limits) {
  	const auto info = QFileInfo(path);
  	auto name = info.fileName();
@@ -134,7 +134,7 @@ index 2406c21fb8efee1332e99172d9204e63cc7d27e9..e7e29c64eb0eb638365717fabe210018
  		return {};
  	} else if (info.size() > limits.maxSourceBytes) {
  		DEBUG_LOG(("Native Markdown IV: rejected local file too large: %1"
-@@ -178,6 +181,12 @@ struct ReadSource {
+@@ -179,6 +182,12 @@ struct ReadSource {
  		DEBUG_LOG(("Native Markdown IV: could not read local file: %1"
  			).arg(path));
  		return {};
@@ -148,10 +148,10 @@ index 2406c21fb8efee1332e99172d9204e63cc7d27e9..e7e29c64eb0eb638365717fabe210018
  	return {
  		.path = info.absoluteFilePath(),
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_prepare.h b/Telegram/SourceFiles/iv/markdown/iv_markdown_prepare.h
-index 074b582eabde8e8be4e6f85ebcd8e200043f4229..38f229656c65bb59897db458e1baab973c3b1ffe 100644
+index d2d33588305f0f9c423210aa188cfd4313517ee2..2f8d3b535a4c807f92f810d165ed4c1262aa3d26 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_prepare.h
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_prepare.h
-@@ -713,6 +713,8 @@ struct PreparedBlock {
+@@ -712,6 +712,8 @@ struct PreparedBlock {
  	std::vector<TableAlignment> tableAlignments;
  	TableAlignment flowAlignment = TableAlignment::Left;
  	QString codeLanguage;
@@ -161,18 +161,18 @@ index 074b582eabde8e8be4e6f85ebcd8e200043f4229..38f229656c65bb59897db458e1baab97
  	QString anchorId;
  	QString collapseToggleId;
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_prepare_blocks.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_prepare_blocks.cpp
-index 63749cb1fc147894694c2ab65bf46b675381d98b..9a97e403198b11566cb08566aa81e9d692129f48 100644
+index bfb703eaee8fb7358639687bbb5c4d783bc783f7..f39e4ff0857e3fcd7fb912317378bc53619a8b7f 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_prepare_blocks.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_prepare_blocks.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "iv/markdown/iv_markdown_prepare_blocks.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
  #include "iv/markdown/iv_markdown_prepare_inline.h"
  #include "iv/markdown/iv_markdown_prepare_links.h"
 +#include "tele/tele_code_lines.h"
  
  #include <QtCore/QString>
  
-@@ -320,7 +321,10 @@ void AppendRichBlock(
+@@ -321,7 +322,10 @@ void AppendRichBlock(
  	auto block = PreparedBlock();
  	block.kind = PreparedBlockKind::CodeBlock;
  	block.text.text = StripOneTrailingNewline(node.text);

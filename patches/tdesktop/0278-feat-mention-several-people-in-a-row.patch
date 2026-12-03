@@ -17,10 +17,10 @@ Subject: [PATCH] feat: mention several people in a row
  create mode 100644 Telegram/SourceFiles/tele/tele_chain_mentions.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6c0be555b7de37eb8bd3467e277fe0defe5d8859..b1a8ba98f7e5d0dfa193d91114bead0e2eb7c07e 100644
+index 72d03b998b819940d36b3f4a9ff79cab882ade47..db4bb4a753afbddf186b10656ec5d0ed1944bd05 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2817,6 +2817,8 @@ PRIVATE
+@@ -2945,6 +2945,8 @@ PRIVATE
      tele/tele_calcmula_preview.h
      tele/tele_calls.cpp
      tele/tele_calls.h
@@ -30,7 +30,7 @@ index 6c0be555b7de37eb8bd3467e277fe0defe5d8859..b1a8ba98f7e5d0dfa193d91114bead0e
      tele/tele_changelog.h
      tele/tele_changelog_chat.cpp
 diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
-index e5b4f8fdd8e789c48ec59c59ef4420e79b618e53..2b08b34ae1a523b8d7c7434162d74c485ff58c69 100644
+index 81fa5642d91ee2f75e88a9ebfab3d0e3fa7dc2f4..2459bdd4ad697eac651c17ff713a304334f66b24 100644
 --- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 @@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -41,7 +41,7 @@ index e5b4f8fdd8e789c48ec59c59ef4420e79b618e53..2b08b34ae1a523b8d7c7434162d74c48
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_mention_search.h"
  #include "tele/tele_shortcuts.h"
-@@ -1688,6 +1689,15 @@ bool FieldAutocomplete::Inner::isRemovableMentionRow(int index) const {
+@@ -1689,6 +1690,15 @@ bool FieldAutocomplete::Inner::isRemovableMentionRow(int index) const {
  
  void FieldAutocomplete::Inner::mousePressEvent(QMouseEvent *e) {
  	selectByMouse(e->globalPos());
@@ -57,7 +57,7 @@ index e5b4f8fdd8e789c48ec59c59ef4420e79b618e53..2b08b34ae1a523b8d7c7434162d74c48
  	if (e->button() == Qt::LeftButton) {
  		if (_overDelete
  			&& (_mrows->empty()
-@@ -2086,8 +2096,11 @@ void InitFieldAutocomplete(
+@@ -2087,8 +2097,11 @@ void InitFieldAutocomplete(
  	raw->mentionChosen(
  	) | rpl::on_next([=](FieldAutocomplete::MentionChosen data) {
  		const auto user = data.user;
@@ -70,7 +70,7 @@ index e5b4f8fdd8e789c48ec59c59ef4420e79b618e53..2b08b34ae1a523b8d7c7434162d74c48
  		if (data.mention.isEmpty() || ctrlClick) {
  			field->insertTag(
  				user->firstName.isEmpty() ? user->name() : user->firstName,
-@@ -2095,6 +2108,9 @@ void InitFieldAutocomplete(
+@@ -2096,6 +2109,9 @@ void InitFieldAutocomplete(
  		} else {
  			field->insertTag('@' + data.mention);
  		}

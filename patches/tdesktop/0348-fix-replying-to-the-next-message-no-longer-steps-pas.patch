@@ -9,10 +9,10 @@ Subject: [PATCH] fix: replying to the next message no longer steps past the
  1 file changed, 3 insertions(+), 4 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-index 16f67ca7339e99ce8a30f2d50841e961cc438f67..aabcc2baa8bb37e5a55025937f8329efe9ceee2e 100644
+index bababa1f8dad7a16621f87e0704bf65ff944938f..b76355e5a2422154db6e39184124ed337ecffe21 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-@@ -6587,15 +6587,14 @@ void ListWidget::replyNextMessage(FullMsgId fullId, bool next) {
+@@ -6700,15 +6700,14 @@ void ListWidget::replyNextMessage(FullMsgId fullId, bool next) {
  	if (it == end(list)) {
  		replyFirst();
  		return;

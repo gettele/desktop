@@ -19,10 +19,10 @@ Subject: [PATCH] feat: choose the map service for locations
  create mode 100644 Telegram/SourceFiles/tele/tele_maps.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 9b7e687c15f1341ed18ba8efa8ea44c1caaf2f89..ef774f97540d15703cb3bf1b6c252dda70bf0045 100644
+index efa6378275eb62c6eecfeb7a4e84604c4c76e9d5..792be94fde75f216e5aed2cd1ffccc95c6e5814a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2881,6 +2881,8 @@ PRIVATE
+@@ -3009,6 +3009,8 @@ PRIVATE
      tele/tele_local_pins.h
      tele/tele_lowercase.cpp
      tele/tele_lowercase.h
@@ -32,13 +32,13 @@ index 9b7e687c15f1341ed18ba8efa8ea44c1caaf2f89..ef774f97540d15703cb3bf1b6c252dda
      tele/tele_menu_order.h
      tele/tele_message_menu.cpp
 diff --git a/Telegram/SourceFiles/history/history_location_manager.cpp b/Telegram/SourceFiles/history/history_location_manager.cpp
-index 6cf1ecfdddf23245189d7261eeeb36baba294f7d..aaedfe1c71d716f3494ac1c7c39437adebbc1460 100644
+index 7ba17e64fb1ee78d0e83a7ad4f244db516e86df0..d28528fb743bde9a86d75a72934f78210ee6ed9f 100644
 --- a/Telegram/SourceFiles/history/history_location_manager.cpp
 +++ b/Telegram/SourceFiles/history/history_location_manager.cpp
 @@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/image/image.h"
- #include "data/data_file_origin.h"
+ #include "mainwidget.h"
  #include "platform/platform_specific.h"
+ #include "ui/image/image.h"
 +#include "tele/tele_maps.h"
  
  QString LocationClickHandler::copyToClipboardText() const {
@@ -53,18 +53,18 @@ index 6cf1ecfdddf23245189d7261eeeb36baba294f7d..aaedfe1c71d716f3494ac1c7c39437ad
  	});
  }
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_location.cpp b/Telegram/SourceFiles/history/view/media/history_view_location.cpp
-index 88d7ccaf3542065c1eb575bd260731a0abf5dfe9..d458146c9db144133ed3772a620ea7b4a1adcecd 100644
+index 90fe688f2174a31fe1aba364f66b580709602434..e7664f13c6e8ac97bf616be48b272333432b0a25 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_location.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_location.cpp
 @@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
- #include "data/data_file_origin.h"
- #include "data/data_cloud_file.h"
+ #include "ui/dynamic_image.h"
+ #include "ui/dynamic_thumbnails.h"
+ #include "ui/painter.h"
 +#include "tele/tele_maps.h"
  #include "tele/tele_shot_sharp.h"
- #include "styles/style_chat.h"
  
-@@ -141,7 +142,7 @@ Location::Location(
+ #include "styles/style_chat.h"
+@@ -142,7 +143,7 @@ Location::Location(
  , _data(data)
  , _title(st::msgMinWidth)
  , _description(st::msgMinWidth)

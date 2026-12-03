@@ -216,7 +216,7 @@ index c28bfd7d35874b298b785e2e2b8eb0a635eaac02..e856015c0b29266b97dc2a050d08efb3
  
  not_null<Ui::Checkbox*> SettingsWidget::addMediaOption(
 diff --git a/Telegram/SourceFiles/storage/storage_account.cpp b/Telegram/SourceFiles/storage/storage_account.cpp
-index 28996f19caeeb60b2dbb4edaa7d202bf822e088d..ec46837f01bc6b69dc43e34cfc397cc33afbd352 100644
+index e86a2def229f2b90a9b9c13307194777b32f1d13..5ca21979aa39efa449f2a4c17fd557490efe1421 100644
 --- a/Telegram/SourceFiles/storage/storage_account.cpp
 +++ b/Telegram/SourceFiles/storage/storage_account.cpp
 @@ -67,6 +67,7 @@ constexpr auto kSinglePeerTypeChat = qint32(8 + 2);
@@ -227,7 +227,7 @@ index 28996f19caeeb60b2dbb4edaa7d202bf822e088d..ec46837f01bc6b69dc43e34cfc397cc3
  constexpr auto kMultiDraftTagOld = quint64(0xFFFF'FFFF'FFFF'FF01ULL);
  constexpr auto kMultiDraftCursorsTagOld = quint64(0xFFFF'FFFF'FFFF'FF02ULL);
  constexpr auto kMultiDraftTag = quint64(0xFFFF'FFFF'FFFF'FF03ULL);
-@@ -3000,6 +3001,9 @@ void Account::writeExportSettings(const Export::Settings &settings) {
+@@ -3003,6 +3004,9 @@ void Account::writeExportSettings(const Export::Settings &settings) {
  		&& settings.fullChats == check.fullChats
  		&& settings.media.types == check.media.types
  		&& settings.media.sizeLimit == check.media.sizeLimit
@@ -237,7 +237,7 @@ index 28996f19caeeb60b2dbb4edaa7d202bf822e088d..ec46837f01bc6b69dc43e34cfc397cc3
  		&& settings.path == check.path
  		&& settings.format == check.format
  		&& settings.availableAt == check.availableAt
-@@ -3017,7 +3021,8 @@ void Account::writeExportSettings(const Export::Settings &settings) {
+@@ -3020,7 +3024,8 @@ void Account::writeExportSettings(const Export::Settings &settings) {
  	}
  	quint32 size = sizeof(quint32) * 6
  		+ Serialize::stringSize(settings.path)
@@ -247,7 +247,7 @@ index 28996f19caeeb60b2dbb4edaa7d202bf822e088d..ec46837f01bc6b69dc43e34cfc397cc3
  	EncryptedDescriptor data(size);
  	data.stream
  		<< quint32(settings.types)
-@@ -3050,6 +3055,11 @@ void Account::writeExportSettings(const Export::Settings &settings) {
+@@ -3053,6 +3058,11 @@ void Account::writeExportSettings(const Export::Settings &settings) {
  	});
  	data.stream << qint32(settings.singlePeerFrom);
  	data.stream << qint32(settings.singlePeerTill);
@@ -259,7 +259,7 @@ index 28996f19caeeb60b2dbb4edaa7d202bf822e088d..ec46837f01bc6b69dc43e34cfc397cc3
  
  	FileWriteDescriptor file(_exportSettingsKey, _basePath);
  	file.writeEncrypted(data, _localKey);
-@@ -3106,7 +3116,28 @@ Export::Settings Account::readExportSettings() {
+@@ -3109,7 +3119,28 @@ Export::Settings Account::readExportSettings() {
  	if (!file.stream.atEnd()) {
  		file.stream >> singlePeerFrom >> singlePeerTill;
  	}

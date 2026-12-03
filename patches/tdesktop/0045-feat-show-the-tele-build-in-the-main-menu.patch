@@ -44,18 +44,18 @@ index 2e2bceb142dfe499e63f170dc41128d275b365ea..e880d5ec79fc956288af0095bc983730
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index fcabe40d2d3a3d087a7c336edc588769bba1a6fb..e1e7e2681433fb4ee7a3997d5c7a19c7f56a7bee 100644
+index 0a15356261a3a417d895dd5603cd6e2c89e85d5e..172c4d9762d40ba3879e4519cc1a53b4ff17892b 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
-@@ -72,6 +72,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_main_menu_helpers.h"
  #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_build.h"
  #include "tele/tele_ghost.h"
+ 
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
- #include "styles/style_menu_icons.h"
-@@ -407,6 +408,7 @@ MainMenu::MainMenu(
+@@ -409,6 +410,7 @@ MainMenu::MainMenu(
  					lt_version,
  					currentVersionShortText()),
  			1) // Link 1.

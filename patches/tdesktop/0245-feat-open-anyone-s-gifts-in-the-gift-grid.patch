@@ -21,10 +21,10 @@ Subject: [PATCH] feat: open anyone's gifts in the gift grid
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_grid_import.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 61cb0dbebe27aab4a9895bd58e296afbc11303c8..214697f04fa248110927c3dff4e1c87d28f39aee 100644
+index cc89e1167c4e6df264e9cf82f59dfd656b011fff..d828de9a2a9272c49a0d7ec87751773883c177bc 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2904,6 +2904,8 @@ PRIVATE
+@@ -3032,6 +3032,8 @@ PRIVATE
      tele/tele_gift_grid_editor.h
      tele/tele_gift_grid_export.cpp
      tele/tele_gift_grid_export.h
@@ -34,18 +34,18 @@ index 61cb0dbebe27aab4a9895bd58e296afbc11303c8..214697f04fa248110927c3dff4e1c87d
      tele/tele_gift_quantity.h
      tele/tele_gift_roll_number.cpp
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index a607839f3843e22982eeda723b5b6c9200fb603e..67d65cd0fdd6cc522b4a5a0872056d20fa2a9fc0 100644
+index 5bdd89248723575975e023731c3f6d0fffc7131d..e413f0284b7d1efbc49d60a1edbdb3815b808551 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "info/info_controller.h"
- #include "info/info_memento.h"
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "mtproto/sender.h"
+ #include "settings/settings_credits_graphics.h"
  #include "tele/tele_gift_collection_link.h"
 +#include "tele/tele_gift_grid_import.h"
  #include "tele/tele_gift_search.h"
  #include "tele/tele_list_dates.h"
  #include "ui/boxes/confirm_box.h"
-@@ -1150,6 +1151,7 @@ void InnerWidget::showMenuForCollection(int id) {
+@@ -1151,6 +1152,7 @@ void InnerWidget::showMenuForCollection(int id) {
  		editCollectionGifts(id);
  	}, &st::menuIconGiftPremium);
  	Tele::AddCollectionCopyLink(addAction, _window, _peer, id);
@@ -53,7 +53,7 @@ index a607839f3843e22982eeda723b5b6c9200fb603e..67d65cd0fdd6cc522b4a5a0872056d20
  	if (const auto username = _peer->username(); !username.isEmpty()) {
  		addAction(tr::lng_gift_collection_share(tr::now), [=] {
  			shareCollectionLink(username, id);
-@@ -1929,6 +1931,10 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
+@@ -1930,6 +1932,10 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
  
  void InnerWidget::fillMenu(const Ui::Menu::MenuCallback &addAction) {
  	Tele::FillGiftSelectionMenu(this, addAction);

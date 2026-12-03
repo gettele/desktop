@@ -33,10 +33,10 @@ Subject: [PATCH] feat: separate music video voice and round video volumes
  create mode 100644 Telegram/SourceFiles/tele/tele_volumes.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7187f81cc222a980bffceb14caa62c025ebb54ef..8f7139882f9bec17f6a10f4af8196d74681aefca 100644
+index c0c5cd3aced994d0f34caed7f441c088163d4e84..0b3fad74e010c43a58b0ab6303b92e49df97760f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3175,6 +3175,8 @@ PRIVATE
+@@ -3303,6 +3303,8 @@ PRIVATE
      tele/tele_composer_editing.h
      tele/tele_photo_padding.cpp
      tele/tele_photo_padding.h
@@ -134,10 +134,10 @@ index 51a99fa9403f65c5d7a0784e351e4094145db59a..6db4bc812d2b7c768fcac07e361d821f
  		"Waiting %1 to send %2 of %3…": "Очікування %1 перед надсиланням %2 з %3…",
  		"Waiting for %1 to get online": "Очікування, поки %1 з'явиться в мережі",
 diff --git a/Telegram/SourceFiles/media/audio/media_audio.cpp b/Telegram/SourceFiles/media/audio/media_audio.cpp
-index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc335b0a9243 100644
+index 6c94f0e252e2d263d9263845334b3bf44f473bf0..5d2864e76d14d065e16c19a1adeee8a9a68d699d 100644
 --- a/Telegram/SourceFiles/media/audio/media_audio.cpp
 +++ b/Telegram/SourceFiles/media/audio/media_audio.cpp
-@@ -232,7 +232,6 @@ bool SupportsSpeedControl() {
+@@ -241,7 +241,6 @@ bool SupportsSpeedControl() {
  namespace Player {
  namespace {
  
@@ -145,7 +145,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  constexpr auto kPreloadSeconds = 2LL; // preload next part if less than 2 seconds remains
  constexpr auto kFadeDuration = crl::time(500);
  constexpr auto kCheckPlaybackPositionTimeout = crl::time(100); // 100ms per check audio position
-@@ -248,17 +247,13 @@ rpl::producer<AudioMsgId> Updated() {
+@@ -257,17 +256,13 @@ rpl::producer<AudioMsgId> Updated() {
  }
  
  // Thread: Any. Must be locked: AudioMutex.
@@ -170,7 +170,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  	return gain * gain * gain;
  }
  
-@@ -321,7 +316,7 @@ void Mixer::Track::reattach(AudioMsgId::Type type) {
+@@ -353,7 +348,7 @@ void Mixer::Track::reattach(AudioMsgId::Type type) {
  	if (!IsStopped(state.state)
  		&& (state.state != State::PausedAtEnd)
  		&& !state.waitingForData) {
@@ -179,7 +179,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  		alSourcePlay(stream.source);
  		if (IsPaused(state.state)) {
  			// We must always start the source if we want the AL_SAMPLE_OFFSET to be applied.
-@@ -464,25 +459,16 @@ Mixer::Track::~Track() = default;
+@@ -496,25 +491,16 @@ Mixer::Track::~Track() = default;
  
  Mixer::Mixer(not_null<Audio::Instance*> instance)
  : _instance(instance)
@@ -207,7 +207,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  		});
  	}, _lifetime);
  
-@@ -673,8 +659,8 @@ void Mixer::play(
+@@ -709,8 +695,8 @@ void Mixer::play(
  	Expects(externalData != nullptr);
  	Expects(audio.externalPlayId() != 0);
  
@@ -218,7 +218,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  
  	auto type = audio.type();
  	AudioMsgId stopped;
-@@ -713,6 +699,7 @@ void Mixer::play(
+@@ -749,6 +735,7 @@ void Mixer::play(
  
  		current->clear(); // Clear all previous state.
  		current->state.id = audio;
@@ -226,7 +226,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  		current->lastUpdateWhen = 0;
  		current->lastUpdatePosition = 0;
  		current->setExternalData(std::move(externalData));
-@@ -775,7 +762,7 @@ void Mixer::setVolumeFromExternal(
+@@ -811,7 +798,7 @@ void Mixer::setVolumeFromExternal(
  		alSourcef(
  			track->stream.source,
  			AL_GAIN,
@@ -235,7 +235,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  		checkCurrentALError(type);
  	}
  }
-@@ -906,7 +893,7 @@ void Mixer::resume(const AudioMsgId &audio, bool fast) {
+@@ -942,7 +929,7 @@ void Mixer::resume(const AudioMsgId &audio, bool fast) {
  					alSourcef(
  						track->stream.source,
  						AL_GAIN,
@@ -244,7 +244,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  					if (!checkCurrentALError(type)) return;
  
  					if (state == AL_STOPPED) {
-@@ -1079,22 +1066,6 @@ void Mixer::reattachTracks() {
+@@ -1115,22 +1102,6 @@ void Mixer::reattachTracks() {
  	_videoTrack.reattach(AudioMsgId::Type::Video);
  }
  
@@ -267,7 +267,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  Fader::Fader(QThread *thread) : QObject()
  , _timer(this)
  , _suppressVolumeAll(1., 1.)
-@@ -1156,7 +1127,7 @@ void Fader::onTimer() {
+@@ -1192,7 +1163,7 @@ void Fader::onTimer() {
  	auto hasFading = (_suppressAll || _suppressSongAnim);
  	auto hasPlaying = false;
  
@@ -276,7 +276,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  		auto track = mixer()->trackForType(type, index);
  		if (IsStopped(track->state.state) || track->state.state == State::Paused || !track->isStreamCreated()) return;
  
-@@ -1164,23 +1135,20 @@ void Fader::onTimer() {
+@@ -1200,23 +1171,20 @@ void Fader::onTimer() {
  			track,
  			hasPlaying,
  			hasFading,
@@ -306,7 +306,7 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  
  	_volumeChangedSong = _volumeChangedVideo = false;
  
-@@ -1348,13 +1316,8 @@ void Fader::onSuppressAll(qint64 duration) {
+@@ -1388,13 +1356,8 @@ void Fader::onSuppressAll(qint64 duration) {
  	onTimer();
  }
  
@@ -323,18 +323,18 @@ index f16169a0a463c68fd5bf9e2f49db650d2135f301..30553cf103572102a9f35ffe72c8cc33
  }
  
 diff --git a/Telegram/SourceFiles/media/audio/media_audio.h b/Telegram/SourceFiles/media/audio/media_audio.h
-index 5dd2e42cb45a7d62258a702bfc075ab661a6e99b..bde03aa533a9c03819bd6d95ce7f016c140061c8 100644
+index 8aaba3dbb9289909ff5ecf4b693414bd76ee2e9f..c6e77f25c799fd2a678cbe42d53511ee449e87f6 100644
 --- a/Telegram/SourceFiles/media/audio/media_audio.h
 +++ b/Telegram/SourceFiles/media/audio/media_audio.h
 @@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "core/file_location.h"
  #include "data/data_audio_msg_id.h"
- #include "base/bytes.h"
- #include "base/timer.h"
+ #include "ui/effects/animation_value.h"
 +#include "tele/tele_volumes.h"
  
  #include <QtCore/QTimer>
  
-@@ -68,7 +69,7 @@ class Loaders;
+@@ -69,7 +70,7 @@ class Loaders;
  
  [[nodiscard]] rpl::producer<AudioMsgId> Updated();
  
@@ -343,7 +343,7 @@ index 5dd2e42cb45a7d62258a702bfc075ab661a6e99b..bde03aa533a9c03819bd6d95ce7f016c
  
  enum class State {
  	Stopped = 0x01,
-@@ -175,12 +176,6 @@ public:
+@@ -176,12 +177,6 @@ public:
  	// Thread: Any. Must be locked: AudioMutex.
  	void reattachTracks();
  
@@ -356,7 +356,7 @@ index 5dd2e42cb45a7d62258a702bfc075ab661a6e99b..bde03aa533a9c03819bd6d95ce7f016c
  	void scheduleFaderCallback();
  
  	~Mixer();
-@@ -236,6 +231,7 @@ private:
+@@ -237,6 +232,7 @@ private:
  		~Track();
  
  		TrackState state;
@@ -364,7 +364,7 @@ index 5dd2e42cb45a7d62258a702bfc075ab661a6e99b..bde03aa533a9c03819bd6d95ce7f016c
  
  		Core::FileLocation file;
  		QByteArray data;
-@@ -303,9 +299,6 @@ private:
+@@ -304,9 +300,6 @@ private:
  
  	Track _videoTrack;
  
@@ -374,7 +374,7 @@ index 5dd2e42cb45a7d62258a702bfc075ab661a6e99b..bde03aa533a9c03819bd6d95ce7f016c
  	friend class Fader;
  	friend class Loaders;
  
-@@ -325,8 +318,7 @@ class Fader : public QObject {
+@@ -326,8 +319,7 @@ class Fader : public QObject {
  public:
  	Fader(QThread *thread);
  
@@ -385,7 +385,7 @@ index 5dd2e42cb45a7d62258a702bfc075ab661a6e99b..bde03aa533a9c03819bd6d95ce7f016c
  Q_SIGNALS:
  	void error(const AudioMsgId &audio);
 diff --git a/Telegram/SourceFiles/media/audio/media_audio_loaders.cpp b/Telegram/SourceFiles/media/audio/media_audio_loaders.cpp
-index 4addee307712a07d55f937a3960851806dd88f4d..cc25f16e055e1d8e3ce8c14f3380d6da3b91ba34 100644
+index 66d647e577e5a5449a998043fbcd8e7ee9d70edf..c73f51f66d375add6ecef73277420b6456a42052 100644
 --- a/Telegram/SourceFiles/media/audio/media_audio_loaders.cpp
 +++ b/Telegram/SourceFiles/media/audio/media_audio_loaders.cpp
 @@ -343,7 +343,7 @@ void Loaders::loadData(AudioMsgId audio, crl::time positionMs) {
@@ -398,18 +398,18 @@ index 4addee307712a07d55f937a3960851806dd88f4d..cc25f16e055e1d8e3ce8c14f3380d6da
  		setStoppedState(track, State::StoppedAtError);
  		emitError(type);
 diff --git a/Telegram/SourceFiles/media/player/media_player_volume_controller.cpp b/Telegram/SourceFiles/media/player/media_player_volume_controller.cpp
-index 51818c7d111d8592015d049f4231c95f10f86200..8fd52f50fd0f8e567febde6111b127b8df95f5dd 100644
+index b9ea2778b43c0f5b9bf442c17779091ae6d5d60a..ac7628b2998e389c7f224f7843890109d7a8b7fb 100644
 --- a/Telegram/SourceFiles/media/player/media_player_volume_controller.cpp
 +++ b/Telegram/SourceFiles/media/player/media_player_volume_controller.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "mainwindow.h"
  #include "media/audio/media_audio.h"
  #include "media/player/media_player_dropdown.h"
 +#include "media/player/media_player_instance.h"
  #include "ui/widgets/buttons.h"
- #include "ui/widgets/shadow.h"
  #include "ui/widgets/continuous_sliders.h"
-@@ -27,27 +28,29 @@ namespace Media::Player {
+ #include "ui/widgets/shadow.h"
+@@ -28,27 +29,29 @@ namespace Media::Player {
  
  VolumeController::VolumeController(
  	QWidget *parent,
@@ -448,7 +448,7 @@ index 51818c7d111d8592015d049f4231c95f10f86200..8fd52f50fd0f8e567febde6111b127b8
  
  	resize(st::mediaPlayerPanelVolumeWidth, 2 * st::mediaPlayerPanelPlaybackPadding + st::mediaPlayerPanelPlayback.width);
  }
-@@ -66,28 +69,19 @@ void VolumeController::resizeEvent(QResizeEvent *e) {
+@@ -67,28 +70,19 @@ void VolumeController::resizeEvent(QResizeEvent *e) {
  	_slider->setGeometry(rect());
  }
  
@@ -483,13 +483,13 @@ index 51818c7d111d8592015d049f4231c95f10f86200..8fd52f50fd0f8e567febde6111b127b8
  	volume->setIsVertical(true);
  
 diff --git a/Telegram/SourceFiles/media/player/media_player_volume_controller.h b/Telegram/SourceFiles/media/player/media_player_volume_controller.h
-index 49b4c8cb47ff6c92f8ea4119ec8160a61e0014a2..35433490493293b791786ef5e0e561a576f3fdd2 100644
+index e9a92230c799457e0ba2999aa3a2cb0c9f2cd2f1..eac8bdbdf984e98800cf34b3f4606292680875f4 100644
 --- a/Telegram/SourceFiles/media/player/media_player_volume_controller.h
 +++ b/Telegram/SourceFiles/media/player/media_player_volume_controller.h
 @@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
- #include "ui/rp_widget.h"
  #include "base/object_ptr.h"
+ #include "ui/rp_widget.h"
 +#include "tele/tele_volumes.h"
  
  class QWheelEvent;
@@ -525,18 +525,18 @@ index 49b4c8cb47ff6c92f8ea4119ec8160a61e0014a2..35433490493293b791786ef5e0e561a5
  
  } // namespace Media::Player
 diff --git a/Telegram/SourceFiles/media/player/media_player_widget.cpp b/Telegram/SourceFiles/media/player/media_player_widget.cpp
-index a8d2852e13c11622481616c6feab021a84ccb399..6709d3b01d6d2651761874780d8eb0646db63282 100644
+index 65fe215934dbfd715806ee9051c7cfcabf71c82a..c3d69cf21d2b2c8a01332e45b267c1beb989a8d4 100644
 --- a/Telegram/SourceFiles/media/player/media_player_widget.cpp
 +++ b/Telegram/SourceFiles/media/player/media_player_widget.cpp
-@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "media/player/media_player_instance.h"
- #include "media/player/media_player_dropdown.h"
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "media/player/media_player_volume_controller.h"
+ #include "media/view/media_view_playback_progress.h"
+ #include "platform/platform_specific.h"
 +#include "tele/tele_volumes.h"
- #include "history/history_item.h"
- #include "history/history_item_helpers.h"
  #include "storage/storage_account.h"
-@@ -129,14 +130,10 @@ Widget::Widget(
+ #include "ui/effects/ripple_animation.h"
+ #include "ui/text/format_song_document_name.h"
+@@ -130,14 +131,10 @@ Widget::Widget(
  
  	updateVolumeToggleIcon();
  	_volumeToggle->setClickedCallback([=] {
@@ -554,7 +554,7 @@ index a8d2852e13c11622481616c6feab021a84ccb399..6709d3b01d6d2651761874780d8eb064
  	) | rpl::on_next([=] {
  		updateVolumeToggleIcon();
  	}, lifetime());
-@@ -205,7 +202,7 @@ Widget::Widget(
+@@ -206,7 +203,7 @@ Widget::Widget(
  		return (e->type() == QEvent::Wheel);
  	}) | rpl::map([=](not_null<QEvent*> e) {
  		return not_null{ static_cast<QWheelEvent*>(e.get()) };
@@ -563,7 +563,7 @@ index a8d2852e13c11622481616c6feab021a84ccb399..6709d3b01d6d2651761874780d8eb064
  	_volumeToggle->installEventFilter(_volume.get());
  	_volume->events(
  	) | rpl::on_next([=](not_null<QEvent*> e) {
-@@ -299,8 +296,9 @@ void Widget::setupRightControls() {
+@@ -300,8 +297,9 @@ void Widget::setupRightControls() {
  }
  
  void Widget::updateVolumeToggleIcon() {
@@ -575,7 +575,7 @@ index a8d2852e13c11622481616c6feab021a84ccb399..6709d3b01d6d2651761874780d8eb064
  		return (volume == 0.)
  			? &st::mediaPlayerVolumeIcon0
  			: (volume < 0.66)
-@@ -657,6 +655,7 @@ bool Widget::hasPlaybackSpeedControl() const {
+@@ -658,6 +656,7 @@ bool Widget::hasPlaybackSpeedControl() const {
  }
  
  void Widget::updateControlsVisibility() {
@@ -584,7 +584,7 @@ index a8d2852e13c11622481616c6feab021a84ccb399..6709d3b01d6d2651761874780d8eb064
  	_orderToggle->setVisible(_type == AudioMsgId::Type::Song);
  	_speedToggle->setVisible(hasPlaybackSpeedControl());
 diff --git a/Telegram/SourceFiles/media/stories/media_stories_controller.cpp b/Telegram/SourceFiles/media/stories/media_stories_controller.cpp
-index 0958f28fdb3ec8220697b35c771bc51e6dafc517..7651608f67203719767ba0e20b8590af0157ca2f 100644
+index 9e05d27d2829b86e2bde8571d475c00329d0555a..08cfb6551f026771efc1b7449c5bee246b3a9399 100644
 --- a/Telegram/SourceFiles/media/stories/media_stories_controller.cpp
 +++ b/Telegram/SourceFiles/media/stories/media_stories_controller.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -595,7 +595,7 @@ index 0958f28fdb3ec8220697b35c771bc51e6dafc517..7651608f67203719767ba0e20b8590af
  
  #include "base/power_save_blocker.h"
  #include "base/qt_signal_producer.h"
-@@ -1143,7 +1144,7 @@ PauseState Controller::pauseState() const {
+@@ -1182,7 +1183,7 @@ PauseState Controller::pauseState() const {
  }
  
  float64 Controller::currentVolume() const {
@@ -605,18 +605,18 @@ index 0958f28fdb3ec8220697b35c771bc51e6dafc517..7651608f67203719767ba0e20b8590af
  
  rpl::producer<float64> Controller::volumeChanges() const {
 diff --git a/Telegram/SourceFiles/media/stories/media_stories_header.cpp b/Telegram/SourceFiles/media/stories/media_stories_header.cpp
-index 47dc5439f5826f50eb2d05778beddfd12ef01f75..d753757de89c18cb65ec0e9a4b0c5b9a3f926efc 100644
+index 15c9118e24a20b98a708d296ada5cd191d011476..0c2fc8930e95d443efedf54c1cd7d9a95693ddd6 100644
 --- a/Telegram/SourceFiles/media/stories/media_stories_header.cpp
 +++ b/Telegram/SourceFiles/media/stories/media_stories_header.cpp
 @@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "media/stories/media_stories_controller.h"
  #include "lang/lang_keys.h"
+ #include "media/stories/media_stories_controller.h"
  #include "tele/tele_peer_id.h"
 +#include "tele/tele_volumes.h"
  #include "ui/controls/userpic_button.h"
  #include "ui/layers/box_content.h"
  #include "ui/text/custom_emoji_helper.h"
-@@ -889,10 +890,9 @@ void Header::rebuildVolumeControls(
+@@ -893,10 +894,9 @@ void Header::rebuildVolumeControls(
  		updateVolumeIcon();
  	});
  	slider->setValue(_controller->currentVolume());
@@ -630,7 +630,7 @@ index 47dc5439f5826f50eb2d05778beddfd12ef01f75..d753757de89c18cb65ec0e9a4b0c5b9a
  		updateVolumeIcon();
  	}, slider->lifetime());
 diff --git a/Telegram/SourceFiles/media/system_media_controls_manager.cpp b/Telegram/SourceFiles/media/system_media_controls_manager.cpp
-index be400fe9b56de0b9c530ebd00f516f21b1de7219..e425156d16eb87e7db3871773e7b6ebb828210a0 100644
+index 9026a7b7a11de03cb252bb705b847bded3c5a49f..fbe9c24b9337d7352d22820bbc73cd1cfd89d412 100644
 --- a/Telegram/SourceFiles/media/system_media_controls_manager.cpp
 +++ b/Telegram/SourceFiles/media/system_media_controls_manager.cpp
 @@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -821,7 +821,7 @@ index b7860a2b7038c9bddf429487e22cac41101fdf30..2523514dd77046d789b608c8b97d425a
  		crl::time duration = 0;
  		float64 speed = 1.;
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 785fdbb83989305dcdc4f95b60d797d7f1a505e1..3527182aa6585a7244be6c3208a13f231ee1d1f4 100644
+index f3a5c1e64288ad3463c1a4dee56d4d60aaf23e11..b9275980427a300884bfb433958295603ce6bf69 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -830,9 +830,9 @@ index 785fdbb83989305dcdc4f95b60d797d7f1a505e1..3527182aa6585a7244be6c3208a13f23
  #include "media/view/media_view_overlay_widget.h"
 +#include "tele/tele_volumes.h"
  
- #include "apiwrap.h"
  #include "api/api_attached_stickers.h"
-@@ -713,10 +714,6 @@ OverlayWidget::OverlayWidget()
+ #include "api/api_peer_photo.h"
+@@ -726,10 +727,6 @@ OverlayWidget::OverlayWidget()
  		refreshLang();
  	}, lifetime());
  
@@ -843,7 +843,7 @@ index 785fdbb83989305dcdc4f95b60d797d7f1a505e1..3527182aa6585a7244be6c3208a13f23
  	_saveMsgTimer.setCallback([=, delay = st::mediaviewSaveMsgHiding] {
  		_saveMsgAnimation.start([=] { updateSaveMsg(); }, 1., 0., delay);
  	});
-@@ -5896,30 +5893,32 @@ void OverlayWidget::playbackControlsSeekFinished(crl::time position) {
+@@ -6081,30 +6078,32 @@ void OverlayWidget::playbackControlsSeekFinished(crl::time position) {
  }
  
  void OverlayWidget::playbackControlsVolumeChanged(float64 volume) {
@@ -888,7 +888,7 @@ index 785fdbb83989305dcdc4f95b60d797d7f1a505e1..3527182aa6585a7244be6c3208a13f23
  	activateControls();
  }
  
-@@ -6355,6 +6354,9 @@ void OverlayWidget::refreshSystemMediaControls() {
+@@ -6562,6 +6561,9 @@ void OverlayWidget::refreshSystemMediaControls() {
  	auto video = SystemMediaControlsVideoSink::VideoState{
  		.title = title,
  		.artist = channel ? filename : _fromName,
@@ -899,10 +899,10 @@ index 785fdbb83989305dcdc4f95b60d797d7f1a505e1..3527182aa6585a7244be6c3208a13f23
  		.duration = std::max(state.length, int64(0)),
  		.speed = _streamed->instance.speed(),
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.h b/Telegram/SourceFiles/media/view/media_view_overlay_widget.h
-index 48e4988f19e843b39adfcd33cab1c383e42745d0..45871d4ab400f687c0d07ac4fc119c10a1f187e7 100644
+index bf0f797d0f3a3dc28d589b1c3c65d8b9e0e117d7..b5dff597a3c6ee767c5c5c41b8dba24bf6cbccbc 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.h
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.h
-@@ -696,7 +696,6 @@ private:
+@@ -734,7 +734,6 @@ private:
  	bool _streamingStartPaused = false;
  	bool _fullScreenVideo = false;
  	int _fullScreenZoomCache = 0;
@@ -911,7 +911,7 @@ index 48e4988f19e843b39adfcd33cab1c383e42745d0..45871d4ab400f687c0d07ac4fc119c10
  	std::unique_ptr<GroupThumbs> _groupThumbs;
  	QRect _groupThumbsRect;
 diff --git a/Telegram/SourceFiles/media/view/media_view_pip.cpp b/Telegram/SourceFiles/media/view/media_view_pip.cpp
-index 3c1ea236c218d6123616e29358768613fd367e80..8720824c7019659b376e48ae6d806e949abde52c 100644
+index e0e9f8e02989898467522fec282b58e5c97baf90..001f56123be5b4dd9edea7024d644b836acf2ed7 100644
 --- a/Telegram/SourceFiles/media/view/media_view_pip.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_pip.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -920,9 +920,9 @@ index 3c1ea236c218d6123616e29358768613fd367e80..8720824c7019659b376e48ae6d806e94
  #include "media/view/media_view_pip.h"
 +#include "tele/tele_volumes.h"
  
- #include "media/streaming/media_streaming_player.h"
- #include "media/streaming/media_streaming_document.h"
-@@ -936,14 +937,14 @@ Pip::Pip(
+ #include "base/platform/base_platform_info.h"
+ #include "base/power_save_blocker.h"
+@@ -939,14 +940,14 @@ Pip::Pip(
  , _playbackProgress(std::make_unique<PlaybackProgress>())
  , _dataMedia(_data->createMediaView())
  , _rotation(data->owner().mediaRotation().get(data))
@@ -931,7 +931,7 @@ index 3c1ea236c218d6123616e29358768613fd367e80..8720824c7019659b376e48ae6d806e94
 -	: Core::Settings::kDefaultVolume)
  , _closeAndContinue(std::move(closeAndContinue))
  , _destroy(std::move(destroy)) {
- 	setupPanel();
+ 	setupPanel(screenshotProtected);
  	setupButtons();
  	setupStreaming();
 +	Tele::PlaybackVolumeChanges() | rpl::on_next([=] {
@@ -940,7 +940,7 @@ index 3c1ea236c218d6123616e29358768613fd367e80..8720824c7019659b376e48ae6d806e94
  
  	_data->session().account().sessionChanges(
  	) | rpl::on_next([=] {
-@@ -1204,17 +1205,11 @@ void Pip::seekFinish(float64 value) {
+@@ -1213,17 +1214,11 @@ void Pip::seekFinish(float64 value) {
  }
  
  void Pip::volumeChanged(float64 volume) {
@@ -960,7 +960,7 @@ index 3c1ea236c218d6123616e29358768613fd367e80..8720824c7019659b376e48ae6d806e94
  	_panel.update();
  }
  
-@@ -1487,7 +1482,7 @@ void Pip::paintButtons(not_null<Renderer*> renderer, float64 shown) const {
+@@ -1496,7 +1491,7 @@ void Pip::paintButtons(not_null<Renderer*> renderer, float64 shown) const {
  		_showPause ? st::pipPauseIconOver : st::pipPlayIconOver);
  	drawOne(_close, st::pipCloseIcon, st::pipCloseIconOver);
  	drawOne(_enlarge, st::pipEnlargeIcon, st::pipEnlargeIconOver);
@@ -969,7 +969,7 @@ index 3c1ea236c218d6123616e29358768613fd367e80..8720824c7019659b376e48ae6d806e94
  	if (volume <= 0.) {
  		drawOne(
  			_volumeToggle,
-@@ -1620,7 +1615,7 @@ void Pip::paintVolumeControllerContent(
+@@ -1629,7 +1624,7 @@ void Pip::paintVolumeControllerContent(
  	p.setOpacity(shown);
  
  	const auto radius = _volumeController.icon.height() / 2;
@@ -979,10 +979,10 @@ index 3c1ea236c218d6123616e29358768613fd367e80..8720824c7019659b376e48ae6d806e94
  	const auto height = anim::interpolate(
  		st::pipPlaybackWidth,
 diff --git a/Telegram/SourceFiles/media/view/media_view_pip.h b/Telegram/SourceFiles/media/view/media_view_pip.h
-index 7febf63ab65d2a995e9aae190396858b2d958398..83c318b44dbad02102c80f722ecaf75bc3ac66ff 100644
+index 2440b246d20d86de071ba03d6fba5071770f5546..ecc98b9d6857016474123e57e2629357b3d21e9f 100644
 --- a/Telegram/SourceFiles/media/view/media_view_pip.h
 +++ b/Telegram/SourceFiles/media/view/media_view_pip.h
-@@ -295,7 +295,6 @@ private:
+@@ -296,7 +296,6 @@ private:
  	QString _timeAlready, _timeLeft;
  	int _timeLeftWidth = 0;
  	int _rotation = 0;
@@ -991,18 +991,18 @@ index 7febf63ab65d2a995e9aae190396858b2d958398..83c318b44dbad02102c80f722ecaf75b
  	crl::time _lastDurationMs = 0;
  	OverState _over = OverState::None;
 diff --git a/Telegram/SourceFiles/media/view/media_view_playback_controls.cpp b/Telegram/SourceFiles/media/view/media_view_playback_controls.cpp
-index b3452d41fb934b274f3fbb6886661b1017e14003..f25d4d62aac8d0dbaadcae08c7771d0e70752c34 100644
+index 865ceb1e284d7720533c0fec6d83be4ab1813775..cb534eead9a246ad41c2cb99a8eccf9a2cef5be3 100644
 --- a/Telegram/SourceFiles/media/view/media_view_playback_controls.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_playback_controls.cpp
-@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
  #include "styles/style_media_view.h"
  #include "tele/tele_viewer_loop.h"
 +#include "tele/tele_volumes.h"
  
  namespace Media {
  namespace View {
-@@ -103,6 +104,9 @@ PlaybackControls::PlaybackControls(
+@@ -104,6 +105,9 @@ PlaybackControls::PlaybackControls(
  		_delegate->playbackControlsVolumeChangeFinished();
  	});
  	updateVolumeToggleIcon();
@@ -1012,7 +1012,7 @@ index b3452d41fb934b274f3fbb6886661b1017e14003..f25d4d62aac8d0dbaadcae08c7771d0e
  	_volumeToggle->setClickedCallback([=] {
  		_delegate->playbackControlsVolumeToggled();
  		_volumeController->setValue(_delegate->playbackControlsCurrentVolume());
-@@ -259,6 +263,7 @@ void PlaybackControls::updatePlaybackVolume(float64 volume) {
+@@ -260,6 +264,7 @@ void PlaybackControls::updatePlaybackVolume(float64 volume) {
  }
  
  void PlaybackControls::updatePlayback(const Player::TrackState &state) {
@@ -1020,7 +1020,7 @@ index b3452d41fb934b274f3fbb6886661b1017e14003..f25d4d62aac8d0dbaadcae08c7771d0e
  	updatePlayPauseResumeState(state);
  	_playbackProgress->updateState(state, countDownloadedTillPercent(state));
  	updateTimeTexts(state);
-@@ -267,6 +272,9 @@ void PlaybackControls::updatePlayback(const Player::TrackState &state) {
+@@ -268,6 +273,9 @@ void PlaybackControls::updatePlayback(const Player::TrackState &state) {
  
  void PlaybackControls::updateVolumeToggleIcon() {
  	const auto volume = _delegate->playbackControlsCurrentVolume();
@@ -1031,7 +1031,7 @@ index b3452d41fb934b274f3fbb6886661b1017e14003..f25d4d62aac8d0dbaadcae08c7771d0e
  		return (volume <= 0.)
  			? nullptr
 diff --git a/Telegram/SourceFiles/media/view/media_view_video_stream.cpp b/Telegram/SourceFiles/media/view/media_view_video_stream.cpp
-index 96815f3a05c61d5cbd1d613b320aafba4f0c30fd..71d78b7cb2db24cc7826688365e94a06a74b5ff1 100644
+index e5b47cb98aeb638cea529bdf2b93faaa29b3aa31..d5f41c8517486d878814988ab4e0a5fdefcf84d0 100644
 --- a/Telegram/SourceFiles/media/view/media_view_video_stream.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_video_stream.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -1040,9 +1040,9 @@ index 96815f3a05c61d5cbd1d613b320aafba4f0c30fd..71d78b7cb2db24cc7826688365e94a06
  #include "media/view/media_view_video_stream.h"
 +#include "tele/tele_volumes.h"
  
- #include "data/data_message_reactions.h"
  #include "calls/group/calls_group_call.h"
-@@ -370,7 +371,10 @@ void VideoStream::setupVideo() {
+ #include "calls/group/calls_group_common.h"
+@@ -374,7 +375,10 @@ void VideoStream::setupVideo() {
  		}
  	}, _loading->lifetime());
  
