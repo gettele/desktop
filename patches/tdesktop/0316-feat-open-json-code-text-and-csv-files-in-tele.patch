@@ -16,10 +16,10 @@ Subject: [PATCH] feat: open json, code, text and csv files in tele
  Telegram/SourceFiles/tele/tele_code_lines.h   |   8 +-
  Telegram/SourceFiles/tele/tele_options.cpp    |  12 +
  Telegram/SourceFiles/tele/tele_options.h      |   2 +
- Telegram/SourceFiles/tele/tele_quick_view.cpp | 512 ++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_quick_view.cpp | 509 ++++++++++++++++++
  Telegram/SourceFiles/tele/tele_quick_view.h   |  10 +
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
- 15 files changed, 632 insertions(+), 20 deletions(-)
+ 15 files changed, 629 insertions(+), 20 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_quick_view.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_quick_view.h
 
@@ -401,10 +401,10 @@ index 30d9b10035da27c360bee9829da0412bc95b3a64..b54954388520d5e03206f01517121d16
  [[nodiscard]] bool NftPurchasePrice();
 diff --git a/Telegram/SourceFiles/tele/tele_quick_view.cpp b/Telegram/SourceFiles/tele/tele_quick_view.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..c19c57c0fa42470dfd089747de9d19ac99288e7a
+index 0000000000000000000000000000000000000000..acb613329e6111ccdb24b8d4786e80c7dbf91db3
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_quick_view.cpp
-@@ -0,0 +1,512 @@
+@@ -0,0 +1,509 @@
 +#include "tele/tele_quick_view.h"
 +
 +#include "tele/tele_code_lines.h"
@@ -494,9 +494,6 @@ index 0000000000000000000000000000000000000000..c19c57c0fa42470dfd089747de9d19ac
 +		{ u"sql"_q, u"sql"_q },
 +		{ u"graphql"_q, u"graphql"_q },
 +		{ u"gql"_q, u"graphql"_q },
-+		{ u"html"_q, u"html"_q },
-+		{ u"htm"_q, u"html"_q },
-+		{ u"xhtml"_q, u"html"_q },
 +		{ u"xml"_q, u"xml"_q },
 +		{ u"xsd"_q, u"xml"_q },
 +		{ u"xsl"_q, u"xml"_q },

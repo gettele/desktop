@@ -15,5 +15,27 @@
   "Memory-safe, process-isolated HTML widgets.",
   "Story drafts and posting.",
   "Bot preview media on bot profiles."
+ ],
+ "7.4.7": [
+  "Add music to stories.",
+  "Cancel story uploads from the stories list.",
+  "Improve text rendering on Windows."
+ ],
+ "7.5": [
+  "Read posts from your channels and recommended posts in News.",
+  "Speak a voice message and send it as text with Dictation.",
+  "Stake Grams from your Money section.",
+  "HTML profile pages of bots.",
+  "Share app sound in one-to-one screen shares."
+ ],
+ "7.5.1": [
+  "Add a volume slider to the call audio menu.",
+  "Fix launching on Windows 7.",
+  "Fix Replies and forum topic icons in the macOS window title.",
+  "Fix calls and voice chats freezing on the microphone permission prompt.",
+  "Keep drafts and text that arrive during a voice message recording.",
+  "Send a paused voice message only once, and never from Enter typed elsewhere.",
+  "Play view-once voice and video messages that fail to stream.",
+  "Report a save as failed when its file never reaches the disk."
  ]
 }

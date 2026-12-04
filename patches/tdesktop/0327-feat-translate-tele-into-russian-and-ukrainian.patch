@@ -8674,7 +8674,7 @@ index e113b0514f3fed6d6eaf953f83cf5798d4ab289d..088dece3291f8a74f1aa722eb03daf32
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_quick_view.cpp b/Telegram/SourceFiles/tele/tele_quick_view.cpp
-index c19c57c0fa42470dfd089747de9d19ac99288e7a..89021837eb7669d44cf255cd23cec956fec020f5 100644
+index acb613329e6111ccdb24b8d4786e80c7dbf91db3..0fb9c274f504f7e3fcd57931bda8b6c28cf16c60 100644
 --- a/Telegram/SourceFiles/tele/tele_quick_view.cpp
 +++ b/Telegram/SourceFiles/tele/tele_quick_view.cpp
 @@ -3,6 +3,7 @@
@@ -8685,7 +8685,7 @@ index c19c57c0fa42470dfd089747de9d19ac99288e7a..89021837eb7669d44cf255cd23cec956
  
  #include <QtCore/QJsonDocument>
  #include <QtCore/QJsonParseError>
-@@ -472,11 +473,15 @@ struct Format {
+@@ -469,11 +470,15 @@ struct Format {
  	}
  	if (shownRows < total || shownColumns < columns) {
  		result += QChar('\n');

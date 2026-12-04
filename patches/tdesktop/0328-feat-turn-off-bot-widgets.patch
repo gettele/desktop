@@ -8,13 +8,14 @@ Subject: [PATCH] feat: turn off bot widgets
  Telegram/Resources/tele/translations/ru.json  |   2 +
  Telegram/Resources/tele/translations/uk.json  |   2 +
  .../media/history_view_unsupported_widget.cpp |  19 +-
+ .../inline_bots/inline_results_widget.cpp     |   8 +
  .../SourceFiles/settings/settings_tele.cpp    |   4 +
  Telegram/SourceFiles/tele/tele_options.cpp    |  11 +
  Telegram/SourceFiles/tele/tele_options.h      |   2 +
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
  Telegram/SourceFiles/tgw/tgw_media.cpp        |   4 +
  .../ui/chat/unsupported_notice.cpp            |  16 +-
- 10 files changed, 468 insertions(+), 438 deletions(-)
+ 11 files changed, 476 insertions(+), 438 deletions(-)
 
 diff --git a/Telegram/Resources/tele/changelog_history.json b/Telegram/Resources/tele/changelog_history.json
 index c86425a145444c0677a7e7cd8b3b9870d363b9cf..96247be06c39000ebf65484f3d3ab1ad31c401a3 100644
@@ -3350,6 +3351,32 @@ index d1f461b4be8d2878e46171b912d94cec4cb7ec50..89e1d612bc6f2a188c4a241c79383e92
  		_card.buttonPressedChanged(
  			_ripple,
  			pressed,
+diff --git a/Telegram/SourceFiles/inline_bots/inline_results_widget.cpp b/Telegram/SourceFiles/inline_bots/inline_results_widget.cpp
+index 0b0c96ca11fd925ee43bb109c43aa45ec80e3c34..e385b5c15bd303ce8e6c67a9844df96f8d6f22dc 100644
+--- a/Telegram/SourceFiles/inline_bots/inline_results_widget.cpp
++++ b/Telegram/SourceFiles/inline_bots/inline_results_widget.cpp
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/cached_round_corners.h"
+ #include "ui/ui_utility.h"
+ #include "window/window_session_controller.h"
++#include "tele/tele_options.h"
+ 
+ #include "styles/style_chat_helpers.h"
+ 
+@@ -403,6 +404,13 @@ void Widget::inlineResultsDone(const MTPmessages_BotResults &result) {
+ 		}
+ 		auto added = 0;
+ 		for (const auto &res : v) {
++			const auto widget = res.match([](const auto &data) {
++				return (data.vsend_message().type()
++					== mtpc_botInlineMessageWidget);
++			});
++			if (widget && Tele::NoWidgets()) {
++				continue;
++			}
+ 			auto result = InlineBots::Result::Create(
+ 				&_controller->session(),
+ 				queryId,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
 index 0a505def133f56b5668cf23f362a5e38b03844e3..6651cc39f6d418a83e511583476629a7aef4decf 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
