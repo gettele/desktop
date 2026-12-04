@@ -9,7 +9,7 @@ Subject: [PATCH] fix: clicking another collage item switches the open media
  1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index c59430ff446656b6d9ef6cb1ea0552c870e89a24..231767153a3903cee43eaf97c05fe4a8ee0c55f1 100644
+index 2ba32ef95c6c6506f1a721099c801489ec0d2cee..eb3302ff82f11807e4cd70da417803df91ac886f 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -4814,7 +4814,10 @@ void OverlayWidget::show(OpenRequest request) {

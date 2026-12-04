@@ -21,10 +21,10 @@ Subject: [PATCH] feat: number the lines of long code blocks
  create mode 100644 Telegram/SourceFiles/tele/tele_code_lines.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a3e7cd1ec7003abd9eb74260f7700dbdb5114126..b480f1de35dd1357773ca42b1ee2c8f25e820760 100644
+index 9e736cdc6b89988a426e5f7f7effcdde9d242d61..7f2ce7208fcbc29668d8e89cfb8e8e7886ba5900 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2943,6 +2943,8 @@ PRIVATE
+@@ -2941,6 +2941,8 @@ PRIVATE
      tele/tele_changelog_section.h
      tele/tele_chat_backgrounds.cpp
      tele/tele_chat_backgrounds.h
@@ -67,7 +67,7 @@ index 3a3fcf48b7c542526ff64cc7e978ceb51539fe0b..180045fe10cdb1c3648876e77e3d4f0e
  			// If server has allowed some text that we've trim-ed entirely,
  			// just replace it with something so that UI won't look buggy.
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 03303e91999db33056e9df9d84347ac146b4445e..86476006c372e02312e1668089fe5060af5fc204 100644
+index 62473b6eb46397b976b24c86e3f4c66139db0631..9777caccd1fa81a881c342f737eb2cd2e70acc71 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

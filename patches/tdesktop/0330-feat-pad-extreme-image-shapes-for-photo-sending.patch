@@ -23,10 +23,10 @@ Subject: [PATCH] feat: pad extreme image shapes for photo sending
  create mode 100644 Telegram/SourceFiles/tele/tele_photo_padding.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 13e4b5fe995d4651b899375b3571d2633a843eca..ec40bf064f33a92a92b4691abdf0b06938332432 100644
+index 13d7a3ea7a1095345f9a5047e9af9661f71fc955..1429889624fd83f6c21887d67fc49e75709a12db 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3299,6 +3299,8 @@ PRIVATE
+@@ -3297,6 +3297,8 @@ PRIVATE
      tele/tele_name_badges.h
      tele/tele_options.cpp
      tele/tele_options.h
@@ -370,7 +370,7 @@ index ec9235f8b280debf6ab7fc0a978eb497b3a3d5b4..2f214a1df7ada84f66a486c75822cc6b
  		Toggle(kOptionThinBrush),
  		Toggle(kOptionGifVideo),
 diff --git a/Telegram/SourceFiles/ui/chat/attach/attach_album_thumbnail.cpp b/Telegram/SourceFiles/ui/chat/attach/attach_album_thumbnail.cpp
-index cd2349036cef4f6ed5fb35eb6b1bd7931490da03..b326569be857b865d353dbd30536f5f37a8d087e 100644
+index 07f514a03a9e26785b716a48fb2302568da17016..bc1a3fc4a83793818f13a0776324e93bbbe2892e 100644
 --- a/Telegram/SourceFiles/ui/chat/attach/attach_album_thumbnail.cpp
 +++ b/Telegram/SourceFiles/ui/chat/attach/attach_album_thumbnail.cpp
 @@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

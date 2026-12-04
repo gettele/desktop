@@ -18,10 +18,10 @@ Subject: [PATCH] feat: regex search in loaded history
  create mode 100644 Telegram/SourceFiles/tele/tele_regex_search.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 0d6890859d45f9a7c3476451bba2aa8b3c6a2729..e8bcaf2f4dc210d7e5ee4ecbddcc10e4bedb8cfa 100644
+index c0a33099487881f18550ce1a3c732363c32d9dd1..5c906ea7a899cbcbdee6a522123189ec9b59dbae 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3081,6 +3081,8 @@ PRIVATE
+@@ -3079,6 +3079,8 @@ PRIVATE
      tele/tele_recent_emoji.h
      tele/tele_reduce_motion.cpp
      tele/tele_reduce_motion.h

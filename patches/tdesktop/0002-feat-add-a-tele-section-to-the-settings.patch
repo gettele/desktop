@@ -13,10 +13,10 @@ Subject: [PATCH] feat: add a tele section to the settings
  create mode 100644 Telegram/SourceFiles/settings/settings_tele.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c7bbd2cf6f44094ba5d4e6dd382e0fd4e2d10a5d..61f9d066349ccdfe53ec13d71d4070c7b1d92ddd 100644
+index a56476fc44399ce24c9dda953aa2fa98c273fab1..c8348e1c1bfcd6d44f02977ee64d7014d482122e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2905,6 +2905,8 @@ endif()
+@@ -2903,6 +2903,8 @@ endif()
  set(TELE_BUILD 0 CACHE STRING "tele release number, 0 for local builds")
  nice_target_sources(Telegram ${src_loc}
  PRIVATE
@@ -26,7 +26,7 @@ index c7bbd2cf6f44094ba5d4e6dd382e0fd4e2d10a5d..61f9d066349ccdfe53ec13d71d4070c7
      tele/tele_build.h
  )
 diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-index 31cf5cb1063710916b70bfb6bc3c469352c043e0..5a1f521d42946f571374c50b943ce0611bb78ae4 100644
+index 3485bb06ca249442316e3a378210810d1442d891..3b0515473dcc9c41694fe194fda5cf780ddec2f5 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
 @@ -61,6 +61,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -37,7 +37,7 @@ index 31cf5cb1063710916b70bfb6bc3c469352c043e0..5a1f521d42946f571374c50b943ce061
  #include "storage/localstorage.h"
  #include "ui/boxes/confirm_box.h"
  #include "ui/boxes/peer_qr_box.h"
-@@ -471,6 +472,8 @@ void BuildSectionButtons(SectionBuilder &builder) {
+@@ -470,6 +471,8 @@ void BuildSectionButtons(SectionBuilder &builder) {
  		},
  		.keywords = { u"translate"_q, u"localization"_q, u"language"_q },
  	});

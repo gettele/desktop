@@ -21,10 +21,10 @@ Subject: [PATCH] feat: strip invisible links when copying
  create mode 100644 Telegram/SourceFiles/tele/tele_copy_links.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 0b3fad74e010c43a58b0ab6303b92e49df97760f..7e2b993f283f73c69c0b910513878ba0df59ff10 100644
+index 66a7db1b9162018e53ecd4a1d2088ab4c38725e7..5fe00f21bea9b229c0a18368ae8ac3a5846b0e55 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3289,6 +3289,8 @@ PRIVATE
+@@ -3287,6 +3287,8 @@ PRIVATE
      tele/tele_launch_flags.h
      tele/tele_links.cpp
      tele/tele_links.h

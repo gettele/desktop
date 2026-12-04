@@ -2,7 +2,7 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 385 patches, newest release first.
+all 387 patches, newest release first.
 
 ### tele 31 (unreleased)
 
@@ -14,6 +14,8 @@ all 385 patches, newest release first.
 | [369](../patches/tdesktop/0369-feat-choosing-silent-sending-per-chat-builds-on-tele.patch) | sending silently per chat builds on telegram's own silent default from chat settings, and a saved send silently by default moves there once | with 126 |
 | [370](../patches/tdesktop/0370-feat-turn-off-news.patch) | turn off telegram's news feed of channel and recommended posts. channels already moved to news stay out of the chat list | tele → chats, off, needs a restart |
 | [371](../patches/tdesktop/0371-feat-the-local-password-guards-gram-staking.patch) | the local password can guard staking grams | with 185 |
+| [372](../patches/tdesktop/0372-feat-pick-the-app-icon-from-tele-s-icon-set.patch) | pick the app icon from tele's own set: 22 designs, round or squircle, with or without liquid glass, and a different one for the dark theme | with 82 |
+| [373](../patches/tdesktop/0373-feat-the-local-password-guards-sending-grams.patch) | the local password can guard sending grams from the wallet | with 185 |
 
 ### [tele 30](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.30)
 

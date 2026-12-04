@@ -4238,7 +4238,7 @@ index be296bb43c3e8557a7f911848a4baaf7ee8eb282..bae503753d401ed776003e271d4968c2
  	void recomputeTypeFor(not_null<PeerData*> participant);
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 605c43c1dea0dd0c3bdd66723fd462631ee31c9b..192378de8686f6dd48951a0debd9503c4b82cd66 100644
+index c7e7201ef9b7974fa8cdc6da02986f088e8a905a..4075ec817e26cbccd42dc7ea32c1c204818bab89 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -1270,7 +1270,7 @@ void Message::refreshRightBadge() {

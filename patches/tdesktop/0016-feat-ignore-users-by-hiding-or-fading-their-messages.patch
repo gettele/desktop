@@ -20,10 +20,10 @@ Subject: [PATCH] feat: ignore users by hiding or fading their messages
  create mode 100644 Telegram/SourceFiles/tele/tele_ignored.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index cba574722ec2a3ff03c242685c9293443267df01..1922f92b9b8e738f8ac4f5487e3f4ec470d8e403 100644
+index d6034788e62bfe47027d9f5c6d849a3c569c0f1f..0066d6ec0fd444851f493ed399f353814ef8abb7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2919,6 +2919,8 @@ PRIVATE
+@@ -2917,6 +2917,8 @@ PRIVATE
      tele/tele_button_payload.h
      tele/tele_gifts.cpp
      tele/tele_gifts.h
@@ -122,7 +122,7 @@ index 1a9d236bbabf2ca3bc659413e328b529a865417e..626c4e6d55beda552b92314c351541ec
  			Window::AddSenderUserpicModerateAction(
  				controller(),
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 2eb8c62a6e5ea3df1004f293f77dd4959bf259bd..64cfcd4e2194b871881f03a7cd52fd4905b6f6a4 100644
+index 7a7a56a031c6eb1b556d5f0ab9d4e3f2622be2e2..4fd6744f41c36ede667fc43f6c09f4fe6f18951e 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

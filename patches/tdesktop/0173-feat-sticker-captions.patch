@@ -26,10 +26,10 @@ Subject: [PATCH] feat: sticker captions
  create mode 100644 Telegram/SourceFiles/tele/tele_sticker_captions.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 9d9e22ab2ba52daa8fcc9b486f96f6ba8699bb44..449b3e956f9ea067edeb9313bea68fdd216d1b71 100644
+index 3e1cf611465603907f020c70fa200455ada77bb5..31dda90c94393ee02cfd5afc34585fb69525454f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3117,6 +3117,8 @@ PRIVATE
+@@ -3115,6 +3115,8 @@ PRIVATE
      tele/tele_silent.h
      tele/tele_spoilers.cpp
      tele/tele_spoilers.h
@@ -62,7 +62,7 @@ index 126bf55566c446569567ab6983adab24332d3842..2d983480cdccf80a5a5d1f3fbd7a3565
  		peer,
  		details,
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index 8fdc5c019be3ed27dc6a703854dd548d698f0da2..39e20bd0a522cb603fa8b65ffe76b213d125873d 100644
+index 386259fc96147458490e0e1d645abbbbd3589df2..a9fad123367a796e9673811987fdde50647a6157 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 @@ -62,6 +62,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -130,7 +130,7 @@ index 9ec2d0e7b2d94c338023757409a6ae81ee13b320..cdaacbca97fea1b4707ce0a16458da31
  
  bool MediaFile::allowsEditMedia() const {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 95bb855972845db5f77ac5ea71cb48da7b98b0c3..50d92dd196412a94e16edc4c6370b32c8c329ca5 100644
+index 94b49834752c57a41fd31f7a2728078031273c6e..fb6192aa500b65384f7a2b7681c8a8f30cf20309 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -189,6 +189,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -141,7 +141,7 @@ index 95bb855972845db5f77ac5ea71cb48da7b98b0c3..50d92dd196412a94e16edc4c6370b32c
  #include "tele/tele_username_aliases.h"
  #include "tele/tele_options.h"
  #include "ui/boxes/report_box_graphics.h"
-@@ -10683,12 +10684,22 @@ bool HistoryWidget::sendExistingDocument(
+@@ -10734,12 +10735,22 @@ bool HistoryWidget::sendExistingDocument(
  		}
  	}
  
@@ -166,7 +166,7 @@ index 95bb855972845db5f77ac5ea71cb48da7b98b0c3..50d92dd196412a94e16edc4c6370b32c
  		//saveDraftWithTextNow();
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index a0a11d466524727b4abab4c39d97fa7cdaefb184..27a15a4bbfb1744a84f3c464c393293da0fb4306 100644
+index 810c6a3d3393c2c159265c5ed500c04282a45f8f..bb7b088e39333b008ea0a09c82d2b450aeb67c26 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -138,6 +138,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -177,7 +177,7 @@ index a0a11d466524727b4abab4c39d97fa7cdaefb184..27a15a4bbfb1744a84f3c464c393293d
  #include "tele/tele_options.h"
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -3368,12 +3369,24 @@ bool ChatWidget::sendExistingDocument(
+@@ -3381,12 +3382,24 @@ bool ChatWidget::sendExistingDocument(
  		}
  	}
  
@@ -203,7 +203,7 @@ index a0a11d466524727b4abab4c39d97fa7cdaefb184..27a15a4bbfb1744a84f3c464c393293d
  	_composeControls->cancelReplyMessage();
  	finishSending(options);
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 86476006c372e02312e1668089fe5060af5fc204..7eb8f055e642d025cf32995248447dacffcd0756 100644
+index 9777caccd1fa81a881c342f737eb2cd2e70acc71..1cea0b7b5bfc19459e4d3eb287df77117f9b3ad4 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -2300,10 +2300,16 @@ void Message::draw(Painter &p, const PaintContext &context) const {

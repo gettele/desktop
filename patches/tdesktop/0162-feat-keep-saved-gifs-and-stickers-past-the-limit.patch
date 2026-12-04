@@ -21,10 +21,10 @@ Subject: [PATCH] feat: keep saved gifs and stickers past the limit
  create mode 100644 Telegram/SourceFiles/tele/tele_past_limit.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ef84c9d29173914019b9d2591d46d2f4187fd070..42b123aaa471821754c1bc69dca5c8e12600ce2a 100644
+index a46ced44ad4767bec76e8e9b57663b7a6c838595..efc43a670eb8be1677f9dc0a08638b8c0a1fdc9d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3059,6 +3059,8 @@ PRIVATE
+@@ -3057,6 +3057,8 @@ PRIVATE
      tele/tele_name_badges.h
      tele/tele_options.cpp
      tele/tele_options.h
@@ -97,7 +97,7 @@ index 9646396e741049f921ccbaa7f7011fc3c620c8ea..dde97573cf4aa23f798aa2f230aece10
  			const auto layouts = ranges::views::all(
  				saved
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index afe56758d3d00da47ded617fb7b6da00087cde57..8fdc5c019be3ed27dc6a703854dd548d698f0da2 100644
+index bccdd7c1cde91689e6c617b0911677f2f5dd0697..386259fc96147458490e0e1d645abbbbd3589df2 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 @@ -61,6 +61,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -161,7 +161,7 @@ index 8d1cf69f597bb6fb5b542d920907853b36516ddd..1cd088623f187a88417e97c283c26568
  	session().local().writeFavedStickers();
  	notifyUpdated(StickersType::Stickers);
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 113c53973207ac21b5a0b6772d4cb0da7b62827f..0f5504a70847b32eebc8bd6e7b8140346adcd734 100644
+index 0db484e2b12d1263af3921db7c2987226860906b..d0e43f5ad4ed5b5ab5ffa16925989cb6a9b2720e 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -172,7 +172,7 @@ index 113c53973207ac21b5a0b6772d4cb0da7b62827f..0f5504a70847b32eebc8bd6e7b814034
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
  
-@@ -300,6 +301,7 @@ Session::Session(
+@@ -296,6 +297,7 @@ Session::Session(
  	Tele::SetupNoAi(this);
  	Tele::SetupOnlineNotify(this);
  	Tele::SetupMute(this);

@@ -269,7 +269,7 @@ index 5e3233b8828f44e56fcf10f681cb04eccad3f717..ef996ff5bde12f6bf9a11857779a8c35
  [[nodiscard]] bool PeerIdsWithoutSpaces();
  [[nodiscard]] bool BotApiPeerIds();
 diff --git a/Telegram/SourceFiles/ui/controls/userpic_button.cpp b/Telegram/SourceFiles/ui/controls/userpic_button.cpp
-index 694e3dd95c93a727e038f669be90a6400b2a3bfe..beaec635e3113da868406d6a2e782c1bdec297a0 100644
+index 778c3885f10fb53d9e8f3602b5393da1189ce318..a53dc5c2644cfac3ef4a24b9e8d00dbac5186960 100644
 --- a/Telegram/SourceFiles/ui/controls/userpic_button.cpp
 +++ b/Telegram/SourceFiles/ui/controls/userpic_button.cpp
 @@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

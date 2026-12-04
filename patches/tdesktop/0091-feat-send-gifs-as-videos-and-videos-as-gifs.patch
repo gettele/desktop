@@ -26,10 +26,10 @@ Subject: [PATCH] feat: send gifs as videos and videos as gifs
  create mode 100644 Telegram/SourceFiles/tele/tele_send_files.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e4da684c33d03f08be6916e24bfc630599afd929..edd5a4420fdf679de766317608c4100f8e30a43e 100644
+index 798e2efa6dcce2669fced60a43f9c7af7f7630f2..485325e32021e9b74e5f21616abe44b7af0cae44 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2963,6 +2963,8 @@ PRIVATE
+@@ -2961,6 +2961,8 @@ PRIVATE
      tele/tele_edit_history_section.h
      tele/tele_folders.cpp
      tele/tele_folders.h
@@ -38,7 +38,7 @@ index e4da684c33d03f08be6916e24bfc630599afd929..edd5a4420fdf679de766317608c4100f
      tele/tele_gifts.cpp
      tele/tele_gifts.h
      tele/tele_ghost.cpp
-@@ -3007,6 +3009,8 @@ PRIVATE
+@@ -3005,6 +3007,8 @@ PRIVATE
      tele/tele_rich_timestamps.h
      tele/tele_secret_media.cpp
      tele/tele_secret_media.h
@@ -873,7 +873,7 @@ index 4fbdfcf6a2aa4c524a7e0534d2767a179f347ce9..146428e885bc26be52892e860f918740
  
  void ShotBox(
 diff --git a/Telegram/SourceFiles/ui/chat/attach/attach_album_thumbnail.cpp b/Telegram/SourceFiles/ui/chat/attach/attach_album_thumbnail.cpp
-index 4e826202a05b5d84b5ac5f90c4be4b728ebbf064..cd2349036cef4f6ed5fb35eb6b1bd7931490da03 100644
+index 532ecf9bbcac2642229737149573f928dd3d59ba..07f514a03a9e26785b716a48fb2302568da17016 100644
 --- a/Telegram/SourceFiles/ui/chat/attach/attach_album_thumbnail.cpp
 +++ b/Telegram/SourceFiles/ui/chat/attach/attach_album_thumbnail.cpp
 @@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

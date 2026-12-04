@@ -21,10 +21,10 @@ Subject: [PATCH] feat: restrict members from message menus and find them by id
  create mode 100644 Telegram/SourceFiles/tele/tele_restrict.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 34d7055bf5937811e18803b15768940daf1687fe..e225d250a50fb40ee34b50425ccd2db3d902d2af 100644
+index 402663b6cb0471577a214fdcabb4e944634474ad..b06443212ff468fb7d66ac4ceeb161ab8e17821b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3335,6 +3335,8 @@ PRIVATE
+@@ -3333,6 +3333,8 @@ PRIVATE
      tele/tele_regex_search.h
      tele/tele_remove_mine.cpp
      tele/tele_remove_mine.h

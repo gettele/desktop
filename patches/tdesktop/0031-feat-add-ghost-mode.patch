@@ -30,10 +30,10 @@ Subject: [PATCH] feat: add ghost mode
  create mode 100644 Telegram/SourceFiles/tele/tele_ghost.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 9ad8a4a9812404c3f3d46b8bf4decca0f135373e..2eef5f1a98a993208e6ce37f952dd168118d0e8a 100644
+index 07197994201f527d1da2029af29d442c306dc40a..9744e5981c51d353f99715d70b0722d49e6ac20d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2927,6 +2927,8 @@ PRIVATE
+@@ -2925,6 +2925,8 @@ PRIVATE
      tele/tele_folders.h
      tele/tele_gifts.cpp
      tele/tele_gifts.h
@@ -333,7 +333,7 @@ index 1ee6afeab9bd0ec4c53f8f73fa316d01a7e51a5b..aad2610fb4afc0f87b8955f3b840b13f
  			const auto text = item->factcheckText();
  			const auto phrase = text.empty()
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 921ce910b8bdf7068ac1e5cf002e800f35d00aa2..4ef62b5b238d0d4e311c1ee5b54580010360ad22 100644
+index 113865df732e0ebffb7c8771d575ab2216811b9a..d85e3b6a692115b4b79ab44174fc192b328ccf42 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -173,6 +173,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -344,7 +344,7 @@ index 921ce910b8bdf7068ac1e5cf002e800f35d00aa2..4ef62b5b238d0d4e311c1ee5b5458001
  #include "tele/tele_shortcuts.h"
  #include "ui/boxes/report_box_graphics.h"
  #include "ui/chat/attach/attach_prepare.h"
-@@ -1225,7 +1226,8 @@ HistoryWidget::HistoryWidget(
+@@ -1233,7 +1234,8 @@ HistoryWidget::HistoryWidget(
  		const auto lastKeyboardUsed = lastForceReplyReplied(
  			action.replyTo.messageId);
  		if (action.replaceMediaOf) {
@@ -355,7 +355,7 @@ index 921ce910b8bdf7068ac1e5cf002e800f35d00aa2..4ef62b5b238d0d4e311c1ee5b5458001
  			crl::on_main(this, [=, history = action.history] {
  				controller->showSection(
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index d29d58bf5001025eeb7ef8780ad2d29441350805..9a192cf43ad72e09b1dd9084600d86d00ec0e30e 100644
+index 036227831dff1ebaa969bfadcd5195063b0df7c4..7ef32c436d3617aebd5d368914b2979e50af0dd8 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -1370,7 +1370,7 @@ index db0fc99215c2a3c9dd163d3a98de82cdfc03061c..86987aef83f3e594f44f0871e657b8c5
  [[nodiscard]] bool AutoUpdate();
  [[nodiscard]] rpl::producer<bool> AutoUpdateValue();
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 7ae9cfb45f47451ff6066ec385c5541696c5de90..0a15356261a3a417d895dd5603cd6e2c89e85d5e 100644
+index 09e44406a571dfb2b01b4f64de4daac14bc53899..226045839cb1bf588cbaa357fa339468531660bc 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -1381,7 +1381,7 @@ index 7ae9cfb45f47451ff6066ec385c5541696c5de90..0a15356261a3a417d895dd5603cd6e2c
  
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
  #include "styles/style_menu_icons.h"
-@@ -839,6 +840,8 @@ void MainMenu::setupMenu() {
+@@ -846,6 +847,8 @@ void MainMenu::setupMenu() {
  			_nightThemeSwitches.fire_copy(*darkMode);
  		}
  	}, _nightThemeToggle->lifetime());

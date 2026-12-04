@@ -33,10 +33,10 @@ Subject: [PATCH] feat: separate music video voice and round video volumes
  create mode 100644 Telegram/SourceFiles/tele/tele_volumes.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c0c5cd3aced994d0f34caed7f441c088163d4e84..0b3fad74e010c43a58b0ab6303b92e49df97760f 100644
+index 69f62d2e88c97ab65ec5558410a77f4e80d38d53..66a7db1b9162018e53ecd4a1d2088ab4c38725e7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3303,6 +3303,8 @@ PRIVATE
+@@ -3301,6 +3301,8 @@ PRIVATE
      tele/tele_composer_editing.h
      tele/tele_photo_padding.cpp
      tele/tele_photo_padding.h
@@ -821,7 +821,7 @@ index b7860a2b7038c9bddf429487e22cac41101fdf30..2523514dd77046d789b608c8b97d425a
  		crl::time duration = 0;
  		float64 speed = 1.;
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index f3a5c1e64288ad3463c1a4dee56d4d60aaf23e11..b9275980427a300884bfb433958295603ce6bf69 100644
+index 93d32efbd694e3ce13c4b9207dec352b8808d821..af2e2e1322086cf29fc72650f58a6268c7447c88 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -911,7 +911,7 @@ index bf0f797d0f3a3dc28d589b1c3c65d8b9e0e117d7..b5dff597a3c6ee767c5c5c41b8dba24b
  	std::unique_ptr<GroupThumbs> _groupThumbs;
  	QRect _groupThumbsRect;
 diff --git a/Telegram/SourceFiles/media/view/media_view_pip.cpp b/Telegram/SourceFiles/media/view/media_view_pip.cpp
-index e0e9f8e02989898467522fec282b58e5c97baf90..001f56123be5b4dd9edea7024d644b836acf2ed7 100644
+index 6f733a9b1ae7b565b59ed097e79f949a06791189..4d88f81b7d69bd68025bdb6563097a1861b20af7 100644
 --- a/Telegram/SourceFiles/media/view/media_view_pip.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_pip.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:

@@ -25,10 +25,10 @@ Subject: [PATCH] feat: recover deleted channel posts from forwards
  create mode 100644 Telegram/SourceFiles/tele/tele_recover_forwarded.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 622e1c13ead49fb14d0873860192a58004620a91..5dd77a3b661aaacfeccf0b1f9af8945e31591552 100644
+index 96062c0839ecf623e1852c64ca4ed4e3f5194ec4..c8667a10df765d2b2e6bd0baf56c6a3c60bbf128 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3325,6 +3325,8 @@ PRIVATE
+@@ -3323,6 +3323,8 @@ PRIVATE
      tele/tele_read_log.h
      tele/tele_recent_emoji.cpp
      tele/tele_recent_emoji.h
@@ -82,7 +82,7 @@ index e53685e5dcefb5c57f7b68eb2140dbc8b27ac188..a330da680b048d61b9ed8309e498d6b8
  			? originalSender->openLink()
  			: HiddenSenderInfo::ForwardClickHandler());
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 287fbef68fbf644a1482d62f50ff36ed3c078b78..1d5d3c40c3c004d163d55f4f2e587604713c23f3 100644
+index b259cf16621137ac8a09848d75d2d7d4f6cc39c8..759ba4b0f70fbe1513ca316a3e1d108bd928a3dc 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -203,6 +203,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -93,7 +93,7 @@ index 287fbef68fbf644a1482d62f50ff36ed3c078b78..1d5d3c40c3c004d163d55f4f2e587604
  #include "ui/boxes/report_box_graphics.h"
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/chat/attach/attach_send_files_way.h"
-@@ -8959,7 +8960,10 @@ int HistoryWidget::countInitialScrollTop() {
+@@ -9010,7 +9011,10 @@ int HistoryWidget::countInitialScrollTop() {
  				if (const auto view = closestLoadedView(id)) {
  					return itemTopForHighlight(view);
  				}
@@ -148,7 +148,7 @@ index 224d115fa6285292f54ffe0bb683f7464d891087..680c9824fae2bc011fb3411ea957fca5
  }
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index bda4f8a082df32f8c7504d57c2c2eb9ba46f9f54..605c43c1dea0dd0c3bdd66723fd462631ee31c9b 100644
+index d46c205a68d23a8f38e8eca4d9e89ebf9deaa3f6..c7e7201ef9b7974fa8cdc6da02986f088e8a905a 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

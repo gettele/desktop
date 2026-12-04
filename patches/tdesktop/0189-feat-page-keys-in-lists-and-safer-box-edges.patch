@@ -17,10 +17,10 @@ Subject: [PATCH] feat: page keys in lists and safer box edges
  create mode 100644 Telegram/SourceFiles/tele/tele_list_keys.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index cc0c66deba96bb56685882dbde1a9bc103380480..e90baac3a487014ff99c072597179b4704c7571a 100644
+index 037774ff6a0ce199bfe5365485f116d9b840d849..1b014c96da61b9cf451cb2ba1e06101e1a5a9769 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3027,6 +3027,8 @@ PRIVATE
+@@ -3025,6 +3025,8 @@ PRIVATE
      tele/tele_inline_via.h
      tele/tele_kept_store.cpp
      tele/tele_kept_store.h
@@ -30,7 +30,7 @@ index cc0c66deba96bb56685882dbde1a9bc103380480..e90baac3a487014ff99c072597179b47
      tele/tele_local_drafts.h
      tele/tele_local_folders.cpp
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 6c692371be31946122c73b9c076afe9111e98342..10d3877a3994d972a1e17e235c9bfdf32ca646c8 100644
+index 105889352be0de0ace9517dc3a736c57efb1db04..75d23f8db9eddeb7261f0781011d616b3727289f 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
 @@ -115,6 +115,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

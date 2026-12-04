@@ -19,10 +19,10 @@ Subject: [PATCH] feat: copy messages as markdown or html
  create mode 100644 Telegram/SourceFiles/tele/tele_copy_markdown.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 792be94fde75f216e5aed2cd1ffccc95c6e5814a..dfa6e6b4bc69384d77fd8215c9ca13a16898f16b 100644
+index 6a14cdc5ea145c7ffb2052723a73bed119806be9..0364f11c7bcdc7ae84c931bd278bd25e845c80ef 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2949,6 +2949,8 @@ PRIVATE
+@@ -2947,6 +2947,8 @@ PRIVATE
      tele/tele_confirm_send.h
      tele/tele_communities.cpp
      tele/tele_communities.h

@@ -36,10 +36,10 @@ Subject: [PATCH] feat: name people only for you
  create mode 100644 Telegram/SourceFiles/tele/tele_local_names.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 30a182d2e7b3bade06afecc3e78cf2c32dc591f9..809c5e952f1360c56100568616065d4c4efc9828 100644
+index 9dc85b4ae96919423b58a66332a32c6f9f813de6..c23316a5a4181371772e92e9ff0f2f6de3f95a76 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2961,6 +2961,8 @@ PRIVATE
+@@ -2959,6 +2959,8 @@ PRIVATE
      tele/tele_ignored.h
      tele/tele_inline_via.cpp
      tele/tele_inline_via.h
@@ -183,7 +183,7 @@ index 6a35f0e1be2de6e34b15ac15a04115852bfbd1ce..d61941be7c4d178e4c723df96238ed72
  			} else if (result.invited.size() > 1) {
  				showToast(tr::lng_group_call_invite_done_many(
 diff --git a/Telegram/SourceFiles/calls/group/calls_group_panel.cpp b/Telegram/SourceFiles/calls/group/calls_group_panel.cpp
-index d519478b2afe33603a44ae1acc97dd7a24408fc3..89a8171fb4c17e3b4ad9f1d74da43333c3374eaf 100644
+index 425854f04e9f2ca9a17077b1f102ad96a5a11217..856b8e37bb26ef9323e9f8b8e9391779952c4aec 100644
 --- a/Telegram/SourceFiles/calls/group/calls_group_panel.cpp
 +++ b/Telegram/SourceFiles/calls/group/calls_group_panel.cpp
 @@ -1871,7 +1871,7 @@ void Panel::kickParticipant(not_null<PeerData*> participantPeer) {
@@ -317,7 +317,7 @@ index aaeaca3c189dcb02492f96954ec9a0878bf90c39..805b0753026752f71e68f79c163ad931
  		text = tr::lng_guest_chat_for(tr::now, lt_user, firstName);
  		if (availw < maxWidth) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-index aee83aeafed7d4683e5c50a1a0d37399ddb105d7..567795d6cefd427361752954f3304d80d1e376df 100644
+index 629b26c6efd3d0089893c85fdefaf3659a59f360..2b95c3fd4934252ee6b5be9974ac3f20fd95c929 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
 @@ -611,7 +611,7 @@ QString Reply::senderName(
@@ -1071,7 +1071,7 @@ index 86b3175a449f33886ac8b9ddb865d8e98f769a1f..43829071f2e4014738d6d86060315ef5
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/ui/controls/userpic_button.cpp b/Telegram/SourceFiles/ui/controls/userpic_button.cpp
-index beaec635e3113da868406d6a2e782c1bdec297a0..a1e0b4ea05be8c7e3fceb9d68c958304bc425c6f 100644
+index a53dc5c2644cfac3ef4a24b9e8d00dbac5186960..9f7605ac64f6b9168a0166eb6fa20da644a4e735 100644
 --- a/Telegram/SourceFiles/ui/controls/userpic_button.cpp
 +++ b/Telegram/SourceFiles/ui/controls/userpic_button.cpp
 @@ -331,8 +331,8 @@ void UserpicButton::choosePhotoLocally() {

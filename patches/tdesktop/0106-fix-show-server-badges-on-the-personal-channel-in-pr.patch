@@ -13,10 +13,10 @@ Subject: [PATCH] fix: show server badges on the personal channel in profiles
  create mode 100644 Telegram/SourceFiles/tele/tele_name_badges.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b1be9cdd53f354707a8c9ce7bec8b496347e93c3..3cccb90cd0dadc49d5aaa8594b368a02bc646b5c 100644
+index 2e40a444fa12103717de4b506c90254dd39eec50..713a3fcbf95fbaf2aed5c2de92885eb18fa79bfb 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3017,6 +3017,8 @@ PRIVATE
+@@ -3015,6 +3015,8 @@ PRIVATE
      tele/tele_launch_flags.h
      tele/tele_links.cpp
      tele/tele_links.h

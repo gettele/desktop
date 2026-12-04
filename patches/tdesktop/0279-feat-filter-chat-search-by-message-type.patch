@@ -26,10 +26,10 @@ Subject: [PATCH] feat: filter chat search by message type
  create mode 100644 Telegram/SourceFiles/tele/tele_search_types.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index db4bb4a753afbddf186b10656ec5d0ed1944bd05..7688bcdf5018da8308b59ceb2e22d6b5d17492a7 100644
+index 06e91a010d37cab1e34b3e079316f2da9f2e6872..fbf2107fd8ff7dcd365cee3c8885569112266738 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3218,6 +3218,8 @@ PRIVATE
+@@ -3216,6 +3216,8 @@ PRIVATE
      tele/tele_rmb_beside_bubble.h
      tele/tele_screen_capture.cpp
      tele/tele_screen_capture.h

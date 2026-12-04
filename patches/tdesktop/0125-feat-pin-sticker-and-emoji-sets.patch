@@ -20,10 +20,10 @@ Subject: [PATCH] feat: pin sticker and emoji sets
  create mode 100644 Telegram/SourceFiles/tele/tele_pin_sets.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 14b2a62f871d48cb7ab1fc804ebdff254160e7a7..2253245904dffc1aff7aa6507441a58a6591a0cd 100644
+index 679430880c22e5d7ca95c6ac16486a5c2d17c5b4..068acad3d2d48bf66b4a7c372fc802ccba988f66 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3037,6 +3037,8 @@ PRIVATE
+@@ -3035,6 +3035,8 @@ PRIVATE
      tele/tele_peer_id.h
      tele/tele_phones.cpp
      tele/tele_phones.h
@@ -56,7 +56,7 @@ index f7520698040d624b8963739018525b2b6e726fd3..07c8f71b6ba34c8dd14e3563e53a3f1b
  	}
  	for (const auto setId : owner->stickers().featuredEmojiSetsOrder()) {
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp
-index 28cb3991542f656b6173d1cf8b834623b2f0ab7f..4f484e366a252395bdd22f90c6efa586fc349149 100644
+index 6a99c5bfe7f67fb0248bb67c784678c9a3f8e1fe..8e7299bd9134c2260c9de143e71e265538344055 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp
 @@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -83,7 +83,7 @@ index 28cb3991542f656b6173d1cf8b834623b2f0ab7f..4f484e366a252395bdd22f90c6efa586
  	return InnerFooter::eventHook(e);
  }
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index 80409f796b6f89e02c4936aecf19d3d7bea38d02..57ad6f218bbbc7c8f74546a6d9293b3f16eac4c2 100644
+index 09214d2fae19c2b795d6a5a90cf2f976c55bb42a..ddbccbc966d522d4cab9c504e7c933a842c0d4e2 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 @@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

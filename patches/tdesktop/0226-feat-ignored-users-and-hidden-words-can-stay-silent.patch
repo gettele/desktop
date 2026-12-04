@@ -330,10 +330,10 @@ index 40218942bc854a8ff5a7b617ebb16732ab09f556..86319e81023e19e1d2b82b6de8696a1c
  		Toggle(kOptionMessageSeconds),
  		Toggle(kOptionEditHistory),
 diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/SourceFiles/window/notifications_manager.cpp
-index 416a207782e679653561a03eb153fb06d6fee616..86755c5cb0a974e1aece5542447b0a435761c67e 100644
+index c3157a687f15c7e54c4bf553eb510a9e8a39a0e0..c2da272afc816f2bd8f01e21db09abb9c9d6bb03 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager.cpp
-@@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -42,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "media/audio/media_audio_track.h"
  #include "mtproto/mtproto_config.h"
  #include "platform/platform_notifications_manager.h"
@@ -341,7 +341,7 @@ index 416a207782e679653561a03eb153fb06d6fee616..86755c5cb0a974e1aece5542447b0a43
  #include "tele/tele_mute.h"
  #include "tele/tele_options.h"
  #include "platform/platform_specific.h"
-@@ -328,6 +329,7 @@ System::SkipState System::skipNotification(
+@@ -372,6 +373,7 @@ System::SkipState System::skipNotification(
  		|| !thread->currentNotification()
  		|| Tele::SilencedCompletely(thread)
  		|| (messageType && item->skipNotification())

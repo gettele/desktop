@@ -36,7 +36,7 @@ index 9ffdecfecc02b16e6b79e617292db23cad653c7f..fca74a7b2ff7f25b7efc883e03c6970d
  
  TextForMimeData Element::selectedText(
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media_generic.cpp b/Telegram/SourceFiles/history/view/media/history_view_media_generic.cpp
-index 342568e45e3c10def563960993d4cbfebd338cad..e4785e26bebce45a21388bb59f01ecec4ca258db 100644
+index a8d17822008f71b34e2028b064b4b9c6879abf20..4b624f72edab52b1efb2bd59df02a10fea9d38d9 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media_generic.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media_generic.cpp
 @@ -297,6 +297,28 @@ TextSelection MediaGeneric::adjustSelection(

@@ -17,10 +17,10 @@ Subject: [PATCH] feat: send an audio file as a voice message
  create mode 100644 Telegram/SourceFiles/tele/tele_audio_voice.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ead1eeb77f7f226c7cec738a61821537d30f9691..3047d215e2b672d3fb7bd447d75faa61725c9298 100644
+index ee4487505d05860d6fd059bbed0e3b632d7462f9..88b8f5d465141baf765f3c2e0ba9e97ccceb57ac 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2917,6 +2917,8 @@ PRIVATE
+@@ -2915,6 +2915,8 @@ PRIVATE
      tele/tele_app_links_box.h
      tele/tele_app_name.cpp
      tele/tele_app_name.h
@@ -70,7 +70,7 @@ index bd787427507b46e695379552d1a04893dba4c4ed..3f5bda0ea235f65f39d67df999653ac9
  	using MenuAction = SendMenu::Action;
  	using MenuDetails = SendMenu::Details;
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index f81b2cf02215f23cf43d7ac144c11198c1045d45..e6d5e9eb56aa7bf80b824e21a1c43dae5860ca2d 100644
+index 13a96538db94df1abca52ee20cd8492406b35eff..d0c18453bab4adeb65f0b795380fc08bf2bfcf00 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -179,6 +179,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -81,7 +81,7 @@ index f81b2cf02215f23cf43d7ac144c11198c1045d45..e6d5e9eb56aa7bf80b824e21a1c43dae
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
  #include "tele/tele_deleted_reply.h"
-@@ -1507,7 +1508,9 @@ void HistoryWidget::initVoiceRecordBar() {
+@@ -1515,7 +1516,9 @@ void HistoryWidget::initVoiceRecordBar() {
  			data.progress);
  	}, lifetime());
  
@@ -93,7 +93,7 @@ index f81b2cf02215f23cf43d7ac144c11198c1045d45..e6d5e9eb56aa7bf80b824e21a1c43dae
  		sendVoice(data);
  	}, lifetime());
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 16be47ab04cffa07ebd6ceca4732c8fcb2ca6a21..6148e3880d0c162a1a485f4f3995a5ab30101cb6 100644
+index 99cd6dd0ebda160a4bd4ba98dfe2f4da739828d3..f6672e5b094fb78e390c22b2777e9ed184639cad 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 @@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -104,7 +104,7 @@ index 16be47ab04cffa07ebd6ceca4732c8fcb2ca6a21..6148e3880d0c162a1a485f4f3995a5ab
  #include "tele/tele_emoji_panel.h"
  #include "tele/tele_inline_text.h"
  #include "tele/tele_send_order.h"
-@@ -2312,7 +2313,9 @@ rpl::producer<> ComposeControls::replyToForwardRequests() const {
+@@ -2313,7 +2314,9 @@ rpl::producer<> ComposeControls::replyToForwardRequests() const {
  }
  
  rpl::producer<VoiceToSend> ComposeControls::sendVoiceRequests() const {

@@ -18,10 +18,10 @@ Subject: [PATCH] feat: show seconds in message times
  create mode 100644 Telegram/SourceFiles/tele/tele_time.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 1922f92b9b8e738f8ac4f5487e3f4ec470d8e403..cf649cc22242fc7b76861b85ec702d31ded1d357 100644
+index 0066d6ec0fd444851f493ed399f353814ef8abb7..14446ea299f858c25a230e5eedc3d17d47c1d2c6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2927,6 +2927,8 @@ PRIVATE
+@@ -2925,6 +2925,8 @@ PRIVATE
      tele/tele_peer_id.h
      tele/tele_shortcuts.cpp
      tele/tele_shortcuts.h

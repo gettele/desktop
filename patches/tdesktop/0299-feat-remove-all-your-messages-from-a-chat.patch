@@ -21,10 +21,10 @@ Subject: [PATCH] feat: remove all your messages from a chat
  create mode 100644 Telegram/SourceFiles/tele/tele_remove_mine.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e50c25b98e35299e4465bc7746ffe4d7943c5c79..79af0d535572556d006a66fdddade135263f36f4 100644
+index a07027f20d8a86fad75b64c72ae8b5912d6fd270..1c9644fae549dd63e2fcf2ed246a68ee6b020af9 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3235,6 +3235,8 @@ PRIVATE
+@@ -3233,6 +3233,8 @@ PRIVATE
      tele/tele_reduce_motion.h
      tele/tele_regex_search.cpp
      tele/tele_regex_search.h

@@ -21,10 +21,10 @@ Subject: [PATCH] fix: invisible stories follow ghost settings and survive a
  create mode 100644 Telegram/SourceFiles/tele/tele_invisible_stories.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 0b30b14bb7bad5412ce321978dea5e6052ec9d23..a4fd37443d8946f0f04003beb6cc5906e24019d4 100644
+index 427de1ab62f16461f1c387526caefb778968e41f..1c82a2cb7698b7094d2b187e9560f1c4249804a4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3076,6 +3076,8 @@ PRIVATE
+@@ -3074,6 +3074,8 @@ PRIVATE
      tele/tele_inline_via.h
      tele/tele_invisible.cpp
      tele/tele_invisible.h
@@ -128,7 +128,7 @@ index 40f2fcdd254073c04b185104668a877e6c3ad307..ca63d52118b14a441c6f828ff8ace26d
  					}
  				}),
 diff --git a/Telegram/SourceFiles/media/stories/media_stories_reply.cpp b/Telegram/SourceFiles/media/stories/media_stories_reply.cpp
-index c05bffb2161549b2883ce6161e0d482aa9f4dac4..3fc272e3164a4272c38a295faf7202b0c0ce7554 100644
+index ff0e55030d78d3adefe7edf3f24770597dcab586..609ada5d94f15aa264cb7df8b55832a6e5246316 100644
 --- a/Telegram/SourceFiles/media/stories/media_stories_reply.cpp
 +++ b/Telegram/SourceFiles/media/stories/media_stories_reply.cpp
 @@ -51,6 +51,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -155,7 +155,7 @@ index c05bffb2161549b2883ce6161e0d482aa9f4dac4..3fc272e3164a4272c38a295faf7202b0
  	const auto st2 = st1.shareBox.get();
  	const auto st3 = st2 ? st2->scheduleBox.get() : nullptr;
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index d62f8194ca35474e94c9d44dc344dfe48cedcb87..1c7c56aeb319560e158eeab6f488060bcd90dd0c 100644
+index 3307e32a4fddd377295a24917ca6573c81b9aa40..f825855f7a3cf3500acb92e020303ad1ec9db466 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -125,6 +125,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

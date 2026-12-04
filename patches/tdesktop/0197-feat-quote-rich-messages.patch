@@ -21,10 +21,10 @@ Subject: [PATCH] feat: quote rich messages
  create mode 100644 Telegram/SourceFiles/tele/tele_rich_quote.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 480f9aad7a8995f673178a50005301d06cacecc1..518b3411ab4ac85bf793dc6426eae50afde92372 100644
+index 74b1b31e698593b45982222a8f40ecdedaa949f0..2544e29f49d143cae8c3cd4a4f77ab2c1def41bc 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3135,6 +3135,8 @@ PRIVATE
+@@ -3133,6 +3133,8 @@ PRIVATE
      tele/tele_reduce_motion.h
      tele/tele_regex_search.cpp
      tele/tele_regex_search.h
@@ -67,7 +67,7 @@ index 00a43cc6d83983fa7cb0183cb492599e5b41e7ce..906be06e2b9f82c8eb085892107d1fd5
  					.messageId = itemId,
  					.quote = selected.highlight.quote,
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 12049793048acfede7b3a7ba12c00eeccb224221..171095ef6c5539afd17725d371cd13f69a89c689 100644
+index f04900cd258048fa57b90a1ed57d7f85a127c9fc..7f2df22648c9a3a7a75750b098e8bb7d465df562 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -186,6 +186,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -78,7 +78,7 @@ index 12049793048acfede7b3a7ba12c00eeccb224221..171095ef6c5539afd17725d371cd13f6
  #include "tele/tele_emoji_panel.h"
  #include "tele/tele_inline_text.h"
  #include "tele/tele_send_order.h"
-@@ -11079,6 +11080,12 @@ void HistoryWidget::setReplyFieldsFromProcessing() {
+@@ -11130,6 +11131,12 @@ void HistoryWidget::setReplyFieldsFromProcessing() {
  
  	saveDraftWithTextNow();
  	setInnerFocus();
@@ -92,7 +92,7 @@ index 12049793048acfede7b3a7ba12c00eeccb224221..171095ef6c5539afd17725d371cd13f6
  
  void HistoryWidget::editMessage(
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index d9e0db40ff256142c3a0c960b40d7a52d779b76d..9862d3eb2e3c7eb3dc4961ec2d63d68b049306ad 100644
+index 7218bdc5fbe1630e05557f084da578d7792f1adb..01282f4c48f51d1b8be652ac7e1487709ccc732c 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 @@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -103,7 +103,7 @@ index d9e0db40ff256142c3a0c960b40d7a52d779b76d..9862d3eb2e3c7eb3dc4961ec2d63d68b
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_drafts_compose.h"
  #include "tele/tele_docked_media.h"
-@@ -6350,6 +6351,12 @@ void ComposeControls::replyToMessage(FullReplyTo id) {
+@@ -6402,6 +6403,12 @@ void ComposeControls::replyToMessage(FullReplyTo id) {
  		_header->replyToMessage(id);
  	}
  	saveDraftWithTextNow();

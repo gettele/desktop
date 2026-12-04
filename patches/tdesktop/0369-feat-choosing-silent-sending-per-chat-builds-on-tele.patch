@@ -52,7 +52,7 @@ index ea86056622306677da6fa723c9313506eb0ac928..0a9f283a33f41926b272973e52c49c59
  		base.handleSupportSwitch = options.handleSupportSwitch;
  	}
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 79f6d131285c9a6d03204f7e0d169e2e6d38e4ce..502a4ca94cca3cd5009e64fd81f9816d1a4ef5c5 100644
+index ed8c6f4da1b9ef051d32cb2c08bea3cca700b365..9f909d537f4f754cbbb2a48467e02119ff102672 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
 @@ -124,6 +124,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -126,10 +126,10 @@ index 3d9459eabf7c2eec99d13889503c468b173d2ad3..af031c01e6260026d810f77de3d63748
  			&& peer->owner().notifySettings().silentPosts(peer))
  		|| (peer->session().supportMode()
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index b8d9b8880a8b6a6fe476ffb7bd26b9761b48381d..58d7ef6349eed860af7f2473b030223315c84b7f 100644
+index a5d06b0847c26024ffd4ef7fcebf6a47e5debe75..ebdad938e88bd379a2c5dd820c3d579d01bae0b8 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -6556,7 +6556,9 @@ SendMenu::Details HistoryWidget::sendMenuDetails() const {
+@@ -6610,7 +6610,9 @@ SendMenu::Details HistoryWidget::sendMenuDetails() const {
  		.type = type,
  		.barePeerId = _peer ? _peer->id.value : 0,
  		.effectAllowed = effectAllowed,
@@ -141,10 +141,10 @@ index b8d9b8880a8b6a6fe476ffb7bd26b9761b48381d..58d7ef6349eed860af7f2473b0302233
  }
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index cb41ccb124c9fa8b8ed708c598f80a4ae6bb9da8..9f01ec0dee19d797e4ae0eefac4ac8ec53318459 100644
+index 90707049f0dbe6f58c148758decd570cdeba8804..6fba0ef0f661c86502e74b9e207ecd4820d9776b 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -3578,7 +3578,7 @@ SendMenu::Details ChatWidget::sendMenuDetails() const {
+@@ -3591,7 +3591,7 @@ SendMenu::Details ChatWidget::sendMenuDetails() const {
  			: _history)->peer->id.value,
  		.bareTopicRootId = _topic ? _topic->rootId().bare : 0,
  		.effectAllowed = _peer->isUser(),

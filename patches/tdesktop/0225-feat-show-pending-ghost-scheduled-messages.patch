@@ -20,10 +20,10 @@ Subject: [PATCH] feat: show pending ghost-scheduled messages
  create mode 100644 Telegram/SourceFiles/tele/tele_ghost_pending.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c4d7dcbeb43cea69a166d058c6dac192cc3872ab..0b30b14bb7bad5412ce321978dea5e6052ec9d23 100644
+index f249de07eace9a619db8de509588efeb8da7e044..427de1ab62f16461f1c387526caefb778968e41f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3064,6 +3064,8 @@ PRIVATE
+@@ -3062,6 +3062,8 @@ PRIVATE
      tele/tele_gifts.h
      tele/tele_ghost.cpp
      tele/tele_ghost.h

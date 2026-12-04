@@ -16,10 +16,10 @@ Subject: [PATCH] feat: show names instead of phone numbers in chat headers
  create mode 100644 Telegram/SourceFiles/tele/tele_phones.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 2557d1e42dad78e712ff1700482951b3229ae857..0174796ffc0ec12285b9085592e630c4ef3a89ba 100644
+index 377c2198992996aca3c236b48712b72dce01ac0d..1101016c99a9d60e9a4f55a81678f7ca520d4802 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2973,6 +2973,8 @@ PRIVATE
+@@ -2971,6 +2971,8 @@ PRIVATE
      tele/tele_options.h
      tele/tele_peer_id.cpp
      tele/tele_peer_id.h

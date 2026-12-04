@@ -28,7 +28,7 @@ index dee6d2b89d7db54db220df92534ae2690a941611..c5c31118a0c34e226e2f1792cbfb0be8
  				not_null<Element*> view,
  				int itemtop,
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 31874885fd538f6869376347c694349c6eeffe98..be2bcda98234bf8fa6400debe7f4307d9521ae25 100644
+index c796f36259926745ade88748d5bdecec32dcd064..8bb7a4d299653aa8229f12de20e8d366cbf64b59 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -39,7 +39,7 @@ index 31874885fd538f6869376347c694349c6eeffe98..be2bcda98234bf8fa6400debe7f4307d
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_info.h"
-@@ -2002,6 +2003,9 @@ void ChatWidget::setupSwipeReplyAndBack() {
+@@ -2012,6 +2013,9 @@ void ChatWidget::setupSwipeReplyAndBack() {
  		if (_inner->elementInSelectionMode(nullptr).inSelectionMode) {
  			return result;
  		}

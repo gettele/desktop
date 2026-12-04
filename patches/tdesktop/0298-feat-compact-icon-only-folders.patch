@@ -21,10 +21,10 @@ Subject: [PATCH] feat: compact icon-only folders
  create mode 100644 Telegram/SourceFiles/tele/tele_compact_folders.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5d0dc784d0af0b2cf5a70314685c98d99b06e5fc..e50c25b98e35299e4465bc7746ffe4d7943c5c79 100644
+index 2a206941f7edd6aacea4994507c1499d04168adc..a07027f20d8a86fad75b64c72ae8b5912d6fd270 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2982,6 +2982,8 @@ PRIVATE
+@@ -2980,6 +2980,8 @@ PRIVATE
      tele/tele_confirm_send.h
      tele/tele_communities.cpp
      tele/tele_communities.h
@@ -884,7 +884,7 @@ index 63130c40ba40d9934a8cba00d2745424002c2bb9..62c32abed4598a8a3ef0b74fc8dfd37d
  				raw->setAccessibleName(count
  					? tr::lng_filter_unread_chats(
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 21553c6037aef8f983993c53050bd316fac464b6..b431b7338c8c847738c88b63a88d0c5a2e36a27e 100644
+index 689bf03039871a38770ba3fb06284f22393e2ff3..298faa3df8035112b0afb60bcd6bddb9816cdea0 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
 @@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

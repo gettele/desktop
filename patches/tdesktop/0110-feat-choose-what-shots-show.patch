@@ -73,7 +73,7 @@ index 7d907058f91cd47d0b254782bc38715ec64005a0..c4792f35c3972b8d094e5c25e62281c7
  		return;
  	}
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 635632622e9d054bcb873627e4b72d4ac8cec249..3f766bf995a29975b368f87febac10ac307ffed6 100644
+index e7878c1f73a1b8b1a8dc1aa143842d5639f1ed38..592f932cd256171281b69e8529ed0e14def05639 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -3952,7 +3952,7 @@ void Message::unloadHeavyPart() {

@@ -18,10 +18,10 @@ Subject: [PATCH] feat: show the start parameter on the start button
  create mode 100644 Telegram/SourceFiles/tele/tele_start_param.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a4fd37443d8946f0f04003beb6cc5906e24019d4..15081157b0f1af53d1ea18bb64765355aa6648b4 100644
+index 1c82a2cb7698b7094d2b187e9560f1c4249804a4..1f798f06991a7620c8d161eb2edbeebd9f3137e4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3208,6 +3208,8 @@ PRIVATE
+@@ -3206,6 +3206,8 @@ PRIVATE
      tele/tele_spoilers.h
      tele/tele_stars_tools.cpp
      tele/tele_stars_tools.h
@@ -31,7 +31,7 @@ index a4fd37443d8946f0f04003beb6cc5906e24019d4..15081157b0f1af53d1ea18bb64765355
      tele/tele_sticker_captions.h
      tele/tele_sticker_truth.cpp
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 29f53fea7ecea7188412a57951b5dd971c4008ce..b711e52dbc59dab2230e7706245f2bb4b9e8f677 100644
+index 51e28c29abc4d5d808d5a27004f29df7bbb51ad1..6bcb78f5c99f4b1da552d8b8f5cb8791bc5a65de 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -178,6 +178,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -42,7 +42,7 @@ index 29f53fea7ecea7188412a57951b5dd971c4008ce..b711e52dbc59dab2230e7706245f2bb4
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_drafts_compose.h"
  #include "tele/tele_docked_media.h"
-@@ -4579,12 +4580,14 @@ void HistoryWidget::updateControlsVisibility() {
+@@ -4627,12 +4628,14 @@ void HistoryWidget::updateControlsVisibility() {
  		} else if (isReportMessages()) {
  			toggle(_reportMessages);
  		} else if (isBlocked()) {

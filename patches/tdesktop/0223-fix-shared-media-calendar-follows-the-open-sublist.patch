@@ -115,7 +115,7 @@ index 3c77828cb946ef1b93d2fed0293a84633c09817d..288101c0fc11f13ef0e16f3e14943090
  				.mediaPhoto = (type != SharedMediaType::Video),
  				.mediaVideo = (type != SharedMediaType::Photo),
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index e6023d35a49651eee6339a1ff286555e45bf8674..fa0c8955e4ea17148ab6827dce4b5fc7a4299f78 100644
+index c11417e61cf72d9e7e95b0e2836a50c7a7de68c6..e15aa5bc6dc11ac06b3f2688ce7216b35b12593d 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
 @@ -3261,6 +3261,7 @@ void SessionController::showCalendar(ShowCalendarDescriptor &&descriptor) {

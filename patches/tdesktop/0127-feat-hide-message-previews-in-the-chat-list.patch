@@ -20,10 +20,10 @@ Subject: [PATCH] feat: hide message previews in the chat list
  create mode 100644 Telegram/SourceFiles/tele/tele_list_previews.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 4daf3cc81ad408b603cc8899b4246e83b951ce16..c416a07894615bb505d8c390da2d053c8be98ebd 100644
+index 889a03abb111d21bd398c9a3ba8894f05a6121f2..bcf440a96399d6157ffe1817066448bca9d53988 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3029,6 +3029,8 @@ PRIVATE
+@@ -3027,6 +3027,8 @@ PRIVATE
      tele/tele_launch_flags.h
      tele/tele_links.cpp
      tele/tele_links.h
@@ -146,7 +146,7 @@ index 1997fbe9ac7f335cee72444db6b3f3e642f58771..b7e336efbb45171db9a9a52ca67da8d2
  }
  
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_row.cpp b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
-index 2b7ce939dfa648dfa546b3955c58bedb65e24a95..b2db360e7fd0feb09158baeaa606e03ef818f6f4 100644
+index 79b91736646e135d502ba6f3ce2f4bc20dfcb41c..35462a82b02c3af53b0747d038a12b24e5225b23 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_row.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
 @@ -36,6 +36,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

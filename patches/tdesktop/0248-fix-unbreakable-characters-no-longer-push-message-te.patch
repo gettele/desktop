@@ -3375,7 +3375,7 @@ index 247e5c1b90bbd8fcd5edc5d8e014492d9e894e08..46e459b5bd040a77dbaf425a873db55c
  		}
  	}
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 62051647af21eae118e44a07abfaf40e9bd30dbd..7e82532ecbb940fc30ace9008d948eb2f46348e9 100644
+index e57d52a86edbd0d527b71786e7c7b70dfbaeeef8..3e2833c046d62a8289f10d26b851a8cd6822018c 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -3215,9 +3215,14 @@ void Message::paintText(

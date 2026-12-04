@@ -14,7 +14,7 @@ Subject: [PATCH] feat: allow screenshots of disappearing media
  7 files changed, 31 insertions(+), 2 deletions(-)
 
 diff --git a/Telegram/SourceFiles/chat_helpers/ttl_media_layer_widget.cpp b/Telegram/SourceFiles/chat_helpers/ttl_media_layer_widget.cpp
-index 240f33386d39d42b1a4f0eef6aa0deb78d616b08..8b4a05b2e6cb9a42a3a28e6c5ac91d0264d7a2c8 100644
+index 5e647e6318f99c71e2709b0adea3d95c8273c95e..9be565af6c44aaf75308206dd245daa4aec9ff92 100644
 --- a/Telegram/SourceFiles/chat_helpers/ttl_media_layer_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/ttl_media_layer_widget.cpp
 @@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -25,8 +25,8 @@ index 240f33386d39d42b1a4f0eef6aa0deb78d616b08..8b4a05b2e6cb9a42a3a28e6c5ac91d02
  #include "ui/chat/chat_style.h"
  #include "ui/chat/chat_theme.h"
  #include "ui/effects/path_shift_gradient.h"
-@@ -387,7 +388,7 @@ void ShowTTLMediaLayerWidget(
- 	layer->lifetime().add([] { ::Media::Player::instance()->stop(); });
+@@ -465,7 +466,7 @@ void ShowTTLMediaLayerWidget(
+ 	});
  	Core::App().screenshotProtection().addContentReason(
  		controller->widget(),
 -		rpl::single(true),

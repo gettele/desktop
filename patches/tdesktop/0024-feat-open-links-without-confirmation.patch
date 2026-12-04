@@ -34,7 +34,7 @@ index 630dfa495abfee28511b100d8b6d7253a763bb45..361a01888b1e7b750305f40fb2a55343
  			my.forceExternalUrlConfirmation = false;
  			openContext = QVariant::fromValue(my);
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp b/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
-index cbb26e03a19feb636e044049b90aa645dd8e124e..b24b17719ee7fc9df6078e2aa0d8bff23d3d1a2d 100644
+index 0f39fc31b9e542d47dd9ee18d0198bc305207816..cedf583d794b05c51ab4f65add1df8156c7e06d1 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
 @@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

@@ -42,10 +42,10 @@ Subject: [PATCH] feat: save drafts for later
  create mode 100644 Telegram/SourceFiles/tele/tele_drafts_section.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 97741d239e51cf81562ab10ad429fdedb1671570..b9ad81f76bed11b1a0e5af8dd608b13e59e6fbbe 100644
+index f159db9cf6aabdc63bbec4074645791daef72f1b..ce9202d31e5e68e60145ac2092f88003ae280d1a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2947,6 +2947,16 @@ PRIVATE
+@@ -2945,6 +2945,16 @@ PRIVATE
      tele/tele_custom_emoji.h
      tele/tele_debug_logs.cpp
      tele/tele_debug_logs.h
@@ -145,7 +145,7 @@ index 541af35b4e174460a67a12cb8671d91fa966f936..150db8669b84147f3134253323cb3352
  	if (!draft) {
  		clearLocalDraft(topicRootId, monoforumPeerId);
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8ad9b33038 100644
+index ce2c19044f10c2740b2d85a66735644f53d460c8..22f768858b458c7de632fe915f52c5c277ee75ad 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -176,6 +176,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -156,7 +156,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
  #include "tele/tele_deleted_reply.h"
-@@ -568,6 +569,30 @@ HistoryWidget::HistoryWidget(
+@@ -569,6 +570,30 @@ HistoryWidget::HistoryWidget(
  				: FullMsgId();
  		},
  	});
@@ -187,7 +187,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  	Data::AmPremiumValue(&session()) | rpl::on_next([=] {
  		checkCharsLimitation();
  		updateAiButtonVisibility();
-@@ -662,6 +687,7 @@ HistoryWidget::HistoryWidget(
+@@ -663,6 +688,7 @@ HistoryWidget::HistoryWidget(
  		if (_scheduled) {
  			_scheduled->setVisible(!hide);
  		}
@@ -195,7 +195,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  		updateFieldSize();
  		moveFieldControls();
  	}, lifetime());
-@@ -4625,6 +4651,11 @@ void HistoryWidget::updateControlsVisibility() {
+@@ -4673,6 +4699,11 @@ void HistoryWidget::updateControlsVisibility() {
  					rightButtonsChanged = true;
  				}
  			}
@@ -207,7 +207,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  			if (_toggleSuggestPost) {
  				const auto was = _toggleSuggestPost->isVisible();
  				const auto now = !_suggestOptions;
-@@ -6023,6 +6054,9 @@ void HistoryWidget::sendVoice(const VoiceToSend &data) {
+@@ -6077,6 +6108,9 @@ void HistoryWidget::sendVoice(const VoiceToSend &data) {
  void HistoryWidget::send(Api::SendOptions options) {
  	if (!_history) {
  		return;
@@ -217,7 +217,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  	} else if (_editMsgId) {
  		saveEditMessage({});
  		return;
-@@ -6339,7 +6373,7 @@ SendMenu::Details HistoryWidget::saveMenuDetails() const {
+@@ -6393,7 +6427,7 @@ SendMenu::Details HistoryWidget::saveMenuDetails() const {
  auto HistoryWidget::computeSendButtonType() const {
  	using Type = Ui::SendButton::Type;
  
@@ -226,7 +226,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  		return Type::Save;
  	} else if (_isInlineBot) {
  		return Type::Cancel;
-@@ -6372,11 +6406,15 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
+@@ -6426,11 +6460,15 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
  	}
  	const auto type = computeSendButtonType();
  	if (type == Type::Save) {
@@ -244,7 +244,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  }
  
  SendMenu::Details HistoryWidget::sendButtonDefaultDetails() const {
-@@ -7852,6 +7890,7 @@ void HistoryWidget::moveFieldControls() {
+@@ -7903,6 +7941,7 @@ void HistoryWidget::moveFieldControls() {
  		_scheduled->moveToRight(right, buttonsBottom);
  		right += _scheduled->width();
  	}
@@ -252,7 +252,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  	if (_ttlInfo) {
  		_ttlInfo->move(width() - right - _ttlInfo->width(), buttonsBottom);
  	}
-@@ -7863,6 +7902,12 @@ void HistoryWidget::moveFieldControls() {
+@@ -7914,6 +7953,12 @@ void HistoryWidget::moveFieldControls() {
  	_fieldBarCancel->moveToRight(
  		0,
  		_field->y() - st::historySendPadding - _fieldBarCancel->height());
@@ -265,7 +265,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  	if (_inlineResults) {
  		_inlineResults->moveBottom(_field->y() - st::historySendPadding);
  	}
-@@ -7921,6 +7966,7 @@ void HistoryWidget::updateFieldSize() {
+@@ -7972,6 +8017,7 @@ void HistoryWidget::updateFieldSize() {
  	if (_scheduled && !_scheduled->isHidden()) {
  		fieldWidth -= _scheduled->width();
  	}
@@ -273,7 +273,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  	if (_ttlInfo && _ttlInfo->isVisible()) {
  		fieldWidth -= _ttlInfo->width();
  	}
-@@ -8872,6 +8918,7 @@ void HistoryWidget::updateHistoryGeometry(
+@@ -8923,6 +8969,7 @@ void HistoryWidget::updateHistoryGeometry(
  			|| _suggestOptions) {
  			newScrollHeight -= st::historyReplyHeight;
  		}
@@ -281,7 +281,7 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  		if (_kbShown) {
  			newScrollHeight -= _kbScroll->height();
  		}
-@@ -9428,6 +9475,7 @@ int HistoryWidget::computeMaxFieldHeight() const {
+@@ -9479,6 +9526,7 @@ int HistoryWidget::computeMaxFieldHeight() const {
  			|| _previewDrawPreview)
  			? st::historyReplyHeight
  			: 0)
@@ -290,10 +290,10 @@ index 0bc2d267b3daa5b59d073f6f1ef87ea4138dfa99..152fdb24c34af0584c86c06f46a5ef8a
  		- st::historyReplyHeight; // at least this height for history.
  	return std::min(st::historyComposeFieldMaxHeight, available);
 diff --git a/Telegram/SourceFiles/history/history_widget.h b/Telegram/SourceFiles/history/history_widget.h
-index 24243c34736fe921df75e0382ca07a60d8786aaf..da150cc3874318c50d2cf61e3ec2570e8b75cef1 100644
+index f820a09e91d298df6960a19ad8806f18e9961f6d..9a6ffb8795cc2d33f449604c4a0efb2ec2c431cf 100644
 --- a/Telegram/SourceFiles/history/history_widget.h
 +++ b/Telegram/SourceFiles/history/history_widget.h
-@@ -149,6 +149,10 @@ using AiTooltipManager = ComposeTooltipManager;
+@@ -150,6 +150,10 @@ using AiTooltipManager = ComposeTooltipManager;
  struct VoiceToSend;
  } // namespace HistoryView::Controls
  
@@ -304,7 +304,7 @@ index 24243c34736fe921df75e0382ca07a60d8786aaf..da150cc3874318c50d2cf61e3ec2570e
  class BotKeyboard;
  class HistoryInner;
  
-@@ -1059,4 +1063,6 @@ private:
+@@ -1064,4 +1068,6 @@ private:
  	// Last, so the handler ends before any members it uses are destroyed.
  	rpl::lifetime _recordingStateLifetime;
  
@@ -312,7 +312,7 @@ index 24243c34736fe921df75e0382ca07a60d8786aaf..da150cc3874318c50d2cf61e3ec2570e
 +
  };
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe53997b09f 100644
+index 37c480677df81ec3c05b5249f95a4e6ae07c7151..3fd4c0acf9b1520b3723e659a4752a0a5d482f9d 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 @@ -114,6 +114,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -323,7 +323,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  #include "tele/tele_emoji_panel.h"
  #include "support/support_helper.h"
  #include "ui/boxes/confirm_box.h"
-@@ -1579,6 +1580,39 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
+@@ -1580,6 +1581,39 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
  		: Ui::InputField::Mode::MultiLine);
  }
  
@@ -363,7 +363,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  void ComposeControls::initLikeButton() {
  	if (_like) {
  		_like->setClickedCallback([=] { _likeToggled.fire({}); });
-@@ -2244,7 +2278,8 @@ rpl::producer<MessageToEdit> ComposeControls::editRequests() const {
+@@ -2245,7 +2279,8 @@ rpl::producer<MessageToEdit> ComposeControls::editRequests() const {
  	auto toValue = rpl::map([=] { return _header->queryToEdit(); });
  	auto filter = rpl::filter([=] {
  		return (_send->type() == Ui::SendButton::Type::Save)
@@ -373,7 +373,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  	});
  	return rpl::merge(
  		_send->clicks() | filter | toValue,
-@@ -3570,7 +3605,11 @@ void ComposeControls::fieldChanged() {
+@@ -3588,7 +3623,11 @@ void ComposeControls::fieldChanged() {
  	const auto hideExtra = hideExtraButtons()
  		|| isEditingMessage()
  		|| textExceedsMaxSize();
@@ -386,7 +386,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  		|| menuRefreshed
  		|| likeShown
  		|| (giftToUserVisible != (_giftToUser
-@@ -4981,13 +5020,18 @@ void ComposeControls::updateWrappingVisibility() {
+@@ -5033,13 +5072,18 @@ void ComposeControls::updateWrappingVisibility() {
  
  auto ComposeControls::baseSendButtonType() const {
  	using Type = Ui::SendButton::Type;
@@ -407,7 +407,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  		return Type::Save;
  	} else if (_isInlineBot) {
  		return Type::Cancel;
-@@ -5043,7 +5087,9 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+@@ -5095,7 +5139,9 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  	}
  	const auto type = computeSendButtonType();
  	if (type == Ui::SendButton::Type::Save) {
@@ -418,7 +418,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  	} else if (type != Ui::SendButton::Type::Send) {
  		return SendMenu::Details();
  	}
-@@ -5051,6 +5097,7 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+@@ -5103,6 +5149,7 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  	if (!hasSendableContent() && !_previewShown) {
  		result.effectAllowed = false;
  	}
@@ -426,7 +426,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  	return result;
  }
  
-@@ -5169,6 +5216,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
+@@ -5221,6 +5268,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
  		- ((_scheduled && !_scheduled->isHidden())
  			? _scheduled->width()
  			: 0)
@@ -434,7 +434,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  		- (_botKeyboardShow ? _botKeyboardShow->width() : 0)
  		- (_botKeyboardHide ? _botKeyboardHide->width() : 0)
  		- ((_ttlInfo && _ttlInfo->isVisible()) ? _ttlInfo->width() : 0)
-@@ -5230,6 +5278,12 @@ void ComposeControls::updateControlsGeometry(QSize size) {
+@@ -5282,6 +5330,12 @@ void ComposeControls::updateControlsGeometry(QSize size) {
  	_header->moveToLeft(
  		0,
  		fieldTop - _st.padding.top() - _header->height());
@@ -447,7 +447,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  
  	auto right = 0;
  	if (_starsReaction) {
-@@ -5294,6 +5348,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
+@@ -5346,6 +5400,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
  			right += _scheduled->width();
  		}
  	}
@@ -455,7 +455,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  	if (_ttlInfo) {
  		_ttlInfo->move(size.width() - right - _ttlInfo->width(), buttonsTop);
  	}
-@@ -5343,6 +5398,7 @@ void ComposeControls::updateControlsVisibility() {
+@@ -5395,6 +5450,7 @@ void ComposeControls::updateControlsVisibility() {
  	if (_scheduled) {
  		_scheduled->setVisible(!hide);
  	}
@@ -463,7 +463,7 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  	if (_giftToUser) {
  		_giftToUser->setVisible(showGiftToUser);
  	}
-@@ -5977,6 +6033,7 @@ int ComposeControls::composeFieldHeight() const {
+@@ -6029,6 +6085,7 @@ int ComposeControls::composeFieldHeight() const {
  
  void ComposeControls::updateHeight() {
  	const auto height = (_header->isDisplayed() ? _header->height() : 0)
@@ -472,10 +472,10 @@ index e416fa27547457892c0af45a8c773afcd334f7d0..f567f5148289dabad1edaf90f0bc1fe5
  		+ composeFieldHeight()
  		+ _st.padding.bottom();
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
-index dd8c7fee55f174e738cc02ab6cc501a26a405e27..5ddd8a228cd7a75dd1e711227b4dcff3f613bb9b 100644
+index a7b1595a4a228c7d1e4835dce32fc41a5d32fc3c..b23071c6adef76747e6604db24b7f4b815d538c7 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
-@@ -108,6 +108,10 @@ namespace Api {
+@@ -110,6 +110,10 @@ namespace Api {
  enum class SendProgressType;
  } // namespace Api
  
@@ -486,7 +486,7 @@ index dd8c7fee55f174e738cc02ab6cc501a26a405e27..5ddd8a228cd7a75dd1e711227b4dcff3
  namespace HistoryView::Controls {
  class RichDraftPreview;
  class VoiceRecordBar;
-@@ -127,6 +131,7 @@ class FieldHeader;
+@@ -129,6 +133,7 @@ class FieldHeader;
  enum class ComposeControlsMode {
  	Normal,
  	Scheduled,
@@ -494,7 +494,7 @@ index dd8c7fee55f174e738cc02ab6cc501a26a405e27..5ddd8a228cd7a75dd1e711227b4dcff3
  };
  
  extern const ChatHelpers::PauseReason kDefaultPanelsLevel;
-@@ -180,6 +185,7 @@ public:
+@@ -182,6 +187,7 @@ public:
  
  	[[nodiscard]] Main::Session &session() const;
  	void setHistory(SetHistoryArgs &&args);
@@ -502,7 +502,7 @@ index dd8c7fee55f174e738cc02ab6cc501a26a405e27..5ddd8a228cd7a75dd1e711227b4dcff3
  	void updateFeatures(ChatHelpers::ComposeFeatures features);
  	void updateTopicRootId(MsgId topicRootId);
  	void updateShortcutId(BusinessShortcutId shortcutId);
-@@ -697,6 +703,8 @@ private:
+@@ -702,6 +708,8 @@ private:
  	// Last, so the handler ends before any members it uses are destroyed.
  	rpl::lifetime _recordingStateLifetime;
  
@@ -512,7 +512,7 @@ index dd8c7fee55f174e738cc02ab6cc501a26a405e27..5ddd8a228cd7a75dd1e711227b4dcff3
  
  [[nodiscard]] rpl::producer<int> SlowmodeSecondsLeft(
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 3c2f7b3217e8d153af76672a60d31831fcfc5acc..d3b3168f1d32adc36d35729b01a32e87bb13b600 100644
+index eb5dba0b6d9edaac045f1245bbdd1c4c34a3488c..77f21d366cc348f6513d9f35da434c809b04edf3 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -856,6 +856,7 @@ ChatWidget::ChatWidget(

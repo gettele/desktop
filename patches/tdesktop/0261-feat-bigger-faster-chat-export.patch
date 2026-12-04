@@ -19,10 +19,10 @@ Subject: [PATCH] feat: bigger, faster chat export
  create mode 100644 Telegram/SourceFiles/tele/tele_export.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index f736a54535e603dff5a7ffadac2e0b98584dc2f3..0ad5af006688713eec3cf4dca55e0990e91fb83e 100644
+index a32b2dbe6b029c23c40dcbb4863fad3390dcaaea..87152a4787b328aad196bffbd195c65db055357e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3005,6 +3005,8 @@ PRIVATE
+@@ -3003,6 +3003,8 @@ PRIVATE
      tele/tele_editor_eyedropper.h
      tele/tele_emoji_panel.cpp
      tele/tele_emoji_panel.h

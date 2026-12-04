@@ -16,10 +16,10 @@ Subject: [PATCH] fix: gif frame timing and same-name downloads
  create mode 100644 Telegram/SourceFiles/tele/tele_download_paths.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ef0742cb842adfa471ed5fa107868d006ec5f59b..ef84c9d29173914019b9d2591d46d2f4187fd070 100644
+index e95b9eecc2b81c45c4efd6e4d2ee327243f140e8..a46ced44ad4767bec76e8e9b57663b7a6c838595 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2969,6 +2969,8 @@ PRIVATE
+@@ -2967,6 +2967,8 @@ PRIVATE
      tele/tele_docked_media.h
      tele/tele_download_folders.cpp
      tele/tele_download_folders.h
@@ -50,7 +50,7 @@ index a4d0713da30b3a4cac90a70059ad6489469dc5a9..b2a86e27576d0c499b6827b135a0f305
  		}
  	}
 diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/data/data_document.cpp
-index 3e508e42147cd4aa2700217d860caaeaea67b26a..a95211fb138227aed3eb6c24a601a6692827fc40 100644
+index d58c8d959337e7851018e0d314d7a7b8f017f1f5..6d7032221a405ed0f3e8edf09175665a9a60a9cc 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
 @@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -89,7 +89,7 @@ index 01f761497f5368300b55ed6acde622b81ebc40f9..a9a5a6b6e57f4c2c9949d0c6a0285419
  	Assert(frame->position != kTimeUnknown);
  	Assert(frame->displayed != kTimeUnknown);
 diff --git a/Telegram/SourceFiles/storage/file_download.cpp b/Telegram/SourceFiles/storage/file_download.cpp
-index 3d4c5b54fab652d8d083d2ce5801cda48f3b865f..0a8503b28efb49aa8649d4fbad2599f402c80e53 100644
+index 4d042944e41f18a742d73a713b1785a33b12d7ec..7749d1953251830ccc57d44fc747439e7f634461 100644
 --- a/Telegram/SourceFiles/storage/file_download.cpp
 +++ b/Telegram/SourceFiles/storage/file_download.cpp
 @@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

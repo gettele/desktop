@@ -22,10 +22,10 @@ Subject: [PATCH] feat: show the last activity next to a hidden last seen
  create mode 100644 Telegram/SourceFiles/tele/tele_observed_activity.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 0480ff8e5d05a469d03fed9ce4031527392e49d6..452aa4cb22227c785a21ec3408c965742b21b110 100644
+index 347d56bb2b8c1b37a915fc152009c62a9f5ce9fb..934fc363f86d15e31e8969a1b7c9cdcff6a0f3ca 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3269,6 +3269,8 @@ PRIVATE
+@@ -3267,6 +3267,8 @@ PRIVATE
      tele/tele_notices_mentions.h
      tele/tele_notices_section.cpp
      tele/tele_notices_section.h
@@ -156,7 +156,7 @@ index f8040e2e2b7259a84f913e293b92a42e2b308764..b13eb5fbf944414e724f738d6659527e
  				user,
  				currentTime);
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index c506a0b9483c30c7022c6a5d126be2b36c248de3..3d23832c4f203896833c9a47f6ed08ade876fbfb 100644
+index afc6ac7a90fe5b18b81bade43a4ece586daa269e..881df05e56312a4c245e86c779056d52f1e0f623 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -167,7 +167,7 @@ index c506a0b9483c30c7022c6a5d126be2b36c248de3..3d23832c4f203896833c9a47f6ed08ad
  #include "tele/tele_online_notify.h"
  #include "tele/tele_past_limit.h"
  #include "tele/tele_peek.h"
-@@ -308,6 +309,7 @@ Session::Session(
+@@ -304,6 +305,7 @@ Session::Session(
  	Tele::SetupNoAi(this);
  	Tele::SetupOnlineNotify(this);
  	Tele::SetupPeekLastSeen(this);

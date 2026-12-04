@@ -6,25 +6,24 @@ Subject: [PATCH] feat: open disappearing media without burning it
 ---
  Telegram/CMakeLists.txt                       |  2 +
  Telegram/SourceFiles/apiwrap.cpp              |  9 +++-
+ .../chat_helpers/ttl_media_layer_widget.cpp   |  5 +-
  .../history/history_inner_widget.cpp          |  2 +
  .../view/history_view_context_menu.cpp        |  2 +
- .../view/media/history_view_document.cpp      |  4 ++
- .../history/view/media/history_view_gif.cpp   |  4 ++
  .../media/view/media_view_overlay_widget.cpp  |  3 +-
  .../SourceFiles/settings/settings_tele.cpp    |  1 +
  Telegram/SourceFiles/tele/tele_options.cpp    | 14 ++++++
  Telegram/SourceFiles/tele/tele_options.h      |  2 +
  .../SourceFiles/tele/tele_secret_media.cpp    | 50 +++++++++++++++++++
  Telegram/SourceFiles/tele/tele_secret_media.h | 15 ++++++
- 12 files changed, 105 insertions(+), 3 deletions(-)
+ 11 files changed, 101 insertions(+), 4 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_secret_media.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_secret_media.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index bef2b8dc5956af18142f69e912dc214f681b0d12..1f6f593dc95f3c56a9cbb2bb5f6b65fb6131c520 100644
+index 17da2c8b2677873e929b04e814136921a1757288..199e51a8e104f672558663f74a2c6c60effc456d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2933,6 +2933,8 @@ PRIVATE
+@@ -2931,6 +2931,8 @@ PRIVATE
      tele/tele_options.h
      tele/tele_peer_id.cpp
      tele/tele_peer_id.h
@@ -67,6 +66,29 @@ index 62d44b1fcdfb4919bf7fb0858ac30265356ad291..debdb3050c6f48126d7bc6199410eb3a
  		return;
  	}
  	const auto ids = MTP_vector<MTPint>(1, MTP_int(item->id));
+diff --git a/Telegram/SourceFiles/chat_helpers/ttl_media_layer_widget.cpp b/Telegram/SourceFiles/chat_helpers/ttl_media_layer_widget.cpp
+index c99cdcbdcb815e1dfb81a7e60607b4622f8645c0..5e647e6318f99c71e2709b0adea3d95c8273c95e 100644
+--- a/Telegram/SourceFiles/chat_helpers/ttl_media_layer_widget.cpp
++++ b/Telegram/SourceFiles/chat_helpers/ttl_media_layer_widget.cpp
+@@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "styles/style_chat.h"
+ #include "styles/style_chat_helpers.h"
+ #include "styles/style_dialogs.h"
++#include "tele/tele_secret_media.h"
+ 
+ namespace ChatHelpers {
+ namespace {
+@@ -434,7 +435,9 @@ void ShowTTLMediaLayerWidget(
+ 				}
+ 				data->markMediaRead(document);
+ 			}
+-			item->clearMediaAsExpired();
++			if (!Tele::KeepsSecretMedia(item)) {
++				item->clearMediaAsExpired();
++			}
+ 		}, stops);
+ 	}
+ 	auto preview = base::make_unique_q<PreviewWrap>(
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
 index 1f31588f7b316fb81447904cf9b8b06ab76bcf4a..a1abb22314eb8e172a3269e7410649afa96d6763 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
@@ -107,52 +129,8 @@ index 1603aab8a6669febdb52d93f58f03caaa7c38a95..7e642e9733ae216dd0668e2cb126d887
  	AddFactcheckAction(menu, request, list);
  	AddPinMessageAction(menu, request, list);
  	AddViewStatisticsAction(menu, request, list);
-diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-index 6bf8017ea949f90c918c30b87762105a8fef57a3..9c8103887927b0928c15859c9bdc6860dad87e8e 100644
---- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-+++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/history_item_components.h"
- #include "lang/lang_keys.h"
- #include "lottie/lottie_icon.h"
-+#include "tele/tele_secret_media.h"
- #include "main/main_session.h"
- #include "media/audio/media_audio.h"
- #include "media/player/media_player_float.h" // Media::Player::RoundPainter.
-@@ -415,6 +416,9 @@ Document::Document(
- 		} else if (!_parent->data()->out()) {
- 			const auto &data = &_parent->data()->history()->owner();
- 			setDocumentLinks(_data, realParent, [=] {
-+				if (Tele::KeepsSecretMedia(_realParent)) {
-+					return false;
-+				}
- 				_openl = nullptr;
- 
- 				auto lifetime = std::make_shared<rpl::lifetime>();
-diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-index eae87e3cd9265e43640f4b3c4e0849350a1d29de..b9116391f312d9ca0b9f8ae425591199c88d5430 100644
---- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-+++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -63,6 +63,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/rect.h"
- #include "ui/ui_utility.h"
- #include "window/window_session_controller.h"
-+#include "tele/tele_secret_media.h"
- 
- #include "styles/style_chat.h"
- #include "styles/style_chat_style.h"
-@@ -213,6 +214,9 @@ Gif::Gif(
- 		const auto &data = &_parent->data()->history()->owner();
- 		const auto isOut = _parent->data()->out();
- 		setDocumentLinks(_data, realParent, [=] {
-+			if (Tele::KeepsSecretMedia(_realParent)) {
-+				return false;
-+			}
- 			auto lifetime = std::make_shared<rpl::lifetime>();
- 			TTLVoiceStops(fullId) | rpl::on_next([=]() mutable {
- 				if (lifetime) {
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 7d943377ec6945efbb6137b979f108ed62bacee1..93b6378437d89047cafe5e1383399a1df36f149f 100644
+index c2c3dedc54218711b7915a31e1cd00271ba68a29..984f1189a17b64ee2b6a75a581214516a9817586 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -125,6 +125,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

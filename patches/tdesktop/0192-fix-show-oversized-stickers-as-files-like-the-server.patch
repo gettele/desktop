@@ -15,10 +15,10 @@ Subject: [PATCH] fix: show oversized stickers as files like the server does
  create mode 100644 Telegram/SourceFiles/tele/tele_sticker_truth.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 26fe0a2eb28fa581493c1c67f464583ed1eb892b..80104b2ff1c50155fca429f95bb224b322094011 100644
+index 4197e36b72c8d6740122c4ab1e0586fc14be76cc..57e0287d314c4e00054da0ecfef4b66dcc6125e8 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3139,6 +3139,8 @@ PRIVATE
+@@ -3137,6 +3137,8 @@ PRIVATE
      tele/tele_stars_tools.h
      tele/tele_sticker_captions.cpp
      tele/tele_sticker_captions.h
@@ -28,7 +28,7 @@ index 26fe0a2eb28fa581493c1c67f464583ed1eb892b..80104b2ff1c50155fca429f95bb224b3
      tele/tele_streamer_mode.h
      tele/tele_streaming_audio.cpp
 diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/data/data_document.cpp
-index a95211fb138227aed3eb6c24a601a6692827fc40..b6f492830892552c0b84fe5cabbeb6792d2bedcd 100644
+index 6d7032221a405ed0f3e8edf09175665a9a60a9cc..e59d6e54e0680b0d8239cd706022467fc2cfed62 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
 @@ -44,6 +44,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

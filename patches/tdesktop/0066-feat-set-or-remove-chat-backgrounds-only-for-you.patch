@@ -21,10 +21,10 @@ Subject: [PATCH] feat: set or remove chat backgrounds only for you
  create mode 100644 Telegram/SourceFiles/tele/tele_chat_backgrounds.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e8c6751880a992d8895bc068199a21d46a0c0d66..9fc25a77c8793cfb397199eb69b3419e63e54b82 100644
+index f4dedaf1ac0b88c917cdddea9332fd3527282f43..106c0fc814b168e36fc81c68409d879aab62e8ee 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2927,6 +2927,8 @@ PRIVATE
+@@ -2925,6 +2925,8 @@ PRIVATE
      tele/tele_calls.h
      tele/tele_changelog.cpp
      tele/tele_changelog.h
@@ -115,7 +115,7 @@ index 8aa63ff9164ab80b4afda7d2efbd843e3638fe54..6b442d4d255958ce525c79f2f5701eaf
  
  };
 diff --git a/Telegram/SourceFiles/boxes/background_preview_box.cpp b/Telegram/SourceFiles/boxes/background_preview_box.cpp
-index 57cbe1717d48664b3932c9ffbc4b01eb45556156..56c1f240eaee892795b0a9b2d3f7007636bc244b 100644
+index 4f843fc025ebb88f07b3ba0c0a6402237bc14406..0816eeeee08e20f8d9ecb67f1bba54a5daa60f75 100644
 --- a/Telegram/SourceFiles/boxes/background_preview_box.cpp
 +++ b/Telegram/SourceFiles/boxes/background_preview_box.cpp
 @@ -192,6 +192,7 @@ BackgroundPreviewBox::BackgroundPreviewBox(

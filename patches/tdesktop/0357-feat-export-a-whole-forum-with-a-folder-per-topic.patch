@@ -21,10 +21,10 @@ Subject: [PATCH] feat: export a whole forum with a folder per topic
  create mode 100644 Telegram/SourceFiles/tele/tele_export_forum.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5c83d22d75cf0d28be13a7d69b1b0d64bc213b96..76de928bf2ac3739683f53b6c0ec93a0f8f63e38 100644
+index 09beb7868917a359ecc370cd8d57817734edc676..519be7725b8e8f88e196d2b0c50e7008d96a5ed5 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3126,6 +3126,8 @@ PRIVATE
+@@ -3124,6 +3124,8 @@ PRIVATE
      tele/tele_emoji_panel.h
      tele/tele_export.cpp
      tele/tele_export.h

@@ -11,7 +11,7 @@ Subject: [PATCH] feat: turn @username into a t.me link in the link box
  4 files changed, 14 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-index 50424ee6fc6cb28d510dbfed4cfffb30ca436807..a8b5b06cb771b7948ac2ad9689166b100ade3202 100644
+index 8bafae2c6762e01656642e69ceb5118397a89ef4..20b8d847a0c198a72d0d137b8223e3d1be6dbd78 100644
 --- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
 @@ -222,7 +222,7 @@ void EditLinkBox(

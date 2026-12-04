@@ -22,10 +22,10 @@ Subject: [PATCH] feat: hide gift offers
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_offers.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7e2b993f283f73c69c0b910513878ba0df59ff10..f005102a93c6595e2756135d8c0e82c8ff2af06b 100644
+index 5fe00f21bea9b229c0a18368ae8ac3a5846b0e55..82a0597686520582359d2b058d5186d0c4d45728 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3072,6 +3072,8 @@ PRIVATE
+@@ -3070,6 +3070,8 @@ PRIVATE
      tele/tele_confirm_send.h
      tele/tele_communities.cpp
      tele/tele_communities.h
@@ -97,7 +97,7 @@ index fff52763407f9317501c9af2f3b47431aa40c772..e12b6f6a0574c551a1b4a48788ff25f3
  
  void Element::overrideMedia(std::unique_ptr<Media> media) {
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 3d23832c4f203896833c9a47f6ed08ade876fbfb..5b59d6c675ba7787c161d33efee7bd72fe2d2f06 100644
+index 881df05e56312a4c245e86c779056d52f1e0f623..ef34a16f4202755097c6efa60f6308b6eaf592ad 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -108,7 +108,7 @@ index 3d23832c4f203896833c9a47f6ed08ade876fbfb..5b59d6c675ba7787c161d33efee7bd72
  #include "tele/tele_kept_chats.h"
  #include "tele/tele_kept_store.h"
  #include "tele/tele_local_pins.h"
-@@ -304,6 +305,7 @@ Session::Session(
+@@ -300,6 +301,7 @@ Session::Session(
  	Tele::SetupPunctualScheduled(this);
  	Tele::SetupProtectedCopies(this);
  	Tele::SetupCommunities(this);
@@ -317,10 +317,10 @@ index e7183cf61538402e2f7a591f7eb97809b60bcdc3..63f8608563f55551be141e566e2af65e
  		Toggle(kOptionHideSimilarJoin),
  		Toggle(kOptionHideSimilarProfile),
 diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/SourceFiles/window/notifications_manager.cpp
-index f18691c9fb846095f42eeaf3e8e4ca22a4d60e55..bf307f9cf15c76c865031874163ada7f88ac2735 100644
+index af3a0b2da1fbc4354f6d7ca352c96663dd4deae3..f236398d1bb8e07b5909196005a6ece31ad45c9f 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager.cpp
-@@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "mtproto/mtproto_config.h"
  #include "platform/platform_notifications_manager.h"
  #include "tele/scripting/tele_script_hooks.h"
@@ -328,7 +328,7 @@ index f18691c9fb846095f42eeaf3e8e4ca22a4d60e55..bf307f9cf15c76c865031874163ada7f
  #include "tele/tele_ignored.h"
  #include "tele/tele_mute.h"
  #include "tele/tele_options.h"
-@@ -331,6 +332,7 @@ System::SkipState System::skipNotification(
+@@ -375,6 +376,7 @@ System::SkipState System::skipNotification(
  		|| Tele::SilencedCompletely(thread)
  		|| (messageType && item->skipNotification())
  		|| (messageType && Tele::MutedIgnored(item))

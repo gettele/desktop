@@ -17,10 +17,10 @@ Subject: [PATCH] fix: gifts in money look like gift cards instead of a blurry
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_tile.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5e1ce1b5e9f19d5c3882295449215be97917e8f7..34d7055bf5937811e18803b15768940daf1687fe 100644
+index 08f377a3e41570090c16e040bfdd1aa5c1aec99b..402663b6cb0471577a214fdcabb4e944634474ad 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3185,6 +3185,8 @@ PRIVATE
+@@ -3183,6 +3183,8 @@ PRIVATE
      tele/tele_gift_studio_video.h
      tele/tele_gift_studio_widgets.cpp
      tele/tele_gift_studio_widgets.h

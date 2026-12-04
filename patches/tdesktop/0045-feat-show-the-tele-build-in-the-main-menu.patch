@@ -44,7 +44,7 @@ index 2e2bceb142dfe499e63f170dc41128d275b365ea..e880d5ec79fc956288af0095bc983730
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 0a15356261a3a417d895dd5603cd6e2c89e85d5e..172c4d9762d40ba3879e4519cc1a53b4ff17892b 100644
+index 226045839cb1bf588cbaa357fa339468531660bc..37ee4268b276dff3d59c09d064256131fc22ad12 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

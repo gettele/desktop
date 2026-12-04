@@ -30,10 +30,10 @@ Subject: [PATCH] feat: bookmark messages and return to where you were reading
  create mode 100644 Telegram/SourceFiles/tele/tele_bookmarks_box.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7116f8d548105d821b45f7cac0353ca8419f7973..14b2a62f871d48cb7ab1fc804ebdff254160e7a7 100644
+index 0efacb91163b6e3fec8361c3fff1ea7d4d24f72b..679430880c22e5d7ca95c6ac16486a5c2d17c5b4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2919,6 +2919,10 @@ PRIVATE
+@@ -2917,6 +2917,10 @@ PRIVATE
      tele/tele_app_name.h
      tele/tele_badges.cpp
      tele/tele_badges.h
@@ -226,7 +226,7 @@ index 1e50b6529d0ef79f7872a1246b6b1d61bd52b135..10fb7a7fb1bd87212ad2a2fa5f19fe79
  	if (_columnMask != mask) {
  		_columnMask = mask;
 diff --git a/Telegram/SourceFiles/history/view/history_view_service_message.cpp b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
-index fda4067f023f91b7c586a3e133226bf71dbcc08c..9dfe4eb7d8e8a642b93e671eeb2ffe0620a96c03 100644
+index 1454cedf5be922d9de5dd87880450d257fce8ee8..80601f828a410c7500e3a253c88bf01dfdb63e07 100644
 --- a/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 @@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -246,7 +246,7 @@ index fda4067f023f91b7c586a3e133226bf71dbcc08c..9dfe4eb7d8e8a642b93e671eeb2ffe06
  	paintHighlight(p, context, g.height());
  
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index ea93bc047db8186aa003a719fad396476a9d7002..5e60e7c60bbcce811bb0f43947f647c521d3bb8d 100644
+index e298a86e4d423b50f8ca7728a6a2fd4d0051aa13..79a65f5ba81a421164bc7575253c9049138b6a5c 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -257,7 +257,7 @@ index ea93bc047db8186aa003a719fad396476a9d7002..5e60e7c60bbcce811bb0f43947f647c5
  #include "tele/tele_communities.h"
  #include "tele/tele_local_pins.h"
  #include "tele/tele_protected.h"
-@@ -292,6 +293,7 @@ Session::Session(
+@@ -288,6 +289,7 @@ Session::Session(
  	Tele::SetupProtectedCopies(this);
  	Tele::SetupCommunities(this);
  	Tele::SetupLocalPins(this);

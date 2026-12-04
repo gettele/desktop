@@ -26,10 +26,10 @@ Subject: [PATCH] feat: smoother wheel glides in chats
  create mode 100644 Telegram/SourceFiles/tele/tele_scroll_stats.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6f3c1f918c60745b581fd6ea51a394d426030730..87dd6750e155001bad9324a0221cfb374685d307 100644
+index 4d2dbe8cdc14d99f7025a950ffd36b0344989783..f0ec46425365b54683f40dcd32af63cdf833f748 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3339,6 +3339,10 @@ PRIVATE
+@@ -3337,6 +3337,10 @@ PRIVATE
      tele/tele_rmb_beside_bubble.h
      tele/tele_screen_capture.cpp
      tele/tele_screen_capture.h

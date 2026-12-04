@@ -23,10 +23,10 @@ Subject: [PATCH] feat: filter stickers and emoji by format
  create mode 100644 Telegram/SourceFiles/tele/tele_sticker_formats.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5dd77a3b661aaacfeccf0b1f9af8945e31591552..5e1ce1b5e9f19d5c3882295449215be97917e8f7 100644
+index c8667a10df765d2b2e6bd0baf56c6a3c60bbf128..08f377a3e41570090c16e040bfdd1aa5c1aec99b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3385,6 +3385,8 @@ PRIVATE
+@@ -3383,6 +3383,8 @@ PRIVATE
      tele/tele_start_param.h
      tele/tele_sticker_captions.cpp
      tele/tele_sticker_captions.h
@@ -615,7 +615,7 @@ index c9257e17d0b242b2e5a71d5348397e1bb9c8b499..7dce673bf71fdaa9f679bfa04dfabe1b
  	const int _staticCount = 0;
  	StickersListFooter *_footer = nullptr;
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index 93dfd53a26d6930eb3549eeb203c235287f3f7e9..356e838b8475dfe25ae57cdff117dce50c003ae8 100644
+index 43fe3849aafa3e745ab4d5b5325657225418aa75..52e149165fc7ce09a54bec85985347442c3e9879 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 @@ -64,6 +64,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -728,7 +728,7 @@ index 2ce2400182da8977a69471f36ee5d0e9de13e980..3f724284bea4350b771c1317b652c484
  	std::unique_ptr<LocalStickersManager> _localSetsManager;
  	ChannelData *_megagroupSet = nullptr;
 diff --git a/Telegram/SourceFiles/settings/sections/settings_chat.cpp b/Telegram/SourceFiles/settings/sections/settings_chat.cpp
-index f741b3b1d930dd7d3287912fee0fc231c507eb0e..ff05266344d9ee14c7bce379d6c493221c417ee5 100644
+index d089c20ba0eaab6b5c79489432d6e409e4fe0201..7d606df004e5c77d1a85ea7c8e2564045555def7 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_chat.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_chat.cpp
 @@ -75,6 +75,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

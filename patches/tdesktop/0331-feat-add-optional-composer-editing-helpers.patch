@@ -24,10 +24,10 @@ Subject: [PATCH] feat: add optional composer editing helpers
  create mode 100644 Telegram/SourceFiles/tele/tele_composer_editing.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ec40bf064f33a92a92b4691abdf0b06938332432..c0c5cd3aced994d0f34caed7f441c088163d4e84 100644
+index 1429889624fd83f6c21887d67fc49e75709a12db..69f62d2e88c97ab65ec5558410a77f4e80d38d53 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3299,6 +3299,8 @@ PRIVATE
+@@ -3297,6 +3297,8 @@ PRIVATE
      tele/tele_name_badges.h
      tele/tele_options.cpp
      tele/tele_options.h
@@ -3395,7 +3395,7 @@ index b28e11c6ebf31f021f26a328e90e145b06a6cbc8..9c825886e9cb98ca68a13581a4e305fd
  	struct State final {
  		base::unique_qptr<ChatHelpers::TabbedPanel> emojiPanel;
 diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-index 9d34bc917f2d7d8b8dc3d30e4b128713ba421a88..ffaa054a6ec44b85741d03523575d881825c5426 100644
+index f729a858565c5b2a1c590eb79839e3f7b4617f61..1bde0cbaaad241da14423d0d12be8c9e286c720e 100644
 --- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
 @@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

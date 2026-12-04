@@ -24,10 +24,10 @@ Subject: [PATCH] feat: open json, code, text and csv files in tele
  create mode 100644 Telegram/SourceFiles/tele/tele_quick_view.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e225d250a50fb40ee34b50425ccd2db3d902d2af..0480ff8e5d05a469d03fed9ce4031527392e49d6 100644
+index b06443212ff468fb7d66ac4ceeb161ab8e17821b..347d56bb2b8c1b37a915fc152009c62a9f5ce9fb 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3313,6 +3313,8 @@ PRIVATE
+@@ -3311,6 +3311,8 @@ PRIVATE
      tele/tele_protected.h
      tele/tele_punctual_scheduled.cpp
      tele/tele_punctual_scheduled.h

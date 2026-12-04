@@ -16,10 +16,10 @@ Subject: [PATCH] fix: count typed emoji in recent emoji
  create mode 100644 Telegram/SourceFiles/tele/tele_recent_emoji.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index f78bb35b8b5bcbcca90f0a880528d66d7ba3b456..a3e7cd1ec7003abd9eb74260f7700dbdb5114126 100644
+index cf62dacd8933e4ee09807ec9310ea961f1f6de20..9e736cdc6b89988a426e5f7f7effcdde9d242d61 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3055,6 +3055,8 @@ PRIVATE
+@@ -3053,6 +3053,8 @@ PRIVATE
      tele/tele_protected.h
      tele/tele_punctual_scheduled.cpp
      tele/tele_punctual_scheduled.h

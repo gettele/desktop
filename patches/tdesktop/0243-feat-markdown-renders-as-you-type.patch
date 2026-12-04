@@ -21,10 +21,10 @@ Subject: [PATCH] feat: markdown renders as you type
  create mode 100644 Telegram/SourceFiles/tele/tele_live_markdown.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b68048f34d66b3de3e9bbe291e9ca429e202c00e..cc89e1167c4e6df264e9cf82f59dfd656b011fff 100644
+index b855b0a95e9937ca2553bca512d65b145c24aaf9..ba02ada6f5f691e5866bae383df6f93fdc66a90f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3156,6 +3156,8 @@ PRIVATE
+@@ -3154,6 +3154,8 @@ PRIVATE
      tele/tele_list_dates.h
      tele/tele_list_previews.cpp
      tele/tele_list_previews.h
@@ -127,7 +127,7 @@ index c17ead95d7dd370f334808d92fdb9774e8b12bc4..efd6f807cbb353aa427637ea2f821665
  }
  
 diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-index 740ef42ca08bd4e370fc1218bc0c9317ce745b47..9d34bc917f2d7d8b8dc3d30e4b128713ba421a88 100644
+index 3a10f3b0fff87dd08ed2c54c38d347aeae41ea25..f729a858565c5b2a1c590eb79839e3f7b4617f61 100644
 --- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
 @@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -149,7 +149,7 @@ index 740ef42ca08bd4e370fc1218bc0c9317ce745b47..9d34bc917f2d7d8b8dc3d30e4b128713
  }
  
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4fdcd0e71 100644
+index c0b707d1c909090f00d995d7690318d10dc3be50..6326f733b4a16b16aad6b277dcfeac8160e6a547 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -176,6 +176,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -160,7 +160,7 @@ index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4
  #include "tele/tele_translate_out.h"
  #include "tele/tele_calls.h"
  #include "tele/tele_start_param.h"
-@@ -747,6 +748,7 @@ HistoryWidget::HistoryWidget(
+@@ -748,6 +749,7 @@ HistoryWidget::HistoryWidget(
  		showPremiumToast(document);
  		return false;
  	});
@@ -168,7 +168,7 @@ index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4
  	InitMessageFieldFade(_field, st::historyComposeField.textBg);
  
  	setupFastButtonMode();
-@@ -1779,7 +1781,7 @@ void HistoryWidget::showRichEditor() {
+@@ -1787,7 +1789,7 @@ void HistoryWidget::showRichEditor() {
  				window,
  				item,
  				prepareSendAction({}),
@@ -177,7 +177,7 @@ index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4
  				crl::guard(this, [=] {
  					cancelEdit();
  				}));
-@@ -1801,7 +1803,7 @@ void HistoryWidget::showRichEditor() {
+@@ -1809,7 +1811,7 @@ void HistoryWidget::showRichEditor() {
  		_history->peer,
  		prepareSendAction({}),
  		sendMenuDetails(),
@@ -186,7 +186,7 @@ index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4
  		crl::guard(this, [=] {
  			if (support) {
  				migrateSupportFieldToRichEditor();
-@@ -4069,7 +4071,7 @@ void HistoryWidget::refreshAttachBotsMenu() {
+@@ -4113,7 +4115,7 @@ void HistoryWidget::refreshAttachBotsMenu() {
  		[=] { return sendMenuDetails(); },
  		[=](bool compress) { chooseAttach(compress); },
  		crl::guard(this, [=] {
@@ -195,7 +195,7 @@ index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4
  		}),
  		crl::guard(this, [=] {
  			migrateFieldToRichEditor();
-@@ -5800,7 +5802,7 @@ void HistoryWidget::windowIsVisibleChanged() {
+@@ -5848,7 +5850,7 @@ void HistoryWidget::windowIsVisibleChanged() {
  }
  
  TextWithEntities HistoryWidget::prepareTextForEditMsg() const {
@@ -204,7 +204,7 @@ index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4
  	const auto prepareFlags = Ui::ItemTextOptions(
  		_history,
  		session().user()).flags;
-@@ -6168,7 +6170,7 @@ void HistoryWidget::send(Api::SendOptions options) {
+@@ -6222,7 +6224,7 @@ void HistoryWidget::send(Api::SendOptions options) {
  		auto action = Api::SendAction(_history, options);
  		action.replyTo = replyTo();
  		auto message = Api::MessageToSend(std::move(action));
@@ -213,7 +213,7 @@ index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4
  		if (!session().ephemeralMessages().wouldSend(message)
  			&& showSlowmodeError()) {
  			return;
-@@ -6180,7 +6182,7 @@ void HistoryWidget::send(Api::SendOptions options) {
+@@ -6234,7 +6236,7 @@ void HistoryWidget::send(Api::SendOptions options) {
  	}
  
  	sendTextWithTags(
@@ -222,7 +222,7 @@ index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4
  		true,
  		options,
  		nullptr,
-@@ -6431,7 +6433,7 @@ void HistoryWidget::sendScheduled(Api::SendOptions initialOptions) {
+@@ -6485,7 +6487,7 @@ void HistoryWidget::sendScheduled(Api::SendOptions initialOptions) {
  	if (shownRichMessage()
  		? showSendRichDraftError(ignoreSlowmodeCountdown)
  		: showSendMessageError(
@@ -232,7 +232,7 @@ index 8c2f1ade3679becb1cb858bac89d72ab0b1ef3bb..6beecbb657e298ce580173b3ce67dfb4
  		return;
  	}
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index a23bf56232902b43a6fa70cf5efa8288cd2b79b9..61ab766abc2337aab3a8aab7bc1c0e93e1875eab 100644
+index 7cb2b0a7d6a76de69a30b2e6e59a94d44a8e4972..09ecdb3a721dd896eaeda7299e68bf2da4d26754 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 @@ -114,6 +114,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -243,7 +243,7 @@ index a23bf56232902b43a6fa70cf5efa8288cd2b79b9..61ab766abc2337aab3a8aab7bc1c0e93
  #include "tele/tele_translate_out.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_rich_quote.h"
-@@ -2609,7 +2610,7 @@ void ComposeControls::showForGrab() {
+@@ -2610,7 +2611,7 @@ void ComposeControls::showForGrab() {
  }
  
  TextWithTags ComposeControls::getTextWithAppliedMarkdown() const {
@@ -252,7 +252,7 @@ index a23bf56232902b43a6fa70cf5efa8288cd2b79b9..61ab766abc2337aab3a8aab7bc1c0e93
  }
  
  void ComposeControls::clear(bool keepReply, const TextWithTags *sent) {
-@@ -3486,6 +3487,7 @@ void ComposeControls::initField() {
+@@ -3504,6 +3505,7 @@ void ComposeControls::initField() {
  		}
  		return false;
  	});

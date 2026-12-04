@@ -2755,7 +2755,7 @@ index 729df3a4d46abf1c6fefdfd16717a43b1f180174..1cf4010af292b1e8aa5351cd8c124477
  	[[nodiscard]] bool forwardOfForward() const {
  		return savedFromSender || savedFromHiddenSenderInfo;
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index c801b2c981786f1a2a3dd3f485e453c83da80e19..39d7d9139f6e98f0d781c8484813e411f1d5ace6 100644
+index 40142791d03f98b5fe759a5f24cda255bc34208b..b2cda0d774d80123bb1911cda4f008e6e6bfc376 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -1412,6 +1412,11 @@ QRect Message::effectIconGeometry() const {
@@ -2802,7 +2802,7 @@ index 7f2d3e4393598741cc372626f69ab9d31097222f..7f5a601beea069ef4bad7c7870880014
  	mutable uint32 _fromNameVersion : 16 = 0;
  	uint32 _nonTextMaxWidth : 16 = 0;
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-index c1608169940efff8706017cf0bf0fba65154535f..a7b65933585576b177ebfa5a790ea3bc603b1371 100644
+index 24b84244e985e5e37290f861f2134dd060df22f0..d6d98b4cec8ad9256d57162a79be8e612dc4b09d 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
 @@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

@@ -29,10 +29,10 @@ Subject: [PATCH] feat: turn off ai features
  create mode 100644 Telegram/SourceFiles/tele/tele_no_ai.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 4bf490343210d36195af0eaa6954468585c04592..efa6378275eb62c6eecfeb7a4e84604c4c76e9d5 100644
+index 592d5f39f4159df649d9c104bfefba3e8e847aa8..3338a42deb71679b8587885bb34c1e6bb202e2d7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3021,6 +3021,8 @@ PRIVATE
+@@ -3019,6 +3019,8 @@ PRIVATE
      tele/tele_mtp_log.h
      tele/tele_new_settings.cpp
      tele/tele_new_settings.h
@@ -222,7 +222,7 @@ index d7e25fe6ba960eb89b35c77405f64508e577b7fd..3d74cd2e6d51e5cddca31994a7baf722
  			_pendingRefresh = PendingRefresh::Full;
  		} else if (_pendingRefresh == PendingRefresh::None) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 4288d0027bee9e97157d9e32d5ee28849cdc067c..03303e91999db33056e9df9d84347ac146b4445e 100644
+index bc646aaa7d13986e2f4f8823c9db12c769b68699..62473b6eb46397b976b24c86e3f4c66139db0631 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -288,7 +288,7 @@ index 32e7d69c58fb672500617c6ed12181137942b2cc..4b39860c3df50193c77acbf7968e09ff
  		_aiPill = object_ptr<ToolbarPill>(
  			_bottom.data(),
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 5e60e7c60bbcce811bb0f43947f647c521d3bb8d..5fddbe36cfd43034571da0afe0fe44d6af33d606 100644
+index 79a65f5ba81a421164bc7575253c9049138b6a5c..58216e66864e8e4c7d5bdfb8d37f12f22c446d39 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -299,7 +299,7 @@ index 5e60e7c60bbcce811bb0f43947f647c521d3bb8d..5fddbe36cfd43034571da0afe0fe44d6
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
  
-@@ -294,6 +295,7 @@ Session::Session(
+@@ -290,6 +291,7 @@ Session::Session(
  	Tele::SetupCommunities(this);
  	Tele::SetupLocalPins(this);
  	Tele::SetupBookmarks(this);

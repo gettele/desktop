@@ -17,10 +17,10 @@ Subject: [PATCH] feat: clear server data and explain custom verifications
  create mode 100644 Telegram/SourceFiles/tele/tele_verify_details.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 4d70467980c74be6064acfc998bcb54e69dd9c31..dc5054c83e1a17b5b73390445daf8e981efac809 100644
+index 65d21c54c91608185b6d32dad30622fd6e39c46e..01dc7237cb3f3dad945bdbbab3c661d5769ab0db 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3008,6 +3008,8 @@ PRIVATE
+@@ -3006,6 +3006,8 @@ PRIVATE
      tele/tele_uploads.h
      tele/tele_username_aliases.cpp
      tele/tele_username_aliases.h

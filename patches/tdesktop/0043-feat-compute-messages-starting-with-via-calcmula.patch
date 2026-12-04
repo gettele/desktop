@@ -17,10 +17,10 @@ Subject: [PATCH] feat: compute messages starting with = via calcmula
  create mode 100644 Telegram/SourceFiles/tele/tele_calcmula.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7769db127f0bebc73ce28d4bc8f6f420f7d5f591..7fc4d42dab3969aad4e1f10ecee91a2db2c86beb 100644
+index dc46cddb0adc4985ce1b9b50208be970c36a1e78..725347a08df4a16e9487f16e9819c04520ca9e9f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2919,6 +2919,8 @@ PRIVATE
+@@ -2917,6 +2917,8 @@ PRIVATE
      tele/tele_bubble_badges.h
      tele/tele_button_payload.cpp
      tele/tele_button_payload.h

@@ -22,10 +22,10 @@ Subject: [PATCH] feat: hide or confirm call and voice chat buttons
  create mode 100644 Telegram/SourceFiles/tele/tele_calls.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d6f9976b0adecaf39fef18e01f0ec6d6210970b6..7c45123dffe0b0cc8736f37bd71dfabb01e3caf7 100644
+index 69e460f10cb7c3427ec91c73f0d114eca8161ccb..f42eed72f686da89dcb8c65f2e4f34fb97c6a8a4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2923,6 +2923,8 @@ PRIVATE
+@@ -2921,6 +2921,8 @@ PRIVATE
      tele/tele_button_payload.h
      tele/tele_calcmula.cpp
      tele/tele_calcmula.h
@@ -58,7 +58,7 @@ index fda8acfeecf9d155344b713872031928e37ccccf..e0a12e08c218ac10cd273c1fe3ca7e93
  		}, _forumGroupCallBar->lifetime());
  
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 4ef62b5b238d0d4e311c1ee5b54580010360ad22..a02574a9051a0712c22740a8874a241f1a757ef5 100644
+index d85e3b6a692115b4b79ab44174fc192b328ccf42..6940452c18964c5fe02c55bd1a9f5ca53dec3405 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -173,6 +173,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -69,7 +69,7 @@ index 4ef62b5b238d0d4e311c1ee5b54580010360ad22..a02574a9051a0712c22740a8874a241f
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
  #include "ui/boxes/report_box_graphics.h"
-@@ -10269,7 +10270,9 @@ void HistoryWidget::setupGroupCallBar() {
+@@ -10320,7 +10321,9 @@ void HistoryWidget::setupGroupCallBar() {
  	) | rpl::on_next([=] {
  		const auto peer = _history->peer;
  		if (peer->groupCall()) {
@@ -81,10 +81,10 @@ index 4ef62b5b238d0d4e311c1ee5b54580010360ad22..a02574a9051a0712c22740a8874a241f
  	}, _groupCallBar->lifetime());
  
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_top_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_top_controls.cpp
-index d623f3a5c21dbc3be7be7ce883147b417d9d6b0f..6023f9beca2cf11aeeb33bbd3d1b034af57c9f56 100644
+index cebeabe8bb95b96df538e2d4b97e1e94b09c82b4..b8c80a0874068522256cbe0dbeb25a4d5952ab41 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_top_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_top_controls.cpp
-@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "lang/lang_keys.h"
  #include "main/main_session.h"
  #include "main/main_session_settings.h"
@@ -92,7 +92,7 @@ index d623f3a5c21dbc3be7be7ce883147b417d9d6b0f..6023f9beca2cf11aeeb33bbd3d1b034a
  #include "ui/chat/group_call_bar.h"
  #include "ui/chat/pinned_bar.h"
  #include "ui/chat/requests_bar.h"
-@@ -508,7 +509,9 @@ void TopControls::setupGroupCallBar() {
+@@ -509,7 +510,9 @@ void TopControls::setupGroupCallBar() {
  		_groupCallBar->joinClicks()
  	) | rpl::on_next([=] {
  		if (const auto peer = _history->peer; peer->groupCall()) {

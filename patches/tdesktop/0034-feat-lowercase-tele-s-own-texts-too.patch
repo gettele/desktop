@@ -107,7 +107,7 @@ index 333d4e859674ea475d3a753d313787cdc9ea7a62..1ee1c19475a206ec76b8753c53f8b94b
  }
  
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index ee1ec0b5afc6b49d255baf9019225d0379fe0518..3dd5fa50c3ca31a00d1190660b8e3013273e2ad0 100644
+index 3c5fd95ae5524b6bc044291247655d2cb325e371..b29d609f45322648cc5085806f9e1d4149327957 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -124,6 +124,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

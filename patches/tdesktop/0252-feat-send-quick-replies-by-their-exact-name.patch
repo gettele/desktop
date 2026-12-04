@@ -37,10 +37,10 @@ index c8eedc31c5d0aa4a8771edc83ee3bb989e7b5940..81fa5642d91ee2f75e88a9ebfab3d0e3
  	raw->botCommandChosen(
  	) | rpl::on_next([=](FieldAutocomplete::BotCommandChosen data) {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 6beecbb657e298ce580173b3ce67dfb4fdcd0e71..bf002f1bf111508dbaa699549d57825163929c20 100644
+index 6326f733b4a16b16aad6b277dcfeac8160e6a547..504844900220ebbfd0bfbc0e7aa5c1017b1a9299 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -6165,6 +6165,8 @@ void HistoryWidget::send(Api::SendOptions options) {
+@@ -6219,6 +6219,8 @@ void HistoryWidget::send(Api::SendOptions options) {
  	} else if (const auto page = shownRichMessage()) {
  		sendRichDraft(page, options);
  		return;
@@ -50,10 +50,10 @@ index 6beecbb657e298ce580173b3ce67dfb4fdcd0e71..bf002f1bf111508dbaa699549d578251
  	if (!options.scheduled) {
  		auto action = Api::SendAction(_history, options);
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 27a15a4bbfb1744a84f3c464c393293da0fb4306..19565e9f1ff7e0e986e01f1487d456c44d1c652f 100644
+index bb7b088e39333b008ea0a09c82d2b450aeb67c26..e411e603697a95d7b95b66c884f788b735caa1d1 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -2512,6 +2512,11 @@ void ChatWidget::send(Api::SendOptions options) {
+@@ -2525,6 +2525,11 @@ void ChatWidget::send(Api::SendOptions options) {
  	} else if (const auto page = _composeControls->shownRichMessage()) {
  		sendRichDraft(page, options);
  		return;

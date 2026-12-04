@@ -50,10 +50,10 @@ Subject: [PATCH] feat: rearrange menus with groups and submenus in a menu
  create mode 100644 Telegram/SourceFiles/tele/tele_menu_registry.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e8bcaf2f4dc210d7e5ee4ecbddcc10e4bedb8cfa..9d9e22ab2ba52daa8fcc9b486f96f6ba8699bb44 100644
+index 5c906ea7a899cbcbdee6a522123189ec9b59dbae..3e1cf611465603907f020c70fa200455ada77bb5 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3027,8 +3027,14 @@ PRIVATE
+@@ -3025,8 +3025,14 @@ PRIVATE
      tele/tele_lowercase.h
      tele/tele_maps.cpp
      tele/tele_maps.h

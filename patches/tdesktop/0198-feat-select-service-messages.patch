@@ -18,10 +18,10 @@ Subject: [PATCH] feat: select service messages
  create mode 100644 Telegram/SourceFiles/tele/tele_select_service.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 518b3411ab4ac85bf793dc6426eae50afde92372..474712d29ee00605a136ed41cc09162d40ecff4f 100644
+index 2544e29f49d143cae8c3cd4a4f77ab2c1def41bc..da55a3fa904e8032f0c405d38c2ef155f6e058ff 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3145,6 +3145,8 @@ PRIVATE
+@@ -3143,6 +3143,8 @@ PRIVATE
      tele/tele_screen_capture.h
      tele/tele_secret_media.cpp
      tele/tele_secret_media.h
@@ -107,7 +107,7 @@ index 48e8f079f4b4190fc8b324cc39cbc4bbf3233b31..5fd050384e77c08eecf898036b868847
  	if (selected.empty()) {
  		if (const auto view = viewForItem(_selectedTextItem)) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_service_message.cpp b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
-index 9dfe4eb7d8e8a642b93e671eeb2ffe0620a96c03..a9b454b5557dc12bd031d1e24388662fd30eab8a 100644
+index 80601f828a410c7500e3a253c88bf01dfdb63e07..f0bdb6597838884a0d313360538488baa33506d1 100644
 --- a/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 @@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

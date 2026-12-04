@@ -27,10 +27,10 @@ Subject: [PATCH] feat: send silently by default
  create mode 100644 Telegram/SourceFiles/tele/tele_silent.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 2253245904dffc1aff7aa6507441a58a6591a0cd..4daf3cc81ad408b603cc8899b4246e83b951ce16 100644
+index 068acad3d2d48bf66b4a7c372fc802ccba988f66..889a03abb111d21bd398c9a3ba8894f05a6121f2 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3063,6 +3063,8 @@ PRIVATE
+@@ -3061,6 +3061,8 @@ PRIVATE
      tele/tele_shot.h
      tele/tele_shot_sharp.cpp
      tele/tele_shot_sharp.h
@@ -88,7 +88,7 @@ index 17613579a0636ef37c4b756c65cc78a9ac649474..d6f27451b99f9a157b55d83fdc74138b
  		|| (peer->isBroadcast()
  			&& peer->owner().notifySettings().silentPosts(peer))
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 5246e39ed5d09a6115447d5f975ec35d171a520a..0f92db2913772f125518b81f1d3dcceaef87f405 100644
+index 205c3cbaa913b5535ddbcf33fc4d3c94cf55c5bc..fc7961679cc417b18b07ad25f66de5892847982b 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -184,6 +184,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -99,7 +99,7 @@ index 5246e39ed5d09a6115447d5f975ec35d171a520a..0f92db2913772f125518b81f1d3dccea
  #include "tele/tele_username_aliases.h"
  #include "tele/tele_options.h"
  #include "ui/boxes/report_box_graphics.h"
-@@ -6405,6 +6406,7 @@ SendMenu::Details HistoryWidget::sendMenuDetails() const {
+@@ -6459,6 +6460,7 @@ SendMenu::Details HistoryWidget::sendMenuDetails() const {
  		.type = type,
  		.barePeerId = _peer ? _peer->id.value : 0,
  		.effectAllowed = effectAllowed,
@@ -107,7 +107,7 @@ index 5246e39ed5d09a6115447d5f975ec35d171a520a..0f92db2913772f125518b81f1d3dccea
  	};
  }
  
-@@ -8097,7 +8099,7 @@ void HistoryWidget::updateFieldPlaceholder() {
+@@ -8148,7 +8150,7 @@ void HistoryWidget::updateFieldPlaceholder() {
  
  	const auto ephemeralReply = session().ephemeralMessages()
  		.isEphemeralBotReply(replyTo().messageId);
@@ -116,7 +116,7 @@ index 5246e39ed5d09a6115447d5f975ec35d171a520a..0f92db2913772f125518b81f1d3dccea
  		const auto peer = _history ? _history->peer.get() : nullptr;
  		if (_editMsgId) {
  			return tr::lng_edit_message_text();
-@@ -8158,7 +8160,7 @@ void HistoryWidget::updateFieldPlaceholder() {
+@@ -8209,7 +8211,7 @@ void HistoryWidget::updateFieldPlaceholder() {
  		} else {
  			return tr::lng_message_ph();
  		}
@@ -126,7 +126,7 @@ index 5246e39ed5d09a6115447d5f975ec35d171a520a..0f92db2913772f125518b81f1d3dccea
  }
  
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 58a500c17ccdc03ee698c4c059ed39305e8eb3ac..6ebfc488afce6abea2989f169a7eeb9f3c2b9e2b 100644
+index 0069408a3a5ab0d039e200f9b5b463dc3357cbed..829baaf5d23a10d3e4655edfa02513fdf46810a6 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 @@ -119,6 +119,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -137,7 +137,7 @@ index 58a500c17ccdc03ee698c4c059ed39305e8eb3ac..6ebfc488afce6abea2989f169a7eeb9f
  #include "tele/tele_username_aliases.h"
  #include "tele/tele_options.h"
  #include "support/support_helper.h"
-@@ -3538,7 +3539,7 @@ void ComposeControls::updateFieldPlaceholder() {
+@@ -3556,7 +3557,7 @@ void ComposeControls::updateFieldPlaceholder() {
  
  	const auto ephemeralReply = session().ephemeralMessages()
  		.isEphemeralBotReply(replyingToMessage().messageId);
@@ -146,7 +146,7 @@ index 58a500c17ccdc03ee698c4c059ed39305e8eb3ac..6ebfc488afce6abea2989f169a7eeb9f
  		const auto peer = _history ? _history->peer.get() : nullptr;
  		if (isEditingMessage()) {
  			return tr::lng_edit_message_text();
-@@ -3602,7 +3603,7 @@ void ComposeControls::updateFieldPlaceholder() {
+@@ -3620,7 +3621,7 @@ void ComposeControls::updateFieldPlaceholder() {
  		} else {
  			return tr::lng_message_ph();
  		}
@@ -156,7 +156,7 @@ index 58a500c17ccdc03ee698c4c059ed39305e8eb3ac..6ebfc488afce6abea2989f169a7eeb9f
  		_fieldCustomPlaceholder.value(),
  		std::move(normal)
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 1e47a3d3bfbc2a96da01e63a0481b1888b13f869..31874885fd538f6869376347c694349c6eeffe98 100644
+index f9755bc187d172535e208e1394c11845b677f99d..c796f36259926745ade88748d5bdecec32dcd064 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -136,6 +136,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -167,7 +167,7 @@ index 1e47a3d3bfbc2a96da01e63a0481b1888b13f869..31874885fd538f6869376347c694349c
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_info.h"
-@@ -3507,6 +3508,7 @@ SendMenu::Details ChatWidget::sendMenuDetails() const {
+@@ -3520,6 +3521,7 @@ SendMenu::Details ChatWidget::sendMenuDetails() const {
  			: _history)->peer->id.value,
  		.bareTopicRootId = _topic ? _topic->rootId().bare : 0,
  		.effectAllowed = _peer->isUser(),

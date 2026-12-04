@@ -17,10 +17,10 @@ Subject: [PATCH] feat: smaller minimum window size
  create mode 100644 Telegram/SourceFiles/tele/tele_window_size.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 0ad5af006688713eec3cf4dca55e0990e91fb83e..9debe11786f02ed2f91d615826f56035047b324b 100644
+index 87152a4787b328aad196bffbd195c65db055357e..226bd0951fbc40eba677023d6d3dcc17e1f670e0 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3285,6 +3285,8 @@ PRIVATE
+@@ -3283,6 +3283,8 @@ PRIVATE
      tele/tele_who_reacted.h
      tele/tele_who_read.cpp
      tele/tele_who_read.h
@@ -163,7 +163,7 @@ index 0000000000000000000000000000000000000000..43bb40079cd077f011ca6ecf75df577d
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
-index 0aabc611356b2b56573bc204cbd70247a79ffe2c..709fe42479f9cc9fd6d2f3c7aa2d0afcaf0305f5 100644
+index 08e1faf8b5289139cdae21beb71cda2e7b553638..0e9d50b2d53f809e83b28e6e9101fc45b380da8e 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
 +++ b/Telegram/SourceFiles/window/main_window.cpp
 @@ -49,7 +49,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -176,7 +176,7 @@ index 0aabc611356b2b56573bc204cbd70247a79ffe2c..709fe42479f9cc9fd6d2f3c7aa2d0afc
  
  #include "styles/style_dialogs.h" // ChildSkip().x() for new child windows.
  #include "styles/style_window.h"
-@@ -604,6 +606,10 @@ void MainWindow::init() {
+@@ -603,6 +605,10 @@ void MainWindow::init() {
  	) | rpl::skip(1) | rpl::on_next([=] {
  		updateTitle();
  	}, lifetime());
@@ -187,7 +187,7 @@ index 0aabc611356b2b56573bc204cbd70247a79ffe2c..709fe42479f9cc9fd6d2f3c7aa2d0afc
  
  	updateTitle();
  	updateWindowIcon();
-@@ -707,7 +713,7 @@ void MainWindow::updatePalette() {
+@@ -706,7 +712,7 @@ void MainWindow::updatePalette() {
  }
  
  int MainWindow::computeMinWidth() const {
@@ -196,7 +196,7 @@ index 0aabc611356b2b56573bc204cbd70247a79ffe2c..709fe42479f9cc9fd6d2f3c7aa2d0afc
  	if (_rightColumn) {
  		result += _rightColumn->width();
  	}
-@@ -729,7 +735,9 @@ int MainWindow::computeMinHeight() const {
+@@ -728,7 +734,9 @@ int MainWindow::computeMinHeight() const {
  		_screenReaderBar->resizeToWidth(st::windowMinWidth);
  		return _screenReaderBar->height();
  	}();
@@ -207,7 +207,7 @@ index 0aabc611356b2b56573bc204cbd70247a79ffe2c..709fe42479f9cc9fd6d2f3c7aa2d0afc
  }
  
  void MainWindow::refreshTitleWidget() {
-@@ -1103,8 +1111,8 @@ void MainWindow::savePositionToSettings() {
+@@ -1094,8 +1102,8 @@ void MainWindow::savePositionToSettings() {
  		recoverOwnGeometry();
  	}
  	if (!Core::App().isWindowInSettings(&controller())

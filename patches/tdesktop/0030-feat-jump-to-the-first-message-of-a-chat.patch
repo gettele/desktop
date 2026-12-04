@@ -16,10 +16,10 @@ Subject: [PATCH] feat: jump to the first message of a chat
  create mode 100644 Telegram/SourceFiles/tele/tele_jump_to_first.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 0f777f3c0952f98d4c7e89ae8b9d77b218065dfe..9ad8a4a9812404c3f3d46b8bf4decca0f135373e 100644
+index 701e965a0cfb1a18362fb995f8fd78795246a703..07197994201f527d1da2029af29d442c306dc40a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2933,6 +2933,8 @@ PRIVATE
+@@ -2931,6 +2931,8 @@ PRIVATE
      tele/tele_lowercase.h
      tele/tele_message_menu.cpp
      tele/tele_message_menu.h

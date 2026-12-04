@@ -20,10 +20,10 @@ Subject: [PATCH] feat: hide the all chats folder
  create mode 100644 Telegram/SourceFiles/tele/tele_folders.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 21d99c02d706781cb24a9df842efad9ab707717c..0f777f3c0952f98d4c7e89ae8b9d77b218065dfe 100644
+index 60a2906b0cc5f2c8eaaf60d214e7401a77436d00..701e965a0cfb1a18362fb995f8fd78795246a703 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2923,6 +2923,8 @@ PRIVATE
+@@ -2921,6 +2921,8 @@ PRIVATE
      tele/tele_deleted_section.h
      tele/tele_edit_history.cpp
      tele/tele_edit_history.h
@@ -567,7 +567,7 @@ index 992b466c5766235113ac44c565900e53a3b320b3..e31a64d8ec303b0f563a6c6c521fb75b
  	_ignoreRefresh = true;
  	filters->saveOrder(order);
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 06e8e4008b4104a0384a11de1ec9a59e6ded489e..b8981815698724a55db85875bb253b19cd7f3b25 100644
+index 3acdb31fcba684cc1e3d94b6920eaced0b55c794..58ec9c6b195a84e39e6b7e0df0e6fbdcd192bea7 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
 @@ -132,6 +132,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -586,7 +586,7 @@ index 06e8e4008b4104a0384a11de1ec9a59e6ded489e..b8981815698724a55db85875bb253b19
  
  	session->data().itemIdChanged(
  	) | rpl::on_next([=](Data::Session::IdChange change) {
-@@ -4396,7 +4398,7 @@ bool CheckAndJumpToNearChatsFilter(
+@@ -4403,7 +4405,7 @@ bool CheckAndJumpToNearChatsFilter(
  		bool jump) {
  	const auto id = controller->activeChatsFilterCurrent();
  	const auto session = &controller->session();
@@ -595,7 +595,7 @@ index 06e8e4008b4104a0384a11de1ec9a59e6ded489e..b8981815698724a55db85875bb253b19
  	const auto index = int(ranges::find(
  		*list,
  		id,
-@@ -4409,7 +4411,8 @@ bool CheckAndJumpToNearChatsFilter(
+@@ -4416,7 +4418,8 @@ bool CheckAndJumpToNearChatsFilter(
  	if (changed >= int(list->size()) || changed < 0) {
  		return false;
  	}

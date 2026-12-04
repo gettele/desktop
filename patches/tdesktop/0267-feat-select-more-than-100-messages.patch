@@ -25,10 +25,10 @@ Subject: [PATCH] feat: select more than 100 messages
  create mode 100644 Telegram/SourceFiles/tele/tele_select_many.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7e9e8ff8899ddec0894fa34c015d5250ed6b48e7..5a5d1bd1cf64e204a9ab0731f8a8ecd7af549c57 100644
+index 4577ab94831afc806418fdabe5623c734bf9efc8..d1c16b4ed3e2544c851c3cf6a6f2633d76c6f82e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3212,6 +3212,8 @@ PRIVATE
+@@ -3210,6 +3210,8 @@ PRIVATE
      tele/tele_screen_capture.h
      tele/tele_secret_media.cpp
      tele/tele_secret_media.h

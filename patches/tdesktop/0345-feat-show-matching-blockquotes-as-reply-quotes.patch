@@ -434,7 +434,7 @@ index 1f1955cdb565b89aed9463471272fabf43b02aa1..e5dad4574cb21c5db7151435fda514e3
  	[[nodiscard]] virtual auto reactionButtonParameters(
  		QPoint position,
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 192378de8686f6dd48951a0debd9503c4b82cd66..df75bbb9b30191a1c9228dea4f0dd4a86c765cc3 100644
+index 4075ec817e26cbccd42dc7ea32c1c204818bab89..20df19373fc59586d42bb26389d1f1ce02276376 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -1500,7 +1500,18 @@ QSize Message::performCountOptimalSize() {
@@ -561,7 +561,7 @@ index aed5b5f44b020e46df1e6912616149d38af49034..cfff4ce216649c1b74d2dbd27c5e6cae
  	mutable std::optional<Iv::Markdown::MarkdownArticleHorizontalScrollHit> handlerHorizontalScrollHit;
  	mutable QPoint handlerHorizontalScrollPoint;
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-index a7b65933585576b177ebfa5a790ea3bc603b1371..db2db9777e06c6d4723f63d11263367fbb311829 100644
+index d6d98b4cec8ad9256d57162a79be8e612dc4b09d..ec1cd28d341b7ccf5d5f98449a6e7af5aaed5727 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
 @@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -1187,10 +1187,10 @@ index 770ba54569dcdca25aa8d401b92bd533b31d255e..5378061b549fdbd5df8bc9758ee46d57
  			position,
  			params,
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-index 4ad5ab068cacac23706ae9fbda8c987e7908feeb..ce092d4287cb76720aba357a6cb4e6cfde515251 100644
+index fdd6000cf31288f4e533631212da9b01de805a33..942c333c52516c43d01f544387c4e0fce360ec15 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -662,7 +662,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -644,7 +644,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
  	const auto st = context.st;
  	const auto sti = context.imageStyle();
  	const auto cornerDownload = downloadInCorner();
@@ -1199,7 +1199,7 @@ index 4ad5ab068cacac23706ae9fbda8c987e7908feeb..ce092d4287cb76720aba357a6cb4e6cf
  	const auto mediaEditor = (_parent->context() == Context::MediaEditor);
  	const auto activeRoundPlaying = activeRoundStreamed();
  
-@@ -1841,7 +1841,8 @@ void Gif::drawGrouped(
+@@ -1830,7 +1830,8 @@ void Gif::drawGrouped(
  		validateSpoilerImageCache(geometry.size(), rounding);
  	}
  

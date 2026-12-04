@@ -24,10 +24,10 @@ Subject: [PATCH] feat: show usernames for invisible names
  create mode 100644 Telegram/SourceFiles/tele/tele_invisible.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 28809059aca221f926ecafa45870263e3c2f8847..a1c1e08591474569667fb867bde277cda85f70f3 100644
+index 1346d676e312d721be6d1baff2303a8a86ff094c..cff17ef713b3bfdafb9c37873286c94496eb056d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3066,6 +3066,8 @@ PRIVATE
+@@ -3064,6 +3064,8 @@ PRIVATE
      tele/tele_inline_text.h
      tele/tele_inline_via.cpp
      tele/tele_inline_via.h

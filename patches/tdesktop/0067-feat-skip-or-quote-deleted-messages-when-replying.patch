@@ -29,10 +29,10 @@ Subject: [PATCH] feat: skip or quote deleted messages when replying
  create mode 100644 Telegram/SourceFiles/tele/tele_deleted_reply.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 9fc25a77c8793cfb397199eb69b3419e63e54b82..50f4043f3a7f4526055b376998f6e3e8b60dd037 100644
+index 106c0fc814b168e36fc81c68409d879aab62e8ee..5f6b9692d1bcda6985f2594fe9684cca139c4acf 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2933,6 +2933,8 @@ PRIVATE
+@@ -2931,6 +2931,8 @@ PRIVATE
      tele/tele_crash.h
      tele/tele_deleted.cpp
      tele/tele_deleted.h
@@ -216,7 +216,7 @@ index 04dbfb27d93f7af83d7d54d87d5bb1f4d1fdf819..746d3245e1349a6cb32e9a98c5fdc09d
  	auto config = CreateConfig();
  	config.viaBotId = fields.viaBotId;
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index a02574a9051a0712c22740a8874a241f1a757ef5..70af86e0c66afa9914cbfc29d2374bbc9a384f84 100644
+index 6940452c18964c5fe02c55bd1a9f5ca53dec3405..8c7bfc236eec3f972f5e81a24889958c07692b25 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -176,6 +176,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -227,7 +227,7 @@ index a02574a9051a0712c22740a8874a241f1a757ef5..70af86e0c66afa9914cbfc29d2374bbc
  #include "ui/boxes/report_box_graphics.h"
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/chat/attach/attach_send_files_way.h"
-@@ -9700,8 +9701,9 @@ bool HistoryWidget::replyToPreviousMessage() {
+@@ -9751,8 +9752,9 @@ bool HistoryWidget::replyToPreviousMessage() {
  	const auto skipLocal = [](HistoryView::Element *from) {
  		auto view = from;
  		while (view
@@ -239,7 +239,7 @@ index a02574a9051a0712c22740a8874a241f1a757ef5..70af86e0c66afa9914cbfc29d2374bbc
  			view = view->previousDisplayedInBlocks();
  		}
  		return view;
-@@ -9746,8 +9748,9 @@ bool HistoryWidget::replyToNextMessage() {
+@@ -9797,8 +9799,9 @@ bool HistoryWidget::replyToNextMessage() {
  		if (const auto view = item->mainView()) {
  			auto next = view->nextDisplayedInBlocks();
  			while (next
@@ -251,7 +251,7 @@ index a02574a9051a0712c22740a8874a241f1a757ef5..70af86e0c66afa9914cbfc29d2374bbc
  				next = next->nextDisplayedInBlocks();
  			}
  			if (next) {
-@@ -10730,7 +10733,9 @@ void HistoryWidget::clearFieldText(
+@@ -10781,7 +10784,9 @@ void HistoryWidget::clearFieldText(
  
  void HistoryWidget::replyToMessage(FullReplyTo id) {
  	if (const auto item = session().data().message(id.messageId)) {
@@ -262,7 +262,7 @@ index a02574a9051a0712c22740a8874a241f1a757ef5..70af86e0c66afa9914cbfc29d2374bbc
  			replyToMessage(item, id);
  		} else if (item->allowsForward()) {
  			const auto show = controller()->uiShow();
-@@ -10788,6 +10793,8 @@ void HistoryWidget::processReply() {
+@@ -10839,6 +10844,8 @@ void HistoryWidget::processReply() {
  	} else if (!_processingReplyItem->isRegular()
  		&& !CanReplyToEphemeral(_processingReplyItem)) {
  		return processCancel();
@@ -272,7 +272,7 @@ index a02574a9051a0712c22740a8874a241f1a757ef5..70af86e0c66afa9914cbfc29d2374bbc
  		; forum && _processingReplyItem->history() == _history) {
  		const auto topicRootId = _processingReplyItem->topicRootId();
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 81645c6b9d285c4e61415634cf4f8b8c6d022417..c035a705ea4fe4c94a90a1b75c922a93f270743e 100644
+index 0bce682b5ed32ef52876722bbabdddb507343dfd..fefe84a64393b773b1c86682029e486273153d40 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 @@ -111,6 +111,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -283,7 +283,7 @@ index 81645c6b9d285c4e61415634cf4f8b8c6d022417..c035a705ea4fe4c94a90a1b75c922a93
  #include "support/support_helper.h"
  #include "ui/boxes/confirm_box.h"
  #include "ui/chat/choose_send_as.h"
-@@ -6123,6 +6124,9 @@ void ComposeControls::replyToMessage(FullReplyTo id) {
+@@ -6175,6 +6176,9 @@ void ComposeControls::replyToMessage(FullReplyTo id) {
  
  	if (draftKey(DraftType::Normal) == Data::DraftKey::None()) {
  		return;
@@ -294,7 +294,7 @@ index 81645c6b9d285c4e61415634cf4f8b8c6d022417..c035a705ea4fe4c94a90a1b75c922a93
  	id.topicRootId = _topicRootId;
  	id.monoforumPeerId = _monoforumPeerId;
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 9a192cf43ad72e09b1dd9084600d86d00ec0e30e..3c2f7b3217e8d153af76672a60d31831fcfc5acc 100644
+index 7ef32c436d3617aebd5d368914b2979e50af0dd8..eb5dba0b6d9edaac045f1245bbdd1c4c34a3488c 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -305,7 +305,7 @@ index 9a192cf43ad72e09b1dd9084600d86d00ec0e30e..3c2f7b3217e8d153af76672a60d31831
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_info.h"
-@@ -1925,6 +1926,9 @@ void ChatWidget::setupComposeControls() {
+@@ -1935,6 +1936,9 @@ void ChatWidget::setupComposeControls() {
  
  void ChatWidget::setupSwipeReplyAndBack() {
  	const auto can = [=](not_null<HistoryItem*> still) {
@@ -362,7 +362,7 @@ index 4878f0b8111024992bd69eb2d25e5b79493eebd2..02dd6baffaf2b93726ca1b46e5bb255a
  			}
  			replyToMessageRequestNotify({ newFullId });
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index bc9a7b88acc39480027791b27c25e4ff74dbd1ab..df7d30491ddf9f58d797cbaa594a03430044827c 100644
+index b22d592425f2d4084c6fe2590dc24dfddebc5c30..69f8ab95c6b93349733f8c707d369a5272872434 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

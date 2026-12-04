@@ -13,10 +13,10 @@ Subject: [PATCH] fix: stop videos at their end
  create mode 100644 Telegram/SourceFiles/tele/tele_streaming_audio.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7ffb8f1be81ea0ee8fdfbd7f6e2163cd63d9822b..df89ea029d35856a01adcd180163a0fef027c69b 100644
+index ed2cca54383ffe2da4e48158589c33dfd7a86d83..341b6b80965b2dd86785aaefaa36ae11faaac28d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3053,6 +3053,8 @@ PRIVATE
+@@ -3051,6 +3051,8 @@ PRIVATE
      tele/tele_shot_sharp.h
      tele/tele_spoilers.cpp
      tele/tele_spoilers.h

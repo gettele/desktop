@@ -13,10 +13,10 @@ Subject: [PATCH] fix: picking files on macos no longer freezes tele
  create mode 100644 Telegram/SourceFiles/tele/tele_file_dialog.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b360dc2fd1853edaf6640e274db5b5b88bb42981..637a182ba976589299c14cc6903fa3a16362beb3 100644
+index 7407516527d930ad0a93c4ddf59dbd5006e2ac61..5748049eb6e8bdac7a5d673b105087f60e0d3ab5 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3128,6 +3128,8 @@ PRIVATE
+@@ -3126,6 +3126,8 @@ PRIVATE
      tele/tele_failed_sends.h
      tele/tele_field_resize.cpp
      tele/tele_field_resize.h

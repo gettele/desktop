@@ -18,10 +18,10 @@ Subject: [PATCH] feat: send inline results without via
  create mode 100644 Telegram/SourceFiles/tele/tele_inline_via.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7c45123dffe0b0cc8736f37bd71dfabb01e3caf7..e8c6751880a992d8895bc068199a21d46a0c0d66 100644
+index f42eed72f686da89dcb8c65f2e4f34fb97c6a8a4..f4dedaf1ac0b88c917cdddea9332fd3527282f43 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2947,6 +2947,8 @@ PRIVATE
+@@ -2945,6 +2945,8 @@ PRIVATE
      tele/tele_ghost.h
      tele/tele_ignored.cpp
      tele/tele_ignored.h

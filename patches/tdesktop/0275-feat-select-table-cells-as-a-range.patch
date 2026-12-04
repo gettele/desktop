@@ -19,10 +19,10 @@ Subject: [PATCH] feat: select table cells as a range
  create mode 100644 Telegram/SourceFiles/tele/tele_table_selection.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 86a370b0dea13d163da70ad4d5e46475673c9856..5a409cdb7deffd5483120d42078e95720121a214 100644
+index b6ff7ef5ed6210d504241a96acae1ed9a77792c3..43993d6d5995c118b1094ff7dbd019117481b9bd 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3254,6 +3254,8 @@ PRIVATE
+@@ -3252,6 +3252,8 @@ PRIVATE
      tele/tele_sticker_captions.h
      tele/tele_sticker_truth.cpp
      tele/tele_sticker_truth.h

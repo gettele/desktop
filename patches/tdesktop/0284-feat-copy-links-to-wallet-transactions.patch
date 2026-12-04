@@ -13,10 +13,10 @@ Subject: [PATCH] feat: copy links to wallet transactions
  create mode 100644 Telegram/SourceFiles/tele/tele_wallet_links.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b0b40bcbecab3c949cd47f5a437e35b011da09f9..5dd802df321cf2a39682593db22b8e283f645bcc 100644
+index 417b46fc3f5cf2fa9c6b5501c0095c2d689df1d9..5aea76712d859a76f7303c1087ce05c722538447 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3320,6 +3320,8 @@ PRIVATE
+@@ -3318,6 +3318,8 @@ PRIVATE
      tele/tele_voice_fade.h
      tele/tele_voice_quality.cpp
      tele/tele_voice_quality.h

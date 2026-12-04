@@ -21,10 +21,10 @@ Subject: [PATCH] feat: notify when people come online
  create mode 100644 Telegram/SourceFiles/tele/tele_online_notify.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 608ed4f899dcd43233304b1b3faaeef4e974f325..194c2732328cc3a089fc3fde03f1d27ed46f2cc6 100644
+index 630c534d8219d85c26ad05cef56454bac805eb43..b51779a30a1a0a7e7a9e64e3d84bd5d1246975f6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3029,6 +3029,8 @@ PRIVATE
+@@ -3027,6 +3027,8 @@ PRIVATE
      tele/tele_new_settings.h
      tele/tele_no_ai.cpp
      tele/tele_no_ai.h
@@ -34,7 +34,7 @@ index 608ed4f899dcd43233304b1b3faaeef4e974f325..194c2732328cc3a089fc3fde03f1d27e
      tele/tele_jump_to_first.h
      tele/tele_link_previews.cpp
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 5fddbe36cfd43034571da0afe0fe44d6af33d606..7d596b5d86d8e106ca8ad40b4186635ba8fdb09b 100644
+index 58216e66864e8e4c7d5bdfb8d37f12f22c446d39..bdd2fdba4b266b2b7e11545fc533d49c9724ce3d 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -45,7 +45,7 @@ index 5fddbe36cfd43034571da0afe0fe44d6af33d606..7d596b5d86d8e106ca8ad40b4186635b
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
  
-@@ -296,6 +297,7 @@ Session::Session(
+@@ -292,6 +293,7 @@ Session::Session(
  	Tele::SetupLocalPins(this);
  	Tele::SetupBookmarks(this);
  	Tele::SetupNoAi(this);

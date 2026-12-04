@@ -25,10 +25,10 @@ Subject: [PATCH] feat: view messages and telegram objects as tl
  create mode 100644 Telegram/SourceFiles/tele/tele_view_tl.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 2eef5f1a98a993208e6ce37f952dd168118d0e8a..deb2e850b0a6fc5238bfb467c4175693d5b8e464 100644
+index 9744e5981c51d353f99715d70b0722d49e6ac20d..3abe69ca24f57d36b12c03a2ec9e96dcb25ef254 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2951,6 +2951,8 @@ PRIVATE
+@@ -2949,6 +2949,8 @@ PRIVATE
      tele/tele_title.h
      tele/tele_updater.cpp
      tele/tele_updater.h
@@ -109,7 +109,7 @@ index a31ddc134388eecbce1ac2f9943f979b563222ef..ce99b5a7f8a528022f4991e41c9aa093
  		return nullptr;
  	}
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index 8abf0cf28cd6444f9d1975d946c29622dca54d95..80409f796b6f89e02c4936aecf19d3d7bea38d02 100644
+index 309e32d0e6af5c3fe40ac7097bdbf6ada6e394c3..09214d2fae19c2b795d6a5a90cf2f976c55bb42a 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 @@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -137,7 +137,7 @@ index 8abf0cf28cd6444f9d1975d946c29622dca54d95..80409f796b6f89e02c4936aecf19d3d7
  		menu->addSeparator();
  		menu->addAction(
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 93b6378437d89047cafe5e1383399a1df36f149f..ee1ec0b5afc6b49d255baf9019225d0379fe0518 100644
+index 984f1189a17b64ee2b6a75a581214516a9817586..3c5fd95ae5524b6bc044291247655d2cb325e371 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -126,6 +126,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

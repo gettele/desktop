@@ -34,10 +34,10 @@ Subject: [PATCH] feat: show what's new in a local tele chat
  create mode 100644 Telegram/SourceFiles/tele/tele_changelog_section.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index abbde68ef229bc8d7c74ef2e7fd2262ad9e4a013..2557d1e42dad78e712ff1700482951b3229ae857 100644
+index aee234a2e0c737172f0db94a3f2a0a05b6dbd1cb..377c2198992996aca3c236b48712b72dce01ac0d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2927,6 +2927,10 @@ PRIVATE
+@@ -2925,6 +2925,10 @@ PRIVATE
      tele/tele_calls.h
      tele/tele_changelog.cpp
      tele/tele_changelog.h
@@ -442,7 +442,7 @@ index fba28de88798b4c1de59e66a4143da3e6bc1ab35..c3606d4db9b5cf3059214d6b82343e21
  	if (const auto community = QuickActionUngroupCommunity(history, action)) {
  		Window::PeerMenuUngroupCommunity(controller, community);
 diff --git a/Telegram/SourceFiles/mainwidget.cpp b/Telegram/SourceFiles/mainwidget.cpp
-index f91c82f24c58e1bf32c6f158be82d8e536876171..1341d02cf1b56dd700e7d9b51e72d07decf75c34 100644
+index 93235ce1e643149eb03b37cd5b5194047bfdf5f1..c12549906428094e4ae1d07e7094bcb80774ee0a 100644
 --- a/Telegram/SourceFiles/mainwidget.cpp
 +++ b/Telegram/SourceFiles/mainwidget.cpp
 @@ -100,6 +100,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -453,7 +453,7 @@ index f91c82f24c58e1bf32c6f158be82d8e536876171..1341d02cf1b56dd700e7d9b51e72d07d
  
  #include "styles/style_chat.h"
  #include "styles/style_dialogs.h"
-@@ -1512,6 +1513,8 @@ void MainWidget::showHistory(
+@@ -1516,6 +1517,8 @@ void MainWidget::showHistory(
  		return;
  	} else if (showHistoryInDifferentWindow(peerId, params, showAtMsgId)) {
  		return;
@@ -462,7 +462,7 @@ index f91c82f24c58e1bf32c6f158be82d8e536876171..1341d02cf1b56dd700e7d9b51e72d07d
  	}
  
  	if (peerId && params.activation != anim::activation::background) {
-@@ -3176,6 +3179,9 @@ auto MainWidget::thirdSectionForCurrentMainSection(
+@@ -3180,6 +3183,9 @@ auto MainWidget::thirdSectionForCurrentMainSection(
  void MainWidget::updateThirdColumnToCurrentChat(
  		Dialogs::Key key,
  		bool canWrite) {
@@ -2346,7 +2346,7 @@ index cb0c0854e517e3d086ba60385a97ed52abc1963a..26c755e0d506d6acdc769036fc3a20a3
  	Tele::AddViewTlAction(callback, controller->uiShow(), request);
  }
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 4c343d7412f8a4d7d519e611d6c1925213835db5..adc972ec7bef2eaf147d8e5688f7c1fb100ad9d2 100644
+index 254295b2454dfa4017db4dc682ea16d99a684971..ed0f1cfa0d76d7e6d2ca048c12cfc2f8772f3553 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
 @@ -132,6 +132,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

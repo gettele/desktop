@@ -23,10 +23,10 @@ Subject: [PATCH] feat: apply verification and marks from the tele server
  create mode 100644 Telegram/SourceFiles/tele/tele_badges.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6fca77628ce6c9cb2de6a4fd29ef431c33d1ff82..e7ce67482d4edbd7a1a6d08983ac3a7cb330d96d 100644
+index ab758a0e9c0676b785ed90b940df325f54bf461a..666d1eda52278952124c1ee5dcd2bd835dbb3113 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2907,6 +2907,8 @@ nice_target_sources(Telegram ${src_loc}
+@@ -2905,6 +2905,8 @@ nice_target_sources(Telegram ${src_loc}
  PRIVATE
      settings/settings_tele.cpp
      settings/settings_tele.h
@@ -36,7 +36,7 @@ index 6fca77628ce6c9cb2de6a4fd29ef431c33d1ff82..e7ce67482d4edbd7a1a6d08983ac3a7c
      tele/tele_build.h
      tele/tele_button_payload.cpp
 diff --git a/Telegram/SourceFiles/boxes/peer_list_box.cpp b/Telegram/SourceFiles/boxes/peer_list_box.cpp
-index 40ba006380da79023833e4c3c21aff022b0933d7..4fc055ce407161e291d5204eac0dd9d73a8f0cfd 100644
+index 18a03b0d4d4e78ae59a202b7dcc595411377a23d..4eab928160c3dc20cfa19d537a2a154ef6466bd1 100644
 --- a/Telegram/SourceFiles/boxes/peer_list_box.cpp
 +++ b/Telegram/SourceFiles/boxes/peer_list_box.cpp
 @@ -1209,6 +1209,7 @@ PeerListContent::PeerListContent(
@@ -57,7 +57,7 @@ index 40ba006380da79023833e4c3c21aff022b0933d7..4fc055ce407161e291d5204eac0dd9d7
  		if (update.flags & UpdateFlag::BarSettings) {
  			const auto byPeer = _rowsByPeer.find(update.peer);
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 94774506c6f0170a655e0961d18ae402c8918cb9..350af238249d97d2ddf7da4488cb2bc7643a0169 100644
+index 2b9b1182a73a59c0ad526e51929268d858cedf39..4e0357cac3453e51e275159065f687d4dd7176ad 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
 @@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -1304,7 +1304,7 @@ index f26f4c43d836e20b3190a6432e52c3209a38e5a9..9fcfcd4a00d5ea22082f6e214ad8b4b6
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/ui/unread_badge.cpp b/Telegram/SourceFiles/ui/unread_badge.cpp
-index a2fc54135c4dfeac2968fa06216bb2bce79cabff..4c05bd94751fb6292a65ef853bbabadfb41e9d41 100644
+index 74016472c9005ffc36957c561a613033591ae5e9..7926f0228b6c5892fc7052353c65ef78fe12bb4a 100644
 --- a/Telegram/SourceFiles/ui/unread_badge.cpp
 +++ b/Telegram/SourceFiles/ui/unread_badge.cpp
 @@ -47,7 +47,6 @@ private:

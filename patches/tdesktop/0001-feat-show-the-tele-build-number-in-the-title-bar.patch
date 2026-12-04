@@ -13,10 +13,10 @@ Subject: [PATCH] feat: show the tele build number in the title bar
  create mode 100644 Telegram/SourceFiles/tele/tele_build.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index bb85afe5e318ef63c37c81105aaed0bd2be68741..c7bbd2cf6f44094ba5d4e6dd382e0fd4e2d10a5d 100644
+index f5d372ac4f21b33dec000aeb1fa61c74f849291e..a56476fc44399ce24c9dda953aa2fa98c273fab1 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2902,6 +2902,17 @@ if (TDESKTOP_L10N_CAPTURE)
+@@ -2900,6 +2900,17 @@ if (TDESKTOP_L10N_CAPTURE)
      include(${TDESKTOP_L10N_CAPTURE}/capture.cmake)
  endif()
  
@@ -70,7 +70,7 @@ index 0000000000000000000000000000000000000000..2e2bceb142dfe499e63f170dc41128d2
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
-index 4c5f5331b63f12c0a21c35ad3345dda0976db186..93b6495b014b5102708291026c1a6a6f10a38a28 100644
+index 194197b427d9fac7f7080871df183579d40b192b..3e64671e28ae492f872118d674f8601851c1a281 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
 +++ b/Telegram/SourceFiles/window/main_window.cpp
 @@ -48,6 +48,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -81,7 +81,7 @@ index 4c5f5331b63f12c0a21c35ad3345dda0976db186..93b6495b014b5102708291026c1a6a6f
  
  #include "styles/style_dialogs.h" // ChildSkip().x() for new child windows.
  #include "styles/style_window.h"
-@@ -587,9 +588,7 @@ void MainWindow::init() {
+@@ -586,9 +587,7 @@ void MainWindow::init() {
  		}, lifetime());
  	}
  	refreshTitleWidget();
@@ -92,7 +92,7 @@ index 4c5f5331b63f12c0a21c35ad3345dda0976db186..93b6495b014b5102708291026c1a6a6f
  
  	updateTitle();
  	updateWindowIcon();
-@@ -740,7 +739,7 @@ void MainWindow::setupCanaryTitleLabel() {
+@@ -739,7 +738,7 @@ void MainWindow::setupCanaryTitleLabel() {
  	const auto label = Ui::CreateTitleSubWidget(
  		title,
  		st::titleSubWidgetStyle,
@@ -101,7 +101,7 @@ index 4c5f5331b63f12c0a21c35ad3345dda0976db186..93b6495b014b5102708291026c1a6a6f
  		layout->value(
  		) | rpl::map([](const Ui::Platform::TitleLayout &layout) {
  			return layout.onLeft() ? style::al_right : style::al_left;
-@@ -755,11 +754,9 @@ void MainWindow::setupCanaryTitleLabel() {
+@@ -754,11 +753,9 @@ void MainWindow::setupCanaryTitleLabel() {
  }
  
  QString MainWindow::nativeTitleSuffix() const {

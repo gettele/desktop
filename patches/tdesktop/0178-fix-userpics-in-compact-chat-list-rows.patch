@@ -8,7 +8,7 @@ Subject: [PATCH] fix: userpics in compact chat list rows
  1 file changed, 4 insertions(+), 2 deletions(-)
 
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_row.cpp b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
-index b2db360e7fd0feb09158baeaa606e03ef818f6f4..c4bd207ef8e37bf1c2ac810127c12789fb152815 100644
+index 35462a82b02c3af53b0747d038a12b24e5225b23..ef746ae65e2fadc6644625fafd4ca080fcee2b61 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_row.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
 @@ -799,7 +799,8 @@ void Row::paintUserpic(

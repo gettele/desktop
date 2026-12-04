@@ -23,10 +23,10 @@ Subject: [PATCH] feat: turn off money
  create mode 100644 Telegram/SourceFiles/tele/tele_no_money.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5dd802df321cf2a39682593db22b8e283f645bcc..c4fef9be8ef8d53cdef1fb4913e05c9e8973689e 100644
+index 5aea76712d859a76f7303c1087ce05c722538447..0406ee4c3dbab105b65934d4ac419b4639c1a715 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3165,6 +3165,8 @@ PRIVATE
+@@ -3163,6 +3163,8 @@ PRIVATE
      tele/tele_new_settings.h
      tele/tele_no_ai.cpp
      tele/tele_no_ai.h
@@ -92,7 +92,7 @@ index 15d6a6e4762f9e6022562f1b251ca4fcb63e3548..9ffdecfecc02b16e6b79e617292db23c
  		return { std::move(prepared.text), std::move(prepared.links) };
  	}
 diff --git a/Telegram/SourceFiles/history/view/history_view_service_message.cpp b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
-index a9b454b5557dc12bd031d1e24388662fd30eab8a..1d2ad14bc4039b5c1237e951d6b37ee6d6a0ca10 100644
+index f0bdb6597838884a0d313360538488baa33506d1..a976931c4a577c564ebcb47f9056cc17c4fe9727 100644
 --- a/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 @@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

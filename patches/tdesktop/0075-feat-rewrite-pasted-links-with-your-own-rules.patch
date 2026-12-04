@@ -23,10 +23,10 @@ Subject: [PATCH] feat: rewrite pasted links with your own rules
  create mode 100644 Telegram/SourceFiles/tele/tele_link_rewrites_box.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 17b4091d7d09fe976188700e4ec0280c0405d8cd..30a182d2e7b3bade06afecc3e78cf2c32dc591f9 100644
+index 9f3dd591b5e916d4378ac32d03976b93044107a3..9dc85b4ae96919423b58a66332a32c6f9f813de6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2969,6 +2969,10 @@ PRIVATE
+@@ -2967,6 +2967,10 @@ PRIVATE
      tele/tele_message_menu.h
      tele/tele_jump_to_first.cpp
      tele/tele_jump_to_first.h
@@ -98,7 +98,7 @@ index 01132879dbe0a1a926afcb6454e83c9795faab31..5b5089572c52758776c26fe6d77bc11f
  	updateCaptionVisibility();
  	setupEmojiPanel();
 diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-index 4d80e9f5d19f5bd1ef9983cfb9ba8ad8e24235e0..50424ee6fc6cb28d510dbfed4cfffb30ca436807 100644
+index 6617322e7e1c9f7fd66d8ad3227a5c43b6606bc5..8bafae2c6762e01656642e69ceb5118397a89ef4 100644
 --- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
 @@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -109,7 +109,7 @@ index 4d80e9f5d19f5bd1ef9983cfb9ba8ad8e24235e0..50424ee6fc6cb28d510dbfed4cfffb30
  
  #include "styles/style_boxes.h"
  #include "styles/style_chat.h"
-@@ -1712,7 +1713,7 @@ void FrozenInfoBox(
+@@ -1710,7 +1711,7 @@ void FrozenInfoBox(
  Ui::InputField::MimeDataHook WrappedMessageFieldMimeHook(
  		Ui::InputField::MimeDataHook original,
  		not_null<Ui::InputField*> field) {
@@ -118,7 +118,7 @@ index 4d80e9f5d19f5bd1ef9983cfb9ba8ad8e24235e0..50424ee6fc6cb28d510dbfed4cfffb30
  			not_null<const QMimeData*> data,
  			Ui::InputField::MimeAction action) {
  		if (data->hasFormat(u"application/x-telegram-input-field"_q)) {
-@@ -1725,7 +1726,7 @@ Ui::InputField::MimeDataHook WrappedMessageFieldMimeHook(
+@@ -1723,7 +1724,7 @@ Ui::InputField::MimeDataHook WrappedMessageFieldMimeHook(
  			return true;
  		}
  		return originalHook ? originalHook(data, action) : false;

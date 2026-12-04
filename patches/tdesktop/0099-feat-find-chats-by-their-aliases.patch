@@ -11,7 +11,7 @@ Subject: [PATCH] feat: find chats by their aliases
  4 files changed, 216 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/boxes/peer_list_box.cpp b/Telegram/SourceFiles/boxes/peer_list_box.cpp
-index 4fc055ce407161e291d5204eac0dd9d73a8f0cfd..717a3f4c2cdd0c9bbd8a06c21c296a9dcbd6aab4 100644
+index 4eab928160c3dc20cfa19d537a2a154ef6466bd1..b4945dc613585b32191bfddcb2e54562749d2a30 100644
 --- a/Telegram/SourceFiles/boxes/peer_list_box.cpp
 +++ b/Telegram/SourceFiles/boxes/peer_list_box.cpp
 @@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

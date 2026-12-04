@@ -13,10 +13,10 @@ Subject: [PATCH] feat: hide and show the pinned bar from the chat menu
  create mode 100644 Telegram/SourceFiles/tele/tele_show_pinned.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index f38dafc136d17abd3a2f92cbada4e9bf4840554f..1be4ecd6d64127780d75bfdd2cae0bb61faef905 100644
+index dc2f62ed82e2e433c93e85e6702e58930056e323..d7513c1cc7af9d1e81ff41c3a11ff90b771f083f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3069,6 +3069,8 @@ PRIVATE
+@@ -3067,6 +3067,8 @@ PRIVATE
      tele/tele_shot.h
      tele/tele_shot_sharp.cpp
      tele/tele_shot_sharp.h

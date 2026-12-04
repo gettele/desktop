@@ -17,7 +17,7 @@ Subject: [PATCH] feat: hide bubble tails
  10 files changed, 58 insertions(+), 7 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 7e82532ecbb940fc30ace9008d948eb2f46348e9..c801b2c981786f1a2a3dd3f485e453c83da80e19 100644
+index 3e2833c046d62a8289f10d26b851a8cd6822018c..40142791d03f98b5fe759a5f24cda255bc34208b 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -6739,7 +6739,8 @@ Ui::BubbleRounding Message::countMessageRounding() const {
@@ -225,7 +225,7 @@ index 4fdd540e25d5d0156cc2e7cb00be374f8f94d0ce..f337fc35cf3a0f66ea91be1eb018a68b
  		= Ui::PrepareCornerPixmaps(radius, _msgShadow.color()).p[3];
  }
 diff --git a/Telegram/SourceFiles/window/themes/window_theme_preview.cpp b/Telegram/SourceFiles/window/themes/window_theme_preview.cpp
-index c00547ea673a364f127943434908b6ff596eedf8..259cecb8760511146a6b78467b2e74e14011c207 100644
+index 6b9f939eaec37f666ee5f1985a909c40908b2c43..4c03597816f299a01c15df7c6dcfd3596da22ec7 100644
 --- a/Telegram/SourceFiles/window/themes/window_theme_preview.cpp
 +++ b/Telegram/SourceFiles/window/themes/window_theme_preview.cpp
 @@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

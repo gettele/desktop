@@ -19,10 +19,10 @@ Subject: [PATCH] feat: mute folders and silence chats completely
  create mode 100644 Telegram/SourceFiles/tele/tele_mute.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 194c2732328cc3a089fc3fde03f1d27ed46f2cc6..ead1eeb77f7f226c7cec738a61821537d30f9691 100644
+index b51779a30a1a0a7e7a9e64e3d84bd5d1246975f6..ee4487505d05860d6fd059bbed0e3b632d7462f9 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3025,6 +3025,8 @@ PRIVATE
+@@ -3023,6 +3023,8 @@ PRIVATE
      tele/tele_mtp_inspector.h
      tele/tele_mtp_log.cpp
      tele/tele_mtp_log.h
@@ -64,7 +64,7 @@ index 27c033ab525df4da36289bd2c63dec4f3f29aa11..86944f0e4bf3cc81c42d05181846e303
  		return MutedFromUntil(*until, changesIn);
  	} else if (const auto community = CommunityFallback(peer)) {
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 7d596b5d86d8e106ca8ad40b4186635ba8fdb09b..113c53973207ac21b5a0b6772d4cb0da7b62827f 100644
+index bdd2fdba4b266b2b7e11545fc533d49c9724ce3d..0db484e2b12d1263af3921db7c2987226860906b 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -75,7 +75,7 @@ index 7d596b5d86d8e106ca8ad40b4186635ba8fdb09b..113c53973207ac21b5a0b6772d4cb0da
  #include "tele/tele_no_ai.h"
  #include "tele/tele_online_notify.h"
  #include "tele/tele_protected.h"
-@@ -298,6 +299,7 @@ Session::Session(
+@@ -294,6 +295,7 @@ Session::Session(
  	Tele::SetupBookmarks(this);
  	Tele::SetupNoAi(this);
  	Tele::SetupOnlineNotify(this);
@@ -589,10 +589,10 @@ index 3194f682f21940587ad511d0863605508f0965a8..ce695cb30ef072431331499544cb65db
  		auto showRemoveBox = [=] {
  			state->removeApi.request(base::make_weak(parent), controller, id);
 diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/SourceFiles/window/notifications_manager.cpp
-index 7dd685851ec5e3eb98a2901a108c69b13679fc40..9988bc8c0813fe9156761713f8191528b06754c4 100644
+index 8ea256877f22965a22a7dc54c089d0154cd716e4..653893a9fc980340d1cb3d6a36f8ae094fff778e 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager.cpp
-@@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -42,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "media/audio/media_audio_track.h"
  #include "mtproto/mtproto_config.h"
  #include "platform/platform_notifications_manager.h"
@@ -600,7 +600,7 @@ index 7dd685851ec5e3eb98a2901a108c69b13679fc40..9988bc8c0813fe9156761713f8191528
  #include "platform/platform_specific.h"
  #include "ui/text/text_utilities.h"
  #include "window/notifications_manager_default.h"
-@@ -324,6 +325,7 @@ System::SkipState System::skipNotification(
+@@ -368,6 +369,7 @@ System::SkipState System::skipNotification(
  	const auto thread = item->maybeNotificationThread();
  	if (!thread
  		|| !thread->currentNotification()

@@ -18,10 +18,10 @@ Subject: [PATCH] feat: open the message menu next to the bubble
  create mode 100644 Telegram/SourceFiles/tele/tele_rmb_beside_bubble.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b480f1de35dd1357773ca42b1ee2c8f25e820760..d10e31bcfc342b8486dfbe19e1f1f71193e70800 100644
+index 7f2ce7208fcbc29668d8e89cfb8e8e7886ba5900..aff8cef802eea8a46053b85911245183217db287 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3061,6 +3061,8 @@ PRIVATE
+@@ -3059,6 +3059,8 @@ PRIVATE
      tele/tele_recent_emoji.h
      tele/tele_rich_timestamps.cpp
      tele/tele_rich_timestamps.h

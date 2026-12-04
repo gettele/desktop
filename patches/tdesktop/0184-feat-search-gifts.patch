@@ -17,10 +17,10 @@ Subject: [PATCH] feat: search gifts
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_search.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6189ae8023f58d1c31afe6182ff3966cd1cc8799..f9c33d586375aef6245ad377af39a2450e90c976 100644
+index 6ba47e84edfdbd4a78ab08154947a8561201871e..46fbbf5db25e7ce4997961b42b431c089184c742 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3011,6 +3011,8 @@ PRIVATE
+@@ -3009,6 +3009,8 @@ PRIVATE
      tele/tele_gift_quantity.h
      tele/tele_gift_list.cpp
      tele/tele_gift_list.h

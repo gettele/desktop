@@ -18,10 +18,10 @@ Subject: [PATCH] feat: preview chats in the chat area
  create mode 100644 Telegram/SourceFiles/tele/tele_full_preview.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 143fad0e270bd62541970d0c81ce6e1501df0de0..6c05b8348ba7004e81fc2f4006ab609e4204ba76 100644
+index df586b4abc42cc826225e0f4188c9496c4b1a7ba..0378a0359143db2389a8db753bc989a49492d5b2 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3003,6 +3003,8 @@ PRIVATE
+@@ -3001,6 +3001,8 @@ PRIVATE
      tele/tele_field_resize.h
      tele/tele_folders.cpp
      tele/tele_folders.h

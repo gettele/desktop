@@ -16,10 +16,10 @@ Subject: [PATCH] feat: show bot button payloads in tooltips
  create mode 100644 Telegram/SourceFiles/tele/tele_button_payload.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 22f61daa61d8ddc86f4af2cdaba3fbd473eee057..463d19491a85786d81b47ba49a0c2b423b3895ab 100644
+index 684d56473a1647ea990fe8cdee0a515663d6e570..f9ea1ec162df9c720aea8c7923d4b925f141bfbd 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2909,6 +2909,8 @@ PRIVATE
+@@ -2907,6 +2907,8 @@ PRIVATE
      settings/settings_tele.h
      tele/tele_build.cpp
      tele/tele_build.h

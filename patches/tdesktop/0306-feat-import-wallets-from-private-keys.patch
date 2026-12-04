@@ -21,10 +21,10 @@ Subject: [PATCH] feat: import wallets from private keys
  create mode 100644 Telegram/SourceFiles/tele/tele_wallet_keys.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 87dd6750e155001bad9324a0221cfb374685d307..622e1c13ead49fb14d0873860192a58004620a91 100644
+index f0ec46425365b54683f40dcd32af63cdf833f748..96062c0839ecf623e1852c64ca4ed4e3f5194ec4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3428,6 +3428,8 @@ PRIVATE
+@@ -3426,6 +3426,8 @@ PRIVATE
      tele/tele_voice_quality.h
      tele/tele_wallet_address.cpp
      tele/tele_wallet_address.h

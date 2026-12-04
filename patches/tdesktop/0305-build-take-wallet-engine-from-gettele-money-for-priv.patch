@@ -10,7 +10,7 @@ Subject: [PATCH] build: take wallet-engine from gettele/money for private key
  2 files changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/build/docker/centos_env/Dockerfile b/Telegram/build/docker/centos_env/Dockerfile
-index 6f1f32053f3bfb98702a197b5daea4bee8210b13..15d7a8b75f8258b8572d0ee20d73cf914e8a2757 100644
+index af85883bb537c7c24bfcb314d2efe5fbda795d0d..091809c7352779883a4386aa9343bb53f3aae3e0 100644
 --- a/Telegram/build/docker/centos_env/Dockerfile
 +++ b/Telegram/build/docker/centos_env/Dockerfile
 @@ -1038,6 +1038,8 @@ cd wallet-engine
@@ -23,7 +23,7 @@ index 6f1f32053f3bfb98702a197b5daea4bee8210b13..15d7a8b75f8258b8572d0ee20d73cf91
  cd ..
  git init tinyasr
 diff --git a/Telegram/build/prepare/prepare.py b/Telegram/build/prepare/prepare.py
-index 05daf99ad08d935fef4c6e3d4c7468cc72a98be9..e908b76cd8b99598f37da05b845f19fd44cc31a0 100644
+index abd9d07f93d51aa0f0ff6d0824f5b9f71d96afaf..a00f07482f424d1a5f711afeea8cdc100e00b66a 100644
 --- a/Telegram/build/prepare/prepare.py
 +++ b/Telegram/build/prepare/prepare.py
 @@ -1996,6 +1996,7 @@ win_mac:
@@ -34,12 +34,12 @@ index 05daf99ad08d935fef4c6e3d4c7468cc72a98be9..e908b76cd8b99598f37da05b845f19fd
      git checkout FETCH_HEAD
      git apply ../patches/wallet-engine.patch
  """)
-@@ -2037,7 +2038,7 @@ stage('tinylid', """
+@@ -2055,7 +2056,7 @@ stage('tmarkdown', """
  # flushes a cache whose generated source the CI prune had already deleted.
  # The wallet-engine patch rewrites those sources, so it is a dependency here.
  stage('tdesktop_rust', """
--version: 3.""" + tlottieRevision + '.' + walletEngineRevision + '.' + tinyasrRevision + '.' + tinylidRevision + """
-+version: 3.""" + tlottieRevision + '.' + walletEngineRevision + '.' + tinyasrRevision + '.' + tinylidRevision + """.tele6
+-version: 3.""" + tlottieRevision + '.' + walletEngineRevision + '.' + tinyasrRevision + '.' + tinylidRevision + '.' + tmathRevision + '.' + tmarkdownRevision + """
++version: 3.""" + tlottieRevision + '.' + walletEngineRevision + '.' + tinyasrRevision + '.' + tinylidRevision + '.' + tmathRevision + '.' + tmarkdownRevision + """.tele6
  depends:patches/wallet-engine.patch
  win:
      SET "RUSTUP_HOME=%THIRDPARTY_DIR%\\rust\\rustup"

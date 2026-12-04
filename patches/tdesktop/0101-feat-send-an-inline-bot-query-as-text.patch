@@ -14,10 +14,10 @@ Subject: [PATCH] feat: send an inline bot query as text
  create mode 100644 Telegram/SourceFiles/tele/tele_inline_text.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 98d10c84270ea601fe4f5afb4abfa7d792d28fe4..4c327ffff977e61e1a0136f6a2a99acef5e63d80 100644
+index b17d518a1b4631a239c949238c1c49443ed6c6a4..06f41affa379021e255a3871e3fb8baa524a4ea5 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2981,6 +2981,8 @@ PRIVATE
+@@ -2979,6 +2979,8 @@ PRIVATE
      tele/tele_ghost.h
      tele/tele_ignored.cpp
      tele/tele_ignored.h
@@ -27,7 +27,7 @@ index 98d10c84270ea601fe4f5afb4abfa7d792d28fe4..4c327ffff977e61e1a0136f6a2a99ace
      tele/tele_inline_via.h
      tele/tele_local_drafts.cpp
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 152fdb24c34af0584c86c06f46a5ef8ad9b33038..c94b369ab3420bebcd90c01d7945c53b31d1430a 100644
+index 22f768858b458c7de632fe915f52c5c277ee75ad..a951941031115509f9cef8cd11db8a12a12b77be 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -181,6 +181,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -38,7 +38,7 @@ index 152fdb24c34af0584c86c06f46a5ef8ad9b33038..c94b369ab3420bebcd90c01d7945c53b
  #include "ui/boxes/report_box_graphics.h"
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/chat/attach/attach_send_files_way.h"
-@@ -559,6 +560,10 @@ HistoryWidget::HistoryWidget(
+@@ -560,6 +561,10 @@ HistoryWidget::HistoryWidget(
  		},
  		.send = [=] { sendWithModifiers(Qt::KeyboardModifiers()); },
  	});
@@ -49,7 +49,7 @@ index 152fdb24c34af0584c86c06f46a5ef8ad9b33038..c94b369ab3420bebcd90c01d7945c53b
  	Tele::SetupAddLinkPreview({
  		.field = _field.data(),
  		.show = controller->uiShow(),
-@@ -6409,6 +6414,10 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
+@@ -6463,6 +6468,10 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
  		auto result = saveMenuDetails();
  		Tele::ComposeDraftsMenu(_teleDrafts.get(), result);
  		return result;
@@ -61,7 +61,7 @@ index 152fdb24c34af0584c86c06f46a5ef8ad9b33038..c94b369ab3420bebcd90c01d7945c53b
  		return {};
  	}
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index f567f5148289dabad1edaf90f0bc1fe53997b09f..4fa731ff744eb1ef1a80a521397761455cfe151e 100644
+index 3fd4c0acf9b1520b3723e659a4752a0a5d482f9d..29e94e8d0c3bce11999d91487d87f87d7b15d35a 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 @@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -72,7 +72,7 @@ index f567f5148289dabad1edaf90f0bc1fe53997b09f..4fa731ff744eb1ef1a80a52139776145
  #include "support/support_helper.h"
  #include "ui/boxes/confirm_box.h"
  #include "ui/chat/choose_send_as.h"
-@@ -3354,6 +3355,10 @@ void ComposeControls::initField() {
+@@ -3372,6 +3373,10 @@ void ComposeControls::initField() {
  		},
  		.send = [=] { _fieldSubmits.fire({}); },
  	});
@@ -83,7 +83,7 @@ index f567f5148289dabad1edaf90f0bc1fe53997b09f..4fa731ff744eb1ef1a80a52139776145
  	Tele::SetupAddLinkPreview({
  		.field = _field,
  		.show = _show,
-@@ -5090,6 +5095,12 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+@@ -5142,6 +5147,12 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  		auto result = saveMenuDetails();
  		Tele::ComposeDraftsMenu(_teleDrafts.get(), result);
  		return result;

@@ -28,10 +28,10 @@ Subject: [PATCH] feat: streamer mode
  create mode 100644 Telegram/SourceFiles/tele/tele_streamer_mode.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 738986e518a82a3a8b66a4442fa2b538d43fb2e4..53e5c86ced22bf2ac0c2bc8c4aa77b26ace77ce4 100644
+index cfdd77cfc1c98e17a3bc8abe501ade56f6a88e5c..5fa73e850477afa13b94e94d9cfb04b0296c871c 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3101,6 +3101,8 @@ PRIVATE
+@@ -3099,6 +3099,8 @@ PRIVATE
      tele/tele_silent.h
      tele/tele_spoilers.cpp
      tele/tele_spoilers.h
@@ -136,7 +136,7 @@ index b4c88c8d3d36cf1a94126496ea65906747ea7b6d..3477037e5019639ebaa83583a7fc7c88
  		content,
  		tr::lng_chat_links_footer(
 diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-index 1922ace14ece538ac7555e2f35024372c2651c3f..2f69bcce169b79c2bbaa5f52dc5b79741c301632 100644
+index e2a7a6916b0f5641a67e9bbf22ef8c2d585ca746..b1bf5c515e7821794257394eb2170102a873d906 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
 @@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -147,7 +147,7 @@ index 1922ace14ece538ac7555e2f35024372c2651c3f..2f69bcce169b79c2bbaa5f52dc5b7974
  #include "api/api_cloud_password.h"
  #include "api/api_credits.h"
  #include "api/api_global_privacy.h"
-@@ -267,9 +268,9 @@ void Cover::initViewers() {
+@@ -266,9 +267,9 @@ void Cover::initViewers() {
  		refreshNameGeometry(width());
  	}, lifetime());
  
@@ -159,7 +159,7 @@ index 1922ace14ece538ac7555e2f35024372c2651c3f..2f69bcce169b79c2bbaa5f52dc5b7974
  		_phoneText = value.text;
  		updatePhoneText();
  	}, lifetime());
-@@ -894,8 +895,8 @@ void SetupValidatePhoneNumberSuggestion(
+@@ -893,8 +894,8 @@ void SetupValidatePhoneNumberSuggestion(
  		content,
  		tr::lng_settings_suggestion_phone_number_title(
  			lt_phone,
@@ -171,7 +171,7 @@ index 1922ace14ece538ac7555e2f35024372c2651c3f..2f69bcce169b79c2bbaa5f52dc5b7974
  			st::boxRowPadding.left()
  				- st::defaultSubsectionTitlePadding.left(),
 diff --git a/Telegram/SourceFiles/settings/settings_privacy_controllers.cpp b/Telegram/SourceFiles/settings/settings_privacy_controllers.cpp
-index 1fbc60c8b34d9727724e06bb3fef635f291b1785..13425636152f5ec39769e269fb2c1dad02df20e7 100644
+index 5b6e083d63622d78360b6c557cde2f43e40907cb..18c21f1ed17a5e7b5f47df8ec83e27c368c64ade 100644
 --- a/Telegram/SourceFiles/settings/settings_privacy_controllers.cpp
 +++ b/Telegram/SourceFiles/settings/settings_privacy_controllers.cpp
 @@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -570,11 +570,11 @@ index b7b5e337474c4aa513ca9ea8ec0554dcab0c1225..2d053272c125810c4f97f335c00bbd8b
  	not_null<Window::Controller*> window);
  
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
-index be5639af91825b0b7cbe39cb62dbbaa3292a88d2..0aabc611356b2b56573bc204cbd70247a79ffe2c 100644
+index bcec75ed5143f820b2413af3b75b54ceef4b01d7..08e1faf8b5289139cdae21beb71cda2e7b553638 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
 +++ b/Telegram/SourceFiles/window/main_window.cpp
-@@ -1004,7 +1004,7 @@ void MainWindow::updateTitle() {
- 	};
+@@ -994,7 +994,7 @@ void MainWindow::updateTitle() {
+ 
  	const auto suffix = nativeTitleSuffix();
  	const auto settings = Core::App().settings().windowTitleContent();
 -	const auto locked = Core::App().passcodeLocked();
@@ -583,10 +583,10 @@ index be5639af91825b0b7cbe39cb62dbbaa3292a88d2..0aabc611356b2b56573bc204cbd70247
  		? 0
  		: Core::App().unreadBadge();
 diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/SourceFiles/window/notifications_manager.cpp
-index 9988bc8c0813fe9156761713f8191528b06754c4..416a207782e679653561a03eb153fb06d6fee616 100644
+index 653893a9fc980340d1cb3d6a36f8ae094fff778e..c3157a687f15c7e54c4bf553eb510a9e8a39a0e0 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager.cpp
-@@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "mtproto/mtproto_config.h"
  #include "platform/platform_notifications_manager.h"
  #include "tele/tele_mute.h"
@@ -594,7 +594,7 @@ index 9988bc8c0813fe9156761713f8191528b06754c4..416a207782e679653561a03eb153fb06
  #include "platform/platform_specific.h"
  #include "ui/text/text_utilities.h"
  #include "window/notifications_manager_default.h"
-@@ -1193,7 +1194,8 @@ Manager::DisplayOptions Manager::getNotificationOptions(
+@@ -1237,7 +1238,8 @@ Manager::DisplayOptions Manager::getNotificationOptions(
  		HistoryItem *item,
  		Data::ItemNotificationType type) const {
  	const auto hideEverything = Core::App().passcodeLocked()
@@ -605,7 +605,7 @@ index 9988bc8c0813fe9156761713f8191528b06754c4..416a207782e679653561a03eb153fb06
  	const auto peer = item ? item->history()->peer.get() : nullptr;
  	const auto topic = item ? item->topic() : nullptr;
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 7d52c4282ceb64bafd91034db4a212068a83ce97..4586369629ea9116d1db10d14e63657b0cc06e05 100644
+index eace85bf47fff29bff923aa70fdc6ea1ce82a147..15903bfd2e234c2d860fb55ac3f5466bbf7561f9 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -616,7 +616,7 @@ index 7d52c4282ceb64bafd91034db4a212068a83ce97..4586369629ea9116d1db10d14e63657b
  
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
  #include "styles/style_menu_icons.h"
-@@ -845,6 +846,7 @@ void MainMenu::setupMenu() {
+@@ -852,6 +853,7 @@ void MainMenu::setupMenu() {
  	}, _nightThemeToggle->lifetime());
  
  	Tele::AddGhostMenuToggle(_menu);

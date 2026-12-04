@@ -23,10 +23,10 @@ Subject: [PATCH] feat: download folders per chat
  create mode 100644 Telegram/SourceFiles/tele/tele_download_folders.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3047d215e2b672d3fb7bd447d75faa61725c9298..eae1404f8794656a19f9e3d347ab874069832ffd 100644
+index 88b8f5d465141baf765f3c2e0ba9e97ccceb57ac..ca6886a6487b6ea917c9ca15090e892a982a89c0 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2967,6 +2967,8 @@ PRIVATE
+@@ -2965,6 +2965,8 @@ PRIVATE
      tele/tele_debug_logs.h
      tele/tele_docked_media.cpp
      tele/tele_docked_media.h
@@ -36,7 +36,7 @@ index 3047d215e2b672d3fb7bd447d75faa61725c9298..eae1404f8794656a19f9e3d347ab8740
      tele/tele_drafts.h
      tele/tele_drafts_box.cpp
 diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/data/data_document.cpp
-index eff5ba9c78b6d3df79cfc5056cb32b2380ceb9b6..3e508e42147cd4aa2700217d860caaeaea67b26a 100644
+index f3da77b496bacad20447c3d5fd81cd77e8a8cf92..d58c8d959337e7851018e0d314d7a7b8f017f1f5 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
 @@ -42,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -82,7 +82,7 @@ index 4e56edf869d104e1ca5e390912bb48e1dba8b82e..21844d043bc5778ed55e5f84fb5078aa
  		true);
  }
 diff --git a/Telegram/SourceFiles/data/data_file_click_handler.cpp b/Telegram/SourceFiles/data/data_file_click_handler.cpp
-index 670647de343c16406fbee85d5a1f4bf24f117117..877e216f3e1b0d0ea20e120d67d74d7b5dbd52d7 100644
+index 557d3ff69d95d3d5f3146226f2d575dc3c4785ff..8272d03e52204a3634ec788cafd1da7f5f784de6 100644
 --- a/Telegram/SourceFiles/data/data_file_click_handler.cpp
 +++ b/Telegram/SourceFiles/data/data_file_click_handler.cpp
 @@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -102,7 +102,7 @@ index 670647de343c16406fbee85d5a1f4bf24f117117..877e216f3e1b0d0ea20e120d67d74d7b
  			if (started) {
  				started();
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 9822e563ce4e7c6be48239a434f3dad1211e6948..ac2eea14ac0c4437ebe61ad695da79ee9e2f66b5 100644
+index f3ccef89f5748d3dde01f418997b7d10beaa270a..3478bf2969d354fcf2ba6fce0c2acce0fa8e44de 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -124,6 +124,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

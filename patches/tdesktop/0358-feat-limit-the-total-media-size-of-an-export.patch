@@ -216,7 +216,7 @@ index c28bfd7d35874b298b785e2e2b8eb0a635eaac02..e856015c0b29266b97dc2a050d08efb3
  
  not_null<Ui::Checkbox*> SettingsWidget::addMediaOption(
 diff --git a/Telegram/SourceFiles/storage/storage_account.cpp b/Telegram/SourceFiles/storage/storage_account.cpp
-index e86a2def229f2b90a9b9c13307194777b32f1d13..5ca21979aa39efa449f2a4c17fd557490efe1421 100644
+index 0853891202b2f9d76f2af24b30d7c4799081f681..5d7775f151f188c36b3792f832fa48ca53592182 100644
 --- a/Telegram/SourceFiles/storage/storage_account.cpp
 +++ b/Telegram/SourceFiles/storage/storage_account.cpp
 @@ -67,6 +67,7 @@ constexpr auto kSinglePeerTypeChat = qint32(8 + 2);

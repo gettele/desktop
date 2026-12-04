@@ -32,10 +32,10 @@ Subject: [PATCH] feat: forward protected messages as copies
  create mode 100644 Telegram/SourceFiles/tele/tele_protected.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 819d74cf7d0a70dc7b6974f7d4ec61a8a112be97..7ffb8f1be81ea0ee8fdfbd7f6e2163cd63d9822b 100644
+index 4b6962a4cb66604571740997e9e106aa1a8ad419..ed2cca54383ffe2da4e48158589c33dfd7a86d83 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3027,6 +3027,8 @@ PRIVATE
+@@ -3025,6 +3025,8 @@ PRIVATE
      tele/tele_peer_id.h
      tele/tele_phones.cpp
      tele/tele_phones.h
@@ -337,7 +337,7 @@ index 02dd6baffaf2b93726ca1b46e5bb255a06515dc4..cbd168ecd070a1b760ea81e98ddc2e8a
  		: peer->isUser()
  		? CopyRestrictionType::User
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 3f766bf995a29975b368f87febac10ac307ffed6..4288d0027bee9e97157d9e32d5ee28849cdc067c 100644
+index 592f932cd256171281b69e8529ed0e14def05639..bc646aaa7d13986e2f4f8823c9db12c769b68699 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -446,7 +446,7 @@ index 3f3566feb1f2a83710fb1ba5a50f12c1db37dc31..8ef3a2aae77f1dfe0f8f1fb1dad9aa49
  
  QString Provider::showInFolderPath(
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 665fabd780c026f96b66da2963568f4256235cf1..66fd249fe6d30e67dcf670820e31ac69173d441c 100644
+index cbbee895784f4c5090e87d8abdea3b8028ab6281..9c70301f1cc529b0a75b5f9b73e412309b32f573 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -457,7 +457,7 @@ index 665fabd780c026f96b66da2963568f4256235cf1..66fd249fe6d30e67dcf670820e31ac69
  #include "tele/tele_punctual_scheduled.h"
  
  #include "styles/style_layers.h"
-@@ -286,6 +287,7 @@ Session::Session(
+@@ -282,6 +283,7 @@ Session::Session(
  	}, _lifetime);
  
  	Tele::SetupPunctualScheduled(this);
@@ -466,7 +466,7 @@ index 665fabd780c026f96b66da2963568f4256235cf1..66fd249fe6d30e67dcf670820e31ac69
  
  void Session::appConfigRefreshed() {
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 185848480d28ed6030742b0b5f604253c42b0655..bbe20b33c2631ff5ba7d329e4582b5c29af6f2e6 100644
+index 0e36ea4125f8c452b2a2f268a8a9c0317891ec02..957ffb107220613e0b9482f13f26f6da0ca4f3a7 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -126,6 +126,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

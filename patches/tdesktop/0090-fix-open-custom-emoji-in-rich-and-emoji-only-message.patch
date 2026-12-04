@@ -19,10 +19,10 @@ Subject: [PATCH] fix: open custom emoji in rich and emoji-only messages
  create mode 100644 Telegram/SourceFiles/tele/tele_custom_emoji.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5c999ea6fbd689450a7b770d214e5507226ca42b..e4da684c33d03f08be6916e24bfc630599afd929 100644
+index 9a1df8b89136184648b8564cc2e39c3453497523..798e2efa6dcce2669fced60a43f9c7af7f7630f2 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2943,6 +2943,8 @@ PRIVATE
+@@ -2941,6 +2941,8 @@ PRIVATE
      tele/tele_corner_buttons.h
      tele/tele_crash.cpp
      tele/tele_crash.h

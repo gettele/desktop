@@ -16,10 +16,10 @@ Subject: [PATCH] fix: deletions that fail on the server come back
  create mode 100644 Telegram/SourceFiles/tele/tele_delete_fail.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 28cf26f2ef3bdeb5d20e62bbe32c95367972b5b0..08abc4f7b22b3d75f9700b4b27dcc3844d994ab8 100644
+index 1e6ac6cc7f05b1a5db3533c4cf7fade7bc48e193..6632bfc47e1a950b671baf65861cacfc73a24a38 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2985,6 +2985,8 @@ PRIVATE
+@@ -2983,6 +2983,8 @@ PRIVATE
      tele/tele_drafts_rich.h
      tele/tele_drafts_section.cpp
      tele/tele_drafts_section.h

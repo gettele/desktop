@@ -137,7 +137,7 @@ index 4501aa2cd8768e2f7be95846493538f4b4444892..e7183cf61538402e2f7a591f7eb97809
  		Toggle(kOptionOnlineInBigGroups),
  		Toggle(kOptionLowercase),
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index b431b7338c8c847738c88b63a88d0c5a2e36a27e..7bbc87f2342345c27b5ef8e0642561e4a7ff383b 100644
+index 298faa3df8035112b0afb60bcd6bddb9816cdea0..1df67ebe9e65fadd3927be1ae19cc17dc393cb9f 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
 @@ -3262,7 +3262,8 @@ void SessionController::showCalendar(ShowCalendarDescriptor &&descriptor) {

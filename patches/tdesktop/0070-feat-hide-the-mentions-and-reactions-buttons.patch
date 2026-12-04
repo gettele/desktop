@@ -16,10 +16,10 @@ Subject: [PATCH] feat: hide the mentions and reactions buttons
  create mode 100644 Telegram/SourceFiles/tele/tele_corner_buttons.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 864fb2480ed2aad38a3815fe756bf57ece5b7d2a..abbde68ef229bc8d7c74ef2e7fd2262ad9e4a013 100644
+index 21f6923bbe809cee1da62c03087964b017bf3108..aee234a2e0c737172f0db94a3f2a0a05b6dbd1cb 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2929,6 +2929,8 @@ PRIVATE
+@@ -2927,6 +2927,8 @@ PRIVATE
      tele/tele_changelog.h
      tele/tele_chat_backgrounds.cpp
      tele/tele_chat_backgrounds.h

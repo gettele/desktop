@@ -8,10 +8,10 @@ Subject: [PATCH] feat: add test server accounts with a plain right-click
  1 file changed, 1 insertion(+), 12 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/sections/settings_information.cpp b/Telegram/SourceFiles/settings/sections/settings_information.cpp
-index 116fa5da9ce1150bf6438e385ee35632cad9ac85..b987fbcff81b132fe06c9bded6db71f90901aa67 100644
+index cea6c99cbb2cbf0ce308700dc4a6f9064b348b19..648e016b408c55e23fb60d1d321487ecdcd0f762 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_information.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_information.cpp
-@@ -827,10 +827,6 @@ void SetupAccountsWrap(
+@@ -823,10 +823,6 @@ void SetupAccountsWrap(
  	}
  }
  
@@ -22,7 +22,7 @@ index 116fa5da9ce1150bf6438e385ee35632cad9ac85..b987fbcff81b132fe06c9bded6db71f9
  [[nodiscard]] object_ptr<Ui::SettingsButton> MakeAccountButton(
  		QWidget *parent,
  		not_null<Window::SessionController*> window,
-@@ -1079,15 +1075,8 @@ not_null<Ui::SlideWrap<Ui::SettingsButton>*> AccountsList::setupAdd() {
+@@ -1075,15 +1071,8 @@ not_null<Ui::SlideWrap<Ui::SettingsButton>*> AccountsList::setupAdd() {
  			const auto newWindow = (modifiers & Qt::ControlModifier);
  			add(Environment::Production, newWindow);
  			return;

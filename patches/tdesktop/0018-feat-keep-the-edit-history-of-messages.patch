@@ -18,10 +18,10 @@ Subject: [PATCH] feat: keep the edit history of messages
  create mode 100644 Telegram/SourceFiles/tele/tele_edit_history.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index cf649cc22242fc7b76861b85ec702d31ded1d357..1a36f0d6c4c960186a21378c08eb0acf10ad29f5 100644
+index 14446ea299f858c25a230e5eedc3d17d47c1d2c6..5b6785a7c33c12f0b37ced2f3d6a47ae29416ca6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2917,6 +2917,8 @@ PRIVATE
+@@ -2915,6 +2915,8 @@ PRIVATE
      tele/tele_bubble_badges.h
      tele/tele_button_payload.cpp
      tele/tele_button_payload.h

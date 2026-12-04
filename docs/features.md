@@ -48,6 +48,7 @@ settings → tele → interface.
 | [332](../patches/tdesktop/0332-feat-separate-music-video-voice-and-round-video-volu.patch) | music, videos, voice messages and round videos have separate saved volumes and mute levels. interface → playback → volumes has four sliders; the player, viewer, picture-in-picture and system controls change only their current media's volume | tele → interface |
 | [334](../patches/tdesktop/0334-feat-stop-selected-bots-without-deleting-their-chats.patch) | stop selected bots without deleting their chats, with a confirmation showing how many. people, groups and already stopped bots are skipped; narrow chat columns keep the action in an overflow menu | with 163 |
 | [366](../patches/tdesktop/0366-fix-compact-folders-show-emoji-icons-at-the-compact-.patch) | compact folders show emoji folder icons at the compact size, in the side bar and in the tabs | with 298 |
+| [372](../patches/tdesktop/0372-feat-pick-the-app-icon-from-tele-s-icon-set.patch) | pick the app icon from tele's own set: 22 designs, round or squircle, with or without liquid glass, and a different one for the dark theme | with 82 |
 | [1004](../patches/Telegram/lib_ui/0004-feat-ease-mouse-wheel-steps-in-scroll-areas.patch) | the part of smooth wheel scrolling that lives in the ui library's scroll areas | with 273 |
 | [1007](../patches/Telegram/lib_ui/0007-feat-glide-at-the-screen-refresh-rate.patch) | the part of smoother glides that lives in the ui library: a glide ticks at the monitor's refresh rate while other animations keep their pace | with 273 |
 
@@ -261,6 +262,7 @@ settings → tele → privacy.
 | [291](../patches/tdesktop/0291-fix-closing-the-rich-editor-keeps-drafts-on-this-dev.patch) | closing the rich message editor saves its draft on this device and closes, when drafts stay on this device and in secret chats, instead of trying the cloud | with 92 |
 | [349](../patches/tdesktop/0349-feat-hide-bot-previews.patch) | hide the screenshots and videos bots show on their profile | tele → privacy, off |
 | [371](../patches/tdesktop/0371-feat-the-local-password-guards-gram-staking.patch) | the local password can guard staking grams | with 185 |
+| [373](../patches/tdesktop/0373-feat-the-local-password-guards-sending-grams.patch) | the local password can guard sending grams from the wallet | with 185 |
 
 ## profiles and ids
 

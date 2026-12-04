@@ -18,10 +18,10 @@ Subject: [PATCH] feat: select several chats in the list
  create mode 100644 Telegram/SourceFiles/tele/tele_chats_selection.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 42b123aaa471821754c1bc69dca5c8e12600ce2a..b79e8e2307f1ae88a30e7a09684eeede5518885c 100644
+index efc43a670eb8be1677f9dc0a08638b8c0a1fdc9d..5dcfa68efabb2784ae18231229060b6eabaf01fa 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2945,6 +2945,8 @@ PRIVATE
+@@ -2943,6 +2943,8 @@ PRIVATE
      tele/tele_changelog_section.h
      tele/tele_chat_backgrounds.cpp
      tele/tele_chat_backgrounds.h

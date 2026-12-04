@@ -21,10 +21,10 @@ Subject: [PATCH] feat: browse every tele version's changes
  create mode 100644 Telegram/SourceFiles/tele/tele_changelog_history.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c1797eeaf0aa760a361f4dcf6eef81553887bdb7..6edd5f2d4f889ebf908208d69c41781c8e0faba3 100644
+index d6f2a523a4ba6d3b5308488fdd624b320b32f633..1a3cc7b4d4be660ca36e281fc43003c2565fa83d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2945,6 +2945,8 @@ PRIVATE
+@@ -2943,6 +2943,8 @@ PRIVATE
      tele/tele_changelog.h
      tele/tele_changelog_chat.cpp
      tele/tele_changelog_chat.h
@@ -4026,7 +4026,7 @@ index 547cc1465b6a6bb4d3d4628793cfcff5ef151b83..e87b41cec589821284be5410549a865a
  		return;
  	}
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index b84a2f499247a71084181b81a4cdc0a014d63891..dd214318ca38eba35f1d85610e16bd94de67b5fb 100644
+index ac8257a0420c9d949be92ca9bceacbf44a802f6a..15e5b8a28e6cca4f4220c1d2dde40500cf637de0 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -74,6 +74,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

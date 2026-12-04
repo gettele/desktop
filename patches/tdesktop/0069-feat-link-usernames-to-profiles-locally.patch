@@ -22,10 +22,10 @@ Subject: [PATCH] feat: link usernames to profiles locally
  create mode 100644 Telegram/SourceFiles/tele/tele_username_aliases.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 50f4043f3a7f4526055b376998f6e3e8b60dd037..864fb2480ed2aad38a3815fe756bf57ece5b7d2a 100644
+index 5f6b9692d1bcda6985f2594fe9684cca139c4acf..21f6923bbe809cee1da62c03087964b017bf3108 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2986,6 +2986,8 @@ PRIVATE
+@@ -2984,6 +2984,8 @@ PRIVATE
      tele/tele_updater.cpp
      tele/tele_updater.h
      tele/tele_uploads.h
@@ -1199,7 +1199,7 @@ index 5e7ebfe940d809e4e5338906bc876c3e110b7e7c..cb0c0854e517e3d086ba60385a97ed52
  	addNewMembers();
  	addSendGift();
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index b8981815698724a55db85875bb253b19cd7f3b25..4c343d7412f8a4d7d519e611d6c1925213835db5 100644
+index 58ec9c6b195a84e39e6b7e0df0e6fbdcd192bea7..254295b2454dfa4017db4dc682ea16d99a684971 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
 @@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

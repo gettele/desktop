@@ -23,10 +23,10 @@ Subject: [PATCH] feat: pin chats past the limit
  create mode 100644 Telegram/SourceFiles/tele/tele_local_pins.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index bd900f595caa492c3e85e7efb5bfad870c717583..54160adc7025e54bb13d51c60f01cbde481340a5 100644
+index 6e900df7834e2be00fb40f029b89ffad941a4638..f50e4262b83216faac4912f547e82dfec5f7b4da 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2995,6 +2995,8 @@ PRIVATE
+@@ -2993,6 +2993,8 @@ PRIVATE
      tele/tele_local_drafts.h
      tele/tele_local_names.cpp
      tele/tele_local_names.h
@@ -189,7 +189,7 @@ index 58eb799dd7d329364bce79e1e247defca864faa3..5a2cea76a5716b7618717c70476b7b73
  		session().api().savePinnedOrder(forum);
  	}
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index c914ef2561265ee06cec5e62bb85a6f08bb432a4..ea93bc047db8186aa003a719fad396476a9d7002 100644
+index ad33ff8e8bddee04581498e8bb242c88477526ce..e298a86e4d423b50f8ca7728a6a2fd4d0051aa13 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -200,7 +200,7 @@ index c914ef2561265ee06cec5e62bb85a6f08bb432a4..ea93bc047db8186aa003a719fad39647
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
  
-@@ -290,6 +291,7 @@ Session::Session(
+@@ -286,6 +287,7 @@ Session::Session(
  	Tele::SetupPunctualScheduled(this);
  	Tele::SetupProtectedCopies(this);
  	Tele::SetupCommunities(this);

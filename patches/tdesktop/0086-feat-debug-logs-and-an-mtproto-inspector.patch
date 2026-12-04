@@ -35,10 +35,10 @@ Subject: [PATCH] feat: debug logs and an mtproto inspector
  create mode 100644 Telegram/SourceFiles/tele/tele_mtp_log.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7babd5732195d8f47fed6cfe1737a6f464305522..5c999ea6fbd689450a7b770d214e5507226ca42b 100644
+index 88f0c7a76d9c30b4a162a600709dbfeb3b428c37..9a1df8b89136184648b8564cc2e39c3453497523 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2943,6 +2943,8 @@ PRIVATE
+@@ -2941,6 +2941,8 @@ PRIVATE
      tele/tele_corner_buttons.h
      tele/tele_crash.cpp
      tele/tele_crash.h
@@ -47,7 +47,7 @@ index 7babd5732195d8f47fed6cfe1737a6f464305522..5c999ea6fbd689450a7b770d214e5507
      tele/tele_deleted.cpp
      tele/tele_deleted.h
      tele/tele_deleted_reply.cpp
-@@ -2975,6 +2977,12 @@ PRIVATE
+@@ -2973,6 +2975,12 @@ PRIVATE
      tele/tele_menu_order.h
      tele/tele_message_menu.cpp
      tele/tele_message_menu.h

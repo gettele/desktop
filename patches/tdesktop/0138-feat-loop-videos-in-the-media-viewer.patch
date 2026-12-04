@@ -18,10 +18,10 @@ Subject: [PATCH] feat: loop videos in the media viewer
  create mode 100644 Telegram/SourceFiles/tele/tele_viewer_loop.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index dfa6e6b4bc69384d77fd8215c9ca13a16898f16b..f78bb35b8b5bcbcca90f0a880528d66d7ba3b456 100644
+index 0364f11c7bcdc7ae84c931bd278bd25e845c80ef..cf62dacd8933e4ee09807ec9310ea961f1f6de20 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3098,6 +3098,8 @@ PRIVATE
+@@ -3096,6 +3096,8 @@ PRIVATE
      tele/tele_username_aliases.h
      tele/tele_verify_details.cpp
      tele/tele_verify_details.h
@@ -31,7 +31,7 @@ index dfa6e6b4bc69384d77fd8215c9ca13a16898f16b..f78bb35b8b5bcbcca90f0a880528d66d
      tele/tele_view_tl.h
      tele/tele_voice_fade.cpp
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index bbe20b33c2631ff5ba7d329e4582b5c29af6f2e6..9822e563ce4e7c6be48239a434f3dad1211e6948 100644
+index 957ffb107220613e0b9482f13f26f6da0ca4f3a7..f3ccef89f5748d3dde01f418997b7d10beaa270a 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -5637,6 +5637,19 @@ void OverlayWidget::handleStreamingUpdate(Streaming::Update &&update) {

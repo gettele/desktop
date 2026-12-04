@@ -18,10 +18,10 @@ Subject: [PATCH] feat: update from the tele github releases
  create mode 100644 Telegram/SourceFiles/tele/tele_updater.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 463d19491a85786d81b47ba49a0c2b423b3895ab..cf5cce36846406bbe79b8fdf6535cadcc899d3fe 100644
+index f9ea1ec162df9c720aea8c7923d4b925f141bfbd..c20940805741b03b6bbea61d19b76752ee3b2ce6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2913,6 +2913,8 @@ PRIVATE
+@@ -2911,6 +2911,8 @@ PRIVATE
      tele/tele_button_payload.h
      tele/tele_options.cpp
      tele/tele_options.h
@@ -31,7 +31,7 @@ index 463d19491a85786d81b47ba49a0c2b423b3895ab..cf5cce36846406bbe79b8fdf6535cadc
  set_source_files_properties(${src_loc}/tele/tele_build.cpp
  PROPERTIES
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 8fcc2ccee070a2783b5696863a85d484f504cf8b..94774506c6f0170a655e0961d18ae402c8918cb9 100644
+index ac895b29ae71ec1ac46692295536434762b8c0fa..2b9b1182a73a59c0ad526e51929268d858cedf39 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
 @@ -111,6 +111,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

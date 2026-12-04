@@ -14,10 +14,10 @@ Subject: [PATCH] feat: dim every other address group like ios
  create mode 100644 Telegram/SourceFiles/tele/tele_wallet_address.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c4fef9be8ef8d53cdef1fb4913e05c9e8973689e..5ab39c19fc173c147543dc9c665f191502d0106d 100644
+index 0406ee4c3dbab105b65934d4ac419b4639c1a715..f09368f813a5c6fcc946db285d4d9eeb64465ff4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3322,6 +3322,8 @@ PRIVATE
+@@ -3320,6 +3320,8 @@ PRIVATE
      tele/tele_voice_fade.h
      tele/tele_voice_quality.cpp
      tele/tele_voice_quality.h

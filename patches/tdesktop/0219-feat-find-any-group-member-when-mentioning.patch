@@ -15,10 +15,10 @@ Subject: [PATCH] feat: find any group member when mentioning
  create mode 100644 Telegram/SourceFiles/tele/tele_mention_search.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b68bee4bea04f3c90221d43407973d2a1f1b6e64..c4d7dcbeb43cea69a166d058c6dac192cc3872ab 100644
+index a1ddc0142f4c74e14a9a91254bd1966521412510..f249de07eace9a619db8de509588efeb8da7e044 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3092,6 +3092,8 @@ PRIVATE
+@@ -3090,6 +3090,8 @@ PRIVATE
      tele/tele_lowercase.h
      tele/tele_maps.cpp
      tele/tele_maps.h
@@ -131,10 +131,10 @@ index 83bf3b1dd4b057c3e0cfb75eed68816671559575..f4ffff0d1f55a0afa254a24d4719df63
  void InitFieldAutocomplete(
  	std::unique_ptr<FieldAutocomplete> &autocomplete,
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index c8ff48d3f4361b39aa19d9d893022aa9db18665d..dd2f713e5e7d072b704b826ffe2dd7e2d1729de7 100644
+index b470a746bcede5ec8752f24cd2733cd4362cf16e..29affdc02eeba72960abb864b3355bbdeeb318c1 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -3547,6 +3547,7 @@ void ComposeControls::initFieldAutocomplete() {
+@@ -3565,6 +3565,7 @@ void ComposeControls::initFieldAutocomplete() {
  				return _moderateKeyActivateCallback(key);
  			})
  			: nullptr),

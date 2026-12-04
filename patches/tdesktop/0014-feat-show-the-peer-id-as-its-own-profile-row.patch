@@ -16,10 +16,10 @@ Subject: [PATCH] feat: show the peer id as its own profile row
  create mode 100644 Telegram/SourceFiles/tele/tele_peer_id.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 88b47f36f0f1d9701f4038670ec1181429001abd..cba574722ec2a3ff03c242685c9293443267df01 100644
+index fb34984f54ba94cabaa4c3e37f69eb330b5be262..d6034788e62bfe47027d9f5c6d849a3c569c0f1f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2921,6 +2921,8 @@ PRIVATE
+@@ -2919,6 +2919,8 @@ PRIVATE
      tele/tele_gifts.h
      tele/tele_options.cpp
      tele/tele_options.h

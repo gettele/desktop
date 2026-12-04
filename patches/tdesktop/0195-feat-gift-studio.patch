@@ -61,10 +61,10 @@ Subject: [PATCH] feat: gift studio
  create mode 100644 Telegram/SourceFiles/tele/tele_tgs_rules.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b2a3c59cab365c095c73b97366f6d0192c49d835..046c0968bf1ea449d9b5cd373d4b421029c6a208 100644
+index d5ccf2a4b89575c98be3ace5ac09dad3b026f966..4b8b2ea45291ef4f8cce07bd5765c4a5432812b1 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3009,6 +3009,26 @@ PRIVATE
+@@ -3007,6 +3007,26 @@ PRIVATE
      tele/tele_gif_video.h
      tele/tele_gift_quantity.cpp
      tele/tele_gift_quantity.h
@@ -91,7 +91,7 @@ index b2a3c59cab365c095c73b97366f6d0192c49d835..046c0968bf1ea449d9b5cd373d4b4210
      tele/tele_gift_list.cpp
      tele/tele_gift_list.h
      tele/tele_gift_search.cpp
-@@ -3145,6 +3165,8 @@ PRIVATE
+@@ -3143,6 +3163,8 @@ PRIVATE
      tele/tele_sticker_captions.h
      tele/tele_sticker_truth.cpp
      tele/tele_sticker_truth.h
@@ -10964,7 +10964,7 @@ index 0000000000000000000000000000000000000000..8741bffc038ab5bdad6a8c6544ba3cb0
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 4586369629ea9116d1db10d14e63657b0cc06e05..b84a2f499247a71084181b81a4cdc0a014d63891 100644
+index 15903bfd2e234c2d860fb55ac3f5466bbf7561f9..ac8257a0420c9d949be92ca9bceacbf44a802f6a 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -10975,7 +10975,7 @@ index 4586369629ea9116d1db10d14e63657b0cc06e05..b84a2f499247a71084181b81a4cdc0a0
  #include "tele/tele_streamer_mode.h"
  
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
-@@ -845,8 +846,7 @@ void MainMenu::setupMenu() {
+@@ -852,8 +853,7 @@ void MainMenu::setupMenu() {
  		}
  	}, _nightThemeToggle->lifetime());
  

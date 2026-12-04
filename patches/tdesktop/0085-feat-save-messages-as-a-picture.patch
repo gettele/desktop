@@ -21,10 +21,10 @@ Subject: [PATCH] feat: save messages as a picture
  create mode 100644 Telegram/SourceFiles/tele/tele_shot.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 565e09eeb6eea19b1450af1e57890054c57d24dd..7babd5732195d8f47fed6cfe1737a6f464305522 100644
+index dd45ce26b9b5188c71929aee5ec88b07dc11e0ad..88f0c7a76d9c30b4a162a600709dbfeb3b428c37 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3001,6 +3001,8 @@ PRIVATE
+@@ -2999,6 +2999,8 @@ PRIVATE
      tele/tele_send_order.h
      tele/tele_shortcuts.cpp
      tele/tele_shortcuts.h
@@ -101,10 +101,10 @@ index 9bf2db562d7ff42130648ad4c5b1e84275d91fc7..ece840ff5b79d280798c1906ba79d669
  
  ReplyKeyboard *Element::inlineReplyKeyboard() const {
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-index 02f65dbe69a0eb323efd003c5579e90e05fb9341..9dddf9e0f3418734934cdc26e440019001783cdc 100644
+index 6f27531ac3b5961861c0df44807a8e49297a246a..cf0eeb6288a16811341bbd8f2de4ead6bb071a74 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -742,13 +742,15 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -724,13 +724,15 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
  			_seekLastFrame = QImage();
  		}
  		auto paused = context.paused || !shouldBePlaying;
@@ -121,7 +121,7 @@ index 02f65dbe69a0eb323efd003c5579e90e05fb9341..9dddf9e0f3418734934cdc26e4400190
  		if (isRound) {
  			if (activeRoundStreamed()) {
  				paused = false;
-@@ -757,9 +759,16 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -739,9 +741,16 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
  			}
  			validateRoundingMask(request.outer);
  			request.mask = _roundingMask;
@@ -138,7 +138,7 @@ index 02f65dbe69a0eb323efd003c5579e90e05fb9341..9dddf9e0f3418734934cdc26e4400190
  		if (!activeRoundPlaying && activeOwnPlaying->instance.playerLocked()) {
  			if (activeOwnPlaying->frozenFrame.isNull()) {
  				activeOwnPlaying->frozenRequest = request;
-@@ -769,7 +778,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -751,7 +760,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
  				activeOwnPlaying->frozenRequest = request;
  				activeOwnPlaying->frozenFrame = streamed->frame(request);
  			}
@@ -147,7 +147,7 @@ index 02f65dbe69a0eb323efd003c5579e90e05fb9341..9dddf9e0f3418734934cdc26e4400190
  		} else {
  			if (activeOwnPlaying
  				&& !activeOwnPlaying->frozenFrame.isNull()) {
-@@ -778,7 +787,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -760,7 +769,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
  			}
  
  			const auto frame = streamed->frameWithInfo(request);
@@ -156,7 +156,7 @@ index 02f65dbe69a0eb323efd003c5579e90e05fb9341..9dddf9e0f3418734934cdc26e4400190
  			if (_seeking) {
  				_seekLastFrame = frame.image;
  			}
-@@ -1854,11 +1863,19 @@ void Gif::drawGrouped(
+@@ -1843,11 +1852,19 @@ void Gif::drawGrouped(
  		const auto pixSize = Ui::GetImageScaleSizeForGeometry(
  			{ originalWidth, originalHeight },
  			{ scaled.width(), scaled.height() });
@@ -178,7 +178,7 @@ index 02f65dbe69a0eb323efd003c5579e90e05fb9341..9dddf9e0f3418734934cdc26e4400190
  		};
  		if (activeOwnPlaying->instance.playerLocked()) {
  			if (activeOwnPlaying->frozenFrame.isNull()) {
-@@ -1869,13 +1886,13 @@ void Gif::drawGrouped(
+@@ -1858,13 +1875,13 @@ void Gif::drawGrouped(
  				activeOwnPlaying->frozenRequest = request;
  				activeOwnPlaying->frozenFrame = streamed->frame(request);
  			}

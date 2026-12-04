@@ -19,10 +19,10 @@ Subject: [PATCH] feat: choose the map service for locations
  create mode 100644 Telegram/SourceFiles/tele/tele_maps.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index efa6378275eb62c6eecfeb7a4e84604c4c76e9d5..792be94fde75f216e5aed2cd1ffccc95c6e5814a 100644
+index 3338a42deb71679b8587885bb34c1e6bb202e2d7..6a14cdc5ea145c7ffb2052723a73bed119806be9 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3009,6 +3009,8 @@ PRIVATE
+@@ -3007,6 +3007,8 @@ PRIVATE
      tele/tele_local_pins.h
      tele/tele_lowercase.cpp
      tele/tele_lowercase.h

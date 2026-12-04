@@ -4,14 +4,14 @@ Date: Sat, 14 Nov 2026 20:28:57 +0300
 Subject: [PATCH] fix: stop marking money as new
 
 ---
- .../SourceFiles/window/window_main_menu.cpp   | 22 ++++++++++++-------
- 1 file changed, 14 insertions(+), 8 deletions(-)
+ .../SourceFiles/window/window_main_menu.cpp   | 24 +++++++++++--------
+ 1 file changed, 14 insertions(+), 10 deletions(-)
 
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 9a650304b3d7131447c8a23e61de21fed95b8844..b3ae60011cf9365c49a1829ff62615c4884ebd04 100644
+index dd917e29da178f00f6211c6156ecf8fc8b2fbfd6..5cabd805cb3368ba7f211a6f510eceee0c1d9c3d 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
-@@ -764,14 +764,20 @@ void MainMenu::setupMenu() {
+@@ -768,16 +768,20 @@ void MainMenu::setupMenu() {
  			controller->showPeerHistory(controller->session().user());
  		});
  		const auto session = &controller->session();
@@ -21,7 +21,9 @@ index 9a650304b3d7131447c8a23e61de21fed95b8844..b3ae60011cf9365c49a1829ff62615c4
 -			session->appConfig().value(
 -			) | rpl::map([=] {
 -				return session->appConfig().walletAvailable();
--			}) | rpl::distinct_until_changed()
+-			}) | rpl::distinct_until_changed(),
+-			QDate(2026, 10, 9),
+-			14
 -		)->setClickedCallback([=] {
 +		const auto wallet = _menu->add(
 +			object_ptr<Ui::SlideWrap<Ui::SettingsButton>>(

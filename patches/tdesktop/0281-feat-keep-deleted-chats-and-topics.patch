@@ -32,10 +32,10 @@ Subject: [PATCH] feat: keep deleted chats and topics
  create mode 100644 Telegram/SourceFiles/tele/tele_kept_chats.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a65cd8df5a0b273587b0f4654b1efdbe5dbd58f1..557be7c2cfc39d797e3fb4c110a57236a95e41f7 100644
+index 67a223f1e2c189f8b2fdd145a5d0bb629f9c06dc..2cfd254528e94b5992c9e934da34a8bd7914ed9c 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3102,6 +3102,8 @@ PRIVATE
+@@ -3100,6 +3100,8 @@ PRIVATE
      tele/tele_invisible.h
      tele/tele_invisible_stories.cpp
      tele/tele_invisible_stories.h
@@ -306,7 +306,7 @@ index c2badb18bdef96eeebbddf675bb68d0844c5bf12..15af7305f7c2a6fbebf119c408330f58
  		not_null<HistoryItem*> item,
  		int blockIndex,
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 18e47b11b959b5d38c5e579f93ea19ab4abfc153..8ca6f849ff9e8b5e78cdd0f2989adcf5f833441b 100644
+index 76c452c3bbcd9fb56f1f81efba8b7f24711ce79a..21937451bdc5987fd978688e2b758b28d1279d41 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -192,6 +192,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -317,7 +317,7 @@ index 18e47b11b959b5d38c5e579f93ea19ab4abfc153..8ca6f849ff9e8b5e78cdd0f2989adcf5
  #include "tele/tele_send_order.h"
  #include "tele/tele_silent.h"
  #include "tele/tele_sticker_captions.h"
-@@ -5067,6 +5068,15 @@ void HistoryWidget::closeCurrent() {
+@@ -5115,6 +5116,15 @@ void HistoryWidget::closeCurrent() {
  }
  
  void HistoryWidget::messagesFailed(const MTP::Error &error, int requestId) {
@@ -333,7 +333,7 @@ index 18e47b11b959b5d38c5e579f93ea19ab4abfc153..8ca6f849ff9e8b5e78cdd0f2989adcf5
  	if (error.type() == u"CHANNEL_PRIVATE"_q
  		&& _peer->isChannel()
  		&& _peer->asChannel()->invitePeekExpires()) {
-@@ -7238,12 +7248,17 @@ bool HistoryWidget::isReportMessages() const {
+@@ -7292,12 +7302,17 @@ bool HistoryWidget::isReportMessages() const {
  }
  
  bool HistoryWidget::isBlocked() const {
@@ -353,7 +353,7 @@ index 18e47b11b959b5d38c5e579f93ea19ab4abfc153..8ca6f849ff9e8b5e78cdd0f2989adcf5
  	}
  	return false;
  }
-@@ -7254,6 +7269,7 @@ bool HistoryWidget::isChoosingTheme() const {
+@@ -7308,6 +7323,7 @@ bool HistoryWidget::isChoosingTheme() const {
  
  bool HistoryWidget::isMuteUnmute() const {
  	return _peer
@@ -362,7 +362,7 @@ index 18e47b11b959b5d38c5e579f93ea19ab4abfc153..8ca6f849ff9e8b5e78cdd0f2989adcf5
  			|| (_peer->isGigagroup() && !Data::CanSendAnything(_peer))
  			|| _peer->isRepliesChat()
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 19565e9f1ff7e0e986e01f1487d456c44d1c652f..5cbd50873296ec577aef50e8e8f3ed17704cdb32 100644
+index e411e603697a95d7b95b66c884f788b735caa1d1..80136fa60263b54a3048b1c08d8c80d44ec048e4 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -373,7 +373,7 @@ index 19565e9f1ff7e0e986e01f1487d456c44d1c652f..5cbd50873296ec577aef50e8e8f3ed17
  #include "tele/tele_silent.h"
  #include "tele/tele_sticker_captions.h"
  #include "tele/tele_options.h"
-@@ -1618,6 +1619,12 @@ void ChatWidget::setupComposeControls() {
+@@ -1628,6 +1629,12 @@ void ChatWidget::setupComposeControls() {
  		const auto allWithoutPolls = Data::AllSendRestrictions()
  			& ~ChatRestriction::SendPolls;
  		const auto topic = resolvedTopic();
@@ -387,7 +387,7 @@ index 19565e9f1ff7e0e986e01f1487d456c44d1c652f..5cbd50873296ec577aef50e8e8f3ed17
  			? Data::CanSendAnyOf(topic, allWithoutPolls)
  			: Data::CanSendAnyOf(_peer, allWithoutPolls);
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 97b1382fc4c7937799b77d4a436a59c9646040f8..9be3c53d8d473e18b348ccca52074cca820f6413 100644
+index 72fef03b83a7fe3ca268a917a0731cc7a8877659..834ff812b127c2c4d1eedc82c9f585b79333d639 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -398,7 +398,7 @@ index 97b1382fc4c7937799b77d4a436a59c9646040f8..9be3c53d8d473e18b348ccca52074cca
  #include "tele/tele_kept_store.h"
  #include "tele/tele_local_pins.h"
  #include "tele/tele_mute.h"
-@@ -309,6 +310,7 @@ Session::Session(
+@@ -305,6 +306,7 @@ Session::Session(
  	Tele::SetupMute(this);
  	Tele::SetupMediaPastLimit(this);
  	Tele::SetupKeptStore(this);

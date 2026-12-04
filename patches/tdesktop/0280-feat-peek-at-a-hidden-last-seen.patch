@@ -21,10 +21,10 @@ Subject: [PATCH] feat: peek at a hidden last seen
  create mode 100644 Telegram/SourceFiles/tele/tele_peek.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7688bcdf5018da8308b59ceb2e22d6b5d17492a7..a65cd8df5a0b273587b0f4654b1efdbe5dbd58f1 100644
+index fbf2107fd8ff7dcd365cee3c8885569112266738..67a223f1e2c189f8b2fdd145a5d0bb629f9c06dc 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3182,6 +3182,8 @@ PRIVATE
+@@ -3180,6 +3180,8 @@ PRIVATE
      tele/tele_options.h
      tele/tele_past_limit.cpp
      tele/tele_past_limit.h
@@ -90,7 +90,7 @@ index 141e1b7ffe669988bae6b577d9474a43fbaa6d7e..c2ac9fc9825aac2627690356d9679b82
  			tr::lng_info_mobile_label(),
  			Tele::ProfilePhoneValue(
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index b576c2a5fecf15d06a10a6e6bb039fc141537368..97b1382fc4c7937799b77d4a436a59c9646040f8 100644
+index fce9d240b4933b5100694c1c61e08b4ac15352f4..72fef03b83a7fe3ca268a917a0731cc7a8877659 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -101,7 +101,7 @@ index b576c2a5fecf15d06a10a6e6bb039fc141537368..97b1382fc4c7937799b77d4a436a59c9
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
  #include "tele/tele_send_order.h"
-@@ -303,6 +304,7 @@ Session::Session(
+@@ -299,6 +300,7 @@ Session::Session(
  	Tele::SetupBookmarks(this);
  	Tele::SetupNoAi(this);
  	Tele::SetupOnlineNotify(this);

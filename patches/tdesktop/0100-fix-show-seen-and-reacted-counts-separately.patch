@@ -13,10 +13,10 @@ Subject: [PATCH] fix: show seen and reacted counts separately
  create mode 100644 Telegram/SourceFiles/tele/tele_who_read.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b9ad81f76bed11b1a0e5af8dd608b13e59e6fbbe..98d10c84270ea601fe4f5afb4abfa7d792d28fe4 100644
+index ce9202d31e5e68e60145ac2092f88003ae280d1a..b17d518a1b4631a239c949238c1c49443ed6c6a4 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3050,6 +3050,8 @@ PRIVATE
+@@ -3048,6 +3048,8 @@ PRIVATE
      tele/tele_verify_details.h
      tele/tele_view_tl.cpp
      tele/tele_view_tl.h

@@ -26,10 +26,10 @@ Subject: [PATCH] feat: unsorted folder
  create mode 100644 Telegram/SourceFiles/tele/tele_unsorted_folder.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6f572629f62924d1f8eb3713aebc308497aaf084..ef0742cb842adfa471ed5fa107868d006ec5f59b 100644
+index 9321ab7319a2de27baea37c3f9b52ba9497d7fbc..e95b9eecc2b81c45c4efd6e4d2ee327243f140e8 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3115,6 +3115,8 @@ PRIVATE
+@@ -3113,6 +3113,8 @@ PRIVATE
      tele/tele_title_template.h
      tele/tele_translate_out.cpp
      tele/tele_translate_out.h

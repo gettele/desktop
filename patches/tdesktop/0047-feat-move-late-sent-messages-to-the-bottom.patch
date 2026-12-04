@@ -17,10 +17,10 @@ Subject: [PATCH] feat: move late-sent messages to the bottom
  create mode 100644 Telegram/SourceFiles/tele/tele_send_order.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7fc4d42dab3969aad4e1f10ecee91a2db2c86beb..d12fe6dff55ba067e67d7e28070e45a9907fd767 100644
+index 725347a08df4a16e9487f16e9819c04520ca9e9f..475605827287eb854a55dcffe1d020375e4c60b8 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2953,6 +2953,8 @@ PRIVATE
+@@ -2951,6 +2951,8 @@ PRIVATE
      tele/tele_rich_timestamps.h
      tele/tele_secret_media.cpp
      tele/tele_secret_media.h

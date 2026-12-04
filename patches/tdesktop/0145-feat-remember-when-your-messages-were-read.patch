@@ -14,10 +14,10 @@ Subject: [PATCH] feat: remember when your messages were read
  create mode 100644 Telegram/SourceFiles/tele/tele_read_log.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d10e31bcfc342b8486dfbe19e1f1f71193e70800..bd0814a9f886b109800f505d349ce3e9c5cf3fb1 100644
+index aff8cef802eea8a46053b85911245183217db287..e38c0d28cc06d3a8705e6a268f615af43cef8b49 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3057,6 +3057,8 @@ PRIVATE
+@@ -3055,6 +3055,8 @@ PRIVATE
      tele/tele_protected.h
      tele/tele_punctual_scheduled.cpp
      tele/tele_punctual_scheduled.h

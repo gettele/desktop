@@ -33,10 +33,10 @@ Subject: [PATCH] feat: hide communities
  create mode 100644 Telegram/SourceFiles/tele/tele_communities.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index df89ea029d35856a01adcd180163a0fef027c69b..bd900f595caa492c3e85e7efb5bfad870c717583 100644
+index 341b6b80965b2dd86785aaefaa36ae11faaac28d..6e900df7834e2be00fb40f029b89ffad941a4638 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2941,6 +2941,8 @@ PRIVATE
+@@ -2939,6 +2939,8 @@ PRIVATE
      tele/tele_chat_backgrounds.h
      tele/tele_collectible_price.cpp
      tele/tele_collectible_price.h
@@ -172,7 +172,7 @@ index 79067fd856e7b61aada487672190d1b5a9f107c1..296523d8fbcdb82cb7a59d0b9380035c
  	_peerSearchQuery = result.query.toLower().trimmed();
  	clearPeerSearchResults();
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_row.cpp b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
-index adea00a85aa3d2e5155f5104a71caff263238312..2b7ce939dfa648dfa546b3955c58bedb65e24a95 100644
+index f98faa666f00fecdb2bb28dca24adb478d545269..79b91736646e135d502ba6f3ce2f4bc20dfcb41c 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_row.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
 @@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -338,7 +338,7 @@ index 781d70319eed1a8f7da0c70194c5016030931122..0c3e245f9c78fea21ee157b735ed6f31
  		return false;
  	}
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 66fd249fe6d30e67dcf670820e31ac69173d441c..c914ef2561265ee06cec5e62bb85a6f08bb432a4 100644
+index 9c70301f1cc529b0a75b5f9b73e412309b32f573..ad33ff8e8bddee04581498e8bb242c88477526ce 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
 @@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -349,7 +349,7 @@ index 66fd249fe6d30e67dcf670820e31ac69173d441c..c914ef2561265ee06cec5e62bb85a6f0
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
  
-@@ -288,6 +289,7 @@ Session::Session(
+@@ -284,6 +285,7 @@ Session::Session(
  
  	Tele::SetupPunctualScheduled(this);
  	Tele::SetupProtectedCopies(this);
@@ -674,7 +674,7 @@ index 8d0ee5bdc42c6ccaa16e4239a04668f326bd6fa9..5d49721d461df0c9a1e1d9a3a503bc9c
  			: SeparateId(nullptr);
  	}
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 43ada7a1cc51e836328ec2ddb59cdc6e8b3e12bf..e393da938e9023229acf1ec02c3d866af59a7fcf 100644
+index 55e1f09321f969aa9a0ef903342a555c9ae47df5..4eb4c9755d0105e70db5986830d5dfbafa55224b 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
 @@ -133,7 +133,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

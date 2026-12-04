@@ -15,10 +15,10 @@ Subject: [PATCH] feat: pick brush colors from the image
  create mode 100644 Telegram/SourceFiles/tele/tele_editor_eyedropper.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 9a80c2a7fd73ee2b48211e4d6f488ad8ce412e6d..85cfd341301b93a865c8da8391a78e307e3ee437 100644
+index 07770ab29747a377a39550033f39eb71692ce77a..4a0d77a675059c3160907c6ec03edbbe3132ef31 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2933,6 +2933,8 @@ PRIVATE
+@@ -2931,6 +2931,8 @@ PRIVATE
      tele/tele_deleted_section.h
      tele/tele_edit_history.cpp
      tele/tele_edit_history.h
@@ -28,7 +28,7 @@ index 9a80c2a7fd73ee2b48211e4d6f488ad8ce412e6d..85cfd341301b93a865c8da8391a78e30
      tele/tele_folders.h
      tele/tele_gifts.cpp
 diff --git a/Telegram/SourceFiles/editor/color_picker.cpp b/Telegram/SourceFiles/editor/color_picker.cpp
-index b9314d7d8b48bc1e4b02e110fb2e382875786bd4..7ab1cc4df313610675ab8844c69063451599d281 100644
+index be32e2c668e9634c4c4fb9a1a6c0b9d8ed45e340..195b0677fcd5fd56a6350a1ce86d3d07bcfc5234 100644
 --- a/Telegram/SourceFiles/editor/color_picker.cpp
 +++ b/Telegram/SourceFiles/editor/color_picker.cpp
 @@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

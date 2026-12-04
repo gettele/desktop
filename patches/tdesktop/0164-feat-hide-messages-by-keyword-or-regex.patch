@@ -20,10 +20,10 @@ Subject: [PATCH] feat: hide messages by keyword or regex
  create mode 100644 Telegram/SourceFiles/tele/tele_hidden_words.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b79e8e2307f1ae88a30e7a09684eeede5518885c..0d6890859d45f9a7c3476451bba2aa8b3c6a2729 100644
+index 5dcfa68efabb2784ae18231229060b6eabaf01fa..c0a33099487881f18550ce1a3c732363c32d9dd1 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3007,6 +3007,8 @@ PRIVATE
+@@ -3005,6 +3005,8 @@ PRIVATE
      tele/tele_gifts.h
      tele/tele_ghost.cpp
      tele/tele_ghost.h

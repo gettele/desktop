@@ -33,7 +33,7 @@ index 5b9434b2a93dcdffcc7dff3614ba108cace647a6..fbb639defb1610ea1da3ea5819822ac3
  	}
  	if (!_markReadPending.contains(id.peer)) {
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 97360dab1a15708e477877dd222c7429e097989f..7d943377ec6945efbb6137b979f108ed62bacee1 100644
+index dc260da9750ff31f2b6dff3eabe04563f290c783..c2c3dedc54218711b7915a31e1cd00271ba68a29 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 @@ -4773,6 +4773,9 @@ void OverlayWidget::show(OpenRequest request) {

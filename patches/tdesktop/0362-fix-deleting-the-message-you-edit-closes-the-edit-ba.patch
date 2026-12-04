@@ -9,7 +9,7 @@ Subject: [PATCH] fix: deleting the message you edit closes the edit bar
  2 files changed, 20 insertions(+)
 
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index e79d682b15a64f6dfc53cd2ab0505ae80e5af666..b8d9b8880a8b6a6fe476ffb7bd26b9761b48381d 100644
+index 26fc3197a288587dcda5f30c4e725c3c11bf4c2c..a5d06b0847c26024ffd4ef7fcebf6a47e5debe75 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -194,6 +194,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -20,7 +20,7 @@ index e79d682b15a64f6dfc53cd2ab0505ae80e5af666..b8d9b8880a8b6a6fe476ffb7bd26b976
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_rich_quote.h"
  #include "tele/tele_emoji_panel.h"
-@@ -1139,6 +1140,15 @@ HistoryWidget::HistoryWidget(
+@@ -1147,6 +1148,15 @@ HistoryWidget::HistoryWidget(
  		}
  	}, lifetime());
  
@@ -37,7 +37,7 @@ index e79d682b15a64f6dfc53cd2ab0505ae80e5af666..b8d9b8880a8b6a6fe476ffb7bd26b976
  		MessageUpdateFlag::NewUnreadReaction
  	) | rpl::on_next([=](const Data::MessageUpdate &update) {
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 616c70431e00121aca72133100fdb39c9853dec4..544470b66b153a704fd2ca1a0866ab50ab2b1e66 100644
+index 9e0baa3a28336bfe3cff4a5364ee0b3c7aebff37..80bfd1b7906845f3c705fad69428c32611f5b43f 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 @@ -118,6 +118,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -48,7 +48,7 @@ index 616c70431e00121aca72133100fdb39c9853dec4..544470b66b153a704fd2ca1a0866ab50
  #include "tele/tele_calcmula_inline.h"
  #include "tele/tele_link_previews.h"
  #include "tele/tele_live_markdown.h"
-@@ -3219,6 +3220,15 @@ void ComposeControls::init() {
+@@ -3233,6 +3234,15 @@ void ComposeControls::init() {
  		cancelEditMessage();
  	}, _wrap->lifetime());
  

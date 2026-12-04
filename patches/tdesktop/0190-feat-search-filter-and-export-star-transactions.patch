@@ -17,10 +17,10 @@ Subject: [PATCH] feat: search, filter and export star transactions
  create mode 100644 Telegram/SourceFiles/tele/tele_stars_tools.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e90baac3a487014ff99c072597179b4704c7571a..400cff7dff2e01d315708d7ed77a521cbc5a16d4 100644
+index 1b014c96da61b9cf451cb2ba1e06101e1a5a9769..5ba1a3283f32cc162f60c886b99ee1f1295a16a2 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3133,6 +3133,8 @@ PRIVATE
+@@ -3131,6 +3131,8 @@ PRIVATE
      tele/tele_silent.h
      tele/tele_spoilers.cpp
      tele/tele_spoilers.h

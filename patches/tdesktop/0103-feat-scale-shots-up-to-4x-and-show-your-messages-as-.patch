@@ -48,10 +48,10 @@ Subject: [PATCH] feat: scale shots up to 4x and show your messages as incoming
  create mode 100644 Telegram/SourceFiles/tele/tele_shot_sharp.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 392f3be566b8a4d3c862dce0c7f78b1fee814009..421f8b716848b5e7d489ef359215a497b4718515 100644
+index a24b3c5d4d7bf766b8a53abcf8dd187cbec01569..8e1c87c24218c76f5ef275722e9e6e3e4cdd44d2 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3035,6 +3035,8 @@ PRIVATE
+@@ -3033,6 +3033,8 @@ PRIVATE
      tele/tele_shortcuts.h
      tele/tele_shot.cpp
      tele/tele_shot.h
@@ -200,7 +200,7 @@ index 935093110f5c6bb49ac8256afb7e830dfb25dc69..fa0649df2417a403077989f871da6231
  	}
  	for (auto &entry : list) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index df7d30491ddf9f58d797cbaa594a03430044827c..635632622e9d054bcb873627e4b72d4ac8cec249 100644
+index 69f8ab95c6b93349733f8c707d369a5272872434..e7878c1f73a1b8b1a8dc1aa143842d5639f1ed38 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
 @@ -71,6 +71,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -244,7 +244,7 @@ index df7d30491ddf9f58d797cbaa594a03430044827c..635632622e9d054bcb873627e4b72d4a
  	}
  	const auto item = data();
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-index 567795d6cefd427361752954f3304d80d1e376df..c1608169940efff8706017cf0bf0fba65154535f 100644
+index 2b95c3fd4934252ee6b5be9974ac3f20fd95c929..24b84244e985e5e37290f861f2134dd060df22f0 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
 @@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -265,7 +265,7 @@ index 567795d6cefd427361752954f3304d80d1e376df..c1608169940efff8706017cf0bf0fba6
  	if (backgroundEmojiData) {
  		ValidateBackgroundEmoji(
 diff --git a/Telegram/SourceFiles/history/view/history_view_service_message.cpp b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
-index 87c76d4e3a64f78465112b0c6dd48a583f3df4f8..fda4067f023f91b7c586a3e133226bf71dbcc08c 100644
+index 223ef964ef67a9ff0a70ee88dc23ead7bb2522bb..1454cedf5be922d9de5dd87880450d257fce8ee8 100644
 --- a/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 @@ -78,14 +78,16 @@ int PaintBubbleSide(
@@ -319,7 +319,7 @@ index 6911adbde2cd9d5e0965233a26d580b5977bb145..f9ad1c8ce2c15590a63c09316673dd75
  	if (!inBubble) {
  		cache->bg = rippleColor;
 diff --git a/Telegram/SourceFiles/history/view/history_view_view_button.cpp b/Telegram/SourceFiles/history/view/history_view_view_button.cpp
-index fef3cd67aa83dc342fbddf2205ed634567bca185..55769cf343f022d8423d9cc933339d7e599ead07 100644
+index 326a11ac0861b71ee8ed836357d141a02b474bc5..e6e3a0b4f932652b78768469c20865c16a8b2294 100644
 --- a/Telegram/SourceFiles/history/view/history_view_view_button.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_view_button.cpp
 @@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -391,18 +391,18 @@ index 524e9c32f01bdd1186256e5282a0915f02629809..cd953005e74bc66bc392f7bc96bf61b7
  	if (backgroundEmojiData) {
  		ValidateBackgroundEmoji(
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-index 9c8103887927b0928c15859c9bdc6860dad87e8e..a149738479ee3c4add720602ff3c539d8e18e0e8 100644
+index c8d48be2210e4938ab6f965b5975421132bf4951..1d4fabd0e24e40268702debe0736ab14d37d21a1 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item_components.h"
  #include "lang/lang_keys.h"
  #include "lottie/lottie_icon.h"
- #include "tele/tele_secret_media.h"
 +#include "tele/tele_shot_sharp.h"
  #include "main/main_session.h"
  #include "media/audio/media_audio.h"
  #include "media/player/media_player_float.h" // Media::Player::RoundPainter.
-@@ -1207,15 +1208,15 @@ void Document::validateThumbnail(
+@@ -1181,15 +1182,15 @@ void Document::validateThumbnail(
  		return;
  	}
  	const auto outer = QSize(size, size);
@@ -421,7 +421,7 @@ index 9c8103887927b0928c15859c9bdc6860dad87e8e..a149738479ee3c4add720602ff3c539d
  		.options = (normal ? Images::Option() : Images::Option::Blur)
  			| (small ? Images::Option::RoundSmall : Images::Option()),
  		.outer = outer,
-@@ -1224,8 +1225,8 @@ void Document::validateThumbnail(
+@@ -1198,8 +1199,8 @@ void Document::validateThumbnail(
  		using Corner = Ui::BubbleCornerRounding;
  		using Radius = Ui::CachedCornerRadius;
  		auto corners = std::array<QImage, 4>();
@@ -454,18 +454,18 @@ index ca2d3aa6a1f54d683b307c1a396e4dab80df4f5c..559b97ce1eb8a6991481d98d092b7696
  
  	if (_ripple) {
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-index 9dddf9e0f3418734934cdc26e440019001783cdc..b3084a3a290cf9aa5af6e8c569616aa40d0bfe7b 100644
+index cf0eeb6288a16811341bbd8f2de4ead6bb071a74..673791354abf2904ef1716ba517e9175a23688d3 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -64,6 +64,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -62,6 +62,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/rect.h"
  #include "ui/ui_utility.h"
  #include "window/window_session_controller.h"
- #include "tele/tele_secret_media.h"
 +#include "tele/tele_shot_sharp.h"
  #include "tele/tele_spoilers.h"
  
  #include "styles/style_chat.h"
-@@ -1256,7 +1257,7 @@ void Gif::validateThumbCache(
+@@ -1245,7 +1246,7 @@ void Gif::validateThumbCache(
  			&& (normal->width() < kUseNonBlurredThreshold)
  			&& (normal->height() < kUseNonBlurredThreshold))
  		: !videothumb;
@@ -474,7 +474,7 @@ index 9dddf9e0f3418734934cdc26e440019001783cdc..b3084a3a290cf9aa5af6e8c569616aa4
  	const auto scaled = ScaledInstantViewMediaSize(
  		outer,
  		HostedInstantViewMediaPixelScale(_parent));
-@@ -1319,7 +1320,7 @@ void Gif::validateSpoilerImageCache(
+@@ -1308,7 +1309,7 @@ void Gif::validateSpoilerImageCache(
  		std::optional<Ui::BubbleRounding> rounding) const {
  	Expects(_spoiler != nullptr);
  
@@ -483,7 +483,7 @@ index 9dddf9e0f3418734934cdc26e440019001783cdc..b3084a3a290cf9aa5af6e8c569616aa4
  	const auto scaled = ScaledInstantViewMediaSize(
  		outer,
  		HostedInstantViewMediaPixelScale(_parent));
-@@ -2268,7 +2269,8 @@ void Gif::validateGroupedCache(
+@@ -2267,7 +2268,8 @@ void Gif::validateGroupedCache(
  		| (uint64(height) << 32)
  		| (uint64(options) << 16)
  		| (uint64(rounding.key()) << 8)
@@ -493,7 +493,7 @@ index 9dddf9e0f3418734934cdc26e440019001783cdc..b3084a3a290cf9aa5af6e8c569616aa4
  	if (*cacheKey == key) {
  		return;
  	}
-@@ -2279,10 +2281,10 @@ void Gif::validateGroupedCache(
+@@ -2278,10 +2280,10 @@ void Gif::validateGroupedCache(
  	const auto pixSize = Ui::GetImageScaleSizeForGeometry(
  		{ originalWidth, originalHeight },
  		{ width, height });
@@ -555,7 +555,7 @@ index f0db218a9a29175412b1967cae45d47635a2da0e..90fe688f2174a31fe1aba364f66b5807
  		return;
  	}
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media.cpp b/Telegram/SourceFiles/history/view/media/history_view_media.cpp
-index 3eb869510b0dc6326139866475c82c44321f276f..4e05ca98ffea4b7d0ebd1bf10a8ad9837e1f6c16 100644
+index 9b30844019e16b342ffdad07fa0f0bde01e43bdb..716084397743624ae41faa4e44910fc45af9d670 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media.cpp
 @@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -566,7 +566,7 @@ index 3eb869510b0dc6326139866475c82c44321f276f..4e05ca98ffea4b7d0ebd1bf10a8ad983
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -663,12 +664,13 @@ Images::CornersMaskRef MediaRoundingMask(
+@@ -670,12 +671,13 @@ Images::CornersMaskRef MediaRoundingMask(
  		std::optional<Ui::BubbleRounding> rounding) {
  	using Radius = Ui::CachedCornerRadius;
  	if (!rounding) {
@@ -584,7 +584,7 @@ index 3eb869510b0dc6326139866475c82c44321f276f..4e05ca98ffea4b7d0ebd1bf10a8ad983
  		switch ((*rounding)[i]) {
  		case Corner::Small: result.p[i] = &small[i]; break;
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media_common.cpp b/Telegram/SourceFiles/history/view/media/history_view_media_common.cpp
-index 606edd65eb73b5f097b7e3d902c262ebdfa8e71d..4bf1f4666f920e9eb9fb3eaccf8213e8e991353e 100644
+index 5543f0a347c866c74bc49d51c991e9285652368b..c7b44f197e32cd14d1e2e2af889cad92512cdba3 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media_common.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media_common.cpp
 @@ -51,6 +51,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -608,7 +608,7 @@ index 606edd65eb73b5f097b7e3d902c262ebdfa8e71d..4bf1f4666f920e9eb9fb3eaccf8213e8
  		});
  	}
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
-index c49f338f3c03038f4092f974b41db09d617eccb9..73f6e60bf2347dcf4b7bd7c1316fc2a354e2e895 100644
+index a14f5116a7b4517aff2932b8af51a2e294c48eff..37121170c309df4c569c29fabc186a4d98943aaa 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
 @@ -45,6 +45,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -691,7 +691,7 @@ index c49f338f3c03038f4092f974b41db09d617eccb9..73f6e60bf2347dcf4b7bd7c1316fc2a3
  		pixSize * ratio,
  		{ .options = options, .outer = { width, height } });
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp b/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
-index b24b17719ee7fc9df6078e2aa0d8bff23d3d1a2d..d2d334f71217be0663615f164acf408b55f925fb 100644
+index cedf583d794b05c51ab4f65add1df8156c7e06d1..8a8b230daaa42a3e9dfd14f8811d7cd6a7ea7c11 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
 @@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -2905,7 +2905,7 @@ index 0000000000000000000000000000000000000000..d6939260a45e668448ee140acf05e916
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/ui/cached_round_corners.cpp b/Telegram/SourceFiles/ui/cached_round_corners.cpp
-index 1a448b2c3f21fd3a5e7142033311e1b100b132cb..2ff4caee041e99a4d2d29a93c33fa5227a6f840c 100644
+index f23dfd5c8a33e600a868ba33488000c58d70266d..d5ce5cf92c3a5261ebdf19725e6f34d4fe7f9313 100644
 --- a/Telegram/SourceFiles/ui/cached_round_corners.cpp
 +++ b/Telegram/SourceFiles/ui/cached_round_corners.cpp
 @@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -2972,7 +2972,7 @@ index 1a448b2c3f21fd3a5e7142033311e1b100b132cb..2ff4caee041e99a4d2d29a93c33fa522
  	return result;
  }
 diff --git a/Telegram/SourceFiles/ui/chat/chat_style.cpp b/Telegram/SourceFiles/ui/chat/chat_style.cpp
-index ca2535cecb9e10a345245d5acc4a2d0459442790..3004f999788fd5e01fc7d0ea82f79a81a2da3682 100644
+index 686c36f0ba03eeea8fce3007c9cd70ae67f7a073..86990494f76cd5a0b0550e0fea087008ca0c4d8c 100644
 --- a/Telegram/SourceFiles/ui/chat/chat_style.cpp
 +++ b/Telegram/SourceFiles/ui/chat/chat_style.cpp
 @@ -1534,13 +1534,12 @@ void FillComplexOverlayRect(
@@ -3235,7 +3235,7 @@ index 00c2e2938d6454ee3f2ecb765766e891e5336bdb..87d776b449397fc5dde3cf88134d99cf
  	const auto outerh = outer.height() * ratio;
  
 diff --git a/Telegram/SourceFiles/ui/unread_badge.cpp b/Telegram/SourceFiles/ui/unread_badge.cpp
-index f6c0917bdbeaec3937b5e75d37bb3fb4026da3a8..e7c5c52116abc2d6f9dfe23cbc65e7782cecca46 100644
+index 79d9956fe98d0bb81d7c99c8724a8de898d29804..5006bd79874961b8cd18f5325ea2f9c1588066da 100644
 --- a/Telegram/SourceFiles/ui/unread_badge.cpp
 +++ b/Telegram/SourceFiles/ui/unread_badge.cpp
 @@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

@@ -18,10 +18,10 @@ Subject: [PATCH] feat: retry failed messages
  create mode 100644 Telegram/SourceFiles/tele/tele_failed_sends.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 08abc4f7b22b3d75f9700b4b27dcc3844d994ab8..b68bee4bea04f3c90221d43407973d2a1f1b6e64 100644
+index 6632bfc47e1a950b671baf65861cacfc73a24a38..a1ddc0142f4c74e14a9a91254bd1966521412510 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3001,6 +3001,8 @@ PRIVATE
+@@ -2999,6 +2999,8 @@ PRIVATE
      tele/tele_emoji_panel.h
      tele/tele_edit_history_section.cpp
      tele/tele_edit_history_section.h

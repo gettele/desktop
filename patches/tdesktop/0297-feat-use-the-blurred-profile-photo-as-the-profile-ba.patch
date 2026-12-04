@@ -18,10 +18,10 @@ Subject: [PATCH] feat: use the blurred profile photo as the profile background
  create mode 100644 Telegram/SourceFiles/tele/tele_profile_photo_bg.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5ab39c19fc173c147543dc9c665f191502d0106d..5d0dc784d0af0b2cf5a70314685c98d99b06e5fc 100644
+index f09368f813a5c6fcc946db285d4d9eeb64465ff4..2a206941f7edd6aacea4994507c1499d04168adc 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3209,6 +3209,8 @@ PRIVATE
+@@ -3207,6 +3207,8 @@ PRIVATE
      tele/tele_phones.h
      tele/tele_pin_sets.cpp
      tele/tele_pin_sets.h

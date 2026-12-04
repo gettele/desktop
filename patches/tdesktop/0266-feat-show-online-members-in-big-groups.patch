@@ -19,10 +19,10 @@ Subject: [PATCH] feat: show online members in big groups
  create mode 100644 Telegram/SourceFiles/tele/tele_onlines.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 9debe11786f02ed2f91d615826f56035047b324b..7e9e8ff8899ddec0894fa34c015d5250ed6b48e7 100644
+index 226bd0951fbc40eba677023d6d3dcc17e1f670e0..4577ab94831afc806418fdabe5623c734bf9efc8 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3148,6 +3148,8 @@ PRIVATE
+@@ -3146,6 +3146,8 @@ PRIVATE
      tele/tele_notices_section.h
      tele/tele_online_notify.cpp
      tele/tele_online_notify.h

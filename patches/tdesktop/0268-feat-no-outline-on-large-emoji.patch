@@ -18,10 +18,10 @@ Subject: [PATCH] feat: no outline on large emoji
  create mode 100644 Telegram/SourceFiles/tele/tele_emoji_outline.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5a5d1bd1cf64e204a9ab0731f8a8ecd7af549c57..5b98134d930aea87aa54e4faf61b80cabada94d0 100644
+index d1c16b4ed3e2544c851c3cf6a6f2633d76c6f82e..afcaa145a8d361473733a90fc49ead1a068d360b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3003,6 +3003,8 @@ PRIVATE
+@@ -3001,6 +3001,8 @@ PRIVATE
      tele/tele_editor_brush.h
      tele/tele_editor_eyedropper.cpp
      tele/tele_editor_eyedropper.h

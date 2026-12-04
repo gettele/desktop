@@ -18,10 +18,10 @@ Subject: [PATCH] feat: send quick replies in groups and channels
  create mode 100644 Telegram/SourceFiles/tele/tele_shortcuts.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 259884458fd8ce88c2e925295cad0937c48ed4f2..6fca77628ce6c9cb2de6a4fd29ef431c33d1ff82 100644
+index e4d1fbbeb0582f9241a86a35ea8576765d15789a..ab758a0e9c0676b785ed90b940df325f54bf461a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2913,6 +2913,8 @@ PRIVATE
+@@ -2911,6 +2911,8 @@ PRIVATE
      tele/tele_button_payload.h
      tele/tele_options.cpp
      tele/tele_options.h
@@ -105,7 +105,7 @@ index bff60a6ecece0b235e657770105cbd176de2fef5..367e5d466240cb2ad38fd26878509fb4
  	) | rpl::on_next([=](FieldAutocomplete::BotCommandChosen data) {
  		if (!features().autocompleteCommands) {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 253fe4bee3b1659483184b8255ade4197fbf1e8c..921ce910b8bdf7068ac1e5cf002e800f35d00aa2 100644
+index 67ec550766429556531a40ecb08edeceb9fde393..113865df732e0ebffb7c8771d575ab2216811b9a 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
 @@ -173,6 +173,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -116,7 +116,7 @@ index 253fe4bee3b1659483184b8255ade4197fbf1e8c..921ce910b8bdf7068ac1e5cf002e800f
  #include "ui/boxes/report_box_graphics.h"
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/chat/attach/attach_send_files_way.h"
-@@ -2107,7 +2108,12 @@ void HistoryWidget::initFieldAutocomplete() {
+@@ -2115,7 +2116,12 @@ void HistoryWidget::initFieldAutocomplete() {
  				controller(),
  				PremiumFeature::QuickReplies);
  		} else if (shortcutId) {
@@ -131,7 +131,7 @@ index 253fe4bee3b1659483184b8255ade4197fbf1e8c..921ce910b8bdf7068ac1e5cf002e800f
  			setFieldText(_field->getTextWithTagsPart(
  				_field->textCursor().position()));
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index c1818184e3fd745d24d4f2fceb3c89ac45486526..d29d58bf5001025eeb7ef8780ad2d29441350805 100644
+index 7d2d1f5b612e51ab6647f53cf97d7ba7f5d6f01d..036227831dff1ebaa969bfadcd5195063b0df7c4 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

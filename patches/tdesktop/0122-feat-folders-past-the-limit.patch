@@ -29,10 +29,10 @@ Subject: [PATCH] feat: folders past the limit
  create mode 100644 Telegram/SourceFiles/tele/tele_local_folders.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 54160adc7025e54bb13d51c60f01cbde481340a5..7116f8d548105d821b45f7cac0353ca8419f7973 100644
+index f50e4262b83216faac4912f547e82dfec5f7b4da..0efacb91163b6e3fec8361c3fff1ea7d4d24f72b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2993,6 +2993,8 @@ PRIVATE
+@@ -2991,6 +2991,8 @@ PRIVATE
      tele/tele_inline_via.h
      tele/tele_local_drafts.cpp
      tele/tele_local_drafts.h
@@ -1613,7 +1613,7 @@ index 23a162d56046293b9668026f23e11daa78b26194..5685fa6aaef9ce19095aac2f519af193
  	const auto &list = Tele::FolderTabs(&_session->session());
  	const auto premiumFrom = (reorderAll ? 0 : 1) + maxLimit - hidden;
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index e393da938e9023229acf1ec02c3d866af59a7fcf..dea47338455c874bc8a460650a1cf4cc790f23a9 100644
+index 4eb4c9755d0105e70db5986830d5dfbafa55224b..241f7d4f79d96e7c008abe870ef9441cf0401225 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
 @@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -1624,7 +1624,7 @@ index e393da938e9023229acf1ec02c3d866af59a7fcf..dea47338455c874bc8a460650a1cf4cc
  #include "tele/tele_options.h"
  #include "tele/tele_username_aliases.h"
  
-@@ -4426,6 +4427,7 @@ bool CheckAndJumpToNearChatsFilter(
+@@ -4433,6 +4434,7 @@ bool CheckAndJumpToNearChatsFilter(
  		return false;
  	}
  	if (changed > Data::PremiumLimits(session).dialogFiltersCurrent()

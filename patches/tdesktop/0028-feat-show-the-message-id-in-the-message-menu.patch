@@ -17,10 +17,10 @@ Subject: [PATCH] feat: show the message id in the message menu
  create mode 100644 Telegram/SourceFiles/tele/tele_message_menu.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 1f6f593dc95f3c56a9cbb2bb5f6b65fb6131c520..21d99c02d706781cb24a9df842efad9ab707717c 100644
+index 199e51a8e104f672558663f74a2c6c60effc456d..60a2906b0cc5f2c8eaaf60d214e7401a77436d00 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2929,6 +2929,8 @@ PRIVATE
+@@ -2927,6 +2927,8 @@ PRIVATE
      tele/tele_ignored.h
      tele/tele_lowercase.cpp
      tele/tele_lowercase.h

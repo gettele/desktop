@@ -17,10 +17,10 @@ Subject: [PATCH] feat: show gift ids
  create mode 100644 Telegram/SourceFiles/tele/tele_gifts.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index fa4b2c615e864cdd2d97c82d699d52322d1bd55b..88b47f36f0f1d9701f4038670ec1181429001abd 100644
+index 4b6605ac3704bcac812d43ab9ab22de1885e320a..fb34984f54ba94cabaa4c3e37f69eb330b5be262 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2917,6 +2917,8 @@ PRIVATE
+@@ -2915,6 +2915,8 @@ PRIVATE
      tele/tele_bubble_badges.h
      tele/tele_button_payload.cpp
      tele/tele_button_payload.h

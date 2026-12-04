@@ -19,10 +19,10 @@ Subject: [PATCH] feat: keep drafts on this device
  create mode 100644 Telegram/SourceFiles/tele/tele_local_drafts.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index edd5a4420fdf679de766317608c4100f8e30a43e..8560dcc4f3a97a0744e1dd6ea568ccc05b3f298b 100644
+index 485325e32021e9b74e5f21616abe44b7af0cae44..81a146601ce09f059d51c5f1f0d207d09ed24186 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2973,6 +2973,8 @@ PRIVATE
+@@ -2971,6 +2971,8 @@ PRIVATE
      tele/tele_ignored.h
      tele/tele_inline_via.cpp
      tele/tele_inline_via.h
@@ -156,7 +156,7 @@ index beec743960b7c2c4ce3a421c8f71aa7106446bd0..a1ddd01eb447bd457394aee2ec2636fd
  	AddIgnoredUsers(builder);
  	AddOptionToggle(builder, ::Tele::kOptionHideIgnored);
 diff --git a/Telegram/SourceFiles/storage/storage_account.cpp b/Telegram/SourceFiles/storage/storage_account.cpp
-index ac4ee8339a16472a99360f5cfa2717fa03f2dd61..7219052fdc95d5cca93b8ebe1accf364ae482a8d 100644
+index 7e495a34020e4254c4516ecea0c5678efdd6d2d2..433f55fa2f22170e2a9ee9b493dd121a7e641812 100644
 --- a/Telegram/SourceFiles/storage/storage_account.cpp
 +++ b/Telegram/SourceFiles/storage/storage_account.cpp
 @@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -189,10 +189,10 @@ index ac4ee8339a16472a99360f5cfa2717fa03f2dd61..7219052fdc95d5cca93b8ebe1accf364
  	if (local.fname.isEmpty()) {
  		return;
 diff --git a/Telegram/SourceFiles/storage/storage_account.h b/Telegram/SourceFiles/storage/storage_account.h
-index 0af8dd8b64a1f0894562fedf6d5eed5ecb5d2834..93aab6822c84e70597e782be76dd965ae57b6e45 100644
+index 384c0fd6bcca62e0a54ad646d6cd968f47548044..2225c01d2470ce52a2cfd6c5d12d92fe3f95508c 100644
 --- a/Telegram/SourceFiles/storage/storage_account.h
 +++ b/Telegram/SourceFiles/storage/storage_account.h
-@@ -112,6 +112,7 @@ public:
+@@ -124,6 +124,7 @@ public:
  	void readDraftsWithCursors(not_null<History*> history);
  	void writeDraftCursors(not_null<History*> history);
  	[[nodiscard]] bool hasDraftCursors(PeerId peerId);

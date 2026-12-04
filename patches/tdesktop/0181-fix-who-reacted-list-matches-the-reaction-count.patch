@@ -14,10 +14,10 @@ Subject: [PATCH] fix: who reacted list matches the reaction count
  create mode 100644 Telegram/SourceFiles/tele/tele_who_reacted.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 92b7eefd9416d4db6689d679d9013cd3aeeef81f..610c45c433db4c18343b87b12f1d88997996f5b4 100644
+index 6e7e143a02c3409ec8c763f861e24018ee822053..5e815711bb72ba52e005865d192c64b1943b7623 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3156,6 +3156,8 @@ PRIVATE
+@@ -3154,6 +3154,8 @@ PRIVATE
      tele/tele_view_tl_window.h
      tele/tele_voice_fade.cpp
      tele/tele_voice_fade.h
