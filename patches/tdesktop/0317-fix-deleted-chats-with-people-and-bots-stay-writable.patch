@@ -4079,7 +4079,7 @@ index 1d5d3c40c3c004d163d55f4f2e587604713c23f3..2b45f911f6f6a812f3a6f50e265d40c7
  
  bool HistoryWidget::isJoinChannel() const {
 diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.cpp b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
-index 0ad31f6a062f176f0155d2923b89a249826c7fad..26157f1f41686162cc5be2eb3239d39be4477207 100644
+index d09cbae4690330ed659d258ba20753640dba5037..8f47e88a1895f6879935e27a52e76a955c95238d 100644
 --- a/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 +++ b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 @@ -803,7 +803,7 @@ void SetupKeptChats(not_null<Main::Session*> session) {

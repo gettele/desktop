@@ -2,13 +2,18 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 380 patches, newest release first.
+all 385 patches, newest release first.
 
 ### tele 31 (unreleased)
 
 | # | what it does | where to toggle |
 |---|---|---|
 | [1014](../patches/Telegram/lib_ui/0012-feat-let-menus-detach-items-and-move-submenus.patch) | the part of the menu layout that lives in the ui library | with 169 |
+| [367](../patches/tdesktop/0367-feat-turn-off-widgets-also-turns-off-bot-profile-pag.patch) | turn off widgets also turns off bots' html profile pages | with 328 |
+| [368](../patches/tdesktop/0368-feat-turn-off-ai-features-also-turns-off-dictation.patch) | turn off ai features also turns off dictation, speaking a voice message to send it as text | with 135 |
+| [369](../patches/tdesktop/0369-feat-choosing-silent-sending-per-chat-builds-on-tele.patch) | sending silently per chat builds on telegram's own silent default from chat settings, and a saved send silently by default moves there once | with 126 |
+| [370](../patches/tdesktop/0370-feat-turn-off-news.patch) | turn off telegram's news feed of channel and recommended posts. channels already moved to news stay out of the chat list | tele → chats, off, needs a restart |
+| [371](../patches/tdesktop/0371-feat-the-local-password-guards-gram-staking.patch) | the local password can guard staking grams | with 185 |
 
 ### [tele 30](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.30)
 
@@ -311,7 +316,7 @@ Telegram Desktop 7.4.4 brings widget and wallet hardening; no new tele features.
 | [123](../patches/tdesktop/0123-feat-hide-the-gift-button-in-the-message-field.patch) | hide the gift button in the message field | tele → sending, off |
 | [124](../patches/tdesktop/0124-feat-bookmark-messages-and-return-to-where-you-were-.patch) | bookmark messages from the message menu and jump back to them from the chat menu. after you send a message while scrolled up, a button returns you to where you were reading | tele → messages, off |
 | [125](../patches/tdesktop/0125-feat-pin-sticker-and-emoji-sets.patch) | pin sticker and emoji sets to the front of the panel | tele → chats, off |
-| [126](../patches/tdesktop/0126-feat-send-silently-by-default.patch) | send silently by default, everywhere or per chat from the chat menu. the send menu offers sending with sound instead | tele → notifications, off |
+| [126](../patches/tdesktop/0126-feat-send-silently-by-default.patch) | send silently or with sound per chat from the chat menu, on top of telegram's silent default. the send menu offers the other one | tele → notifications, off |
 | [127](../patches/tdesktop/0127-feat-hide-message-previews-in-the-chat-list.patch) | hide message previews in the chat list, with compact rows | tele → interface, off |
 | [128](../patches/tdesktop/0128-feat-confirm-stickers-gifs-and-voice-messages-before.patch) | stickers, gifs and voice messages wait for a second click before sending | tele → sending, off |
 | [129](../patches/tdesktop/0129-feat-turn-off-touchpad-gestures.patch) | turn off touchpad gestures: swipe to reply and swipe back, each switchable | tele → chats, off |

@@ -373,7 +373,7 @@ index 4cd2a38faba077e5fcb1a61a32ac33efe1100221..933a7820735acba336bcc7dbf8716510
  		return;
  	}
 diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.cpp b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
-index 26157f1f41686162cc5be2eb3239d39be4477207..a2f3841814118ef7f631c87b015622993c8a5d38 100644
+index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec70c5208da 100644
 --- a/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 +++ b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 @@ -349,11 +349,7 @@ bool MarkChat(not_null<History*> history, bool own) {

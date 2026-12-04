@@ -94,6 +94,9 @@ settings → tele → chats.
 | [354](../patches/tdesktop/0354-feat-notify-about-incoming-money-transfers.patch) | incoming money transfers can show up on tele's notifications page and as a +N pill next to Money in the main menu until you open it. tele checks when telegram reports a new balance and every 10 minutes while Money is closed | tele → chats, off |
 | [360](../patches/tdesktop/0360-fix-html-files-open-in-the-browser-again.patch) | html files open in the browser again instead of showing their source | with 316 |
 | [364](../patches/tdesktop/0364-fix-turn-off-widgets-also-hides-widget-results-of-in.patch) | turn off widgets also hides widget results in inline bot lists | with 328 |
+| [367](../patches/tdesktop/0367-feat-turn-off-widgets-also-turns-off-bot-profile-pag.patch) | turn off widgets also turns off bots' html profile pages | with 328 |
+| [368](../patches/tdesktop/0368-feat-turn-off-ai-features-also-turns-off-dictation.patch) | turn off ai features also turns off dictation, speaking a voice message to send it as text | with 135 |
+| [370](../patches/tdesktop/0370-feat-turn-off-news.patch) | turn off telegram's news feed of channel and recommended posts. channels already moved to news stay out of the chat list | tele → chats, off, needs a restart |
 
 ## messages
 
@@ -195,7 +198,7 @@ settings → tele → notifications.
 
 | # | what it does | toggle |
 |---|---|---|
-| [126](../patches/tdesktop/0126-feat-send-silently-by-default.patch) | send silently by default, everywhere or per chat from the chat menu. the send menu offers sending with sound instead | tele → notifications, off |
+| [126](../patches/tdesktop/0126-feat-send-silently-by-default.patch) | send silently or with sound per chat from the chat menu, on top of telegram's silent default. the send menu offers the other one | tele → notifications, off |
 | [131](../patches/tdesktop/0131-feat-hide-unread-counters.patch) | hide unread counters on folder tabs and the taskbar or tray, leave out the archive, and leave out accounts from their right-click menu | tele → notifications, off |
 | [153](../patches/tdesktop/0153-feat-notify-when-people-come-online.patch) | get a notification when chosen people come online, from their profile or chat menu | tele → notifications, off |
 | [154](../patches/tdesktop/0154-feat-mute-folders-and-silence-chats-completely.patch) | mute a whole folder on this device, and silence chats completely, mentions and replies included | tele → notifications, on |
@@ -205,6 +208,7 @@ settings → tele → notifications.
 | [237](../patches/tdesktop/0237-fix-notification-centre-shows-whole-entries.patch) | the notification centre shows whole entries, long ones with show more, and plays the press ripple | with 203 |
 | [238](../patches/tdesktop/0238-feat-copied-values-in-the-notification-centre.patch) | copy toasts are logged in the notification centre with the copied value: click it to copy it again | tele → notifications, on |
 | [244](../patches/tdesktop/0244-feat-reply-and-mention-badges-in-the-notification-ce.patch) | replies and mentions in the notification centre have a reply or @ badge on the sender's userpic | with 230 |
+| [369](../patches/tdesktop/0369-feat-choosing-silent-sending-per-chat-builds-on-tele.patch) | sending silently per chat builds on telegram's own silent default from chat settings, and a saved send silently by default moves there once | with 126 |
 
 ## menus
 
@@ -256,6 +260,7 @@ settings → tele → privacy.
 | [227](../patches/tdesktop/0227-fix-invisible-stories-follow-ghost-settings-and-surv.patch) | watching stories invisibly follows per-chat ghost settings, keeps who you watched across restarts, and asks before a live story, which shows you to its author | with 4 |
 | [291](../patches/tdesktop/0291-fix-closing-the-rich-editor-keeps-drafts-on-this-dev.patch) | closing the rich message editor saves its draft on this device and closes, when drafts stay on this device and in secret chats, instead of trying the cloud | with 92 |
 | [349](../patches/tdesktop/0349-feat-hide-bot-previews.patch) | hide the screenshots and videos bots show on their profile | tele → privacy, off |
+| [371](../patches/tdesktop/0371-feat-the-local-password-guards-gram-staking.patch) | the local password can guard staking grams | with 185 |
 
 ## profiles and ids
 

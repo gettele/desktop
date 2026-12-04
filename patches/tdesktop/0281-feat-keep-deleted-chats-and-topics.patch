@@ -446,7 +446,7 @@ index 30f16b11fef497c1c197dad813a2257ab40b4b53..91a54022017040665d25f8e615ddeb18
  void Restore(not_null<History*> history) {
 diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.cpp b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..0ad31f6a062f176f0155d2923b89a249826c7fad
+index 0000000000000000000000000000000000000000..d09cbae4690330ed659d258ba20753640dba5037
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 @@ -0,0 +1,1171 @@
@@ -1389,7 +1389,7 @@ index 0000000000000000000000000000000000000000..0ad31f6a062f176f0155d2923b89a249
 +		return;
 +	}
 +	const auto history = channel->owner().historyLoaded(channel);
-+	if (channel->amIn()) {
++	if (channel->amParticipant()) {
 +		state->leaving.remove(channel->id);
 +		if (history && IsKeptHistory(history)) {
 +			UnmarkChat(history);

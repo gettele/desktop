@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Fri, 4 Dec 2026 16:19:24 +0300
+Subject: [PATCH] feat: turn off ai features also turns off dictation
+
+---
+ Telegram/SourceFiles/speech/speech_catalog.cpp | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/Telegram/SourceFiles/speech/speech_catalog.cpp b/Telegram/SourceFiles/speech/speech_catalog.cpp
+index cad48768c5a1664d317d048c03c519575a17c6e5..cede5541863dc868dcfda6a16477a96257ef2953 100644
+--- a/Telegram/SourceFiles/speech/speech_catalog.cpp
++++ b/Telegram/SourceFiles/speech/speech_catalog.cpp
+@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "speech/speech_native.h"
+ #include "speech/speech_store.h"
+ #include "spellcheck/spellcheck_types.h"
++#include "tele/tele_options.h"
+ #include "ui/boxes/choose_language_box.h"
+ 
+ #include <QtCore/QDataStream>
+@@ -221,7 +222,7 @@ Store &Catalog::store() const {
+ }
+ 
+ bool Catalog::supported(not_null<Main::Session*> session) const {
+-	if (!_source || _empty) {
++	if (!_source || _empty || Tele::NoAi()) {
+ 		return false;
+ 	}
+ 	const auto gate = session->appConfig().speechToText();
+@@ -254,7 +255,8 @@ rpl::producer<bool> Catalog::supportedValue(
+ 		rpl::merge(
+ 			strong->appConfig().refreshed(),
+ 			Data::AmPremiumValue(strong) | rpl::to_empty,
+-			_updates.events()
++			_updates.events(),
++			Tele::NoAiChanges()
+ 		) | rpl::on_next([=] {
+ 			if (state->started) {
+ 				consumer.put_next(supported(strong));
