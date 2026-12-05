@@ -2,7 +2,25 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 383 patches, newest release first.
+all 396 patches, newest release first.
+
+### tele 32
+
+| # | what it does | where to toggle |
+|---|---|---|
+| [370](../patches/tdesktop/0370-fix-private-chats-and-channels-only-suggest-aliases-.patch) | private chats and channels only suggest aliases of bots in the @ list, people's aliases stay in groups | with 69 |
+| [371](../patches/tdesktop/0371-fix-inline-results-with-buttons-keep-via-when-sent-w.patch) | inline results with buttons still go out via @bot, since the bot usually updates those messages later | with 64 |
+| [372](../patches/tdesktop/0372-fix-ghost-mode-goes-offline-right-after-every-read-a.patch) | with your online status hidden, ghost mode goes offline right after every read and send, so marking as read, reading when you reply, polls and scheduled sends no longer show you online for 5 minutes | with 62 |
+| [373](../patches/tdesktop/0373-feat-turn-off-post-reading-statistics.patch) | stop telling telegram how long you look at each channel post, forwarded ones included. ghost mode's hidden read receipts stop it too | tele → privacy, off |
+| [374](../patches/tdesktop/0374-feat-hide-sponsored-messages-also-hides-ads-in-news.patch) | hiding sponsored messages also hides the ads in news | with 23 |
+| [375](../patches/tdesktop/0375-fix-people-and-channels-seen-in-comments-and-news-lo.patch) | people and channels you only meet in comments or news open their real profile, instead of "last seen a long time ago" or "1 subscriber" | always on |
+| [376](../patches/tdesktop/0376-feat-customize-the-side-menu.patch) | the side menu joins the menu editor: reorder, hide, rename and re-icon its items, add any tele option as a switch, settings pages, telegram switches and your own buttons to a person, chat, message or link, and put badges with your own text and color on any item, telegram's "new" included | tele → menus |
+| [377](../patches/tdesktop/0377-fix-deleting-one-photo-of-an-album-marks-only-that-p.patch) | deleting one photo of an album fades only that photo, or gives it a trash badge with the trash icon option. the whole album is marked only when every part of it is deleted | with 19 |
+| [378](../patches/tdesktop/0378-fix-table-cells-grow-to-fit-their-wrapped-text.patch) | table cells in articles and markdown files grow to fit their wrapped text instead of spilling into the next row | always on |
+| [379](../patches/tdesktop/0379-feat-customize-the-tray-menu.patch) | the tray menu joins the menu editor: reorder, hide and rename its items, both states of show/hide and notifications included, add tele options and telegram switches with a checkmark, settings pages and your own buttons, with icons on windows | tele → menus |
+| [380](../patches/tdesktop/0380-fix-the-media-viewer-catches-its-shortcuts-only-whil.patch) | the media viewer no longer catches ctrl+f, ctrl+0 and ctrl+s pressed in the main window | always on |
+| [1015](../patches/Telegram/lib_ui/0013-feat-let-settings-buttons-override-their-text.patch) | the part of renaming side menu items that lives in the ui library | with 376 |
+| [1016](../patches/Telegram/lib_ui/0014-fix-window-shadows-no-longer-stack-up-when-the-windo.patch) | window shadows on windows 10 no longer pile up into several outlines when a window gets a new native handle | always on |
 
 ### [tele 31](https://github.com/nitreojs/tele/releases/tag/v7.5.1-tele.31)
 

@@ -95,6 +95,8 @@ settings → tele → chats.
 | [363](../patches/tdesktop/0363-feat-turn-off-widgets-also-turns-off-bot-profile-pag.patch) | turn off widgets also turns off bots' html profile pages | with 328 |
 | [364](../patches/tdesktop/0364-feat-turn-off-ai-features-also-turns-off-dictation.patch) | turn off ai features also turns off dictation, speaking a voice message to send it as text | with 135 |
 | [366](../patches/tdesktop/0366-feat-turn-off-news.patch) | turn off telegram's news feed of channel and recommended posts. channels already moved to news stay out of the chat list | tele → chats, off, needs a restart |
+| [370](../patches/tdesktop/0370-fix-private-chats-and-channels-only-suggest-aliases-.patch) | private chats and channels only suggest aliases of bots in the @ list, people's aliases stay in groups | with 69 |
+| [374](../patches/tdesktop/0374-feat-hide-sponsored-messages-also-hides-ads-in-news.patch) | hiding sponsored messages also hides the ads in news | with 23 |
 
 ## messages
 
@@ -145,6 +147,7 @@ settings → tele → messages.
 | [355](../patches/tdesktop/0355-feat-cycle-code-formatting-with-ctrl-shift-m.patch) | ctrl+shift+m on whole lines cycles through monospace, code block and plain text. inside a line it still switches monospace on and off | tele → messages → composer, off |
 | [356](../patches/tdesktop/0356-feat-merge-consecutive-messages.patch) | a text message sent soon after your last one is added to it by editing, after a blank line, a new line, a space or your own separator. only in private chats and groups, while your message is still the last one, plain text and editable; send as new message in the send menu skips it. the added parts don't notify | tele → messages → composer, off |
 | [361](../patches/tdesktop/0361-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch) | deleting the message you are editing closes the editing bar, also when the deleted message stays in the chat | with 19 |
+| [377](../patches/tdesktop/0377-fix-deleting-one-photo-of-an-album-marks-only-that-p.patch) | deleting one photo of an album fades only that photo, or gives it a trash badge with the trash icon option. the whole album is marked only when every part of it is deleted | with 19 |
 | [1010](../patches/Telegram/lib_ui/0008-feat-filter-hidden-text-links-on-copy.patch) | the native text exporters omit invisible link targets from both plain text and clipboard formatting | with 342 |
 | [1012](../patches/Telegram/lib_ui/0010-feat-let-ctrl-shift-m-cycle-code-formatting.patch) | the part of code formatting cycling that lives in the ui library | with 355 |
 
@@ -231,8 +234,11 @@ settings → tele → menus.
 | [299](../patches/tdesktop/0299-feat-remove-all-your-messages-from-a-chat.patch) | remove my messages in the chat menu deletes all your messages in a chat, group or topic for everyone, newest first, after saying how many. the same item stops it | tele → menus, off |
 | [314](../patches/tdesktop/0314-feat-show-skipped-messages-in-shots.patch) | a shot of messages that aren't next to each other can show how many were skipped between them, as a "2 messages skipped" badge | with 85 |
 | [315](../patches/tdesktop/0315-feat-restrict-members-from-message-menus-and-find-th.patch) | group admins can restrict someone from their message or userpic menu without deleting the message, and the add exception, add admin and remove user pickers find people tele already knows by their numeric id, members or not | tele → menus, on |
+| [376](../patches/tdesktop/0376-feat-customize-the-side-menu.patch) | the side menu joins the menu editor: reorder, hide, rename and re-icon its items, add any tele option as a switch, settings pages, telegram switches and your own buttons to a person, chat, message or link, and put badges with your own text and color on any item, telegram's "new" included | tele → menus |
+| [379](../patches/tdesktop/0379-feat-customize-the-tray-menu.patch) | the tray menu joins the menu editor: reorder, hide and rename its items, both states of show/hide and notifications included, add tele options and telegram switches with a checkmark, settings pages and your own buttons, with icons on windows | tele → menus |
 | [1003](../patches/Telegram/lib_ui/0003-fix-icon-emoji-stay-sharp-in-renders-at-a-higher-rat.patch) | icons drawn inside text, like the boost mark next to names, stay sharp in shots scaled up | with 103 |
 | [1014](../patches/Telegram/lib_ui/0012-feat-let-menus-detach-items-and-move-submenus.patch) | the part of the menu layout that lives in the ui library | with 169 |
+| [1015](../patches/Telegram/lib_ui/0013-feat-let-settings-buttons-override-their-text.patch) | the part of renaming side menu items that lives in the ui library | with 376 |
 
 ## privacy
 
@@ -260,6 +266,8 @@ settings → tele → privacy.
 | [349](../patches/tdesktop/0349-feat-hide-bot-previews.patch) | hide the screenshots and videos bots show on their profile | tele → privacy, off |
 | [367](../patches/tdesktop/0367-feat-the-local-password-guards-gram-staking.patch) | the local password can guard staking grams | with 185 |
 | [369](../patches/tdesktop/0369-feat-the-local-password-guards-sending-grams.patch) | the local password can guard sending grams from the wallet | with 185 |
+| [372](../patches/tdesktop/0372-fix-ghost-mode-goes-offline-right-after-every-read-a.patch) | with your online status hidden, ghost mode goes offline right after every read and send, so marking as read, reading when you reply, polls and scheduled sends no longer show you online for 5 minutes | with 62 |
+| [373](../patches/tdesktop/0373-feat-turn-off-post-reading-statistics.patch) | stop telling telegram how long you look at each channel post, forwarded ones included. ghost mode's hidden read receipts stop it too | tele → privacy, off |
 
 ## profiles and ids
 
@@ -323,6 +331,7 @@ settings → tele → bots.
 | [231](../patches/tdesktop/0231-feat-no-edited-mark-on-bot-messages.patch) | bot messages don't show the edited mark, since bots edit messages to update them | tele → bots, off |
 | [241](../patches/tdesktop/0241-feat-skip-the-mini-app-terms-box-for-trusted-apps.patch) | links to a mini app you've already opened skip its terms box | tele → bots, off |
 | [247](../patches/tdesktop/0247-feat-never-open-web-apps-in-fullscreen.patch) | mini apps always open in a window and can't go fullscreen | tele → bots, off |
+| [371](../patches/tdesktop/0371-fix-inline-results-with-buttons-keep-via-when-sent-w.patch) | inline results with buttons still go out via @bot, since the bot usually updates those messages later | with 64 |
 
 ## debug
 
@@ -489,11 +498,15 @@ always on, or without a switch of their own.
 | [357](../patches/tdesktop/0357-feat-export-a-whole-forum-with-a-folder-per-topic.patch) | export chat history works in forum groups and exports every topic at once, each into its own folder, plus the history from before the group had topics | always on |
 | [358](../patches/tdesktop/0358-feat-limit-the-total-media-size-of-an-export.patch) | the export box can cap the total size of downloaded media, and files past the cap are listed as not downloaded. exported stories can follow the media type and size settings too | always on |
 | [362](../patches/tdesktop/0362-fix-reply-headers-say-via-before-the-bot.patch) | reply headers of messages sent through an inline bot say via before the bot's username | always on |
+| [375](../patches/tdesktop/0375-fix-people-and-channels-seen-in-comments-and-news-lo.patch) | people and channels you only meet in comments or news open their real profile, instead of "last seen a long time ago" or "1 subscriber" | always on |
+| [378](../patches/tdesktop/0378-fix-table-cells-grow-to-fit-their-wrapped-text.patch) | table cells in articles and markdown files grow to fit their wrapped text instead of spilling into the next row | always on |
+| [380](../patches/tdesktop/0380-fix-the-media-viewer-catches-its-shortcuts-only-whil.patch) | the media viewer no longer catches ctrl+f, ctrl+0 and ctrl+s pressed in the main window | always on |
 | [1001](../patches/Telegram/lib_ui/0001-fix-unbreakable-characters-no-longer-scroll-text-fie.patch) | a text field with a long run of characters that can't wrap no longer scrolls sideways and hides everything else | always on |
 | [1005](../patches/Telegram/lib_ui/0005-fix-the-maximize-button-follows-the-real-window-stat.patch) | the maximize button of a window shows and does the right thing after resizing or moving the window drops its maximized or full screen state | always on |
 | [1008](../patches/Telegram/lib_rpl/0001-fix-topic-tabs-no-longer-crash-after-you-move-them.patch) | topic and direct message tabs no longer crash after you move them to the top, bottom or side and then scroll them. the cause was in the library that passes events around, so anything else that lost updates the same way is fixed too | always on |
 | [1009](../patches/Telegram/ThirdParty/widget-sandbox/packages/ios/Sources/CQuickJS/quickjs/0001-fix-bound-eval-closure-scope-indexes.patch) | an extra bounds check rejects invalid scope indexes during direct eval instead of reading beyond the engine's variable table | always on |
 | [1011](../patches/Telegram/lib_ui/0009-fix-links-keep-their-hover-between-their-lines.patch) | a link or monospace text that wraps onto the next line keeps its hover in the gap between the two lines | always on |
+| [1016](../patches/Telegram/lib_ui/0014-fix-window-shadows-no-longer-stack-up-when-the-windo.patch) | window shadows on windows 10 no longer pile up into several outlines when a window gets a new native handle | always on |
 
 ## other
 
