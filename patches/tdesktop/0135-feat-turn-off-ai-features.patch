@@ -18,13 +18,14 @@ Subject: [PATCH] feat: turn off ai features
  .../SourceFiles/iv/editor/iv_editor_box.cpp   |  4 +++-
  Telegram/SourceFiles/main/main_session.cpp    |  2 ++
  .../SourceFiles/settings/settings_tele.cpp    |  4 ++++
+ .../SourceFiles/speech/speech_catalog.cpp     |  6 ++++--
  Telegram/SourceFiles/tele/tele_no_ai.cpp      | 19 +++++++++++++++++++
  Telegram/SourceFiles/tele/tele_no_ai.h        | 11 +++++++++++
  Telegram/SourceFiles/tele/tele_options.cpp    | 14 ++++++++++++++
  Telegram/SourceFiles/tele/tele_options.h      |  3 +++
  .../SourceFiles/tele/tele_settings_io.cpp     |  1 +
  .../ui/controls/compose_ai_button_factory.cpp |  2 ++
- 20 files changed, 96 insertions(+), 10 deletions(-)
+ 21 files changed, 100 insertions(+), 12 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_no_ai.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_no_ai.h
 
@@ -322,6 +323,37 @@ index e26404684ff2a11c46a6311bb61c9b08f27d910d..e56dbbde9c0039604900275f66575bcb
  	AddOptionToggle(
  		builder,
  		::Tele::kOptionEmojiPanelClick,
+diff --git a/Telegram/SourceFiles/speech/speech_catalog.cpp b/Telegram/SourceFiles/speech/speech_catalog.cpp
+index cad48768c5a1664d317d048c03c519575a17c6e5..cede5541863dc868dcfda6a16477a96257ef2953 100644
+--- a/Telegram/SourceFiles/speech/speech_catalog.cpp
++++ b/Telegram/SourceFiles/speech/speech_catalog.cpp
+@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "speech/speech_native.h"
+ #include "speech/speech_store.h"
+ #include "spellcheck/spellcheck_types.h"
++#include "tele/tele_options.h"
+ #include "ui/boxes/choose_language_box.h"
+ 
+ #include <QtCore/QDataStream>
+@@ -221,7 +222,7 @@ Store &Catalog::store() const {
+ }
+ 
+ bool Catalog::supported(not_null<Main::Session*> session) const {
+-	if (!_source || _empty) {
++	if (!_source || _empty || Tele::NoAi()) {
+ 		return false;
+ 	}
+ 	const auto gate = session->appConfig().speechToText();
+@@ -254,7 +255,8 @@ rpl::producer<bool> Catalog::supportedValue(
+ 		rpl::merge(
+ 			strong->appConfig().refreshed(),
+ 			Data::AmPremiumValue(strong) | rpl::to_empty,
+-			_updates.events()
++			_updates.events(),
++			Tele::NoAiChanges()
+ 		) | rpl::on_next([=] {
+ 			if (state->started) {
+ 				consumer.put_next(supported(strong));
 diff --git a/Telegram/SourceFiles/tele/tele_no_ai.cpp b/Telegram/SourceFiles/tele/tele_no_ai.cpp
 new file mode 100644
 index 0000000000000000000000000000000000000000..99586034e26c8819db11452fbc3073b59de858c8

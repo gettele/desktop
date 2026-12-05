@@ -2,24 +2,24 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 396 patches, newest release first.
+all 395 patches, newest release first.
 
 ### tele 32
 
 | # | what it does | where to toggle |
 |---|---|---|
-| [370](../patches/tdesktop/0370-fix-private-chats-and-channels-only-suggest-aliases-.patch) | private chats and channels only suggest aliases of bots in the @ list, people's aliases stay in groups | with 69 |
-| [371](../patches/tdesktop/0371-fix-inline-results-with-buttons-keep-via-when-sent-w.patch) | inline results with buttons still go out via @bot, since the bot usually updates those messages later | with 64 |
-| [372](../patches/tdesktop/0372-fix-ghost-mode-goes-offline-right-after-every-read-a.patch) | with your online status hidden, ghost mode goes offline right after every read and send, so marking as read, reading when you reply, polls and scheduled sends no longer show you online for 5 minutes | with 62 |
-| [373](../patches/tdesktop/0373-feat-turn-off-post-reading-statistics.patch) | stop telling telegram how long you look at each channel post, forwarded ones included. ghost mode's hidden read receipts stop it too | tele → privacy, off |
-| [374](../patches/tdesktop/0374-feat-hide-sponsored-messages-also-hides-ads-in-news.patch) | hiding sponsored messages also hides the ads in news | with 23 |
-| [375](../patches/tdesktop/0375-fix-people-and-channels-seen-in-comments-and-news-lo.patch) | people and channels you only meet in comments or news open their real profile, instead of "last seen a long time ago" or "1 subscriber" | always on |
-| [376](../patches/tdesktop/0376-feat-customize-the-side-menu.patch) | the side menu joins the menu editor: reorder, hide, rename and re-icon its items, add any tele option as a switch, settings pages, telegram switches and your own buttons to a person, chat, message or link, and put badges with your own text and color on any item, telegram's "new" included | tele → menus |
-| [377](../patches/tdesktop/0377-fix-deleting-one-photo-of-an-album-marks-only-that-p.patch) | deleting one photo of an album fades only that photo, or gives it a trash badge with the trash icon option. the whole album is marked only when every part of it is deleted | with 19 |
-| [378](../patches/tdesktop/0378-fix-table-cells-grow-to-fit-their-wrapped-text.patch) | table cells in articles and markdown files grow to fit their wrapped text instead of spilling into the next row | always on |
-| [379](../patches/tdesktop/0379-feat-customize-the-tray-menu.patch) | the tray menu joins the menu editor: reorder, hide and rename its items, both states of show/hide and notifications included, add tele options and telegram switches with a checkmark, settings pages and your own buttons, with icons on windows | tele → menus |
-| [380](../patches/tdesktop/0380-fix-the-media-viewer-catches-its-shortcuts-only-whil.patch) | the media viewer no longer catches ctrl+f, ctrl+0 and ctrl+s pressed in the main window | always on |
-| [1015](../patches/Telegram/lib_ui/0013-feat-let-settings-buttons-override-their-text.patch) | the part of renaming side menu items that lives in the ui library | with 376 |
+| [369](../patches/tdesktop/0369-fix-private-chats-and-channels-only-suggest-aliases-.patch) | private chats and channels only suggest aliases of bots in the @ list, people's aliases stay in groups | with 69 |
+| [370](../patches/tdesktop/0370-fix-inline-results-with-buttons-keep-via-when-sent-w.patch) | inline results with buttons still go out via @bot, since the bot usually updates those messages later | with 64 |
+| [371](../patches/tdesktop/0371-fix-ghost-mode-goes-offline-right-after-every-read-a.patch) | with your online status hidden, ghost mode goes offline right after every read and send, so marking as read, reading when you reply, polls and scheduled sends no longer show you online for 5 minutes | with 62 |
+| [372](../patches/tdesktop/0372-feat-turn-off-post-reading-statistics.patch) | stop telling telegram how long you look at each channel post, forwarded ones included. ghost mode's hidden read receipts stop it too | tele → privacy, off |
+| [373](../patches/tdesktop/0373-feat-hide-sponsored-messages-also-hides-ads-in-news.patch) | hiding sponsored messages also hides the ads in news | with 23 |
+| [374](../patches/tdesktop/0374-fix-people-and-channels-seen-in-comments-and-news-lo.patch) | people and channels you only meet in comments or news open their real profile, instead of "last seen a long time ago" or "1 subscriber" | always on |
+| [375](../patches/tdesktop/0375-feat-customize-the-side-menu.patch) | the side menu joins the menu editor: reorder, hide, rename and re-icon its items, add any tele option as a switch, settings pages, telegram switches and your own buttons to a person, chat, message or link, and put badges with your own text and color on any item, telegram's "new" included | tele → menus |
+| [376](../patches/tdesktop/0376-fix-deleting-one-photo-of-an-album-marks-only-that-p.patch) | deleting one photo of an album fades only that photo, or gives it a trash badge with the trash icon option. the whole album is marked only when every part of it is deleted | with 19 |
+| [377](../patches/tdesktop/0377-fix-table-cells-grow-to-fit-their-wrapped-text.patch) | table cells in articles and markdown files grow to fit their wrapped text instead of spilling into the next row | always on |
+| [378](../patches/tdesktop/0378-feat-customize-the-tray-menu.patch) | the tray menu joins the menu editor: reorder, hide and rename its items, both states of show/hide and notifications included, add tele options and telegram switches with a checkmark, settings pages and your own buttons, with icons on windows | tele → menus |
+| [379](../patches/tdesktop/0379-fix-the-media-viewer-catches-its-shortcuts-only-whil.patch) | the media viewer no longer catches ctrl+f, ctrl+0 and ctrl+s pressed in the main window | always on |
+| [1015](../patches/Telegram/lib_ui/0013-feat-let-settings-buttons-override-their-text.patch) | the part of renaming side menu items that lives in the ui library | with 375 |
 | [1016](../patches/Telegram/lib_ui/0014-fix-window-shadows-no-longer-stack-up-when-the-windo.patch) | window shadows on windows 10 no longer pile up into several outlines when a window gets a new native handle | always on |
 
 ### [tele 31](https://github.com/nitreojs/tele/releases/tag/v7.5.1-tele.31)
@@ -28,12 +28,11 @@ all 396 patches, newest release first.
 |---|---|---|
 | [1014](../patches/Telegram/lib_ui/0012-feat-let-menus-detach-items-and-move-submenus.patch) | the part of the menu layout that lives in the ui library | with 169 |
 | [363](../patches/tdesktop/0363-feat-turn-off-widgets-also-turns-off-bot-profile-pag.patch) | turn off widgets also turns off bots' html profile pages | with 328 |
-| [364](../patches/tdesktop/0364-feat-turn-off-ai-features-also-turns-off-dictation.patch) | turn off ai features also turns off dictation, speaking a voice message to send it as text | with 135 |
-| [365](../patches/tdesktop/0365-feat-choosing-silent-sending-per-chat-builds-on-tele.patch) | sending silently per chat builds on telegram's own silent default from chat settings, and a saved send silently by default moves there once | with 126 |
-| [366](../patches/tdesktop/0366-feat-turn-off-news.patch) | turn off telegram's news feed of channel and recommended posts. channels already moved to news stay out of the chat list | tele → chats, off, needs a restart |
-| [367](../patches/tdesktop/0367-feat-the-local-password-guards-gram-staking.patch) | the local password can guard staking grams | with 185 |
-| [368](../patches/tdesktop/0368-feat-pick-the-app-icon-from-tele-s-icon-set.patch) | pick the app icon from tele's own set: 22 designs, round or squircle, with or without liquid glass, and a different one for the dark theme | with 82 |
-| [369](../patches/tdesktop/0369-feat-the-local-password-guards-sending-grams.patch) | the local password can guard sending grams from the wallet | with 185 |
+| [364](../patches/tdesktop/0364-feat-choosing-silent-sending-per-chat-builds-on-tele.patch) | sending silently per chat builds on telegram's own silent default from chat settings, and a saved send silently by default moves there once | with 126 |
+| [365](../patches/tdesktop/0365-feat-turn-off-news.patch) | turn off telegram's news feed of channel and recommended posts. channels already moved to news stay out of the chat list | tele → chats, off, needs a restart |
+| [366](../patches/tdesktop/0366-feat-the-local-password-guards-gram-staking.patch) | the local password can guard staking grams | with 185 |
+| [367](../patches/tdesktop/0367-feat-pick-the-app-icon-from-tele-s-icon-set.patch) | pick the app icon from tele's own set: 22 designs, round or squircle, with or without liquid glass, and a different one for the dark theme | with 82 |
+| [368](../patches/tdesktop/0368-feat-the-local-password-guards-sending-grams.patch) | the local password can guard sending grams from the wallet | with 185 |
 
 ### [tele 30](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.30)
 
@@ -341,7 +340,7 @@ Telegram Desktop 7.4.4 brings widget and wallet hardening; no new tele features.
 | [132](../patches/tdesktop/0132-feat-hide-and-show-the-pinned-bar-from-the-chat-menu.patch) | hide or show the pinned bar from the chat menu in chats where you can't unpin | tele → chats, on |
 | [133](../patches/tdesktop/0133-feat-record-voice-without-fading.patch) | voice messages record without the fade-in at the start and keep their first 0.4 seconds, which telegram desktop cuts | tele → sending, off |
 | [134](../patches/tdesktop/0134-fix-close-the-tele-chat-profile-card-after-a-resize.patch) | the tele chat's profile card closes after a window resize on macos | always on |
-| [135](../patches/tdesktop/0135-feat-turn-off-ai-features.patch) | turn off telegram's ai features with one switch. turn off ai features also removes the ai rewrite button and the translate actions when editing your bot's info | tele → chats, off |
+| [135](../patches/tdesktop/0135-feat-turn-off-ai-features.patch) | turn off telegram's ai features with one switch, including the ai rewrite button and the translate actions when editing your bot's info, and dictation, which turns a spoken voice message into text | tele → chats, off |
 | [136](../patches/tdesktop/0136-feat-choose-the-map-service-for-locations.patch) | choose the map service that opens locations | tele → messages → open links in apps |
 | [137](../patches/tdesktop/0137-feat-copy-messages-as-markdown-or-html.patch) | copy messages as markdown or html from the message menu | tele → menus, off |
 | [138](../patches/tdesktop/0138-feat-loop-videos-in-the-media-viewer.patch) | r loops the video in the media viewer | always on |
