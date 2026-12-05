@@ -1,5 +1,4 @@
 #include "tele/tele_sealed_registry.h"
-#include "tele/tele_sealed_duress_store.h"
 
 #include <QtCore/QCoreApplication>
 #include <QtCore/QCryptographicHash>

@@ -52,24 +52,12 @@ add_executable(sealed_crypto_test crypto_test.cpp)
 configure_sealed_test(sealed_crypto_test)
 target_link_libraries(sealed_crypto_test PRIVATE Qt6::Core OpenSSL::Crypto)
 
-add_executable(sealed_duress_store_test
-    duress_store_test.cpp
-    "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_duress_store.cpp"
-)
-configure_sealed_test(sealed_duress_store_test)
-target_link_libraries(sealed_duress_store_test PRIVATE Qt6::Core OpenSSL::Crypto)
-
 add_executable(sealed_registry_test
     registry_test.cpp
     "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_registry.cpp"
-    "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_duress_store.cpp"
 )
 configure_sealed_test(sealed_registry_test)
 target_link_libraries(sealed_registry_test PRIVATE Qt6::Core OpenSSL::Crypto)
-
-add_executable(sealed_signout_plan_test signout_plan_test.cpp)
-configure_sealed_test(sealed_signout_plan_test)
-target_link_libraries(sealed_signout_plan_test PRIVATE Qt6::Core)
 
 add_executable(sealed_auto_mode_test auto_mode_test.cpp)
 configure_sealed_test(sealed_auto_mode_test)
@@ -83,9 +71,6 @@ add_executable(sealed_view_cache_test view_cache_test.cpp)
 configure_sealed_test(sealed_view_cache_test)
 target_link_libraries(sealed_view_cache_test PRIVATE Qt6::Core OpenSSL::Crypto)
 
-add_executable(sealed_passcode_gate_test passcode_gate_test.cpp)
-configure_sealed_test(sealed_passcode_gate_test)
-
 add_executable(sealed_files_test
     files_test.cpp
     "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_files.cpp"
@@ -98,7 +83,6 @@ add_executable(sealed_store_facade_test
     store_facade/store_test.cpp
     store_facade/fake_storage.cpp
     "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_registry.cpp"
-    "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_duress_store.cpp"
     "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_store.cpp"
     "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_crypto.cpp"
 )
@@ -117,18 +101,14 @@ add_test(NAME sealed_rng_failure
     COMMAND sealed_crypto_test --rng-failure "${CMAKE_CURRENT_SOURCE_DIR}/hpke-auth-vectors.json"
 )
 add_test(NAME sealed_files COMMAND sealed_files_test)
-add_test(NAME sealed_duress_store COMMAND sealed_duress_store_test)
 add_test(NAME sealed_registry COMMAND sealed_registry_test)
-add_test(NAME sealed_signout_plan COMMAND sealed_signout_plan_test)
 add_test(NAME sealed_auto_mode COMMAND sealed_auto_mode_test)
 set_tests_properties(sealed_auto_mode PROPERTIES LABELS standalone)
 add_test(NAME sealed_send_plan COMMAND sealed_send_plan_test)
 add_test(NAME sealed_view_cache COMMAND sealed_view_cache_test)
 set_tests_properties(sealed_send_plan sealed_view_cache PROPERTIES LABELS standalone)
-add_test(NAME sealed_passcode_gate COMMAND sealed_passcode_gate_test)
-set_tests_properties(sealed_passcode_gate PROPERTIES LABELS standalone)
 add_test(NAME sealed_store_facade COMMAND sealed_store_facade_test)
-set_tests_properties(sealed_crypto sealed_rng_failure sealed_files sealed_duress_store sealed_registry sealed_signout_plan PROPERTIES LABELS "standalone")
+set_tests_properties(sealed_crypto sealed_rng_failure sealed_files sealed_registry PROPERTIES LABELS "standalone")
 set_tests_properties(sealed_store_facade PROPERTIES LABELS "standalone;facade")
 if(SEALED_QT_PLUGIN_DIR)
     set_tests_properties(sealed_files PROPERTIES
@@ -162,29 +142,6 @@ if(Python3_Interpreter_FOUND)
         message(STATUS "Python cryptography is absent; independent interop tests are not configured")
     endif()
 endif()
-
-add_executable(sealed_codes_filter_test
-    codes_filter_test.cpp
-    "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_codes_filter.cpp"
-)
-configure_sealed_test(sealed_codes_filter_test)
-target_link_libraries(sealed_codes_filter_test PRIVATE Qt6::Core)
-add_test(NAME sealed_codes_filter COMMAND sealed_codes_filter_test)
-set_tests_properties(sealed_codes_filter PROPERTIES LABELS standalone)
-
-add_executable(sealed_code_mode_facade_test
-    code_mode_facade/main.cpp
-    "${TDESKTOP_SOURCE_DIR}/Telegram/SourceFiles/tele/tele_sealed_codes_filter.cpp"
-)
-configure_sealed_test(sealed_code_mode_facade_test)
-target_include_directories(sealed_code_mode_facade_test BEFORE PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/code_mode_facade/stubs"
-    "${CMAKE_CURRENT_SOURCE_DIR}/code_mode_facade"
-)
-target_precompile_headers(sealed_code_mode_facade_test PRIVATE code_mode_facade/common.h)
-target_link_libraries(sealed_code_mode_facade_test PRIVATE Qt6::Core OpenSSL::Crypto)
-add_test(NAME sealed_code_mode_facade COMMAND sealed_code_mode_facade_test)
-set_tests_properties(sealed_code_mode_facade PROPERTIES LABELS "standalone;facade")
 
 add_executable(sealed_text_test
     text_test.cpp

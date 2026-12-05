@@ -8,7 +8,7 @@ all 369 patches, newest release first.
 
 | # | what it does | where to toggle |
 |---|---|---|
-| [359](../patches/tdesktop/0359-feat-encrypt-private-messages-and-files.patch) | automatic encrypted private chats and saved messages with formatting, long messages, local search and photo previews. includes authenticated locks, verified keys, password protected backups and optional duress controls | tele → debug → encrypted messages (experimental), off |
+| [359](../patches/tdesktop/0359-feat-encrypt-private-messages-and-files.patch) | automatic encrypted private chats and saved messages with formatting, long messages, local search and photo previews. includes authenticated locks, verified keys and password-protected backups | tele → debug → encrypted messages (experimental), off |
 
 ### [tele 29](https://github.com/nitreojs/tele/releases/tag/v7.4.6-tele.29)
 

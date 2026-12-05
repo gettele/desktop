@@ -1,6 +1,5 @@
 #include "tele/tele_sealed_store.h"
 #include "tele/tele_sealed_auto.h"
-#include "tele/tele_sealed_duress.h"
 #include "tele/tele_sealed_registry_native.h"
 #include "core/application.h"
 #include "main/main_session.h"
@@ -115,20 +114,13 @@ int main(int argc,char **argv) {
 	Core::App().value.value.passcode=true;
 	QTemporaryDir restoredDir;check(restoredDir.isValid(),"restore tempdir");
 	Main::Session restored;restored.storage.path=restoredDir.path()+"/user_restore";check(QDir().mkpath(restored.storage.path),"restore account directory");
+	FailWrite=true;
+	check(RestoreSealedKeys(&restored,*keys.identity)==SealedStoreError::WriteFailed,"report failed key import");
+	check(LoadSealedKeys(&restored).error==SealedStoreError::Missing,"failed import leaves no identity");
+	FailWrite=false;
 	check(RestoreSealedKeys(&restored,*keys.identity)==SealedStoreError::None,"restore missing identity");
 	check(LoadSealedKeys(&restored).identity->publicKey==keys.identity->publicKey,"restored identity matches");
 	check(LoadSealedKeys(&restored).peers.empty(),"restored identity requires fresh peer verification");
-	FacadeDuressBlocked=true;
-	check(LoadSealedKeys(&session).error==SealedStoreError::DuressBlocked,"duress facade blocks key loading");
-	check(CreateSealedKeys(&session).error==SealedStoreError::DuressBlocked,"duress facade blocks key creation");
-	check(SaveVerifiedSealedPeer(&session,222,publicKey,{})==SealedStoreError::DuressBlocked,"duress facade blocks pin updates");
-	check(ForgetSealedPeer(&session,222,publicKey)==SealedStoreError::DuressBlocked,"duress facade blocks pin removal");
-	FailWrite=true;
-	check(RestoreSealedKeys(&session,*keys.identity)==SealedStoreError::WriteFailed,"failed recovery writer stays blocked");
-	check(FacadeDuressBlocked,"failed recovery cannot clear facade block");
-	FailWrite=false;
-	check(RestoreSealedKeys(&session,*keys.identity)==SealedStoreError::None,"recovery delegates verified writer through facade");
-	check(!FacadeDuressBlocked&&FacadeRecoveryCalls==2,"successful recovery invokes writer and clears facade block");
 	session.account().current=nullptr;
 	check(LoadSealedKeys(&session).error==SealedStoreError::Unavailable,"logged-out session cannot load private keys");
 	check(RestoreSealedKeys(&session,*keys.identity)==SealedStoreError::Unavailable,"logged-out session cannot restore private keys");

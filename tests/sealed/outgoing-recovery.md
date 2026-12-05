@@ -10,6 +10,6 @@ Use isolated development profiles and accounts you control. Do not delete or rep
 4. Open the earlier outgoing text and file. Both should decrypt using the restored sender self-copy without asking for the peer's key. The Saved Messages note and file should also open.
 5. An incoming text/file from the other account must still require that account's separately verified public key. A new send to that account must also remain blocked until its key is verified.
 6. In another empty test profile with no restored identity, reading an old message/file must ask for recovery without opening the new-key creation dialog or creating keys. Explicit sending may open the dialog, but creation still requires its button.
-7. Confirm forwarded-message rejection, wrong sender/account/network context rejection, duress quarantine, account switching and app locking still block access as before. With encrypted messages off, the encrypted actions should disappear.
+7. Confirm forwarded-message rejection, wrong sender/account/network context rejection, account switching and app locking still block access as before. With encrypted messages off, the encrypted actions should disappear.
 
 Record the development-build revision and actual results before marking this native recovery flow tested. Do not count the existing sender-copy cryptography roundtrip as a native key-selection test.
