@@ -32,7 +32,7 @@ a script is a javascript or typescript module that tele runs inside itself, once
 
 - **grant:** none to exist; everything powerful is behind [grants](#grants).
 - **notes:**
-  - scripts run on [QuickJS-ng](https://github.com/TelegramMessenger/quickjs) 0.17 (Telegram's hardened fork, shared with native widgets), a small modern javascript engine (ES2025+), not node and not a browser. see [globals](#globals) for what is there.
+  - scripts run on [QuickJS-ng](https://github.com/TelegramMessenger/quickjs) 0.17 (Telegram's hardened fork; telegram desktop's own widgets moved to another engine in 7.4.6, so only tele runs it on desktop), a small modern javascript engine (ES2025+), not node and not a browser. see [globals](#globals) for what is there.
   - every script gets its own engine, memory and globals. two scripts never share javascript state, and neither do two accounts running the same script.
   - everything runs on tele's main thread: a script that blocks freezes tele until its time budget runs out (see [errors and limits](#errors-and-limits)). heavy work can move to a `Worker`, which runs on its own thread.
   - the entry module must `export default defineScript({ ... })`.
@@ -99,6 +99,7 @@ tele scans the top level of the scripts folder. every matching file or folder th
 - **notes:**
   - a top-level `.ts`, `.mts`, `.js` or `.mjs` file is a script.
   - a top-level folder is a script when it has `index.ts` (or, if not, `index.js`). everything else inside the folder is that script's private code.
+  - to share a folder script, zip it: Install from a link and Install from a file accept a `.zip` with the folder in it, and tele updates it from its link (see [installing and removing scripts](#installing-and-removing-scripts)).
   - skipped: names starting with `_` or `.`, `node_modules`, `*.d.ts` and `*.d.mts`, and any other extension. put shared helpers in `_lib/` or similar.
   - `.ts` and `.mts` files go through a type stripper (sucrase): types are erased, enums and constructor parameter properties are compiled, nothing else changes and line numbers stay the same, and stack traces map columns back to the typescript source. there is no type checking at runtime; use `tsc` for that. typescript `namespace`s with values and legacy decorators are not supported.
   - `.js` and `.mjs` files run as they are. every file is an ES module.
@@ -243,7 +244,7 @@ scripts are turned on, granted and stored per account. with two accounts logged 
 - **notes:**
   - each account has its own switch, its own grants, its own `tg.storage` and its own persisted ghost messages for every script.
   - the Scripts manager opens for the account whose window you opened it from.
-  - `tg.selfId` tells the copies apart. a script can never act as another account; even the `accounts` grant only lists and switches accounts.
+  - `tg.selfId` tells the copies apart. an account script can never act as another account; even the `accounts` grant only lists and switches accounts. only [app scripts](#app-scripts) reach several accounts.
   - logging an account out stops its scripts.
 
 Example:
@@ -253,6 +254,53 @@ export default defineScript({
   name: 'who am i',
   setup(tg) {
     console.log('running for account', tg.selfId)
+  },
+})
+```
+
+### app scripts
+
+```ts
+scope: 'app'
+```
+
+`defineScript({ scope: 'app', ... })` runs one copy of the script for the whole app, as soon as tele has loaded its accounts, also when none is logged in yet. its `setup` gets an `AppTg`: app-level members on the root, and each account's full `tg` through `tg.account(id)`.
+
+- **grant:** none for the scope; `accounts` for `tg.accounts` and `tg.account(id)`.
+- **notes:**
+  - one switch and one set of grants for the whole app: turning it on in any account's Scripts manager turns it on everywhere, and the manager lists it once, with "for the whole app" on its page. you approve its grants once; with `accounts` they apply in every account, and the consent box ends with "It runs for the whole app and can use every account with these grants.".
+  - with a local passcode it starts after you unlock tele. it stops when tele quits.
+  - its grants are stored encrypted with tele's local key, like the accounts' grants.
+  - the root `tg` has the app-level members: `tg.version`, `tg.scriptName`, `tg.storage` (one store for the app, separate from every account's), `tg.onUnload`, `tg.toast`, `tg.openUrl`, `tg.clipboard`, `tg.randomId`, `tg.app`, `tg.options`, `tg.unsafe`, `tg.onWake`, `tg.schedule`, `tg.registerSettings`, `tg.accounts` and `tg.account(id)`, and in `tg.ui` the page builders, `settingsPage`, `openPage`, `dialog`, `prompt`, `chooser`, `toast`, `openSettings`, `openSection`, `openFile`, `saveFile`, `registerMenuItem`, `registerSettingsEntry` and `widgets`. globals (`fetch`, `WebSocket`, `crypto`, `Worker`, timers) work as usual, `md` and `html` once an account is logged in. `tg.fs`, sounds and webviews need an account.
+  - reading any other root member throws `TeleError` `unsupported` (`app scripts use tg.account(id) for this`): `tg.selfId`, `tg.call`, `tg.onUpdate`, `tg.peers`, `tg.sendMessage`, `tg.notify`, `tg.fs`, `tg.stories` and the rest. per-account members of `tg.ui` (`notice`, `openChat`, `current`, `banner`, `webview`...) throw the same when called. use `tg.account(id)` for them.
+  - app-level surfaces register once: its drawer items and Settings entries show in every account's window, its tray items once. dialogs, pages and sections open in the active window; before any login toasts show on the login screen and dialogs throw `TeleError` `unsupported`. custom emoji ids aren't accepted as their icons.
+  - `tg.account(id)` gives that account's `tg`: the same api an account script gets, bound to that account and checked against the same grants. its `tg.storage` is that account's store for this script, and its menu items, commands and buttons show in that account only.
+  - when an account logs out, its `tg` stops like an account script would (listeners, interceptors, menu items and decorations go away) and calls on the old object throw `the script was stopped`. its promises still pending (calls, downloads, uploads, file dialogs) reject with `TeleError` `stopped` (`the account logged out`) on the next event-loop turn. get a new one with `tg.account(id)` after `tg.accounts.onChange` reports the account `added`.
+  - the script page's storage line and Clear storage cover the app's store and every account's store of this script.
+  - errors from an account's `tg` come from that account's engine: `instanceof TeleError` against the root's `TeleError` is `false`. check `error.name` and `error.code` instead.
+  - its log lines, from the root and from every account, go to one log. five failures in a row anywhere turn the whole script off.
+  - tele reads `scope` statically: write it as the string literal `'app'`. a computed scope fails with `write scope: 'app' as a string in defineScript({ ... })`; any other value with `scope is 'account' or 'app'`.
+
+Example:
+
+```ts
+export default defineScript({
+  name: 'unread everywhere',
+  scope: 'app',
+  grants: ['accounts', 'onUpdate(new_message)'],
+  setup(tg) {
+    const watch = (id: bigint) => tg.account(id)?.onNewMessage((message) => {
+      if (!message.out) tg.toast(`new message for ${id}`)
+    })
+    for (const account of tg.accounts.list()) watch(account.id)
+    tg.accounts.onChange((change) => {
+      if (change.type === 'added') watch(change.id)
+    })
+    tg.ui.registerMenuItem({
+      text: 'Accounts',
+      place: 'tray',
+      onClick: () => tg.toast(tg.accounts.list().map((account) => account.name).join(', ')),
+    })
   },
 })
 ```
@@ -269,7 +317,7 @@ a new script is off, for every account, until you turn it on in the Scripts mana
 - **grant:** none.
 - **notes:**
   - scripts installed from a file or a link also stay off until you turn them on.
-  - while a script is off, tele still shows its name, description, author, version, icon, homepage and declared grants. it reads them from the `defineScript({ ... })` literal in the first 1 MB of the entry file without running anything, so only string literals are picked up there.
+  - while a script is off, tele still shows its name, description, author, version, icon, homepage and declared grants. it reads them from the `defineScript({ ... })` literal in the first 1 MB of the entry file without running anything, so only string literals are picked up there (plus the `{ en: '...', ru: '...' }` objects of a localized name or description, the number in `requires: { tele: 33 }` and `scope: 'app'`).
   - turning a script off stops it and forgets the grants you gave it for that account. its `tg.storage` stays.
 
 Example:
@@ -288,7 +336,7 @@ export default defineScript({
 grants: ['account.read(peers)', 'fetch(api.example.com)']
 ```
 
-when you turn on a script that declares grants, tele asks first. the box is titled "Script permissions", starts with "{script name} asks to:" and lists every grant in plain words, with dangerous ones in a bold "Dangerous: ..." line at the end.
+when you turn on a script that declares grants, tele asks first. the box is titled "Script permissions", starts with "{script name} asks to:" and lists every grant in plain words: dangerous ones first and in bold, then caution, then neutral ones. a script that can read your data and also reach the internet gets a bold last line, "This script can read your data and send it to the internet." (see [what the user sees](#what-the-user-sees)).
 
 - **grant:** shown for any non-empty `grants` list. scripts that declare nothing start without a box.
 - **notes:**
@@ -475,12 +523,50 @@ setup(tg) {
 }
 ```
 
+### testing scripts
+
+```bash
+node tools/script-harness/example.test.mjs
+```
+
+the tele repo has a script harness, `tools/script-harness/index.mjs`: one dependency-free Node module that runs a script against a fake `tg`, so you can test it without tele or an account. `loadScript(file, options)` runs the script's `setup` and returns an object that records what the script did and fires things at it.
+
+- **grant:** none. the harness doesn't check grants; test those in tele.
+- **notes:**
+  - needs Node 22.18 or newer. `.ts` files go through Node's built-in type stripping, which only erases types: `enum`, `namespace` and constructor parameter properties need `tsc` or esbuild first (load the `.js` it writes). type-only imports need `import type` (tele's stripper drops unused imports, Node doesn't), except imports from `'tele'`, which the harness fixes itself. relative imports may leave out the extension, as in tele.
+  - options: initial `storage`, `selfId`, `peers` by marked id, `call` (answers for `tg.call`, by method name or as a function; unanswered calls throw `RpcError` `NOT_MOCKED`), `fetch` (answers for `fetch`; without it `fetch` throws), and `tg` (overrides merged into the fake).
+  - it records `registrations`, `calls`, high-level `actions` (`sendMessage`, `editMessage`, `ui.openChat`…), `fetches`, `toasts`, `notifications`, the live `storage` map, `faults` (hooks that threw or returned a wrong verdict) and `unhandled` (calls to parts of `tg` it doesn't fake).
+  - it fires things the way tele does, with tele's verdict rules: `update()`, `newMessage()`, `rpc()` (with `next()`), `send()`, `link()`, `notification()`, `command()`, `action()`, `settings()` (the page's items) and `fire(kind, ...args)` for any registration, then `unload()`.
+  - the full reference is in `tools/script-harness/README.md`.
+
+Example:
+
+```js
+// link-cleaner.test.mjs: node link-cleaner.test.mjs
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { loadScript } from './tools/script-harness/index.mjs'
+
+test('strips utm parameters', async () => {
+  const harness = await loadScript('docs/scripts/link-cleaner/script.ts')
+  assert.deepEqual(
+    await harness.link('https://example.com/?utm_source=x&id=5'),
+    { verdict: 'open', url: 'https://example.com/?id=5' })
+  assert.equal(harness.storage.get('cleaned'), 1)
+  await harness.unload()
+})
+```
+
 ## defineScript
 
 ### defineScript(definition)
 
 ```ts
+export function defineScript<T extends AppScriptDefinition>(definition: T): T
 export function defineScript<T extends ScriptDefinition>(definition: T): T
+declare function defineScript<T extends import('tele').AppScriptDefinition>(
+  definition: T,
+): T
 declare function defineScript<T extends import('tele').ScriptDefinition>(
   definition: T,
 ): T
@@ -495,7 +581,7 @@ checks a script definition and returns the same object. the entry module's defau
 - **throws:**
   - `TypeError: defineScript needs an object` when the argument isn't an object.
   - `TypeError: defineScript needs a setup function` when `setup` isn't a function.
-  - `TypeError: defineScript needs a name` when `name` is missing or not a string.
+  - `TypeError: defineScript needs a name` when `name` is missing or neither a string nor an object of translations.
 - **notes:**
   - available both as `import { defineScript } from 'tele'` and as a global; they behave the same.
   - when the script starts, tele also checks the default export: if it isn't an object the start fails with `the default export isn't defineScript({ ... })`; a definition that still has the old `permissions` field fails with `'permissions' is now 'grants'`.
@@ -516,30 +602,48 @@ export default defineScript({
 ### type ScriptDefinition
 
 ```ts
-export interface ScriptDefinition {
-  name: string
+export type LocalizedText = string | { readonly [language: string]: string }
+
+export interface ScriptRequirements {
+  tele?: number
+}
+
+export interface ScriptDefinitionBase {
+  name: LocalizedText
   version?: string
-  description?: string
+  description?: LocalizedText
   author?: string
   icon?: string
   homepage?: string
   grants?: Grant[]
+  requires?: ScriptRequirements
+}
+
+export interface ScriptDefinition extends ScriptDefinitionBase {
+  scope?: 'account'
   setup(this: ScriptDefinition, tg: Tg): void | Cleanup | Promise<void | Cleanup>
+}
+
+export interface AppScriptDefinition extends ScriptDefinitionBase {
+  scope: 'app'
+  setup(this: AppScriptDefinition, tg: AppTg): void | Cleanup | Promise<void | Cleanup>
 }
 ```
 
-the object you pass to `defineScript`.
+the object you pass to `defineScript`: a `ScriptDefinition` for an account script, an `AppScriptDefinition` (with `scope: 'app'`) for an [app script](#app-scripts).
 
 - **grant:** none.
 - **parameters:**
-  - `name` (`string`): required. shown in the list, toasts, notices and the log.
+  - `name` (`LocalizedText`): required. shown in the list, toasts, notices and the log.
   - `version` (`string`, optional): shown on the script page and in `tg.scripts.list()`.
-  - `description` (`string`, optional): shown under the name in the list and on the script page.
+  - `description` (`LocalizedText`, optional): shown under the name in the list and on the script page.
   - `author` (`string`, optional): shown on the script page and matched by search.
   - `icon` (`string`, optional): one emoji, or an image file path (png, jpg, jpeg, webp, svg) relative to the script's root.
   - `homepage` (`string`, optional): a link shown on the script page.
   - `grants` (`Grant[]`, optional): everything the script may use. see [grants](#grants).
-  - `setup` (`(tg: Tg) => void | Cleanup | Promise<void | Cleanup>`): required. runs when the script starts.
+  - `scope` (`'account' | 'app'`, optional): `'account'` (the default) runs a copy per account, `'app'` one copy for the app. see [definition.scope](#definitionscope).
+  - `requires` (`ScriptRequirements`, optional): the oldest tele the script runs on. see [definition.requires](#definitionrequires).
+  - `setup` (`(tg: Tg) => void | Cleanup | Promise<void | Cleanup>`, or `(tg: AppTg) => ...` for app scripts): required. runs when the script starts.
 - **notes:**
   - metadata is read from the running script, and statically from the source while the script is off (string literals only).
 
@@ -561,14 +665,15 @@ export default defineScript({
 ### definition.name
 
 ```ts
-name: string
+name: LocalizedText
 ```
 
-the script's display name.
+the script's display name: a string, or translations keyed by language code.
 
 - **grant:** none.
 - **notes:**
   - required; `defineScript` throws without it.
+  - with translations, tele shows the one for its own language (Settings > tele > language), else Telegram's language (`pt-br`, then `pt`), else `en`, else the first entry. the list re-reads it when it's rebuilt; `tg.scriptName` and log lines keep the one picked when the script started.
   - used from the moment the module is loaded: log lines read `script <name>: ...`. before that (for example when the module fails to load) the file id is used.
   - `tg.scriptName` returns it.
   - not an id: two scripts may share a name; their ids (file names) still differ.
@@ -576,7 +681,10 @@ the script's display name.
 Example:
 
 ```ts
-export default defineScript({ name: 'auto read', setup() {} })
+export default defineScript({
+  name: { en: 'Theme scheduler', ru: 'Расписание тем', uk: 'Розклад тем' },
+  setup() {},
+})
 ```
 
 ### definition.version
@@ -603,13 +711,14 @@ export default defineScript({ name: 'pinger', version: '1.4.2', setup() {} })
 ### definition.description
 
 ```ts
-description?: string
+description?: LocalizedText
 ```
 
-one short line about what the script does.
+one short line about what the script does: a string, or translations keyed by language code.
 
 - **grant:** none.
 - **notes:**
+  - translations are picked like [definition.name](#definitionname)'s.
   - the list shows it under the name when the script has no error and isn't waiting for approval; the script page shows it under the header.
   - search matches it.
 
@@ -708,6 +817,60 @@ Example:
 export default defineScript({
   name: 'link cleaner',
   grants: ['interceptLink', 'fetch(api.example.com)'],
+  setup(tg) {},
+})
+```
+
+### definition.scope
+
+```ts
+scope?: 'account' | 'app'
+```
+
+where the script runs: `'account'` (the default) in every account it's turned on for, `'app'` once for the whole app.
+
+- **grant:** none.
+- **throws:** (the start fails, the error shows under the switch)
+  - `scope is 'account' or 'app'` for any other value.
+  - `write scope: 'app' as a string in defineScript({ ... })` when the value is `'app'` but isn't a string literal in the definition.
+- **notes:**
+  - an app script's `setup` gets an `AppTg`; see [app scripts](#app-scripts).
+  - tele decides the scope before running anything, from the definition's source, so changing it moves the script between the account and app lists: it stops, and has to be turned on and approved again.
+
+Example:
+
+```ts
+export default defineScript({
+  name: 'tray clock',
+  scope: 'app',
+  setup(tg) {
+    tg.ui.registerMenuItem({ place: 'tray', text: 'Show the time', onClick: () => tg.toast(new Date().toLocaleTimeString()) })
+  },
+})
+```
+
+### definition.requires
+
+```ts
+requires?: ScriptRequirements
+```
+
+the oldest tele release the script works on, as the release number in "tele 32".
+
+- **grant:** none.
+- **throws:** (the start fails, the error shows under the switch) `requires is { tele: <release number> }` when it isn't an object.
+- **notes:**
+  - on an older tele the script doesn't start and the Scripts manager shows "Needs tele {number} or newer." instead, also while it's off. installing it from a file or a link, or updating to a version that needs a newer tele, is refused with the same line.
+  - tele reads the number statically, so write it as a number literal.
+  - local builds (`tg.version.tele` is `0`) run every script.
+  - compare `tg.version` at runtime for finer checks, like a TL layer.
+
+Example:
+
+```ts
+export default defineScript({
+  name: 'stories helper',
+  requires: { tele: 32 },
   setup(tg) {},
 })
 ```
@@ -958,8 +1121,9 @@ everything about one script on this account.
   - Turned on: the switch. Reload (when on), Open the file, Show in folder, Remove... .
   - Settings: the page the script registered with `tg.registerSettings`, rendered inline.
   - Permissions: every granted grant in plain words with a revoke link each, then "Asks for, not given:" with declared grants you haven't approved, or "It asks for nothing.". revoking asks "Revoke «{grant}»? The script restarts and asks for it again if it needs it.".
-  - Updates (single-file `.ts` and `.js` scripts only): "Update link: {url}" with Check for updates and Change update link..., or "No update link: it was installed from a file or copied into the folder." with Set update link... .
+  - Updates (single-file `.ts` and `.js` scripts and folder scripts): "Update link: {url}" with Check for updates and Change update link..., or "No update link: it was installed from a file or copied into the folder." with Set update link... .
   - Storage: "tg.storage: {n} keys, {size}" and "Saved ghost messages: {n}, {size}", with Clear storage... ("Clear everything this script saved on this account, including its saved ghost messages?"). clearing restarts a running script.
+  - Time spent: shown once a hook has run. "Slowest: {hook} {max} (max), {total} total in {n} calls" for the hook with the slowest single call, refreshed every second. the same numbers as [tg.scripts.stats()](#tgscriptsstats).
   - Log: the last 5 lines, live, and Open the console.
 
 Example:
@@ -1008,15 +1172,21 @@ setup(tg) {
 // script page > Remove...
 ```
 
-besides copying files into the folder, the manager can install a script from a file or a direct link, and remove one.
+besides copying files into the folder, the manager can install a script from a file or a direct link, and remove one. a script is a single `.ts` or `.js` file, or a `.zip` package that becomes a [folder script](#file-layout).
 
 - **grant:** none.
 - **notes:**
-  - Install from a file: pick a `.ts` or `.js` file; it is copied into the scripts folder. it has no update link (set one on its page if you want updates).
-  - Install from a link: "A direct link to a .ts or .js file. It goes into the scripts folder and stays off until you turn it on. tele checks the link for new versions." http and https only, at most 5 MB, 30 s timeout, redirects only to equally safe urls. the link you typed is remembered as the script's update link.
-  - the install link `tg://tele/script?url=<encoded url>` (an http(s) url, `encodeURIComponent`-encoded) opens the Scripts manager's Install from a link box with that url filled in. nothing is downloaded until you press Install, and the script stays off until you turn it on and approve its grants, like any link install. a link without a valid http(s) url shows "This link doesn't point to a script.". the file gets the name at the end of the url.
+  - Install from a file: pick a `.ts`, `.js` or `.zip` file; it is copied (or unpacked) into the scripts folder. it has no update link (set one on its page if you want updates).
+  - Install from a link: "A direct link to a .ts or .js file or a .zip package. It goes into the scripts folder and stays off until you turn it on. tele checks the link for new versions." https only (plain http only for `localhost` and `127.0.0.1`, for development), at most 5 MB, 30 s timeout, redirects only to https urls (from `localhost`, only to the same origin). the link you typed is remembered as the script's update link.
+  - the install link `tg://tele/script?url=<encoded url>` (an https url, `encodeURIComponent`-encoded) opens the Scripts manager's Install from a link box with that url filled in. nothing is downloaded until you press Install, and the script stays off until you turn it on and approve its grants, like any link install. a link without a valid https url shows "This link doesn't point to a script.". the file gets the name at the end of the url.
   - the script catalog at [gettele.app/scripting/catalog](https://gettele.app/scripting/catalog) lists ready scripts with their grants; each card has an install link of that form, the source and a copy-link button (paste the link into Install from a link when `tg://` opens another app). catalog installs keep the catalog url as their update link.
-  - other names are refused with "A script is a .ts or .js file.". an existing file asks "{file} is already in the scripts folder. Replace it?". replacing from a file drops the old update link; replacing from a link sets the new one.
+  - other names are refused with "A script is a .ts or .js file or a .zip package.". an existing file asks "{file} is already in the scripts folder. Replace it?" (a `.zip` whose folder already exists: "The .zip installs into the folder {id}, which is already in the scripts folder. Replace it?"), followed by the same grants diff as an update ("New grants:", "No longer asks for:" or "It asks for the same grants."). the replaced script keeps the grants you approved; new ones wait for your approval before it runs again. replacing from a file drops the old update link; replacing from a link sets the new one.
+  - a `.zip` is recognized by its content, not its name. it holds either one top-level folder (the folder name becomes the script id) or the files directly (the id is the `.zip`'s name without `.zip`). either way it needs `index.ts` or `index.js` at its root, next to its modules, assets and icon. macOS `__MACOSX/` and `.DS_Store` entries are skipped.
+  - an id that can't be a script folder (starting with `.` or `_`, `node_modules`, ending in a script extension, longer than 64 characters) is refused with "Can't use {name} as a script folder name.".
+  - tele checks the whole package before it writes anything, and refuses it with "The .zip has an unsafe entry: {entry}" for: `..` or `.` path parts, absolute paths, drive letters and any `:`, backslashes, empty path parts, symlinks and other non-file entries (unix modes and windows reparse points), names that differ only in case, a file that is also a folder, control characters and `<>"|?*`, names ending in a dot or a space, windows device names (`CON`, `NUL`, `COM1`… with or without an extension), `.lnk`, `.scf` and `.url` files, paths over 200 characters and names that aren't valid UTF-8.
+  - "The .zip is too big: at most 1000 files and 20 MB unpacked." covers more than 1000 files, more than 20 MB unpacked, and anything over 1 MB unpacked that is more than 100 times its packed size. the declared sizes are binding: a file that unpacks to more than it declares, a wrong checksum, encryption or a compression method other than stored and deflate fail with "Can't read the .zip.". without an entry file: "The .zip has no index.ts or index.js.". the download itself is capped at 5 MB.
+  - a package is unpacked into a hidden folder in the scripts folder and moved into place only when every file is written. replacing an existing folder script moves the old folder to the recycle bin first; when that isn't possible it's kept next to the new one as the hidden folder `.{id}.old-{yyyyMMdd-HHmmss}`. if the swap fails, the old folder is put back. the script's [file area](#the-file-area) (`.data/<id>`) and its storage are never touched.
+  - a script whose `requires: { tele }` is newer than this tele is refused with "Needs tele {number} or newer.", and so is an update to such a version.
   - after installing: "Installed {file}. It stays off until you turn it on.".
   - Remove... asks "Remove {name}? Its file goes to the recycle bin, its storage stays until you clear it." and moves the file (or the whole folder of a folder script) to the recycle bin, or deletes it when that isn't possible. its grants and its update link are forgotten.
   - if the script kept files in its [file area](#the-file-area), a second box asks "Also delete the files {name} kept in its file area? They are in {folder}."; Delete removes that folder.
@@ -1039,15 +1209,18 @@ a script installed from a link keeps that link, and tele looks there for newer v
 
 - **grant:** none.
 - **notes:**
-  - the update link is app-wide, kept per script file name in `tdata/tele_scripts.json` under `"sources"` (`{ "url", "etag", "latest" }`), next to `"folder"`. folder scripts have no update link.
-  - a check downloads the link (at most 1 MB, 30 s timeout, tele's proxy, `If-None-Match` with the last `ETag`, so an unchanged file costs a `304`), reads `defineScript({ version })` from it the same static way as for scripts that are off, and remembers that version. nothing is written into the scripts folder and nothing runs.
+  - the update link is app-wide, kept per script id (the file name, or the folder name of a folder script) in `tdata/tele_scripts.json` under `"sources"` (`{ "url", "etag", "latest" }`), next to `"folder"`.
+  - a single-file script updates from a `.ts`/`.js` link and a folder script from a `.zip` link; a link that serves the other kind never shows an update, and Update to... says "The update link points to a different kind of script.".
+  - a check downloads the link (at most 1 MB for a file, 5 MB for a package, 30 s timeout, tele's proxy, `If-None-Match` with the last `ETag`, so an unchanged file costs a `304`), reads `defineScript({ version })` from it (from the package's entry file) the same static way as for scripts that are off, and remembers that version. a package goes through the same checks as an install. nothing is written into the scripts folder and nothing runs.
   - when the link's version is newer than the installed one (see [definition.version](#definitionversion)), the row says "Update available: {version}" and the page shows it with Update to {version}... .
   - Update to {version}... downloads the file again and asks: "Update {name} from {old} to {new}? Its file is replaced and the old one goes to the recycle bin.", then the grants diff: "New grants:" (each in plain words, plus "It waits for your approval of them before it runs again." when it's on), "No longer asks for:", or "It asks for the same grants.". a grant counts as new only when the old declaration doesn't already cover it.
   - confirming moves the old file to the recycle bin, writes the new one and says "Updated {name} to {version}.". hot reload restarts a script that is on; when it now declares more than you approved it waits for your approval like any edit (see [the consent box](#the-consent-box)). a script that is off stays off.
-  - when the downloaded file is byte-for-byte the installed one: "It's up to date.".
+  - for a folder script the box says "Its folder is replaced and the old one goes to the recycle bin." instead, and the package is installed the way an install replaces a folder (see [installing and removing scripts](#installing-and-removing-scripts)).
+  - when the downloaded file is byte-for-byte the installed one (for a package: the folder holds exactly its files with the same bytes): "It's up to date.".
   - Check for updates checks this script now and says "Update available: {version}", "It's up to date." or "Can't check for updates: {error}".
-  - Set update link... / Change update link... take a direct http(s) link to the newest `.ts`/`.js` file and check it at once; saving an empty field stops checking. use a link that always points at the latest version (a gist's raw link without the revision hash, a repo's raw `main` link), not a pinned revision.
+  - Set update link... / Change update link... take a direct https link to the newest `.ts`/`.js` file (or `.zip` package, for a folder script) and check it at once; saving an empty field stops checking. use a link that always points at the latest version (a gist's raw link without the revision hash, a repo's raw `main` link), not a pinned revision.
   - failed automatic checks go to tele's `log.txt` only.
+  - an update link that isn't https (older tele versions accepted plain http) is never fetched: checks fail with "The link must use https." and Update to... isn't offered. set an https link to get updates again.
   - with the `-teleoffline` [launch flag](launch-flags.md) tele doesn't check at all, and Check for updates says "Can't check for updates: updates are off for this launch.". installing from a link still works: it's something you asked for.
 
 Example:
@@ -1132,6 +1305,7 @@ export type Grant =
     | 'notify'
     | 'stories'
     | 'gifts'
+    | 'polls'
   >})`
   | 'fetch'
   | `fetch(${string})`
@@ -1159,6 +1333,8 @@ export type Grant =
   | `fs.write(${string})`
   | 'unsafe.automate'
   | 'unsafe.disableApiFiltering'
+  | 'ai.provide'
+  | 'money.read'
 ```
 
 every grant string tele knows, as a typescript type: with `tele.d.ts` in the folder, `grants` autocompletes and a typo is a type error.
@@ -1248,18 +1424,27 @@ every grant has a tier that says how much trust it asks for. the tier is listed 
 
 - **grant:** n/a.
 - **notes:**
-  - neutral: reads and reactions that stay within what a script is for (`onUpdate`, `account.read`, `fetch`, `notify`...).
-  - caution: acting as you, reaching outside tele or changing what it shows you (`account.write`, `interceptSendMessage`, `clipboard.read`, `options`, `app`, `calls`, `accounts`, `files.write`, `ui.read`, `ui.write`, `display`, `fs.read(<folder>)`, `fs.write(<folder>)`, bare `call`...).
-  - dangerous: `unsafe.exec`, `unsafe.automate`, `unsafe.disableApiFiltering`, bare `fs.read` and `fs.write`, `account.write(gifts)`, and exact entries for dangerous methods (`call(messages.deleteMessages)`, `interceptRpc(channels.leaveChannel)`).
-  - the consent box shows every grant in plain words and puts the dangerous ones in a bold "Dangerous: ..." line at the end.
+  - neutral: no access to your data and no effect outside the script (`notify`, `scripts`).
+  - caution: reads your data, reaches outside tele without acting as you, or only changes what this device shows (`account.read`, `onUpdate`, `call(<method>)` for a method that only reads, `fetch`, `clipboard.read`, `clipboard.write`, `openUrl`, `interceptNotification`, `interceptDrop`, `app`, `accounts`, `ui.read`, `ui.write`, `display`, `ai.provide`, `fs.read(<folder>)` for a narrow folder).
+  - dangerous: sends or changes things on the server, rewrites traffic, writes files, or reads secrets or files broadly (`account.write`, bare `call`, `call` with a glob or a method that changes something, `interceptRpc` in any form, `interceptUpdate`, `interceptSendMessage`, `interceptLink`, `options`, `calls`, `fs.write` in any form, bare `fs.read` and `fs.read` of a broad folder, `money.read`, `unsafe.exec`, `unsafe.automate`, `unsafe.disableApiFiltering`, exact entries for dangerous methods).
+  - a method only reads when its name after the dot starts with `get`, `search`, `resolve` or `check` (`users.getFullUser`, `contacts.resolveUsername`), except these, which have effects: `phone.getGroupCallStreamRtmpUrl`, `messages.getMessagesViews`, `contacts.getLocated`, `messages.getWebPage`, `messages.getWebPagePreview`, `messages.getBotCallbackAnswer`, `messages.getInlineBotResults`. a glob (`users.get*`) is never read-only.
+  - a folder is broad when it is or contains your home folder (`~`, `home`, `C:/Users`, `/home`), is a root (`C:/`, `/`, `//server/share`), or is or contains an app-data or key folder: `%APPDATA%`, `%LOCALAPPDATA%` and everything under them on windows, `~/.config`, `~/.local/share`, `~/Library`, `~/.ssh`, `~/.gnupg`. `documents`, `downloads` or `~/notes` are narrow.
+  - the consent box lists dangerous grants first, in bold, then caution, then neutral ones.
 
 Example:
 
 ```ts
 grants: [
-  'onUpdate(new_message)',        // neutral
-  'account.write(send)',          // caution
-  'call(messages.deleteHistory)', // dangerous
+  'notify',                       // neutral
+  'onUpdate(new_message)',        // caution
+  'call(users.getFullUser)',      // caution
+  'fetch(api.example.com)',       // caution
+  'fs.read(documents/notes)',     // caution
+  'fs.read(~/.ssh)',              // dangerous
+  'fs.write(documents/notes)',    // dangerous
+  'call(users.get*)',             // dangerous
+  'interceptRpc(help.getConfig)', // dangerous
+  'account.write(send)',          // dangerous
 ]
 ```
 
@@ -1268,26 +1453,33 @@ grants: [
 ```ts
 // Script permissions
 // <name> asks to:
-// - <one line per grant name>
+// - <dangerous lines, in bold>
+// - <caution lines>
+// - <neutral lines>
 //
-// Dangerous: <dangerous entries>.
+// This script can read your data and send it to the internet.
 ```
 
-the consent box shows one bullet per grant name, in a fixed order (account.read, account.write, onUpdate, call, interceptRpc, interceptUpdate, interceptSendMessage, fetch, clipboard.read, clipboard.write, openUrl, notify, interceptLink, interceptNotification, scripts, app, interceptDrop, calls, accounts, ui.read, ui.write, fs.read, fs.write, display, files.write, options), then the dangerous line.
+the consent box shows one bullet per grant name and tier: the dangerous ones first and in bold, then caution, then neutral. inside a tier the order is fixed (account.read, account.write, onUpdate, call, interceptRpc, interceptUpdate, interceptSendMessage, fetch, clipboard.read, clipboard.write, openUrl, notify, interceptLink, interceptNotification, scripts, app, interceptDrop, calls, accounts, ui.read, ui.write, fs.read, fs.write, display, options, unsafe.exec, unsafe.automate, unsafe.disableApiFiltering, ai.provide, money.read).
 
 - **grant:** n/a.
 - **notes:**
   - a bare grant shows its "everything" sentence; scoped ones show the scoped sentence with the scopes joined by commas (methods, updates and hosts as written; account scopes as words like "chats and contacts", folders as written).
-  - dangerous parts are joined with "; " in the bold line, in this order: "send {methods}" for `call`, "intercept {methods}" for `interceptRpc`, "turn off the account protection: log in, change the password and sessions, see login codes", "run any program on your computer, with your rights", "press any button in tele for you", then, in the order the grants are declared, "transfer, sell, convert and upgrade your gifts" for `account.write(gifts)`, "read any file on your computer" for a bare `fs.read` and "create, change and delete any file on your computer" for a bare `fs.write`.
+  - a scoped grant isn't repeated when a bare grant of the same name covers it. `account.write(gifts)` and exact dangerous methods are never covered by a bare grant, so they get their own line.
+  - one name can give lines in two tiers: `call(users.getUsers, messages.sendMessage)` shows "Send these requests as you: messages.sendMessage." in bold and "Send these requests as you: users.getUsers." with the caution lines.
+  - when the script has a grant that reads your data (`account.read`, `onUpdate`, `call`, `interceptRpc`, `interceptUpdate`, `interceptSendMessage`, `clipboard.read`, `interceptLink`, `interceptNotification`, `interceptDrop`, `calls`, `accounts`, `ui.read`, `fs.read`, `ai.provide` or `money.read`) and a way to send it out (any `fetch`, which also covers `WebSocket` and webview urls, `openUrl`, `unsafe.exec`, bare `account.write` or `account.write(send)`, bare `call` or a `call` scope that covers `messages.send*`), a bold last line says "This script can read your data and send it to the internet.".
   - the script page's Permissions list uses the same sentences, one per approved grant string.
 
 Example:
 
 ```ts
-grants: ['account.read(self, peers)', 'call(messages.deleteMessages)']
+grants: ['account.read(self, peers)', 'call(messages.deleteMessages)', 'fetch(api.example.com)']
 // shows:
+// - Send these requests as you: messages.deleteMessages. (bold)
 // - Read your profile, chats and contacts.
-// Dangerous: send messages.deleteMessages.
+// - Connect to these servers: api.example.com.
+//
+// This script can read your data and send it to the internet. (bold)
 ```
 
 ### revoking
@@ -1323,7 +1515,7 @@ some things are off limits whatever the grants say, so a script can't take over 
 - **throws:** `TeleError` `forbidden`: `tg.call(<method>) can take over the account, it needs the grant 'unsafe.disableApiFiltering'` from `tg.call`, `<method> can take over the account, intercepting it needs the grant 'unsafe.disableApiFiltering'` from `tg.interceptRpc`.
 - **notes:**
   - the takeover filter blocks every `auth.*` method and `account.getPasskeys`, `account.deletePasskey`, `account.registerPasskey`, `account.initPasskeyRegistration`, `account.registerDevice`, `account.unregisterDevice`, `account.deleteAccount`, `account.changePhone`, `account.getAuthorizations`, `account.resetAuthorization`, `account.acceptAuthorization`, `account.verifyPhone`, `account.verifyEmail`, `account.resetPassword`, `account.updatePasswordSettings`, `messages.requestUrlAuth`, `messages.acceptUrlAuth`, in `tg.call` and `tg.interceptRpc`. globs never match them.
-  - the sensitive-data filter, applied to everything scripts decode: in messages from or to 777000 (telegram's service account), every run of 5 or more digits becomes the same number of `*`; `config.autologinToken` is dropped; `draftMessage` comes with an empty `message` and no `entities` unless the script has `account.read(draft)`.
+  - the sensitive-data filter, applied to everything scripts decode: in messages from or to 777000 (telegram's service account), every run of 5 or more digits becomes the same number of `*`; `config.autologinToken` is dropped; `draftMessage` comes with an empty `message` and no `entities`, `media`, `richMessage` or `aiStyle` (nor `aiStyle` on `draftMessageEmpty`) unless the script has `account.read(draft)`.
   - `updateServiceNotification` never reaches listeners or interceptors; interceptors also never see messages from 777000 or (without `account.read(draft)`) `updateDraftMessage`; those pass through untouched.
   - a middleware can't replace a result that had hidden data: the original goes to tele and a warning says changing it needs `unsafe.disableApiFiltering`.
 
@@ -1346,7 +1538,7 @@ setup(tg) {
 
 methods that destroy data or spend money are only covered by an exact entry naming them, in `call` and `interceptRpc`. bare grants and globs skip them.
 
-- **grant:** an exact `call(<method>)` or `interceptRpc(<method>)` entry; such an entry is dangerous tier and shows in the bold line of the consent box.
+- **grant:** an exact `call(<method>)` or `interceptRpc(<method>)` entry; such an entry is dangerous tier and shows in bold in the consent box.
 - **throws:** `TeleError` `not-granted` naming the exact entry, e.g. `tg.call(channels.deleteHistory) needs the grant 'call(channels.deleteHistory)'`.
 - **notes:**
   - the list (the same one tele's MTProto console warns about): `account.deleteAccount`, `account.resetAuthorization`, `auth.resetAuthorizations`, `auth.logOut`, `account.updatePasswordSettings`, `channels.deleteChannel`, `channels.deleteHistory`, `messages.deleteHistory`, `messages.deleteChat`, `messages.deleteMessages`, `channels.deleteMessages`, `messages.editChatCreator`, `channels.deleteParticipantHistory`, `messages.deleteSavedHistory`, `messages.deleteScheduledMessages`, `photos.deletePhotos`, `stories.deleteStories`, `stickers.deleteStickerSet`, `contacts.deleteContacts`, `contacts.deleteByPhones`, `channels.leaveChannel`, `messages.deleteChatUser`, `account.setAccountTTL`, `payments.sendStarsForm`, `payments.sendPaymentForm`, `payments.transferStarGift`, `payments.convertStarGift`, `payments.upgradeStarGift`, `payments.updateStarGiftPrice`, `payments.resolveStarGiftOffer`, `payments.sendStarGiftOffer`, `payments.craftStarGift`, `messages.sendPaidReaction`, `payments.fulfillStarsSubscription`.
@@ -1376,8 +1568,8 @@ lets `tg.call` send api methods as you.
 - **grant:** `call`, `call(*)`, `call(<method>, ...)`, `call(<prefix>*)`.
 - **parameters:**
   - `scope` (method name or `prefix*`): which methods. exact names are checked against the schema at start.
-- **tier:** neutral when scoped; caution for bare `call` / `call(*)`; dangerous for an exact dangerous method.
-- **consent text:** bare: "Send any request as you, except dangerous ones."; scoped: "Send these requests as you: {methods}."; exact dangerous entries go into the bold line as "send {methods}".
+- **tier:** caution for a method that only reads (see [tiers](#tiers)); dangerous for bare `call` / `call(*)`, any glob, methods that change something and exact dangerous methods.
+- **consent text:** bare: "Send any request as you, except dangerous ones."; scoped: "Send these requests as you: {methods}.", one line per tier.
 - **unlocks:** `tg.call(request, options?)` for the covered methods.
 - **throws:** `TeleError` `not-granted` (`tg.call(<method>) needs the grant 'call(<method>)'`, or the matching `account.*` grant when one exists); `TeleError` `forbidden` for takeover methods.
 - **notes:**
@@ -1411,7 +1603,7 @@ lets the script listen to updates the account receives.
 - **grant:** `onUpdate`, `onUpdate(*)`, `onUpdate(<update>, ...)`, `onUpdate(new_message)`, `onUpdate(edit_message)`, `onUpdate(delete_message)`.
 - **parameters:**
   - `scope` (update name or event): `updateNewMessage`, `updateUserStatus`, any `Update` constructor or the short ones; or `new_message`, `edit_message`, `delete_message` for the message events.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** bare: "See everything this account receives."; scoped: "See these updates: {names}.".
 - **unlocks:**
   - `tg.onUpdate(type, listener)` for the covered names; `tg.onUpdate('*', listener)` needs the bare grant.
@@ -1447,8 +1639,8 @@ lets the script hold, change, answer or block the requests tele itself sends.
 - **grant:** `interceptRpc`, `interceptRpc(*)`, `interceptRpc(<method>, ...)`, `interceptRpc(<prefix>*)`.
 - **parameters:**
   - `scope` (method name or `prefix*`): which methods.
-- **tier:** neutral; dangerous for an exact dangerous method.
-- **consent text:** bare: "Change, answer or block any request tele sends, except dangerous ones."; scoped: "Change, answer or block these requests from tele: {methods}."; exact dangerous entries go into the bold line as "intercept {methods}".
+- **tier:** dangerous, scoped or not: rewriting a request or its answer rewrites your traffic.
+- **consent text:** bare: "Change, answer or block any request tele sends, except dangerous ones."; scoped: "Change, answer or block these requests from tele: {methods}.".
 - **unlocks:** `tg.interceptRpc(method, middleware)` for covered names and patterns; `tg.interceptRpc('*', ...)` needs the bare grant; a pattern like `'messages.*'` needs a glob that covers it or the bare grant.
 - **throws:** `TeleError` `not-granted` (`tg.interceptRpc('<method>') needs the grant 'interceptRpc(<method>)'`); `TeleError` `forbidden` for takeover methods.
 - **notes:**
@@ -1479,7 +1671,7 @@ lets the script change or drop updates before tele and listeners see them.
 - **grant:** `interceptUpdate`, `interceptUpdate(*)`, `interceptUpdate(<update>, ...)`.
 - **parameters:**
   - `scope` (update name): any `Update` constructor or a short one.
-- **tier:** neutral.
+- **tier:** dangerous: a middleware can rewrite incoming messages before tele stores them.
 - **consent text:** bare: "Change or hide any update before tele sees it."; scoped: "Change or hide these updates: {names}.".
 - **unlocks:** `tg.interceptUpdate(type, middleware)`; `'*'` needs the bare grant.
 - **throws:** `TeleError` `not-granted` (`tg.interceptUpdate('<name>') needs the grant 'interceptUpdate(<name>)'`).
@@ -1507,9 +1699,9 @@ export default defineScript({
 lets the script see, change or stop what you send before it leaves.
 
 - **grant:** `interceptSendMessage`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Change or stop the messages you send.".
-- **unlocks:** `tg.interceptSendMessage(middleware)` and `tg.interceptSendMessage(filter, middleware)` for every kind (text, files, documents, photos, forwards, inline results).
+- **unlocks:** `tg.interceptSendMessage(middleware)` and `tg.interceptSendMessage(filter, middleware)` for every kind (text, files, documents, photos, forwards, inline results, rich messages).
 - **throws:** `TeleError` `not-granted` (`tg.interceptSendMessage needs the grant 'interceptSendMessage'`).
 - **notes:**
   - secret chats never reach scripts.
@@ -1539,7 +1731,7 @@ export default defineScript({
 every `account.read` scope at once: profile, chats and contacts, messages, chat list, history, drafts, stories and gifts.
 
 - **grant:** `account.read`, `account.read(*)`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Read your profile, chats, messages, history, drafts, stories and gifts.".
 - **unlocks:** everything in the eight scope items below.
 - **notes:**
@@ -1562,7 +1754,7 @@ grants: ['account.read']
 lets the script read your own profile.
 
 - **grant:** `account.read(self)`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Read your profile." (scopes are joined: "Read your profile, chats and contacts.").
 - **unlocks:** `tg.peers.self`, `tg.getMe()`, and the raw methods `users.getUsers` and `users.getFullUser` in `tg.call`.
 - **throws:** `TeleError` `not-granted` (`tg.peers.self needs the grant 'account.read(self)'`).
@@ -1587,7 +1779,7 @@ console.log('logged in as', me._ === 'user' ? me.firstName : '?')
 lets the script look up users, bots, groups and channels.
 
 - **grant:** `account.read(peers)`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Read your chats and contacts.".
 - **unlocks:** `tg.peers.get(peer)`, `tg.peers.resolve(username)`, `tg.resolvePeer` / `resolveUser` / `resolveChannel` for marked ids, `Peer`s and usernames, `tg.getUser`, `tg.getChat`, `tg.getFullUser`, `tg.getFullChat`, `message.chat` / `message.sender` from tele's cache, `tg.tele.ignored.list()`, `tg.tele.ghost.get()` / `list()`, `tg.tele.localNames.list()`, and the raw methods `users.getUsers`, `users.getFullUser`, `contacts.resolveUsername`, `channels.getChannels`, `channels.getFullChannel`, `messages.getChats`, `messages.getFullChat`.
 - **throws:** `TeleError` `not-granted` (`tg.peers.get needs the grant 'account.read(peers)'`).
@@ -1612,9 +1804,9 @@ console.log(durov?.name, durov?.id)
 lets the script read messages by id, download media and look into tele's message cache.
 
 - **grant:** `account.read(messages)`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Read your messages.".
-- **unlocks:** `tg.getMessages`, `tg.downloadMedia` (both forms), `tg.decorateMessages` (together with `display(messages)`), `tg.getCachedMessage` (always `null` without it), the `message` field of `tg.interceptNotification`, the cached `previous` of `tg.onMessageEdited` and `messages` of `tg.onMessageDeleted`, `tg.tele.bookmarks.list`, `tg.tele.editHistory`, `tg.tele.deleted.list`, `onKept` and `interceptKeep` (that one with `options`), `tg.interceptSearch`, and the raw methods `messages.getMessages` and `channels.getMessages`.
+- **unlocks:** `tg.getMessages`, `tg.downloadMedia` (both forms), `tg.decorateMessages` (together with `display(messages)`), `tg.getCachedMessage` (always `null` without it), the `message` field of `tg.interceptNotification`, the cached `previous` of `tg.onMessageEdited` and `messages` of `tg.onMessageDeleted`, `tg.tele.bookmarks.list`, `tg.tele.editHistory`, `tg.tele.deleted.list`, `onKept` and `interceptKeep` (that one with `options`), `tg.interceptSearch`, `message.refreshPoll`, and the raw methods `messages.getMessages`, `channels.getMessages` and `messages.getPollResults`.
 - **throws:** `TeleError` `not-granted` (`tg.downloadMedia needs the grant 'account.read(messages)'`).
 
 Example:
@@ -1635,7 +1827,7 @@ console.log(message?.text)
 lets the script read your chat list and folders.
 
 - **grant:** `account.read(dialogs)`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Read your chat list.".
 - **unlocks:** `tg.getDialogs`, `tg.iterDialogs`, `tg.local.dialogs()`, `tg.local.unread()`, `tg.local.folders()`, `tg.tele.pins.list`, the chats in the rules of `tg.tele.folders.list()`, and the raw methods `messages.getDialogs`, `messages.getPeerDialogs`, `messages.getPinnedDialogs`.
 - **throws:** `TeleError` `not-granted` (`tg.local.dialogs needs the grant 'account.read(dialogs)'`).
@@ -1660,7 +1852,7 @@ console.log('badge:', unread.badge)
 lets the script read chat history and search it.
 
 - **grant:** `account.read(history)`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Read your chat history.".
 - **unlocks:** `tg.getHistory`, `tg.iterHistory`, and the raw methods `messages.getHistory`, `messages.search`, `messages.getReplies`.
 - **throws:** `TeleError` `not-granted` (`tg.call(messages.getHistory) needs the grant 'account.read(history)'`).
@@ -1684,9 +1876,9 @@ for await (const message of tg.iterHistory('me', { limit: 50 })) {
 lets the script read what you are typing and your saved drafts.
 
 - **grant:** `account.read(draft)`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Read your drafts.".
-- **unlocks:** `tg.local.draft(chat)`, `tg.compose.get(peer?)`, `tg.compose.onInput(callback)`, draft texts in every decoded result and update (without it `draftMessage` comes with an empty `message` and no `entities`), and `updateDraftMessage` in update interceptors.
+- **unlocks:** `tg.local.draft(chat)`, `tg.compose.get(peer?)`, `tg.compose.onInput(callback)`, draft texts in every decoded result and update (without it `draftMessage` comes with an empty `message` and no `entities`, `media`, `richMessage` or `aiStyle`), and `updateDraftMessage` in update interceptors.
 - **throws:** `TeleError` `not-granted` (`tg.compose.onInput needs the grant 'account.read(draft)'`).
 
 Example:
@@ -1708,7 +1900,7 @@ tg.compose.onInput(({ chatId, text }) => {
 lets the script read stories: a peer's active stories, its archive and pinned stories, who has stories to watch, and new stories as they come.
 
 - **grant:** `account.read(stories)`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Read your stories." (scopes are joined: "Read your chats and contacts, stories.").
 - **unlocks:** `tg.stories.list`, `tg.stories.get`, `tg.stories.archive`, `tg.stories.pinned`, `tg.stories.sources`, `tg.stories.onStory`, `tg.stories.interceptStoryView`, and the raw methods `stories.getPeerStories`, `stories.getStoriesByID`, `stories.getStoriesArchive`, `stories.getPinnedStories`.
 - **throws:** `TeleError` `not-granted` (`tg.stories.sources needs the grant 'account.read(stories)'`).
@@ -1732,7 +1924,7 @@ for (const source of tg.stories.sources()) console.log(source.peer, source.unrea
 lets the script read star gifts and stars: the gifts on a profile, unique gifts by slug, the gift catalog, what a unique gift is worth, your stars balance and its history.
 
 - **grant:** `account.read(gifts)`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Read your gifts." (scopes are joined: "Read your profile, gifts.").
 - **unlocks:** `tg.gifts.list`, `tg.gifts.get`, `tg.gifts.catalog`, `tg.gifts.value`, `tg.stars.balance`, `tg.stars.history`, and the raw methods `payments.getSavedStarGifts`, `payments.getSavedStarGift`, `payments.getUniqueStarGift`, `payments.getStarGifts`, `payments.getUniqueStarGiftValueInfo`, `payments.getStarsStatus`, `payments.getStarsTransactions`.
 - **throws:** `TeleError` `not-granted` (`tg.gifts.list needs the grant 'account.read(gifts)'`).
@@ -1752,11 +1944,11 @@ console.log(count, 'gifts on your profile')
 | 'account.write'
 ```
 
-every `account.write` scope but one at once: send, edit, delete, forward, react, read, typing, drafts, notification settings and stories. gifts are left out: `account.write(gifts)` is only given by its exact entry.
+every `account.write` scope but one at once: send, edit, delete, forward, react, read, typing, drafts, notification settings, stories and polls. gifts are left out: `account.write(gifts)` is only given by its exact entry.
 
 - **grant:** `account.write`, `account.write(*)`.
-- **tier:** caution.
-- **consent text:** "Act as you: send, edit, delete and forward messages, react, read chats, type, change drafts and notification settings and post stories (not your gifts: they need their own grant).".
+- **tier:** dangerous.
+- **consent text:** "Act as you: send, edit, delete and forward messages, react, read chats, type, change drafts and notification settings, post stories and vote in polls (not your gifts: they need their own grant).".
 - **unlocks:** everything in the scope items below except `account.write(gifts)`.
 
 Example:
@@ -1780,13 +1972,14 @@ grants: ['account.write']
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script send messages and upload files as you.
 
 - **grant:** `account.write(send)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: send messages." (scopes are joined: "Act as you: send messages, react.").
 - **unlocks:** `tg.sendMessage`, `tg.sendMedia`, `tg.sendFile`, `tg.uploadFile`, `message.reply`, sending from the script's sticker sets and gif sources (`tg.ui.registerStickerSet`, `tg.ui.registerGifSource`, checked on click), sending the inline answers of `tg.registerInline` (checked when the user picks a result: without it tele shows a toast and sends nothing; registering needs no grant), and the raw methods `messages.sendMessage`, `messages.sendMedia`, `messages.sendMultiMedia`.
 - **throws:** `TeleError` `not-granted` (`tg.uploadFile needs the grant 'account.write(send)'`).
@@ -1812,13 +2005,14 @@ await tg.sendMessage('me', md`**reminder:** drink water`)
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script edit messages.
 
 - **grant:** `account.write(edit)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: edit messages.".
 - **unlocks:** `tg.editMessage`, `message.edit`, and the raw method `messages.editMessage`.
 - **throws:** `TeleError` `not-granted` (`tg.call(messages.editMessage) needs the grant 'account.write(edit)'`).
@@ -1845,13 +2039,14 @@ await sent.edit('done')
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script delete messages.
 
 - **grant:** `account.write(delete)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: delete messages.".
 - **unlocks:** `tg.deleteMessages`, `message.delete`, and the raw methods `messages.deleteMessages` and `channels.deleteMessages` (both on the [dangerous list](#dangerous-methods), allowed here because deleting messages is what this grant is for).
 - **throws:** `TeleError` `not-granted` (`tg.call(messages.deleteMessages) needs the grant 'account.write(delete)'`).
@@ -1879,13 +2074,14 @@ await tg.deleteMessages('me', [101, 102], { revoke: true })
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script forward messages.
 
 - **grant:** `account.write(forward)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: forward messages.".
 - **unlocks:** `tg.forwardMessages`, `message.forward`, and the raw method `messages.forwardMessages`.
 - **throws:** `TeleError` `not-granted` (`tg.call(messages.forwardMessages) needs the grant 'account.write(forward)'`).
@@ -1913,13 +2109,14 @@ tg.onNewMessage((message) => {
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script set reactions.
 
 - **grant:** `account.write(react)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: react.".
 - **unlocks:** `tg.setReaction`, `message.react`, and the raw method `messages.sendReaction`.
 - **throws:** `TeleError` `not-granted` (`tg.call(messages.sendReaction) needs the grant 'account.write(react)'`).
@@ -1947,13 +2144,14 @@ tg.onNewMessage((message) => {
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script mark chats as read.
 
 - **grant:** `account.write(read)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: mark chats as read.".
 - **unlocks:** `tg.readHistory`, `message.read`, and the raw methods `messages.readHistory` and `channels.readHistory`.
 - **throws:** `TeleError` `not-granted` (`tg.readHistory needs the grant 'account.write(read)'`).
@@ -1981,13 +2179,14 @@ tg.onNewMessage((message) => {
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script show typing and other chat actions.
 
 - **grant:** `account.write(typing)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: show typing.".
 - **unlocks:** `tg.sendTyping`, and the raw method `messages.setTyping`.
 - **throws:** `TeleError` `not-granted` (`tg.call(messages.setTyping) needs the grant 'account.write(typing)'`).
@@ -2013,13 +2212,14 @@ await tg.sendTyping('me', 'recordVoice')
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script change drafts and the compose field.
 
 - **grant:** `account.write(draft)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: drafts.".
 - **unlocks:** `tg.setDraft`, `tg.compose.set`, `tg.compose.insert`, and the raw method `messages.saveDraft`.
 - **throws:** `TeleError` `not-granted` (`tg.compose.set needs the grant 'account.write(draft)'`).
@@ -2045,13 +2245,14 @@ await tg.compose.insert(' -- sent from tele')
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script change a chat's notification settings that are kept on the server: its notification sound and a channel's silent posting.
 
 - **grant:** `account.write(notify)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: change notification settings.".
 - **unlocks:** `tg.notifications.setSound(peer, sound)` and `tg.compose.setSendOptions({ silent })`.
 - **throws:** `TeleError` `not-granted` (`tg.notifications.setSound needs the grant 'account.write(notify)'`).
@@ -2079,13 +2280,14 @@ await tg.notifications.setSound('me', 'none')
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
 lets the script post, edit and delete your stories, react to stories and mark them as read.
 
 - **grant:** `account.write(stories)`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "Act as you: post, edit and delete stories.".
 - **unlocks:** `tg.stories.post`, `tg.stories.edit`, `tg.stories.delete`, `tg.stories.react`, `tg.stories.markRead`, and the raw methods `stories.sendStory`, `stories.editStory`, `stories.deleteStories`, `stories.readStories`, `stories.sendReaction` (`stories.deleteStories` is a [dangerous method](#dangerous-methods), but this grant allows it, like `account.write(delete)` does for messages).
 - **throws:** `TeleError` `not-granted` (`tg.stories.post needs the grant 'account.write(stories)'`).
@@ -2114,6 +2316,7 @@ if (photo) await tg.stories.post({ media: photo.bytes, caption: 'from tele' })
   | 'notify'
   | 'stories'
   | 'gifts'
+  | 'polls'
 >})`
 ```
 
@@ -2121,7 +2324,7 @@ lets the script transfer, sell, convert, upgrade, pin and hide your star gifts. 
 
 - **grant:** `account.write(gifts)`, only as this exact entry: a bare `account.write` or `account.write(*)` never covers it.
 - **tier:** dangerous.
-- **consent text:** "Act as you: transfer, sell, convert and upgrade your gifts.", and "transfer, sell, convert and upgrade your gifts" in the bold "Dangerous: ..." line.
+- **consent text:** "Act as you: transfer, sell, convert and upgrade your gifts." (in bold).
 - **unlocks:** `tg.gifts.transfer`, `tg.gifts.convert`, `tg.gifts.upgrade`, `tg.gifts.sell`, `tg.gifts.unlist`, `tg.gifts.setPinned`, `tg.gifts.setVisible`, and the raw methods `payments.saveStarGift`, `payments.convertStarGift`, `payments.upgradeStarGift`, `payments.transferStarGift`, `payments.updateStarGiftPrice`, `payments.toggleStarGiftsPinnedToTop`, plus `payments.getPaymentForm` and `payments.sendStarsForm` for a gift upgrade or transfer invoice.
 - **throws:** `TeleError` `not-granted` (`tg.gifts.transfer needs the grant 'account.write(gifts)'`).
 - **notes:**
@@ -2141,6 +2344,50 @@ export default defineScript({
 })
 ```
 
+### grant: account.write(polls)
+
+```ts
+`account.write(${Some<
+  | 'send'
+  | 'edit'
+  | 'delete'
+  | 'forward'
+  | 'react'
+  | 'read'
+  | 'typing'
+  | 'draft'
+  | 'notify'
+  | 'stories'
+  | 'gifts'
+  | 'polls'
+>})`
+```
+
+lets the script vote in polls, take its vote back and check off checklist items, as you.
+
+- **grant:** `account.write(polls)`.
+- **tier:** dangerous.
+- **consent text:** "Act as you: vote in polls and check off checklists.".
+- **unlocks:** `message.vote`, `message.retractVote`, `message.toggleTodo`, and the raw methods `messages.sendVote` and `messages.toggleTodoCompleted`.
+- **throws:** `TeleError` `not-granted` (`tg.call(messages.sendVote) needs the grant 'account.write(polls)'`).
+- **notes:**
+  - closing your own poll edits the message: `message.closePoll()` needs `account.write(edit)`.
+  - reading a poll from a `Message` needs no grant; fresh results (`message.refreshPoll()`) need `account.read(messages)`.
+
+Example:
+
+```ts
+export default defineScript({
+  name: 'always the first answer',
+  grants: ['onUpdate(new_message)', 'account.write(polls)'],
+  setup(tg) {
+    return tg.onNewMessage(async (message) => {
+      if (message.poll && !message.poll.closed && !message.poll.chosen.length) await message.vote(0)
+    })
+  },
+})
+```
+
 ### grant: fetch(host)
 
 ```ts
@@ -2153,10 +2400,10 @@ lets the global `fetch` reach the internet.
 - **grant:** `fetch` (any host), `fetch(*)`, `fetch(<host>, ...)`.
 - **parameters:**
   - `scope` (host): a host name like `api.example.com`; lowercased; must be a valid domain (`grant 'fetch(x)': 'x' is not a host` otherwise). covers the host and all its subdomains.
-- **tier:** neutral.
+- **tier:** caution: it reaches servers you don't control and shows them your ip address.
 - **consent text:** bare: "Connect to any server on the internet."; scoped: "Connect to these servers: {hosts}.".
-- **unlocks:** `fetch(url, init?)` to covered hosts and redirects to covered hosts, `new WebSocket(url)` to covered hosts, and `tg.ui.webview({ url })` for the url's host; the page of an html webview may reach covered hosts too.
-- **throws:** `TeleError` `not-granted` synchronously (`fetch(<url>) needs the grant 'fetch(<host>)'`); a redirect to another host rejects with `TeleError` `not-granted` whose `grant` is the `fetch(<host>)` to add.
+- **unlocks:** `fetch(url, init?)` to covered hosts and redirects to covered hosts (also inside the script's workers), `new WebSocket(url)` to covered hosts, and `tg.ui.webview({ url })` for the url's host; the page of an html webview may reach covered hosts too.
+- **throws:** `fetch` rejects with `TeleError` `not-granted` (`fetch(<url>) needs the grant 'fetch(<host>)'`); a redirect to another host rejects with `TeleError` `not-granted` whose `grant` is the `fetch(<host>)` to add. `new WebSocket` throws it synchronously.
 - **notes:**
   - only http and https (`ws` and `wss` for `WebSocket`).
 
@@ -2203,7 +2450,7 @@ if (/^https?:\/\//.test(text)) tg.toast('a link is in your clipboard')
 lets the script put text into the clipboard.
 
 - **grant:** `clipboard.write`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Change the clipboard.".
 - **unlocks:** `tg.clipboard.write(text)`.
 - **throws:** `TeleError` `not-granted` (`tg.clipboard.write needs the grant 'clipboard.write'`).
@@ -2224,7 +2471,7 @@ tg.toast('your id is copied')
 lets the script open links as if you clicked them in tele.
 
 - **grant:** `openUrl`.
-- **tier:** neutral.
+- **tier:** caution.
 - **consent text:** "Open links.".
 - **unlocks:** `tg.openUrl(link)` (tg:// and t.me links open inside tele, others in the browser).
 - **throws:** `TeleError` `not-granted` (`tg.openUrl needs the grant 'openUrl'`).
@@ -2266,7 +2513,7 @@ tg.notify('backup', 'all chats exported')
 lets the script see, rewrite or block every link opened in this account's window.
 
 - **grant:** `interceptLink`.
-- **tier:** caution.
+- **tier:** dangerous: it can send any link you open somewhere else.
 - **consent text:** "See, change or block every link you open.".
 - **unlocks:** `tg.interceptLink(interceptor)` and `tg.interceptLink(pattern, interceptor)`.
 - **throws:** `TeleError` `not-granted` (`tg.interceptLink needs the grant 'interceptLink'`).
@@ -2308,7 +2555,7 @@ tg.interceptNotification(({ kind }) => (kind === 'reaction' ? 'drop' : 'show'))
 lets the script change tele's settings and tele's own per-chat features.
 
 - **grant:** `options`.
-- **tier:** caution.
+- **tier:** dangerous: it can turn off ghost mode and change where tele sends data.
 - **consent text:** "Change any of tele's settings, including ghost mode, link rewrites and the checkmark server, and your ignore list, local names and per-chat ghost mode.".
 - **unlocks:** `tg.options.set(id, value)`, `tg.tele.ignored.set`, `tg.tele.ghost.set`, `tg.tele.localNames.set`, `tg.tele.bookmarks.add` / `remove`, `tg.tele.pins.pin` / `unpin`, `tg.tele.folders.create` / `edit` / `delete` / `reorder`, `tg.tele.hiddenWords.add` / `remove`, and `tg.tele.deleted.interceptKeep` (together with `account.read(messages)`).
 - **throws:** `TeleError` `not-granted` (`tg.options.set needs the grant 'options'`).
@@ -2350,22 +2597,25 @@ tg.scripts.expose('ping', () => 'pong')
 | 'files.write'
 ```
 
-lets the script save downloads to any path on disk.
+no longer allows anything. it used to let `tg.downloadMedia({ saveTo })` write to any path, past the protection `tg.fs` has.
 
-- **grant:** `files.write`.
-- **tier:** caution.
-- **consent text:** "Save files anywhere on your computer.".
-- **unlocks:** `tg.downloadMedia(target, { saveTo: '<absolute path>' })`.
-- **throws:** `TeleError` `not-granted` (`tg.downloadMedia({ saveTo }) needs the grant 'files.write'`).
+- **grant:** none: tele ignores `files.write` with the log warning "unknown grant 'files.write' is ignored", so scripts that still declare it load and start, and it isn't shown in the consent box.
 - **notes:**
-  - `saveTo: 'downloads'` (tele's download folder) and `tg.ui.saveFile` (you pick the path) need no `files.write`; downloading still needs `account.read(messages)`.
-  - reading and writing files yourself is `tg.fs`, with [`fs.read`](#grant-fsread) / [`fs.write`](#grant-fswrite) outside the script's own area.
+  - saving to an absolute path now needs an [`fs.write`](#grant-fswrite) grant that covers it, and the places in "what tg.fs never touches" are refused. replace `files.write` with `fs.write(<folder>)`.
+  - `saveTo: 'downloads'` (tele's download folder) and `tg.ui.saveFile` (you pick the path) still need no file grant; downloading still needs `account.read(messages)`.
 
 Example:
 
 ```ts
-const path = await tg.downloadMedia(message, { saveTo: 'D:/archive/' })
-console.log('saved to', path)
+export default defineScript({
+  name: 'archiver',
+  grants: ['account.read(messages)', 'fs.write(D:/archive)'], // was 'files.write'
+  setup(tg) {
+    tg.onNewMessage(async (message) => {
+      if (message.media) console.log('saved to', await tg.downloadMedia(message, { saveTo: 'D:/archive/' }))
+    })
+  },
+})
 ```
 
 ### grant: app
@@ -2422,7 +2672,7 @@ tg.interceptDrop(({ files }) => (files.some((file) => file.name.endsWith('.exe')
 lets the script see and control this account's calls, group calls and video chats.
 
 - **grant:** `calls`.
-- **tier:** caution.
+- **tier:** dangerous.
 - **consent text:** "See your calls, answer, decline or start them, mute you.".
 - **unlocks:** all of `tg.calls`: `current`, `onChange`, `answer`, `hangup`, `setMuted`, `start`, and for group calls and video chats `group`, `onGroupChange`, `join`, `leave`, `raiseHand`, `participants`.
 - **throws:** `TeleError` `not-granted` (`tg.calls.current needs the grant 'calls'`).
@@ -2448,10 +2698,11 @@ lets the script list the accounts logged into tele and switch between them.
 - **grant:** `accounts`.
 - **tier:** caution.
 - **consent text:** "See your other accounts in tele and switch between them.".
-- **unlocks:** `tg.accounts.list()`, `tg.accounts.switchTo(id)`.
+- **unlocks:** `tg.accounts.list()`, `tg.accounts.switchTo(id)`, `tg.accounts.onChange(callback)`, and `tg.account(id)` in app scripts.
 - **throws:** `TeleError` `not-granted` (`tg.accounts.list needs the grant 'accounts'`).
 - **notes:**
-  - it never lets a script act as another account; each account approves its own scripts.
+  - it never lets an account script act as another account; each account approves its own scripts.
+  - in an [app script](#app-scripts) it unlocks `tg.account(id)`, and with it every grant of the script in every account. the consent box adds "It runs for the whole app and can use every account with these grants.".
 
 Example:
 
@@ -2475,6 +2726,7 @@ lets the script look at tele's own interface: every window's widgets, their text
 - **throws:** `TeleError` `not-granted` (`tg.ui.widgets.roots needs the grant 'ui.read'`).
 - **notes:**
   - what tele shows includes message texts, names and anything else on screen, so this sees much of what `account.read` would.
+  - some places are never shown to scripts, see "what the widget layer never touches".
   - changing widgets needs `ui.write`; clicking them needs `unsafe.automate`.
 
 Example:
@@ -2505,6 +2757,7 @@ lets the script change tele's interface: hide or show widgets, change their text
 - **notes:**
   - finding the widgets to change still needs `ui.read`, so scripts declare both.
   - a changed text can make tele show something it didn't say: only allow it for scripts you trust to stay honest.
+  - the places in "what the widget layer never touches" can't be changed or clicked.
 
 Example:
 
@@ -2642,14 +2895,14 @@ lets `tg.fs` read files and folders outside the script's own file area.
 - **grant:** `fs.read(<folder>, ...)` for those folders and everything inside them, or bare `fs.read` (`fs.read(*)`) for any file on the computer.
 - **parameters:**
   - `scope` (folder): an absolute path (`C:/Users/me/notes`, `/home/me/notes`), or `~`, `home`, `documents`, `downloads`, `desktop`, `pictures`, `music`, `videos` or `temp` (the system's folders), optionally followed by `/sub`. `\` works like `/`. anything else is `grant 'fs.read(x)': 'x' is not a folder (an absolute path, ~ or documents, downloads, desktop, pictures, music, videos, home, temp, optionally followed by /sub)`.
-- **tier:** caution with a folder; bare `fs.read` is dangerous.
-- **consent text:** scoped: "Read files in {folders}." (the folders as written); bare: "Read any file on your computer.", plus "read any file on your computer" in the bold "Dangerous: ..." line.
+- **tier:** caution with a narrow folder; dangerous bare or with a broad folder (your home folder or anything containing it, a root, or an app-data or key folder: `fs.read(~)`, `fs.read(C:/)`, `fs.read(~/.ssh)`, see [tiers](#tiers)).
+- **consent text:** scoped: "Read files in {folders}." (the folders as written); bare: "Read any file on your computer.".
 - **unlocks:** outside the file area: `tg.fs.readText`, `tg.fs.readBytes`, `tg.fs.list`, `tg.fs.stat`, `tg.fs.exists`, and the source of `tg.fs.copy`.
 - **throws:** `TeleError` `not-granted` whose `grant` is the exact absolute path (`tg.fs.read needs the grant 'fs.read(C:/Users/me/Documents/x.txt)'`); any folder grant covering it works too.
 - **notes:**
   - the script's own file area needs no grant at all.
   - it doesn't include writing; declare `fs.write` too to change files.
-  - tele's data and other scripts' areas stay out of reach even with the bare grant. see [the file area](#the-file-area).
+  - tele's data, the scripts folder, tele's install folder and other Telegram apps' data stay out of reach even with the bare grant. see "what tg.fs never touches".
 
 Example:
 
@@ -2676,13 +2929,13 @@ lets `tg.fs` create, change, move and delete files and folders outside the scrip
 - **grant:** `fs.write(<folder>, ...)` for those folders and everything inside them, or bare `fs.write` (`fs.write(*)`) for any file on the computer.
 - **parameters:**
   - `scope` (folder): the same folders as `fs.read`: an absolute path, or `~`, `home`, `documents`, `downloads`, `desktop`, `pictures`, `music`, `videos` or `temp`, optionally followed by `/sub`.
-- **tier:** caution with a folder; bare `fs.write` is dangerous.
-- **consent text:** scoped: "Create, change and delete files in {folders}."; bare: "Create, change and delete any file on your computer.", plus "create, change and delete any file on your computer" in the bold "Dangerous: ..." line.
+- **tier:** dangerous, with any folder: a write to a startup folder, `~/.ssh` or a shell profile runs code.
+- **consent text:** scoped: "Create, change and delete files in {folders}."; bare: "Create, change and delete any file on your computer.".
 - **unlocks:** outside the file area: `tg.fs.writeText`, `tg.fs.writeBytes`, `tg.fs.mkdir`, `tg.fs.remove`, both ends of `tg.fs.rename`, and the target of `tg.fs.copy`.
 - **throws:** `TeleError` `not-granted` whose `grant` is the exact absolute path (`tg.fs.write needs the grant 'fs.write(C:/Users/me/Desktop/out.txt)'`).
 - **notes:**
   - it doesn't include reading: a script that reads back what it writes declares both.
-  - `tg.downloadMedia({ saveTo })` is still `files.write`, a different grant.
+  - it also covers `tg.downloadMedia(target, { saveTo: '<absolute path>' })` for paths it covers.
 
 Example:
 
@@ -2707,7 +2960,7 @@ lets the script run programs on your computer.
 
 - **grant:** `unsafe.exec`.
 - **tier:** dangerous.
-- **consent text:** bold line "Dangerous: run any program on your computer, with your rights."; on the script page "Run any program on your computer, with your rights.".
+- **consent text:** "Run any program on your computer, with your rights." (in bold).
 - **unlocks:** `tg.unsafe.exec(program, args?, options?)`.
 - **throws:** `TeleError` `not-granted` (`tg.unsafe.exec needs the grant 'unsafe.exec'`).
 - **notes:**
@@ -2731,7 +2984,7 @@ lets the script click any button in tele's interface for you.
 
 - **grant:** `unsafe.automate`.
 - **tier:** dangerous.
-- **consent text:** bold line "Dangerous: press any button in tele for you."; on the script page "Press any button in tele for you.".
+- **consent text:** "Press any button in tele for you." (in bold).
 - **unlocks:** `widget.click()`. the api itself is documented in the widget layer section.
 - **throws:** `TeleError` `not-granted` (`widget.click needs the grant 'unsafe.automate'`).
 - **notes:**
@@ -2762,7 +3015,7 @@ turns off the account protection for this script.
 
 - **grant:** `unsafe.disableApiFiltering`.
 - **tier:** dangerous.
-- **consent text:** bold line "Dangerous: turn off the account protection: log in, change the password and sessions, see login codes."; on the script page "Turn off the account protection: log in, change the password and sessions, see login codes.".
+- **consent text:** "Turn off the account protection: log in, change the password and sessions, see login codes." (in bold).
 - **unlocks:**
   - takeover methods (`auth.*`, sessions, passwords, passkeys, `account.deleteAccount`...) in `tg.call` and `tg.interceptRpc`.
   - unfiltered results and updates: real login codes, `config.autologinToken`, draft texts.
@@ -2785,6 +3038,51 @@ export default defineScript({
 })
 ```
 
+### grant: ai.provide
+
+```ts
+| 'ai.provide'
+```
+
+lets the script stand in for telegram's ai features: translation, summaries, "Rewrite with AI" and voice and video message transcription.
+
+- **grant:** `ai.provide`.
+- **tier:** caution.
+- **consent text:** "Handle Telegram's AI features: see the texts and voice messages you translate, summarize, rewrite or transcribe.".
+- **unlocks:** `tg.ai.registerProvider`.
+- **throws:** `TeleError` `not-granted` (`tg.ai.registerProvider needs the grant 'ai.provide'`).
+- **notes:**
+  - the script sees only what you ask a feature to work on: the message you translate, summarize or transcribe, the text you rewrite. it reads nothing else with this grant.
+  - it counts as a grant that reads your data for the "can read your data and send it to the internet" line.
+
+Example:
+
+```ts
+grants: ['ai.provide', 'fetch(api.example.com)']
+```
+
+### grant: money.read
+
+```ts
+| 'money.read'
+```
+
+lets the script read your Money balance and wallet address and hear about incoming transfers. nothing in it sends grams, reads keys or changes the wallet.
+
+- **grant:** `money.read`.
+- **tier:** dangerous.
+- **consent text:** "See your Money balance, wallet address and incoming transfers." (in bold).
+- **unlocks:** `tg.money.balance()`, `tg.money.onIncoming(callback)`.
+- **throws:** `TeleError` `not-granted` (`tg.money.balance needs the grant 'money.read'`).
+- **notes:**
+  - with tele's "Turn off Money" on, while tele is locked with a passcode, or while tele's local password guards sending grams, `tg.money.balance()` throws and `onIncoming` stays silent. see [money](#money).
+
+Example:
+
+```ts
+grants: ['money.read']
+```
+
 ## errors and limits
 
 ### type TeleErrorCode
@@ -2797,6 +3095,7 @@ type TeleErrorCode =
   | 'quota-exceeded'
   | 'not-found'
   | 'unsupported'
+  | 'stopped'
   | 'timed-out'
   | 'network'
   | 'internal'
@@ -2812,6 +3111,7 @@ the `code` of every `TeleError` tele throws. check `error.code`, not the message
   - `quota-exceeded`: `tg.downloadMedia` without `saveTo` for a file over 10 MB.
   - `not-found`: tele doesn't know the thing: a username nobody has, a marked id not in tele's cache (`resolvePeer` and the helpers built on it), `tg.readHistory` on a chat tele hasn't loaded, `tg.scripts.call` to a script that isn't running or doesn't expose that name.
   - `unsupported`: the action needs something that isn't there: a ui call when the account has no window, `message.reply()` and friends on a `Message` that didn't come from `tg`.
+  - `stopped`: an account an [app script](#app-scripts) used through `tg.account(id)` logged out while the call was pending.
   - `timed-out`: `tg.scripts.call` got no answer in 30 s, `tg.unsafe.exec` hit its `timeout`, an upload or download ran out of time.
   - `network`: an upload or download failed.
   - `internal`: something broke on the other side: `tg.unsafe.exec` couldn't start the program, a `tg.scripts.call` handler threw, a send's answer had no message in it.
@@ -3011,7 +3311,7 @@ the fixed size limits scripts run into.
 - **notes:**
   - `tg.storage`: 16 MB per script per account (keys plus serialized values), keys 1 to 256 characters; over the quota `set` throws `RangeError: tg.storage is over its 16 MB quota` and nothing changes.
   - persisted ghost messages: their own 16 MB per script per account.
-  - `fetch`: responses up to 16 MB by default (`maxSize`), 30 s without data (`timeout`).
+  - `fetch`: responses up to 16 MB by default (`maxSize`, counted while the body streams), 30 s without data (`timeout`); tele buffers at most 1 MB of a body nobody reads yet.
   - `tg.downloadMedia` into memory: 10 MB (`quota-exceeded` above; pass `saveTo` for bigger files).
   - `crypto.getRandomValues`: 65536 bytes per call.
   - the file area (`tg.fs`): 256 MB per script; one read returns at most 256 MB.
@@ -3081,7 +3381,7 @@ scripts get the full modern javascript standard library, plus a few web-style gl
 - **grant:** none.
 - **notes:**
   - built in: `BigInt`, `Proxy`, `Reflect`, `Symbol.dispose` and `using`, `WeakRef`, `FinalizationRegistry`, `Iterator` helpers, `Set` methods, `Object.groupBy`, `Map.groupBy`, `Array.prototype.toSorted` / `findLast` / `at`, `Array.fromAsync`, `Promise.withResolvers`, `RegExp` `v` flag and `RegExp.escape`, `String.prototype.isWellFormed`, `JSON.rawJSON`, `Float16Array`, `Math.sumPrecise`, `Error` `cause`, `SharedArrayBuffer`, `Atomics`, `DOMException`, `escape` / `unescape`, `globalThis`, `Uint8Array` base64 and hex methods.
-  - from tele: `console`, timers, `defineScript`, `fetch` (from `setup` on), `crypto` with the whole `crypto.subtle`, `TextEncoder`, `TextDecoder`, `URL`, `URLSearchParams`, `EventTarget`, `Event`, `CustomEvent`, `AbortController`, `AbortSignal`, `structuredClone`, `reportError`, `WebSocket`, `MessageEvent`, `CloseEvent`, `Worker`, `ErrorEvent`, `Intl` (and with it locale-aware `toLocaleString` and `localeCompare`), `compression`, `TeleError`, `RpcError`. QuickJS adds `atob`, `btoa`, `performance` and `queueMicrotask`.
+  - from tele: `console`, timers, `defineScript`, `fetch` (from `setup` on), `Headers`, `Request`, `Response`, `Blob`, `File`, `FormData`, `ReadableStream`, `WritableStream`, `TransformStream`, `TextDecoderStream`, `TextEncoderStream`, `CountQueuingStrategy`, `ByteLengthQueuingStrategy`, `crypto` with the whole `crypto.subtle`, `TextEncoder`, `TextDecoder`, `URL`, `URLSearchParams`, `EventTarget`, `Event`, `CustomEvent`, `AbortController`, `AbortSignal`, `structuredClone`, `reportError`, `WebSocket`, `MessageEvent`, `CloseEvent`, `Worker`, `ErrorEvent`, `Intl` (and with it locale-aware `toLocaleString` and `localeCompare`), `compression`, `TeleError`, `RpcError`. QuickJS adds `atob`, `btoa`, `performance` and `queueMicrotask`.
   - `Date` uses the computer's time zone.
 
 Example:
@@ -3095,7 +3395,7 @@ const { promise, resolve } = Promise.withResolvers<void>()
 
 ```ts
 // not defined in scripts
-// process, Buffer, XMLHttpRequest, Blob,
+// process, Buffer, XMLHttpRequest,
 // window, document, navigator, localStorage, setImmediate
 ```
 
@@ -3105,7 +3405,7 @@ scripts are not node and not a browser.
 - **notes:**
   - no node: no `require`, `module`, `process`, `Buffer` or environment. files come from `tg.fs` (the script's own file area, other folders with `fs.read` / `fs.write`), `tg.ui.openFile` / `tg.ui.saveFile` and `tg.downloadMedia`; programs from `tg.unsafe.exec`.
   - no dom: no `window`, `document`, `navigator`, `localStorage`. persist with `tg.storage`.
-  - no `XMLHttpRequest`; use `fetch`, and `WebSocket` for sockets. no `Blob`: binary data is a `Uint8Array` or an `ArrayBuffer`.
+  - no `XMLHttpRequest`; use `fetch`, and `WebSocket` for sockets.
   - no `setImmediate`; use `queueMicrotask` or `setTimeout(callback, 0)`.
   - `require`, `module`, `exports`, `__filename` and `__dirname` exist only inside commonjs files of [npm packages](#npm-packages); es modules (your scripts) have none of them.
   - extra arguments to `setTimeout` / `setInterval` are ignored.
@@ -3321,45 +3621,50 @@ const timer = setInterval(() => {
 }, 1000)
 ```
 
-### fetch(url, init?)
+### fetch(input, init?)
 
 ```ts
-interface FetchInit {
+type BodyInit = string | Blob | BufferSource | FormData | URLSearchParams | ReadableStream<Uint8Array>
+
+interface RequestInit {
   method?: string
-  headers?: Record<string, string>
-  body?: string | Uint8Array
+  headers?: HeadersInit
+  body?: BodyInit | null
+  signal?: AbortSignal | null
+  redirect?: 'follow' | 'error' | 'manual'
   timeout?: number
   maxSize?: number
+  duplex?: 'half'
 }
 
-interface FetchInit {
-  signal?: AbortSignal | null
-}
-
-declare function fetch(url: string | URL, init?: FetchInit): Promise<FetchResponse>
+declare function fetch(input: string | URL | Request, init?: RequestInit): Promise<Response>
 ```
 
-makes an http or https request through tele's network stack and resolves with the response.
+makes an http or https request through tele's network stack and resolves with a web `Response` as soon as the headers arrive; the body streams in after that.
 
 - **grant:** `fetch(<host>)` (or a parent domain, or bare `fetch`).
 - **parameters:**
-  - `url` (`string | URL`): an absolute `http://` or `https://` url, as a string or a `URL`.
-  - `init.method` (`string`, optional): any method, uppercased; default `GET`.
-  - `init.headers` (`Record<string, string>`, optional): a plain object of header names and values.
-  - `init.body` (`string | Uint8Array`, optional): sent as UTF-8 text or raw bytes; `null` / `undefined` send nothing.
-  - `init.timeout` (`number`, optional): milliseconds without any data before giving up; default 30000, `0` means none.
-  - `init.maxSize` (`number`, optional): the largest response body in bytes; default 16 MB (16777216), `0` means no limit besides memory.
-  - `init.signal` (`AbortSignal | null`, optional): aborting it cancels the request and rejects with `signal.reason`; an already aborted signal rejects before any request or grant check.
-- **returns:** `Promise<FetchResponse>`. http errors (404, 500) still resolve, with `ok: false`.
+  - `input` (`string | URL | Request`): an absolute `http://` or `https://` url, or a `Request` whose fields are the defaults.
+  - `init.method` (`string`, optional): any method, uppercased; default `GET`. `CONNECT`, `TRACE` and `TRACK` are refused.
+  - `init.headers` (`HeadersInit`, optional): a `Headers`, a list of `[name, value]` pairs or a plain object.
+  - `init.body` (`BodyInit | null`, optional): a string (UTF-8, `text/plain;charset=UTF-8`), bytes, a `Blob` (its type), `FormData` (`multipart/form-data`), `URLSearchParams` (`application/x-www-form-urlencoded;charset=UTF-8`) or a `ReadableStream` of bytes. the content type is set only when the headers have none. `GET` and `HEAD` take no body.
+  - `init.signal` (`AbortSignal | null`, optional): aborting cancels the request; before the headers arrive the promise rejects with `signal.reason`, after that the body stream errors with it and pending body reads reject with it. an already aborted signal rejects before any request or grant check.
+  - `init.redirect` (`'follow' | 'error' | 'manual'`, optional): `follow` (default) follows up to 20 redirects hop by hop to hosts the grants allow (a redirect from https to http is refused; a 303, or a 301/302 after `POST`, continues as a `GET` without the body; on a hop to another origin `authorization`, `cookie` and `proxy-authorization` are dropped), `error` rejects on a redirect, `manual` resolves with the 3xx response itself (its `Location` header readable).
+  - `init.timeout` (`number`, optional, tele): milliseconds without any data before giving up; default 30000, `0` means none.
+  - `init.maxSize` (`number`, optional, tele): the largest response body in bytes; default 16 MB (16777216), `0` means no limit besides memory. A larger `Content-Length` rejects the `fetch` promise; without one, reading the body errors once it crosses the limit.
+- **returns:** `Promise<Response>`. http errors (404, 500) still resolve, with `ok: false`.
 - **throws:**
-  - synchronously: `TypeError: fetch needs a url string`, `TypeError: fetch only takes http and https urls`, `TypeError: fetch: timeout is a number of milliseconds, 0 for no limit` (and the same for `maxSize` in bytes), `TypeError: fetch: body must be a string or a Uint8Array`, `TeleError` `not-granted` (`fetch(<url>) needs the grant 'fetch(<host>)'`).
-  - rejects: `TypeError: fetch failed: <reason>` for network failures and timeouts, `TypeError: fetch: the response is over <maxSize> bytes`, `TeleError` `not-granted` (`fetch: the redirect to <url> needs the grant fetch(<host>)`) for a redirect to a host without a grant.
+  - rejects: `TypeError: fetch: '<input>' is not an absolute url`, `TypeError: fetch only takes http and https urls`, `TypeError: fetch: timeout is a number of milliseconds, 0 for no limit` (and the same for `maxSize` in bytes), `TypeError` for bad headers, methods or a body on `GET`/`HEAD`, `TeleError` `not-granted` (`fetch(<url>) needs the grant 'fetch(<host>)'`), `TypeError: fetch failed: <reason>` for network failures, `TypeError: fetch: no data for <timeout> ms`, `TypeError: fetch: <url> redirects, and redirect is 'error'`, `TypeError: fetch: the redirect from https to <url> is refused`, `TypeError: fetch: <url> redirects too many times`, `TeleError` `not-granted` (`fetch: the redirect to <url> needs the grant fetch(<host>)`) for a redirect to a host without a grant.
+  - while the body streams: `TypeError: fetch: the response is over <maxSize> bytes` (the request is cancelled), `TypeError: fetch failed: <reason>` when the connection drops.
 - **notes:**
-  - defined right before `setup` runs; at module top level `fetch` doesn't exist yet.
-  - redirects are followed hop by hop, only to http(s) hosts the grants allow.
+  - defined right before `setup` runs; at module top level `fetch` doesn't exist yet. `Request`, `Response` and the other classes exist from the start.
+  - works in [workers](#class-worker) too, with the script's grants: the request runs in tele, the body arrives in the worker.
   - goes through tele's own network access, so tele's proxy settings apply.
+  - a request body is read whole before sending: a `ReadableStream` body is not streamed out.
+  - backpressure: tele reads at most 1 MB ahead of what the script consumed; a body nobody reads stalls the connection, and after `timeout` without data the request fails. set `timeout: 0` for event streams with long quiet gaps.
+  - a response whose body is never read is cancelled once the script drops it.
   - stopping the script aborts its requests; their promises never settle.
-  - no streaming: the whole body is read, then the promise resolves.
+  - response header values are bytes read as latin-1, like browsers do.
 
 Example:
 
@@ -3374,43 +3679,281 @@ if (!response.ok) throw new Error(`translate failed: ${response.status}`)
 const { result } = (await response.json()) as { result: string }
 ```
 
-### type FetchResponse
+Example (server-sent events, token by token):
 
 ```ts
-interface FetchResponse {
-  readonly ok: boolean
-  readonly status: number
-  readonly statusText: string
-  readonly url: string
-  readonly headers: Record<string, string>
-  text(): Promise<string>
-  json(): Promise<unknown>
-  bytes(): Promise<Uint8Array>
+const response = await fetch('https://api.example.com/v1/chat', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
+  body: JSON.stringify({ prompt: 'hi', stream: true }),
+  timeout: 0,
+})
+let buffer = ''
+for await (const text of response.body!.pipeThrough(new TextDecoderStream())) {
+  buffer += text
+  let end
+  while ((end = buffer.indexOf('\n\n')) >= 0) {
+    const event = buffer.slice(0, end)
+    buffer = buffer.slice(end + 2)
+    for (const line of event.split('\n')) {
+      if (line.startsWith('data: ')) console.log(line.slice(6))
+    }
+  }
 }
 ```
 
-what `fetch` resolves with: a plain object, not the web `Response` class.
+### class Response
+
+```ts
+declare class Response {
+  constructor(body?: BodyInit | null, init?: { status?: number, statusText?: string, headers?: HeadersInit })
+  static error(): Response
+  static redirect(url: string | URL, status?: 301 | 302 | 303 | 307 | 308): Response
+  static json(data: unknown, init?: ResponseInit): Response
+  readonly type: 'default' | 'error'
+  readonly url: string
+  readonly redirected: boolean
+  readonly status: number
+  readonly ok: boolean
+  readonly statusText: string
+  readonly headers: Headers
+  readonly body: ReadableStream<Uint8Array> | null
+  readonly bodyUsed: boolean
+  clone(): Response
+  arrayBuffer(): Promise<ArrayBuffer>
+  blob(): Promise<Blob>
+  bytes(): Promise<Uint8Array>
+  formData(): Promise<FormData>
+  json(): Promise<unknown>
+  text(): Promise<string>
+}
+
+type FetchResponse = Response
+```
+
+what `fetch` resolves with, and a response you can build yourself (for `interceptLink`-style code, tests, or libraries that expect one).
 
 - **grant:** none.
 - **parameters:**
   - `ok` (`boolean`): `true` for status 200 to 299.
   - `status` (`number`): the http status code.
   - `statusText` (`string`): the server's reason phrase (`OK`, `Not Found`), can be empty with http/2.
-  - `url` (`string`): the final url, after redirects.
-  - `headers` (`Record<string, string>`): lowercase header names; repeated headers joined with `, `.
-  - `text()` (`Promise<string>`): the body as UTF-8 text (invalid bytes become U+FFFD).
-  - `json()` (`Promise<unknown>`): the body parsed as JSON; rejects with a `SyntaxError` for bad json.
-  - `bytes()` (`Promise<Uint8Array>`): a copy of the raw body.
+  - `url` (`string`): the final url, after redirects (`''` for responses you built).
+  - `redirected` (`boolean`): `true` when at least one redirect was followed.
+  - `headers` (`Headers`): read-only for fetched responses; repeated headers joined with `, `, `set-cookie` kept apart (`getSetCookie()`).
+  - `body` (`ReadableStream<Uint8Array> | null`): the body as it arrives; `null` for `HEAD` and for 101, 103, 204, 205 and 304 responses.
+  - `text()`, `json()`, `bytes()`, `arrayBuffer()`, `blob()`, `formData()`: the whole body; `text()` and `json()` decode UTF-8 (invalid bytes become U+FFFD, a leading BOM is dropped); `formData()` reads `multipart/form-data` and `application/x-www-form-urlencoded`.
+- **throws:** body readers reject with `TypeError` once the body was read through `body`, or while `body` is locked to a reader. `json()` rejects with a `SyntaxError` for bad json.
 - **notes:**
-  - the body readers can be called any number of times, in any order.
-  - there is no `arrayBuffer()`, `blob()` or `body` stream; `(await response.bytes()).buffer` gives an `ArrayBuffer`.
+  - tele keeps a fetched body after the first whole read, so `text()`, `json()` and the others can be called again on a response from `fetch` (browsers throw). bodies of responses you built, and bodies read through `body`, can be read once.
+  - `clone()` splits the body in two; read both copies, or the unread one keeps every chunk in memory.
+  - for scripts written before tele 32, a fetched response's headers can still be read as properties (`response.headers['content-type']`).
 
 Example:
 
 ```ts
 const response = await fetch('https://api.github.com/repos/telegramdesktop/tdesktop')
-console.log(response.status, response.headers['x-ratelimit-remaining'])
+console.log(response.status, response.headers.get('x-ratelimit-remaining'))
 const repo = (await response.json()) as { stargazers_count: number }
+```
+
+### class Request
+
+```ts
+declare class Request {
+  constructor(input: string | URL | Request, init?: RequestInit)
+  readonly url: string
+  readonly method: string
+  readonly headers: Headers
+  readonly signal: AbortSignal
+  readonly redirect: 'follow' | 'error' | 'manual'
+  readonly body: ReadableStream<Uint8Array> | null
+  readonly bodyUsed: boolean
+  clone(): Request
+  arrayBuffer(): Promise<ArrayBuffer>
+  blob(): Promise<Blob>
+  bytes(): Promise<Uint8Array>
+  formData(): Promise<FormData>
+  json(): Promise<unknown>
+  text(): Promise<string>
+}
+```
+
+a request description that `fetch` accepts in place of a url; libraries build these.
+
+- **grant:** none (sending it with `fetch` needs `fetch(<host>)`).
+- **parameters:** the same as [fetch](#fetchinput-init); a `Request` passed as `input` gives the defaults, and its body moves to the new request.
+- **throws:** `TypeError` for a relative url, a bad method or header, a forbidden method, a body on `GET`/`HEAD`, or a body that was already read.
+- **notes:**
+  - `cache`, `credentials`, `destination`, `integrity`, `keepalive`, `mode`, `referrer`, `referrerPolicy` and `duplex` exist with fixed values and change nothing.
+  - every method is uppercased, `patch` included (browsers keep it as written).
+
+Example:
+
+```ts
+const request = new Request('https://api.example.com/items', { method: 'POST', body: JSON.stringify({ name: 'a' }) })
+const response = await fetch(request, { headers: { 'content-type': 'application/json' } })
+```
+
+### class Headers
+
+```ts
+type HeadersInit = Iterable<readonly [string, string]> | Record<string, string> | Headers
+
+declare class Headers {
+  constructor(init?: HeadersInit)
+  append(name: string, value: string): void
+  delete(name: string): void
+  get(name: string): string | null
+  getSetCookie(): string[]
+  has(name: string): boolean
+  set(name: string, value: string): void
+  forEach(callback: (value: string, key: string, parent: Headers) => void, thisArg?: unknown): void
+  entries(): IterableIterator<[string, string]>
+  keys(): IterableIterator<string>
+  values(): IterableIterator<string>
+  [Symbol.iterator](): IterableIterator<[string, string]>
+}
+```
+
+a case-insensitive list of http headers.
+
+- **grant:** none.
+- **notes:**
+  - names are stored lowercase; iteration is sorted by name, with repeated names joined by `, ` (`set-cookie` stays one entry per value).
+  - values are trimmed; a name that isn't an http token, or a value with a line break or NUL, throws `TypeError`.
+  - the headers of a fetched response are read-only (`TypeError: Headers.set: these headers are read-only`).
+
+Example:
+
+```ts
+const headers = new Headers({ accept: 'application/json' })
+headers.append('Authorization', `Bearer ${token}`)
+for (const [name, value] of headers) console.log(name, value)
+```
+
+### class Blob
+
+```ts
+type BlobPart = BufferSource | Blob | string
+
+declare class Blob {
+  constructor(blobParts?: Iterable<BlobPart>, options?: { type?: string, endings?: 'transparent' | 'native' })
+  readonly size: number
+  readonly type: string
+  slice(start?: number, end?: number, contentType?: string): Blob
+  arrayBuffer(): Promise<ArrayBuffer>
+  bytes(): Promise<Uint8Array>
+  text(): Promise<string>
+  stream(): ReadableStream<Uint8Array>
+}
+
+declare class File extends Blob {
+  constructor(fileBits: Iterable<BlobPart>, fileName: string, options?: { type?: string, endings?: 'transparent' | 'native', lastModified?: number })
+  readonly name: string
+  readonly lastModified: number
+}
+```
+
+immutable bytes with a type: a fetch or `FormData` body, or a result of `response.blob()`.
+
+- **grant:** none.
+- **notes:**
+  - parts are copied when the blob is made; strings become UTF-8.
+  - the type is lowercased, and dropped if it has characters outside printable ascii.
+  - `endings: 'native'` is accepted and changes nothing.
+  - `structuredClone` and `postMessage` don't take blobs: send `await blob.bytes()`.
+
+Example:
+
+```ts
+const blob = new Blob([JSON.stringify(data)], { type: 'application/json' })
+await fetch('https://api.example.com/upload', { method: 'PUT', body: blob })
+```
+
+### class FormData
+
+```ts
+type FormDataEntryValue = File | string
+
+declare class FormData {
+  constructor()
+  append(name: string, value: string | Blob | BufferSource, fileName?: string): void
+  delete(name: string): void
+  get(name: string): FormDataEntryValue | null
+  getAll(name: string): FormDataEntryValue[]
+  has(name: string): boolean
+  set(name: string, value: string | Blob | BufferSource, fileName?: string): void
+  forEach(callback: (value: FormDataEntryValue, key: string, parent: FormData) => void, thisArg?: unknown): void
+  entries(): IterableIterator<[string, FormDataEntryValue]>
+  keys(): IterableIterator<string>
+  values(): IterableIterator<FormDataEntryValue>
+  [Symbol.iterator](): IterableIterator<[string, FormDataEntryValue]>
+}
+```
+
+form fields and files; as a fetch body it's sent as `multipart/form-data`.
+
+- **grant:** none.
+- **notes:**
+  - a `Blob` or bytes value becomes a `File` (named `fileName`, the file's own name, or `blob`); a file name with a string value throws `TypeError`.
+  - there are no html forms: `new FormData(form)` throws.
+  - the multipart boundary is random per request.
+
+Example:
+
+```ts
+const form = new FormData()
+form.append('caption', 'sunset')
+form.append('photo', await tg.fs.readBytes('sunset.jpg'), 'sunset.jpg')
+await fetch('https://api.example.com/photos', { method: 'POST', body: form })
+```
+
+### class ReadableStream
+
+```ts
+declare class ReadableStream<R = any> {
+  constructor(source?: UnderlyingSource<R>, strategy?: QueuingStrategy<R>)
+  static from<T>(iterable: Iterable<T | PromiseLike<T>> | AsyncIterable<T>): ReadableStream<T>
+  readonly locked: boolean
+  cancel(reason?: unknown): Promise<void>
+  getReader(): ReadableStreamDefaultReader<R>
+  pipeThrough<T>(transform: { readable: ReadableStream<T>, writable: WritableStream<R> }, options?: StreamPipeOptions): ReadableStream<T>
+  pipeTo(destination: WritableStream<R>, options?: StreamPipeOptions): Promise<void>
+  tee(): [ReadableStream<R>, ReadableStream<R>]
+  values(options?: { preventCancel?: boolean }): AsyncIterableIterator<R>
+  [Symbol.asyncIterator](options?: { preventCancel?: boolean }): AsyncIterableIterator<R>
+}
+
+declare class ReadableStreamDefaultReader<R = any> {
+  constructor(stream: ReadableStream<R>)
+  readonly closed: Promise<void>
+  read(): Promise<{ done: false, value: R } | { done: true, value: undefined }>
+  releaseLock(): void
+  cancel(reason?: unknown): Promise<void>
+}
+```
+
+the web streams api: a source of chunks read one at a time, with `getReader()` or `for await`.
+
+- **grant:** none.
+- **notes:**
+  - also available: `WritableStream` (with `getWriter()`), `TransformStream`, `TextDecoderStream`, `TextEncoderStream`, `CountQueuingStrategy` and `ByteLengthQueuingStrategy`, with the standard shapes.
+  - breaking out of `for await` cancels the stream (pass `{ preventCancel: true }` to `values()` to keep it).
+  - `type: 'bytes'` sources work as ordinary streams of byte chunks; `getReader({ mode: 'byob' })` throws `TypeError`.
+  - `pipeTo` writes one chunk at a time; a `TransformStream` keeps what its readable side hasn't handed out yet, with no backpressure towards its writable side.
+
+Example:
+
+```ts
+const response = await fetch('https://example.com/big.csv')
+const reader = response.body!.getReader()
+let size = 0
+for (;;) {
+  const { done, value } = await reader.read()
+  if (done) break
+  size += value.length
+}
 ```
 
 ### class URL
@@ -3732,7 +4275,7 @@ makes an `AbortSignal` and aborts it when you call `abort`.
 - **parameters:**
   - `abort(reason?)`: aborts `signal` with `reason`; without one, a `DOMException` named `AbortError` (`signal is aborted without reason`). later calls do nothing.
 - **notes:**
-  - hand `signal` to `fetch`, `addEventListener` or your own code; one controller can cancel many things.
+  - hand `signal` to `fetch`, `tg.call`, `tg.downloadMedia`, `tg.uploadFile`, `tg.sendFile`, the `tg.fs` methods, `new WebSocket`, `addEventListener` or your own code; one controller can cancel many things.
 
 Example:
 
@@ -3773,7 +4316,7 @@ tells long-running work that it should stop.
   - `AbortSignal.any(signals)`: a signal that aborts as soon as any of `signals` does, with that signal's reason (at once if one already is).
 - **throws:** `TypeError` from `new AbortSignal()` (use a controller or the static methods); `TypeError` from `timeout` for a negative or non-finite delay; `TypeError` from `any` for anything that isn't a signal.
 - **notes:**
-  - `fetch(url, { signal })` rejects with `signal.reason` the moment it aborts and cancels the request; a signal that is already aborted rejects before any request (no grant check either).
+  - everything in tele that takes a `signal` rejects with `signal.reason` the moment it aborts, and a signal that is already aborted rejects before anything starts (no grant check either). what gets cancelled: `fetch` the request (and the body stream errors with the reason), `tg.call` the mtproto request, `tg.downloadMedia` only the wait (tele's download goes on, the user may share it), `tg.uploadFile` / `tg.sendFile` the upload, `tg.fs` the disk work if it hasn't started yet (a write that already started finishes), `new WebSocket` the socket (closed with 1000, or failed while connecting).
   - `timeout` runs on a script timer, so it stops with the script like every timer.
   - a signal from `any` stays linked to its sources until it aborts; avoid making endless `any` signals over a long-lived source that never aborts.
 
@@ -3851,11 +4394,12 @@ for (const job of jobs) {
 }
 ```
 
-### new WebSocket(url, protocols?)
+### new WebSocket(url, protocols?, options?)
 
 ```ts
 declare class WebSocket extends EventTarget {
-  constructor(url: string | URL, protocols?: string | string[])
+  constructor(url: string | URL, protocols?: string | string[], options?: WebSocketOptions)
+  constructor(url: string | URL, options: WebSocketOptions & { protocols?: string | string[] })
   static readonly CONNECTING: 0
   static readonly OPEN: 1
   static readonly CLOSING: 2
@@ -3875,6 +4419,10 @@ declare class WebSocket extends EventTarget {
 }
 
 type WebSocketBinaryType = 'arraybuffer'
+
+interface WebSocketOptions {
+  signal?: AbortSignal | null
+}
 ```
 
 opens a websocket connection (RFC 6455) with the browser's `WebSocket` shape: connect, then `send` and listen for `message`.
@@ -3882,12 +4430,13 @@ opens a websocket connection (RFC 6455) with the browser's `WebSocket` shape: co
 - **grant:** `fetch(<host>)` (or a parent domain, or bare `fetch`): the same grant as `fetch`.
 - **parameters:**
   - `url` (`string | URL`): an absolute `ws://` or `wss://` url; `http://` and `https://` are turned into `ws://` and `wss://`. No fragment (`#...`).
-  - `protocols` (`string | string[]`, optional): subprotocols offered in `Sec-WebSocket-Protocol`, each an http token, no duplicates.
+  - `protocols` (`string | string[]`, optional): subprotocols offered in `Sec-WebSocket-Protocol`, each an http token, no duplicates. can also go in `options.protocols` when the options are the second argument.
+  - `options.signal` (`AbortSignal | null`, optional, tele): aborting closes the socket with 1000 (while connecting, it fails: `error`, then `close` 1006). an already aborted signal makes the constructor throw `signal.reason`.
 - **returns:** the socket, `readyState` `CONNECTING`; `open` fires once the handshake is done.
 - **throws:** `DOMException` `SyntaxError` for a bad url, another scheme, a fragment or a bad / repeated subprotocol; `TeleError` `not-granted` (`WebSocket needs the grant 'fetch(<host>)'`); `TeleError` `unsupported` for `wss://` when tele has no TLS.
 - **notes:**
   - members: `url` (the parsed url), `protocol` (the subprotocol the server chose, `''` until `open` and when it chose none), `extensions` (always `''`: no extensions are negotiated), `readyState` (`CONNECTING` 0, `OPEN` 1, `CLOSING` 2, `CLOSED` 3, also on instances), `bufferedAmount` (bytes queued in tele and not written to the network yet, plus whatever `send` dropped after `close`).
-  - `binaryType` is always `'arraybuffer'`: binary messages arrive as `ArrayBuffer` (wrap it in `new Uint8Array(data)`). Setting `'blob'` throws `DOMException` `NotSupportedError` (there is no `Blob`); other values are ignored like in browsers.
+  - `binaryType` is always `'arraybuffer'`: binary messages arrive as `ArrayBuffer` (wrap it in `new Uint8Array(data)`). Setting `'blob'` throws `DOMException` `NotSupportedError`; other values are ignored like in browsers.
   - goes through tele's network stack: the same proxy as `fetch`, the system's certificate authorities for `wss://`. No `Origin` header and no cookies are sent.
   - a server that ignores the offered subprotocols is accepted (`protocol` stays `''`); one that picks a subprotocol that wasn't offered, or any extension, fails the connection. Redirects are failures.
   - the handshake has 30 seconds; after that the socket fails (`error`, then `close` 1006).
@@ -4687,10 +5236,11 @@ console.log(bytes.length) // 12
 
 ```ts
 declare class TextDecoder {
-  constructor(label?: string, options?: { fatal?: boolean })
+  constructor(label?: string, options?: { fatal?: boolean, ignoreBOM?: boolean })
   readonly encoding: 'utf-8'
   readonly fatal: boolean
-  decode(input?: ArrayBuffer | ArrayBufferView): string
+  readonly ignoreBOM: boolean
+  decode(input?: ArrayBuffer | ArrayBufferView, options?: { stream?: boolean }): string
 }
 ```
 
@@ -4700,11 +5250,11 @@ turns UTF-8 bytes into a string.
 - **parameters:**
   - `label` (`string`, optional): `'utf-8'` or `'utf8'` (any case); default `'utf-8'`.
   - `options.fatal` (`boolean`, optional): throw on invalid bytes instead of replacing them.
-  - `decode(input?)`: `input` (`ArrayBuffer | ArrayBufferView`); missing gives `''`.
+  - `decode(input?, options?)`: `input` (`ArrayBuffer | ArrayBufferView`); missing gives `''` (and flushes a pending partial character). with `options.stream`, a character split at the end of `input` waits for the next call instead of becoming U+FFFD.
 - **returns:** `decode` returns the string; invalid bytes become U+FFFD unless `fatal`.
 - **throws:** `RangeError: TextDecoder only knows utf-8` for other labels; `TypeError: the data is not valid utf-8` from `decode` with `fatal`.
 - **notes:**
-  - no streaming (`{ stream: true }` is ignored).
+  - a leading byte order mark is always dropped; `ignoreBOM` is accepted and changes nothing.
 
 Example:
 
@@ -5324,7 +5874,7 @@ runs a file of the script in the background: its own QuickJS runtime on its own 
 - **notes:**
   - messages are copied with QuickJS's own serializer, never shared: plain objects, arrays, strings, numbers, booleans, `null`, `undefined`, `bigint`, `Date`, `RegExp`, `Map`, `Set`, `ArrayBuffer`, typed arrays (with their whole buffer), boxed primitives, cycles and repeated references. class instances arrive as plain objects (own enumerable fields only, no prototype).
   - transferables are not supported: a `transfer` list is accepted and ignored, the data is always copied and the sender keeps its buffers.
-  - the worker gets no `tg`, no `fetch`, no `Worker` and no imports: send it the data it needs. see `type WorkerGlobalScope` for what it has.
+  - the worker gets no `tg`, no `Worker` and no imports: send it the data it needs. `fetch` works there with the script's grants (the request runs in tele, the body streams into the worker). see `type WorkerGlobalScope` for what it has.
   - each worker has 256 MB of memory and the same stack as a script; there is no time budget inside a worker, endless loops only cost its own thread.
   - `console.*` inside the worker goes to the script's log as `[worker <name>] ...`.
   - workers stop when the script stops or reloads. a worker that ends itself with `close()` sends no event; later `postMessage` calls do nothing.
@@ -5381,8 +5931,8 @@ the globals inside a worker file. they exist only there: type them with `declare
   - `close()`: ends the worker at once: the code after it doesn't run, timers and queued messages are dropped. messages posted before it are still delivered.
   - `onmessage` / `addEventListener('message')`: a `MessageEvent` with a copy of what the script posted; `messageerror` when it couldn't be copied in.
 - **notes:**
-  - also available: `console.*`, `setTimeout` / `setInterval` / `clearTimeout` / `clearInterval`, `queueMicrotask`, `performance.now()`, `TextEncoder` / `TextDecoder`, `atob` / `btoa`, `crypto.getRandomValues` / `crypto.randomUUID` / `crypto.subtle.digest` and HMAC, `structuredClone`, `URL` / `URLSearchParams`, `EventTarget` / `Event` / `CustomEvent` / `MessageEvent` / `ErrorEvent`, `AbortController`, `DOMException`, `reportError`, `Intl`, `TeleError`, and the whole javascript standard library.
-  - not available: `tg`, `fetch`, `defineScript`, `Worker`, `WebSocket`, imports (static or dynamic: they fail with `a worker can't import modules, ...`; `import type` is fine, it is stripped).
+  - also available: `console.*`, `setTimeout` / `setInterval` / `clearTimeout` / `clearInterval`, `queueMicrotask`, `performance.now()`, `TextEncoder` / `TextDecoder`, `atob` / `btoa`, `crypto.getRandomValues` / `crypto.randomUUID` / `crypto.subtle.digest` and HMAC, `structuredClone`, `URL` / `URLSearchParams`, `EventTarget` / `Event` / `CustomEvent` / `MessageEvent` / `ErrorEvent`, `AbortController`, `DOMException`, `reportError`, `Intl`, `TeleError`, `fetch` (the script's `fetch` grants; a missing grant rejects instead of throwing), `Headers` / `Request` / `Response` / `Blob` / `File` / `FormData`, the web streams, and the whole javascript standard library.
+  - not available: `tg`, `defineScript`, `Worker`, `WebSocket`, imports (static or dynamic: they fail with `a worker can't import modules, ...`; `import type` is fine, it is stripped).
   - the file runs as a module: top-level `await` works.
   - an uncaught error (in a listener, a timer, a microtask, or passed to `reportError`) fires `error` on the script's `Worker` with the message, file, line and column; the worker keeps running. an unhandled promise rejection is only logged.
 
@@ -5796,7 +6346,7 @@ export default defineScript({
 ```ts
 call<R extends tl.AnyRequest>(
   request: R,
-  options?: { dc?: number, download?: boolean },
+  options?: { dc?: number, download?: boolean, signal?: AbortSignal | null },
 ): Promise<tl.RpcResult<R['_']>>
 ```
 
@@ -5807,6 +6357,7 @@ sends any telegram api method as this account and resolves with the decoded resu
   - `request` (`tl.AnyRequest`): `{ _: '<method>', ...fields }`, e.g. `{ _: 'users.getUsers', id: [{ _: 'inputUserSelf' }] }`. encoded synchronously against tele's own schema (the same layer tele speaks).
   - `options.dc` (`number`, optional): a data center id from 1 to 999. sends the request to that dc instead of the account's main one; tdesktop exports the authorization there when needed. default: the main dc.
   - `options.download` (`boolean`, optional): only with `dc`. uses tdesktop's download connection to that dc, the one meant for `upload.getFile` and friends. default `false`.
+  - `options.signal` (`AbortSignal | null`, optional): aborting cancels the request and rejects with `signal.reason`; an already aborted signal rejects before anything is sent. the server may still have run a request that was cancelled in flight.
 - **returns:** a promise of the method's result type, decoded: objects as `{ _, ...fields }`, `Vector<int>` as `number[]`, `Vector<User>` as an array, `Bool` as `boolean`.
 - **throws:**
   - `TypeError` synchronously (inside an `async` function that becomes a rejection) for a request that doesn't encode, with a dotted path: `a request needs a _ with the method name`, `<x> is not a method in the schema`, `messages.sendMessage.peer: is required`, `users.getUsers.id[0]: inputPeerSelf is a InputPeer, not a InputUser`, and the rest under "tl: encoding errors". also `tg.call needs a request object` and `tg.call: dc is a data center id`.
@@ -6683,7 +7234,7 @@ this account's user id, fixed for the instance.
 
 - **grant:** none.
 - **returns:** a `bigint`; it's also the marked id of Saved Messages.
-- **notes:** one instance runs per logged-in account, so with two accounts the script runs twice; `selfId` tells the instances apart. `tg.storage` is already per account.
+- **notes:** one instance runs per logged-in account, so with two accounts the script runs twice; `selfId` tells the instances apart. `tg.storage` is already per account. on the root `tg` of an [app script](#app-scripts) it throws `TeleError` `unsupported`; each `tg.account(id)` has its own.
 
 Example:
 
@@ -6708,6 +7259,46 @@ Example:
 
 ```ts
 tg.toast(`${tg.scriptName} is on`)
+```
+
+### tg.version
+
+```ts
+readonly version: TeleVersion
+```
+
+which tele, Telegram Desktop and MTProto layer the script runs on.
+
+- **grant:** none.
+- **returns:** a frozen `TeleVersion`.
+
+Example:
+
+```ts
+if (tg.version.layer < 236) console.warn('this tele is older than the TL layer this script was written for')
+```
+
+### type TeleVersion
+
+```ts
+export interface TeleVersion {
+  readonly tele: number
+  readonly telegram: string
+  readonly layer: number
+}
+```
+
+- **fields:**
+  - `tele` (`number`): the tele release number, `32` for tele 32; `0` in a local build.
+  - `telegram` (`string`): the Telegram Desktop version tele is built on, as `major.minor.patch` (`'7.5.1'`).
+  - `layer` (`number`): the MTProto layer of the bundled schema, the one `tg.call` speaks.
+- **notes:** to refuse older releases before anything runs, use [definition.requires](#definitionrequires).
+
+Example:
+
+```ts
+const { tele, telegram, layer } = tg.version
+console.log(`tele ${tele || 'dev'} on Telegram Desktop ${telegram}, layer ${layer}`)
 ```
 
 ### tg.randomId()
@@ -6961,7 +7552,7 @@ readonly text: string
 
 the message text or media caption.
 
-- **returns:** `raw.message`; `''` for service messages and `messageEmpty`.
+- **returns:** `raw.message`; for a rich message with an empty `raw.message`, the plain text of its blocks (paragraphs, list items and table rows on their own lines, formulas as their source); `''` for service messages and `messageEmpty`.
 - **notes:** login codes in messages from 777000 are masked as `*****` unless the script has `unsafe.disableApiFiltering`.
 
 Example:
@@ -7005,6 +7596,25 @@ Example:
 await tg.sendMessage('me', md`**quote:** ${message.textWithEntities}`)
 ```
 
+### message.richMessage
+
+```ts
+readonly richMessage: tl.TypeRichMessage | null
+```
+
+the blocks of a rich message (articles with headings, lists, tables, formulas, media), sent from the article editor or by bots.
+
+- **returns:** `raw.richMessage`, or `null` for ordinary messages.
+
+Example:
+
+```ts
+tg.onNewMessage((message) => {
+  const tables = message.richMessage?.blocks.filter((block) => block._ === 'pageBlockTable') ?? []
+  if (tables.length) console.log(`${tables.length} tables in ${message.id}`)
+})
+```
+
 ### message.media
 
 ```ts
@@ -7034,8 +7644,8 @@ a short name for the kind of media.
 
 - **returns:** `null` for no media, `messageMediaEmpty` and `messageMediaUnsupported`; otherwise a `MediaType`:
   - documents: `'sticker'` when it has a sticker attribute; else `'gif'` for animated ones; else `'roundVideo'` / `'video'` for video attributes; else `'voice'` / `'music'` for audio attributes; else `'document'`.
-  - `messageMediaPhoto` -> `'photo'`, `messageMediaPoll` -> `'poll'`, `messageMediaContact` -> `'contact'`, `messageMediaGeo` and `messageMediaGeoLive` -> `'location'`, `messageMediaVenue` -> `'venue'`, `messageMediaStory` -> `'story'`, `messageMediaGiveaway` and `messageMediaGiveawayResults` -> `'giveaway'`, `messageMediaInvoice` -> `'invoice'`, `messageMediaDice` -> `'dice'`, `messageMediaWebPage` -> `'webpage'`, `messageMediaGame` -> `'game'`, `messageMediaPaidMedia` -> `'paidMedia'`.
-  - anything else (to-do lists, video streams, newer media) -> `'other'`.
+  - `messageMediaPhoto` -> `'photo'`, `messageMediaPoll` -> `'poll'`, `messageMediaContact` -> `'contact'`, `messageMediaGeo` and `messageMediaGeoLive` -> `'location'`, `messageMediaVenue` -> `'venue'`, `messageMediaStory` -> `'story'`, `messageMediaGiveaway` and `messageMediaGiveawayResults` -> `'giveaway'`, `messageMediaInvoice` -> `'invoice'`, `messageMediaDice` -> `'dice'`, `messageMediaWebPage` -> `'webpage'`, `messageMediaGame` -> `'game'`, `messageMediaPaidMedia` -> `'paidMedia'`, `messageMediaToDo` -> `'todo'`, `messageMediaVideoStream` -> `'videoStream'`, `messageMediaWidget` -> `'widget'`.
+  - anything newer -> `'other'`.
 
 Example:
 
@@ -7457,6 +8067,271 @@ tg.onNewMessage(async (message) => {
 })
 ```
 
+### message.poll
+
+```ts
+readonly poll: PollState | null
+```
+
+the poll in this message with its results, as the message carries them.
+
+- **grant:** none.
+- **returns:** a `PollState`, or `null` when the message has no poll.
+- **notes:** results are as fresh as the message: a message from an event has the counts of that moment. `message.refreshPoll()` asks telegram for the current ones.
+
+Example:
+
+```ts
+const poll = message.poll
+if (poll) console.log(poll.question.text, poll.answers.map((answer) => `${answer.text.text}: ${answer.percent ?? '?'}%`))
+```
+
+### message.todo
+
+```ts
+readonly todo: TodoState | null
+```
+
+the checklist in this message, with which items are done.
+
+- **grant:** none.
+- **returns:** a `TodoState`, or `null` when the message has no checklist.
+
+Example:
+
+```ts
+const left = message.todo?.items.filter((item) => !item.done).length
+if (left) tg.toast(`${left} items left`)
+```
+
+### message.vote(answers)
+
+```ts
+vote(answers: number | number[]): Promise<PollState | null>
+```
+
+votes in this message's poll.
+
+- **grant:** `account.write(polls)`.
+- **parameters:**
+  - `answers` (`number | number[]`): indexes into `poll.answers`, starting at 0. several only for a multiple choice poll.
+- **returns:** the poll with the results telegram sent back, `null` when the answer had none.
+- **throws:**
+  - `TypeError: message.vote(): this message has no poll`, `... the poll is closed`, `... this poll takes one answer`, `... pass at least one answer index, or use retractVote()`.
+  - `RangeError: message.vote(): answer indexes go from 0 to <n>`.
+  - `RpcError` from the server, like `REVOTE_NOT_ALLOWED` for a quiz or a poll that forbids changing the vote.
+  - `TeleError` `unsupported` for a `Message` that didn't come from `tg`.
+
+Example:
+
+```ts
+const poll = message.poll
+if (poll?.multipleChoice) await message.vote([0, 2])
+```
+
+### message.retractVote()
+
+```ts
+retractVote(): Promise<PollState | null>
+```
+
+takes your vote in this message's poll back.
+
+- **grant:** `account.write(polls)`.
+- **returns:** the poll with the results telegram sent back, `null` when the answer had none.
+- **throws:** `TypeError: message.retractVote(): this message has no poll`, `RpcError` from the server (a quiz can't be revoted).
+
+Example:
+
+```ts
+if (message.poll?.chosen.length) await message.retractVote()
+```
+
+### message.refreshPoll()
+
+```ts
+refreshPoll(): Promise<PollState>
+```
+
+asks telegram for the current results of this message's poll.
+
+- **grant:** `account.read(messages)`.
+- **returns:** the poll with fresh results; the old state when telegram says nothing changed.
+- **throws:** `TypeError: message.refreshPoll(): this message has no poll`.
+
+Example:
+
+```ts
+const poll = await message.refreshPoll()
+console.log(poll.totalVoters, 'voted')
+```
+
+### message.closePoll()
+
+```ts
+closePoll(): Promise<Message>
+```
+
+closes this message's poll, so nobody can vote any more. only polls you sent (or can edit in a channel) can be closed.
+
+- **grant:** `account.write(edit)`.
+- **returns:** the edited message; this message itself when the poll was already closed.
+- **throws:** `TypeError: message.closePoll(): this message has no poll`, `RpcError` from the server (`MESSAGE_ID_INVALID`, `MESSAGE_AUTHOR_REQUIRED`…).
+- **notes:** it edits the message like tele's "Stop poll": the poll, its media and a quiz's correct answers and explanation are sent back unchanged with `closed` set.
+
+Example:
+
+```ts
+if (message.out && message.poll && !message.poll.closed) await message.closePoll()
+```
+
+### message.toggleTodo(done?, undone?)
+
+```ts
+toggleTodo(done?: number | number[], undone?: number | number[]): Promise<TodoState | null>
+```
+
+checks off and un-checks items of this message's checklist.
+
+- **grant:** `account.write(polls)`.
+- **parameters:**
+  - `done` (`number | number[]`, optional): item ids to mark done (`TodoItemState.id`, not positions).
+  - `undone` (`number | number[]`, optional): item ids to mark not done.
+- **returns:** the checklist as telegram sent it back, `null` when the answer had no edited message; the current state at once when both lists are empty.
+- **throws:**
+  - `TypeError: message.toggleTodo(): this message has no checklist`.
+  - `RangeError: message.toggleTodo(): <id> isn't an item id of this checklist`.
+  - `RpcError` from the server, for example when only the author may complete items.
+
+Example:
+
+```ts
+const first = message.todo?.items.find((item) => !item.done)
+if (first) await message.toggleTodo(first.id)
+```
+
+### type PollState
+
+```ts
+export interface PollState {
+  id: bigint
+  question: Required<TextWithEntities>
+  answers: PollAnswerState[]
+  totalVoters: number | null
+  chosen: number[]
+  closed: boolean
+  quiz: boolean
+  multipleChoice: boolean
+  publicVoters: boolean
+  closeDate: number | null
+  raw: tl.RawMessageMediaPoll
+}
+```
+
+a poll and its results, from `message.poll` and the poll helpers.
+
+- **fields:**
+  - `id` (`bigint`): the poll's id.
+  - `question` (`Required<TextWithEntities>`): the question.
+  - `answers` (`PollAnswerState[]`): the answers in the poll's order.
+  - `totalVoters` (`number | null`): how many people voted, `null` when the results aren't known (telegram hides them until you vote in some polls).
+  - `chosen` (`number[]`): indexes of the answers you voted for, empty when you didn't vote.
+  - `closed` (`boolean`): nobody can vote any more.
+  - `quiz` (`boolean`): a quiz with correct answers.
+  - `multipleChoice` (`boolean`): more than one answer can be picked.
+  - `publicVoters` (`boolean`): votes aren't anonymous.
+  - `closeDate` (`number | null`): unix time the poll closes by itself.
+  - `raw` (`tl.RawMessageMediaPoll`): the message media it was read from.
+
+Example:
+
+```ts
+const winner = message.poll?.answers.reduce((best, answer) => ((answer.voters ?? 0) > (best.voters ?? 0) ? answer : best))
+```
+
+### type PollAnswerState
+
+```ts
+export interface PollAnswerState {
+  index: number
+  text: Required<TextWithEntities>
+  voters: number | null
+  percent: number | null
+  chosen: boolean
+  correct: boolean
+}
+```
+
+one answer of a poll.
+
+- **fields:**
+  - `index` (`number`): its position, what `message.vote` takes.
+  - `text` (`Required<TextWithEntities>`): the answer.
+  - `voters` (`number | null`): votes for it, `null` when unknown.
+  - `percent` (`number | null`): its share of `totalVoters` rounded to a whole percent, `0` before anyone voted, `null` when unknown. rounded shares may not add up to 100.
+  - `chosen` (`boolean`): you voted for it.
+  - `correct` (`boolean`): the correct answer of a quiz, once telegram tells (after you answered).
+
+Example:
+
+```ts
+for (const answer of message.poll?.answers ?? []) console.log(answer.index, answer.text.text, answer.voters)
+```
+
+### type TodoState
+
+```ts
+export interface TodoState {
+  title: Required<TextWithEntities>
+  items: TodoItemState[]
+  othersCanAppend: boolean
+  othersCanComplete: boolean
+  raw: tl.RawMessageMediaToDo
+}
+```
+
+a checklist, from `message.todo` and `message.toggleTodo`.
+
+- **fields:**
+  - `title` (`Required<TextWithEntities>`): the checklist's title.
+  - `items` (`TodoItemState[]`): its items in order.
+  - `othersCanAppend` (`boolean`): people other than the author may add items.
+  - `othersCanComplete` (`boolean`): people other than the author may check items off.
+  - `raw` (`tl.RawMessageMediaToDo`): the message media it was read from.
+
+Example:
+
+```ts
+console.log(message.todo?.title.text, message.todo?.items.length)
+```
+
+### type TodoItemState
+
+```ts
+export interface TodoItemState {
+  id: number
+  text: Required<TextWithEntities>
+  done: boolean
+  doneBy: bigint | null
+  doneAt: number | null
+}
+```
+
+one item of a checklist.
+
+- **fields:**
+  - `id` (`number`): the item's id, what `message.toggleTodo` takes.
+  - `text` (`Required<TextWithEntities>`): the item.
+  - `done` (`boolean`): it's checked off.
+  - `doneBy` (`bigint | null`): the marked id of who checked it off.
+  - `doneAt` (`number | null`): unix time it was checked off.
+
+Example:
+
+```ts
+const mine = message.todo?.items.filter((item) => item.doneBy === tg.selfId)
+```
+
 ### message.toJSON()
 
 ```ts
@@ -7480,7 +8355,7 @@ tg.storage.set('last', message.toJSON() as never)
 export type MediaType =
   | 'photo' | 'video' | 'roundVideo' | 'voice' | 'music' | 'sticker' | 'gif' | 'document'
   | 'poll' | 'contact' | 'location' | 'venue' | 'story' | 'giveaway' | 'invoice' | 'dice'
-  | 'webpage' | 'game' | 'paidMedia' | 'other'
+  | 'webpage' | 'game' | 'paidMedia' | 'todo' | 'videoStream' | 'widget' | 'other'
 ```
 
 the values of `message.mediaType`.
@@ -7505,6 +8380,9 @@ the values of `message.mediaType`.
   - `'webpage'`: a link preview.
   - `'game'`: a game.
   - `'paidMedia'`: paid media.
+  - `'todo'`: a to-do list.
+  - `'videoStream'`: a live stream or video chat shared as a message.
+  - `'widget'`: a bot's widget.
   - `'other'`: media types without a name here.
 
 Example:
@@ -8940,23 +9818,25 @@ files go through tele's own loaders and uploader: the right data center, cdn fil
 ```ts
 downloadMedia(
   target: Message | tl.TypeMessageMedia | tl.TypePhoto | tl.TypeDocument,
+  options?: { signal?: AbortSignal | null },
 ): Promise<Uint8Array>
 downloadMedia(
   target: Message | tl.TypeMessageMedia | tl.TypePhoto | tl.TypeDocument,
-  options: { saveTo: 'downloads' | string },
+  options: { saveTo: 'downloads' | string, signal?: AbortSignal | null },
 ): Promise<string>
 ```
 
 downloads a photo or document: into memory as bytes, or with `saveTo` onto disk.
 
-- **grant:** `account.read(messages)`; `saveTo` with a path also needs `files.write`.
+- **grant:** `account.read(messages)`; `saveTo` with an absolute path also needs an `fs.write` grant covering it (none inside the script's file area).
 - **parameters:**
   - `target`: a `Message` (its media; the message is used as the file origin, so expired file references are refreshed through it), a `messageMediaPhoto` / `messageMediaDocument`, a `photo` or a `document`.
-  - `options.saveTo` (`'downloads' | string`, optional): `'downloads'` saves into tele's download folder (Settings > Advanced > Download path, or the default; tele's per-chat folders apply) with the document's own file name; an absolute path to a folder saves under the document's name there; an absolute file path saves to exactly that file (missing folders are created). photos are saved as `photo_<id>.jpg`.
+  - `options.saveTo` (`'downloads' | string`, optional): `'downloads'` saves into tele's download folder (Settings > Advanced > Download path, or the default; tele's per-chat folders apply) with the document's own file name; an absolute path to a folder saves under the document's name there; an absolute file path saves to exactly that file (missing folders are created). absolute paths are checked like `tg.fs` paths (the same path rules, the network-path rule and "what tg.fs never touches"; inside the file area the 256 MB quota applies), and the file is written to exactly the checked path. those checks run off tele's main thread, so a slow or offline network folder doesn't freeze tele. saving into a folder under a document name that ends in `.lnk`, `.scf` or `.url` adds `.download` to it, like tele's own downloads. photos are saved as `photo_<id>.jpg`.
+  - `options.signal` (`AbortSignal | null`, optional): aborting rejects with `signal.reason` and stops waiting. tele's own download keeps going (the user may be using the same file), so a document saved with `saveTo` straight from the loader can still appear; a photo or an in-memory result is never written.
 - **returns:** without `saveTo`, the file bytes (`Uint8Array`; photos are the largest jpeg the server made). with `saveTo`, the path the file was written to.
 - **throws:**
   - synchronously: `TypeError: tg.downloadMedia: this message has no media`, `tg.downloadMedia needs a Message, a message media, a photo or a document`, `tg.downloadMedia: <x> is not a photo or a document`, `tg.downloadMedia: this media has no photo or document`, `tg.downloadMedia: saveTo is 'downloads' or an absolute path`, encoding errors as `tg.downloadMedia: <path>: <problem>`.
-  - synchronously: `TeleError` `not-granted` (`account.read(messages)`, or `files.write` for `tg.downloadMedia({ saveTo })`); `TeleError` `quota-exceeded`: `tg.downloadMedia: the file is over 10 MB, pass { saveTo } to save it to disk`.
+  - synchronously: `TeleError` `not-granted` (`account.read(messages)`, or `tg.downloadMedia({ saveTo }) needs the grant 'fs.write(<absolute path>)'`); `TeleError` `forbidden` (`tg.downloadMedia: <path> is in the scripts folder` and the other protected places); `TeleError` `quota-exceeded`: `tg.downloadMedia: the file is over 10 MB, pass { saveTo } to save it to disk`, or the file area's quota.
   - rejects with `TeleError` `network` (`tg.downloadMedia: the download failed`, `tele couldn't start the download`, `the file came back empty`, `can't write <path>`) or `timed-out`.
 - **notes:**
   - files tele already downloaded come from its cache.
@@ -8985,7 +9865,7 @@ console.log(bytes.length)
 ```ts
 uploadFile(
   data: Uint8Array | string,
-  options?: { fileName?: string },
+  options?: { fileName?: string, signal?: AbortSignal | null },
 ): Promise<tl.TypeInputFile>
 ```
 
@@ -8995,6 +9875,7 @@ uploads bytes to telegram and resolves with an input file to use in `inputMediaU
 - **parameters:**
   - `data` (`Uint8Array | string`): the content; a string is uploaded as utf-8.
   - `options.fileName` (`string`, optional): the name sent with the parts; default `'file'`.
+  - `options.signal` (`AbortSignal | null`, optional): aborting cancels the upload and rejects with `signal.reason`.
 - **returns:** an `inputFile { id, parts, name, md5Checksum }`; files over 10 MB are uploaded as a document upload and come back as `inputFile` up to 30 MB and `inputFileBig` (no md5) above, so pass them to methods that take big files.
 - **throws:** synchronously `TypeError: tg.uploadFile needs a Uint8Array`, `tg.uploadFile: the file is empty`; `TeleError` `not-granted`; rejects with `TeleError` `network` (`tg.uploadFile: the upload failed`) or `timed-out`.
 - **notes:**
@@ -9027,6 +9908,7 @@ sendFile(
     asPhoto?: boolean
     forceDocument?: boolean
     caption?: InputText
+    signal?: AbortSignal | null
   },
 ): Promise<Message>
 ```
@@ -9042,6 +9924,7 @@ uploads bytes and sends them as a file or a photo in one step.
   - `options.asPhoto` (`boolean`, optional): send as a compressed photo (`inputMediaUploadedPhoto`) instead of a document; the data must be an image.
   - `options.forceDocument` (`boolean`, optional): send images and videos as plain files (`forceFile`).
   - `options.caption` (`InputText`, optional): the caption.
+  - `options.signal` (`AbortSignal | null`, optional): cancels the upload; once the file is uploaded, the send itself isn't cancelled.
   - the rest of `SendOptions`: `replyTo`, `topicId`, `silent`, `scheduleDate`, `sendAs`, `clearDraft`, `invertMedia`.
 - **returns:** the sent `Message`.
 - **throws:** the errors of `uploadFile` and `sendMedia` (`RpcError` `PHOTO_INVALID_DIMENSIONS`, `IMAGE_PROCESS_FAILED` for bad photos…).
@@ -9058,7 +9941,7 @@ await tg.sendFile('me', JSON.stringify({ ok: true }, null, 2), { fileName: 'stat
 
 ## the file area
 
-`tg.fs` reads and writes real files. every script has its own folder, the file area (`<scripts folder>/.data/<script id>/`), where it works without any grant; relative paths always land there. any other folder needs `fs.read(folder)` / `fs.write(folder)`, and tele's own data stays out of reach even with the bare grants. every method is async and runs off the ui thread.
+`tg.fs` reads and writes real files. every script has its own folder, the file area (`<scripts folder>/.data/<script id>/`), where it works without any grant; relative paths always land there. any other folder needs `fs.read(folder)` / `fs.write(folder)`, and tele's own data, the scripts folder, tele's install folder and other Telegram apps' data stay out of reach even with the bare grants. every method is async and runs off the ui thread.
 
 ### tg.fs
 
@@ -9086,23 +9969,27 @@ console.log(await tg.fs.readText('notes/today.txt'))
 ### type Fs
 
 ```ts
+export interface FsOptions {
+  signal?: AbortSignal | null
+}
+
 export interface Fs {
   readonly root: string
-  readText(path: string): Promise<string>
-  readBytes(path: string): Promise<Uint8Array>
-  writeText(path: string, text: string, options?: { append?: boolean }): Promise<void>
+  readText(path: string, options?: FsOptions): Promise<string>
+  readBytes(path: string, options?: FsOptions): Promise<Uint8Array>
+  writeText(path: string, text: string, options?: FsOptions & { append?: boolean }): Promise<void>
   writeBytes(
     path: string,
     bytes: Uint8Array | ArrayBuffer | ArrayBufferView,
-    options?: { append?: boolean },
+    options?: FsOptions & { append?: boolean },
   ): Promise<void>
-  list(path?: string): Promise<FsEntry[]>
-  stat(path: string): Promise<FsStat | null>
-  exists(path: string): Promise<boolean>
-  mkdir(path: string, options?: { recursive?: boolean }): Promise<void>
-  remove(path: string, options?: { recursive?: boolean }): Promise<void>
-  rename(from: string, to: string): Promise<void>
-  copy(from: string, to: string): Promise<void>
+  list(path?: string, options?: FsOptions): Promise<FsEntry[]>
+  stat(path: string, options?: FsOptions): Promise<FsStat | null>
+  exists(path: string, options?: FsOptions): Promise<boolean>
+  mkdir(path: string, options?: FsOptions & { recursive?: boolean }): Promise<void>
+  remove(path: string, options?: FsOptions & { recursive?: boolean }): Promise<void>
+  rename(from: string, to: string, options?: FsOptions): Promise<void>
+  copy(from: string, to: string, options?: FsOptions): Promise<void>
 }
 ```
 
@@ -9114,6 +10001,7 @@ the type of `tg.fs`.
   - `writeText` / `writeBytes`: create, replace or append to a file.
   - `list` / `stat` / `exists`: what's there.
   - `mkdir` / `remove` / `rename` / `copy`: folders and moving things around.
+  - every method takes `options.signal`: aborting rejects with `signal.reason` at once, and the disk work is skipped if it hasn't started yet; work that already started (a write half done) finishes. path and grant checks run before, as always.
 
 Example:
 
@@ -9187,14 +10075,17 @@ how a path string becomes a file, and which grant it needs.
 - **parameters:**
   - a relative path (`notes/a.txt`, `./x`, `.`) is inside the file area. `..` is resolved first; a path that ends up outside the area is refused with `forbidden`, never looked up elsewhere.
   - an absolute path (`C:/Users/me/x.txt`, `/home/me/x.txt`) is used as it is. one inside the file area needs no grant.
+  - a network path (`//server/share/x`, `\\server\share\x`) needs a grant whose folder is that share or a folder in it (`fs.read(//server/share)`); bare grants and grants for other folders don't cover it, and without such a grant tele refuses it with `forbidden` before touching the network.
   - named folders, the same names grants use: `~/x` and `home/x`, `documents/x`, `downloads/x`, `desktop/x`, `pictures/x`, `music/x`, `videos/x`, `temp/x` (the system's folders). so a folder in the area that's called `temp` is `./temp/x`.
-  - `\` works like `/`. on windows, names ending in `.` or a space, `:` outside the drive letter, the characters `<>"|?*` and `//./` / `//?/` device paths are refused.
+  - `\` works like `/`. on windows, names ending in `.` or a space, `:` outside the drive letter, the characters `<>"|?*`, `//./` / `//?/` device paths, and shortcut names (any part ending in `.lnk`, `.scf` or `.url`, in any case) are refused, also as the target of `rename`, `copy` or `downloadMedia({ saveTo })`: windows and qt open what a shortcut points to instead of the file itself. `list` still shows shortcuts, as plain files.
 - **throws:** every method rejects (argument errors too, the methods are `async`):
   - `TypeError` (`tg.fs.readText: path is a non-empty string`, `tg.fs.readText: '<path>' isn't a valid path`).
-  - `TeleError` `forbidden` (`tg.fs.readText: '../x' leads out of the script's file area`, or one of the protected places, see "what tg.fs never touches").
+  - `TeleError` `forbidden` (`tg.fs.readText: '../x' leads out of the script's file area`, `tg.fs.readText: //server/share/x is a network path, only a grant that names its share covers it`, or one of the protected places, see "what tg.fs never touches").
   - `TeleError` `not-granted` with `grant` set to `fs.read(<absolute path>)` / `fs.write(<absolute path>)` (`tg.fs.read needs the grant 'fs.read(C:/Users/me/Documents/x.txt)'`); a folder grant covering it works too.
   - `TeleError` `not-found` (`tg.fs.readText: this system has no 'music' folder`) when the system has no such named folder.
-- **notes:** grants cover a folder and everything inside it, after `..` is resolved: `fs.write(temp/my-app)` doesn't cover `temp/my-app/../other`.
+- **notes:**
+  - grants cover a folder and everything inside it, after `..` is resolved: `fs.write(temp/my-app)` doesn't cover `temp/my-app/../other`.
+  - before the grant is checked tele looks only at the path string; it reads the disk (links, other apps' data) only for paths the script is allowed to use.
 
 Example:
 
@@ -9214,7 +10105,9 @@ export default defineScript({
 
 ```ts
 // <tele working folder>/tdata/
-// <scripts folder>/.data/<another script>/
+// <scripts folder>/ (except the script's own file area)
+// <the folder tele.exe is in>/
+// any tdata folder, any folder with key_data* files
 ```
 
 places refused with `TeleError` `forbidden` for every script, whatever it was granted (the bare `fs.read` / `fs.write` too).
@@ -9223,8 +10116,12 @@ places refused with `TeleError` `forbidden` for every script, whatever it was gr
 - **notes:**
   - tele's data: the `tdata` folder in tele's working folder and everything inside it (sessions, keys, settings, caches), including the account folders where tele keeps the encrypted script storage, local messages and the per-account script state.
   - other scripts' file areas: everything under `<scripts folder>/.data/` except the script's own area, and the `.data` folder itself (it would list every script's area).
-  - removing, renaming or replacing a folder that contains any of these (tele's working folder, the scripts folder) is refused as a whole.
-  - links are followed for this check: a link or junction that leads into one of these places is refused like the place itself, also inside a folder you `remove`, `rename` or `copy`.
+  - the scripts folder and everything in it except the script's own file area: a script can't read other scripts or change them (an edited script would hot-reload with the grants you gave it).
+  - tele's install folder: the folder the tele executable is in (on macOS the `tele.app` bundle).
+  - other Telegram apps' data, wherever it is: any folder named `tdata` and any folder that holds `key_data*` files (Telegram Desktop and its forks keep their keys there), and everything inside them.
+  - removing, renaming or replacing a folder that contains any of these (tele's working folder, the scripts folder, a folder with tele's executable or another app's `tdata`) is refused as a whole.
+  - links are followed for this check: a link or junction that leads into one of these places is refused like the place itself, also inside a folder you `remove`, `rename` or `copy`. other names for the same folder (windows short names like `TELE-W~1`, `Application Data`, `Documents and Settings`) are resolved too.
+  - `remove` and `copy` of a folder never go through links or junctions inside it: `remove` deletes the link, not what it points to, and `copy` skips links and shortcuts. copying a folder that is itself a link checks everything in the folder it points to first.
   - inside the file area, a link that leads out of it is refused too.
 
 Example:
@@ -9255,10 +10152,10 @@ console.log(`my files are in ${tg.fs.root}`)
 await tg.fs.writeText(`${tg.fs.root}/a.txt`, 'same as writeText("a.txt")')
 ```
 
-### tg.fs.readText(path)
+### tg.fs.readText(path, options?)
 
 ```ts
-readText(path: string): Promise<string>
+readText(path: string, options?: FsOptions): Promise<string>
 ```
 
 reads a whole file as utf-8 text.
@@ -9266,6 +10163,7 @@ reads a whole file as utf-8 text.
 - **grant:** none in the file area; `fs.read` outside it.
 - **parameters:**
   - `path` (`string`): see "paths and grants".
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** the text. a utf-8 byte order mark is dropped; invalid bytes become U+FFFD.
 - **throws:** rejects with `TeleError` `not-found` (`tg.fs.readText: there's nothing at <path>`), `unsupported` (`<path> is a folder`), `quota-exceeded` (`<path> is over 256 MB`), `internal` (`can't read <path>: <reason>`), plus the path errors.
 - **notes:** at most 256 MB per read, but the whole script has 256 MB of memory, so keep big files in pieces.
@@ -9276,10 +10174,10 @@ Example:
 const config = JSON.parse(await tg.fs.readText('config.json').catch(() => '{}'))
 ```
 
-### tg.fs.readBytes(path)
+### tg.fs.readBytes(path, options?)
 
 ```ts
-readBytes(path: string): Promise<Uint8Array>
+readBytes(path: string, options?: FsOptions): Promise<Uint8Array>
 ```
 
 reads a whole file as bytes.
@@ -9287,6 +10185,7 @@ reads a whole file as bytes.
 - **grant:** none in the file area; `fs.read` outside it.
 - **parameters:**
   - `path` (`string`): see "paths and grants".
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** the bytes.
 - **throws:** like `readText`: `not-found`, `unsupported` for a folder, `quota-exceeded` over 256 MB, `internal`, plus the path errors.
 
@@ -9300,7 +10199,7 @@ await tg.sendFile('me', photo, { fileName: 'cat.jpg', asPhoto: true })
 ### tg.fs.writeText(path, text, options?)
 
 ```ts
-writeText(path: string, text: string, options?: { append?: boolean }): Promise<void>
+writeText(path: string, text: string, options?: FsOptions & { append?: boolean }): Promise<void>
 ```
 
 writes text as utf-8, replacing the file or appending to it.
@@ -9310,6 +10209,7 @@ writes text as utf-8, replacing the file or appending to it.
   - `path` (`string`): the file; missing folders on the way are created.
   - `text` (`string`): the content.
   - `options.append` (`boolean`, optional): add to the end instead of replacing.
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** nothing.
 - **throws:** rejects with `TypeError: tg.fs.writeText: text is a string`, `TeleError` `quota-exceeded` (`tg.fs.writeText: the script's file area would go over its 256 MB quota`), `unsupported` (`<path> is a folder`), `internal` (`can't write <path>: <reason>`), plus the path errors.
 - **notes:**
@@ -9328,7 +10228,7 @@ await tg.fs.writeText('log.txt', `${new Date().toISOString()} started\n`, { appe
 writeBytes(
   path: string,
   bytes: Uint8Array | ArrayBuffer | ArrayBufferView,
-  options?: { append?: boolean },
+  options?: FsOptions & { append?: boolean },
 ): Promise<void>
 ```
 
@@ -9339,6 +10239,7 @@ writes bytes, replacing the file or appending to it.
   - `path` (`string`): the file; missing folders are created.
   - `bytes` (`Uint8Array | ArrayBuffer | ArrayBufferView`): the content; for other typed arrays and `DataView`s the bytes they view are written.
   - `options.append` (`boolean`, optional): add to the end instead of replacing.
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** nothing.
 - **throws:** rejects with `TypeError: tg.fs.writeBytes: bytes are a Uint8Array, an ArrayBuffer or an ArrayBuffer view`, otherwise like `writeText`.
 
@@ -9349,10 +10250,10 @@ const avatar = await tg.downloadMedia(message)
 await tg.fs.writeBytes(`avatars/${message.id}.jpg`, avatar)
 ```
 
-### tg.fs.list(path?)
+### tg.fs.list(path?, options?)
 
 ```ts
-list(path?: string): Promise<FsEntry[]>
+list(path?: string, options?: FsOptions): Promise<FsEntry[]>
 ```
 
 the files and folders directly inside a folder.
@@ -9360,6 +10261,7 @@ the files and folders directly inside a folder.
 - **grant:** none in the file area; `fs.read` outside it.
 - **parameters:**
   - `path` (`string`, optional): the folder, `'.'` (the area itself) by default.
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** `FsEntry`s sorted by name, hidden files included, without `.` and `..`.
 - **throws:** rejects with `TeleError` `not-found` (`there's nothing at <path>`), `unsupported` (`<path> is a file`), plus the path errors.
 
@@ -9371,10 +10273,10 @@ for (const entry of await tg.fs.list('downloads')) {
 }
 ```
 
-### tg.fs.stat(path)
+### tg.fs.stat(path, options?)
 
 ```ts
-stat(path: string): Promise<FsStat | null>
+stat(path: string, options?: FsOptions): Promise<FsStat | null>
 ```
 
 what's at a path.
@@ -9382,6 +10284,7 @@ what's at a path.
 - **grant:** none in the file area; `fs.read` outside it.
 - **parameters:**
   - `path` (`string`): a file or folder.
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** an `FsStat`, or `null` when nothing is there.
 - **throws:** rejects with the path errors.
 
@@ -9392,10 +10295,10 @@ const stat = await tg.fs.stat('cache.json')
 console.log(stat ? `${stat.size} bytes, ${new Date(stat.modified)}` : 'no cache yet')
 ```
 
-### tg.fs.exists(path)
+### tg.fs.exists(path, options?)
 
 ```ts
-exists(path: string): Promise<boolean>
+exists(path: string, options?: FsOptions): Promise<boolean>
 ```
 
 whether a file or folder is there.
@@ -9403,6 +10306,7 @@ whether a file or folder is there.
 - **grant:** none in the file area; `fs.read` outside it.
 - **parameters:**
   - `path` (`string`): a file or folder.
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** `true` or `false` (a broken link is `false`).
 - **throws:** rejects with the path errors.
 
@@ -9415,7 +10319,7 @@ if (!(await tg.fs.exists('settings.json'))) await tg.fs.writeText('settings.json
 ### tg.fs.mkdir(path, options?)
 
 ```ts
-mkdir(path: string, options?: { recursive?: boolean }): Promise<void>
+mkdir(path: string, options?: FsOptions & { recursive?: boolean }): Promise<void>
 ```
 
 creates a folder.
@@ -9424,6 +10328,7 @@ creates a folder.
 - **parameters:**
   - `path` (`string`): the new folder.
   - `options.recursive` (`boolean`, optional): create the missing folders above it too.
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** nothing; an existing folder is fine.
 - **throws:** rejects with `TeleError` `not-found` (`there's no folder <parent>`, without `recursive`), `unsupported` (`<path> is a file`), `internal` (`can't create <path>`), plus the path errors.
 - **notes:** folders don't count towards the quota.
@@ -9437,7 +10342,7 @@ await tg.fs.mkdir('exports/2026/10', { recursive: true })
 ### tg.fs.remove(path, options?)
 
 ```ts
-remove(path: string, options?: { recursive?: boolean }): Promise<void>
+remove(path: string, options?: FsOptions & { recursive?: boolean }): Promise<void>
 ```
 
 deletes a file, a link or a folder. it doesn't go to the recycle bin.
@@ -9446,6 +10351,7 @@ deletes a file, a link or a folder. it doesn't go to the recycle bin.
 - **parameters:**
   - `path` (`string`): what to delete. `'.'` deletes the whole area (it's created again on the next call).
   - `options.recursive` (`boolean`, optional): delete a folder with everything in it.
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** nothing.
 - **throws:** rejects with `TeleError` `not-found` (`there's nothing at <path>`), `unsupported` (`<path> isn't empty, pass { recursive: true }`), `internal` (`can't remove <path>`), `forbidden` when the folder contains a protected place or a link into one, plus the path errors.
 - **notes:** a link is removed itself, never what it points to.
@@ -9456,10 +10362,10 @@ Example:
 await tg.fs.remove('cache', { recursive: true }).catch(() => {})
 ```
 
-### tg.fs.rename(from, to)
+### tg.fs.rename(from, to, options?)
 
 ```ts
-rename(from: string, to: string): Promise<void>
+rename(from: string, to: string, options?: FsOptions): Promise<void>
 ```
 
 moves or renames a file or folder, also between the file area and outside folders.
@@ -9468,6 +10374,7 @@ moves or renames a file or folder, also between the file area and outside folder
 - **parameters:**
   - `from` (`string`): what to move.
   - `to` (`string`): the new path; missing folders are created. an existing file there is replaced; an existing folder is not.
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** nothing.
 - **throws:** rejects with `TeleError` `not-found` (nothing at `from`), `unsupported` (`<to> already exists` for folders, `can't move <from> into itself`), `quota-exceeded` (moving into the area), `internal` (`can't move <from> to <to>`; folders can't move between drives), plus the path errors.
 
@@ -9478,10 +10385,10 @@ await tg.fs.writeText('report.tmp', text)
 await tg.fs.rename('report.tmp', 'report.txt')
 ```
 
-### tg.fs.copy(from, to)
+### tg.fs.copy(from, to, options?)
 
 ```ts
-copy(from: string, to: string): Promise<void>
+copy(from: string, to: string, options?: FsOptions): Promise<void>
 ```
 
 copies a file, or a folder with everything in it.
@@ -9490,6 +10397,7 @@ copies a file, or a folder with everything in it.
 - **parameters:**
   - `from` (`string`): a file or folder.
   - `to` (`string`): the new path; missing folders are created. an existing file is replaced; for a folder `to` must not exist.
+  - `options.signal` (`AbortSignal | null`, optional): see [type Fs](#type-fs).
 - **returns:** nothing.
 - **throws:** rejects with `TeleError` `not-found` (nothing at `from`), `unsupported` (`<to> is a folder`, `<to> already exists`, `can't copy <from> into itself`, `<to> is the same file`), `quota-exceeded` (copying into the area), `internal` (`can't copy <from> to <to>`), plus the path errors.
 
@@ -9783,12 +10691,12 @@ registers a middleware for outgoing sends of the given kinds (text by default).
   - `filter` (`SendFilter`, optional): which sends reach the middleware: `text`, `peer`, `kinds`. sends that don't match are passed on as `'send'` untouched.
   - `middleware` (`SendMiddleware`): `({ message }) => 'send' | 'drop' | 'local'`, may be async. change `message` in place before answering `'send'`.
 - **returns:** a `Disposer` that removes the middleware.
-- **throws:** `TypeError: tg.interceptSendMessage(filter?, function)`; `TypeError: tg.interceptSendMessage: kinds are 'text', 'files', 'document', 'photo', 'forward', 'inline' or 'all'`; `TeleError` `not-granted`: `tg.interceptSendMessage needs the grant 'interceptSendMessage'`.
+- **throws:** `TypeError: tg.interceptSendMessage(filter?, function)`; `TypeError: tg.interceptSendMessage: kinds are 'text', 'files', 'document', 'photo', 'forward', 'inline', 'rich' or 'all'`; `TeleError` `not-granted`: `tg.interceptSendMessage needs the grant 'interceptSendMessage'`.
 - **notes:**
   - order: scripts in folder order, each script's middlewares in registration order. changes carry over to the next middleware; the first `'drop'` wins and nothing after it runs.
   - per-chat queue: while a send is held, later sends to the same chat wait behind it, so they keep their order. other chats aren't delayed.
   - budgets: 200 ms for each synchronous turn, 60 s in total. a throw, a rejection, another return value or running over 60 s is a fault (`took longer than 60 s, the message was not sent`) and the message is not sent.
-  - `'drop'`: the message is gone (for text, the field was already cleared). `'local'`: text only; the send is dropped and the (possibly edited) text becomes a local message in that chat, replying to the same message. it calls `tg.addLocalMessage`, so `'local'` needs `display(local)`. `'local'` for any other kind, or without `display(local)` (the `not-granted` rejection), is a fault (counted toward the switch-off) and nothing is sent; the typed text is gone like with `'drop'`.
+  - `'drop'`: the message is gone (for text, the field was already cleared; a rich message's local copy is removed). `'local'`: text only; the send is dropped and the (possibly edited) text becomes a local message in that chat, replying to the same message. it calls `tg.addLocalMessage`, so `'local'` needs `display(local)`. `'local'` for any other kind, or without `display(local)` (the `not-granted` rejection), is a fault (counted toward the switch-off) and nothing is sent; the typed text is gone like with `'drop'`.
   - after the chain, tele continues as usual with the changed message (its own processing, the local copy, the request); `interceptRpc` middlewares then see the actual request.
   - secret chats are never intercepted. `tg.sendMessage` and other script sends never come here.
   - when the script stops while holding a send, the send goes on as it was.
@@ -9884,7 +10792,7 @@ tg.interceptSendMessage({ peer: tg.selfId }, ({ message }) => {
 ### type SendKind
 
 ```ts
-export type SendKind = 'text' | 'files' | 'document' | 'photo' | 'forward' | 'inline'
+export type SendKind = 'text' | 'files' | 'document' | 'photo' | 'forward' | 'inline' | 'rich'
 ```
 
 what kind of send an `OutgoingMessage` is.
@@ -9896,6 +10804,7 @@ what kind of send an `OutgoingMessage` is.
   - `'photo'`: an existing photo sent again.
   - `'forward'`: forwarded messages.
   - `'inline'`: a chosen inline bot result.
+  - `'rich'`: a rich message from the article editor (blocks, tables, formulas).
 
 Example:
 
@@ -10037,6 +10946,29 @@ tg.interceptSendMessage({ kinds: 'inline' }, ({ message }) => {
 })
 ```
 
+### send kind: rich
+
+```ts
+// message.kind === 'rich'
+{ kind: 'rich', rich: tl.TypeInputRichMessage | null, text, chatId, chat, replyTo, silent, scheduleDate }
+```
+
+a rich message (headings, lists, tables, formulas, media blocks) sent from the composer's article mode, the article editor, tele's drafts box or a tele shortcut.
+
+- **notes:**
+  - `rich` is the `inputRichMessage` that will be sent; `text` is its plain summary. both are read-only: changes to them are ignored.
+  - its local copy is already in the chat while the middlewares run; `'drop'` removes it.
+  - `replyTo`, `silent` and `scheduleDate` can be changed.
+
+Example:
+
+```ts
+tg.interceptSendMessage({ kinds: 'rich' }, ({ message }) => {
+  const blocks = (message.rich?._ === 'inputRichMessage') ? message.rich.blocks : []
+  return blocks.some((block) => block._ === 'pageBlockTable') && message.chat.kind === 'channel' ? 'drop' : 'send'
+})
+```
+
 ### type SendVerdict
 
 ```ts
@@ -10073,6 +11005,7 @@ export interface OutgoingMessage {
   readonly photo?: { id: bigint }
   readonly forward?: { messages: readonly { chatId: bigint, id: number }[] }
   readonly inline?: { botId: bigint, queryId: bigint, id: string, title: string, description: string }
+  readonly rich?: tl.TypeInputRichMessage | null
 }
 ```
 
@@ -10080,17 +11013,18 @@ a send held by `interceptSendMessage`. the writable fields are read back after `
 
 - **fields:**
   - `kind` (`SendKind`): what is being sent.
-  - `text` (`InputText`): comes as `{ text, entities }`; assign a string or `{ text, entities }` (`md` / `html` work). the text, or the caption for media kinds; can't be changed for `'inline'`. wrong entities are a fault.
+  - `text` (`InputText`): comes as `{ text, entities }`; assign a string or `{ text, entities }` (`md` / `html` work). the text, or the caption for media kinds; for `'rich'` the plain text of the blocks. can't be changed for `'inline'`, `'forward'` and `'rich'`. wrong entities are a fault.
   - `chatId` (`bigint`): the target chat's marked id.
   - `chat` (`PeerInfo`): the target chat.
   - `replyTo` (`number | null`): the replied message id in this chat, or `null`. set a number to reply, `null` to drop the reply. left alone, a reply to another chat or with a quote stays as it was.
-  - `silent` (`boolean`): send without a notification.
+  - `silent` (`boolean`): whether it goes without a notification, counting the chat's silent setting. tele only overrides the chat's setting when you change the value. a channel whose silent posting is on (the bell in its composer) and tele's support mode always send silently: setting `false` there has no effect and `silent` stays `true`.
   - `scheduleDate` (`number | null`): unix seconds to schedule it, or `null` to send now. only a number is read (a `Date` isn't); a scheduled send goes to the scheduled messages.
   - `files` (optional): for `'files'`: `name`, `size` (bytes) and `type` of each file.
   - `document` (optional): for `'document'` and file-like `'inline'` results: `id`, `name`, `mimeType`, `size`, `sticker`, `gif`.
   - `photo` (optional): for `'photo'`: `id`.
   - `forward` (optional): for `'forward'`: `messages`, each `{ chatId, id }`.
   - `inline` (optional): for `'inline'`: `botId` (marked), `queryId`, `id`, `title`, `description`.
+  - `rich` (optional): for `'rich'`: the `inputRichMessage` that will be sent, read-only; `null` if tele can't decode it (the send itself goes on unchanged).
 
 Example:
 
@@ -10479,12 +11413,16 @@ posts a story to your profile or to a channel you can post stories to.
 - **returns:** the new story.
 - **throws:**
   - `TypeError: tg.stories.post needs an options object`.
-  - `TypeError: tg.stories.post: media must be a Uint8Array or an InputMedia`, `TypeError: tg.stories.post: the media is empty`.
+  - `TypeError: tg.stories.post: media must be a Uint8Array, a file path or an InputMedia`, `TypeError: tg.stories.post: the media is empty`.
+  - for a file path, whatever `tg.fs.readBytes` throws (a path outside the script's file area needs an `fs.read` grant that covers it).
   - `TypeError: tg.stories.post: unknown privacy '<privacy>', expected everyone, contacts, close, selected`, `TypeError: tg.stories.post: privacy 'selected' needs users`.
   - `TypeError: tg.stories.post: period is a number of seconds`, `TypeError: tg.stories.post: caption is a string or { text, entities }`.
-  - `TeleError` `quota-exceeded` for media over 10 MB, `network` / `timed-out` when the upload fails, `not-granted` without the grant.
+  - `TeleError` `quota-exceeded` for a photo over 10 MB, `network` / `timed-out` when the upload fails or `tg.stories.post: this isn't a video tele can read` when a video can't be read, `not-granted` without the grant.
   - `RpcError` from the server: `PREMIUM_ACCOUNT_REQUIRED` for a `period` other than a day without Premium, `STORIES_TOO_MUCH` over the daily limit, `MEDIA_INVALID`…
-- **notes:** bytes are uploaded with tele's uploader and sent as a photo (JPEG, PNG or WebP; the server converts it). for a video, upload it yourself and pass an `inputMediaUploadedDocument` with a `documentAttributeVideo`. everything is checked before the upload starts.
+- **notes:**
+  - bytes are uploaded with tele's uploader. an MP4 or MOV video (an ISO media file that isn't a HEIF or AVIF image) is posted as a video: tele reads its length, size and sound and adds the `documentAttributeVideo` itself. anything else is sent as a photo (JPEG, PNG or WebP; the server converts it).
+  - a video has no 10 MB limit; telegram's own story limits apply (length, size).
+  - everything is checked before the upload starts.
 
 Example:
 
@@ -10498,7 +11436,7 @@ console.log(`posted ${story.id}, gone at ${new Date(story.expireDate * 1000)}`)
 
 ```ts
 export interface StoryPostOptions {
-  media: Uint8Array | tl.TypeInputMedia
+  media: Uint8Array | ArrayBuffer | string | tl.TypeInputMedia
   caption?: InputText
   privacy?: StoryPrivacy
   users?: InputPeerLike[]
@@ -10513,7 +11451,7 @@ export interface StoryPostOptions {
 what `tg.stories.post` posts.
 
 - **fields:**
-  - `media` (`Uint8Array | tl.TypeInputMedia`): image bytes (uploaded and posted as a photo) or a ready TL input media.
+  - `media` (`Uint8Array | ArrayBuffer | string | tl.TypeInputMedia`): image or video bytes, a file path (read with `tg.fs.readBytes`, so relative paths are in the script's file area), or a ready TL input media.
   - `caption` (`InputText`, optional): text or `{ text, entities }`, e.g. from `md`.
   - `privacy` (`StoryPrivacy`, optional): who sees it, `'everyone'` by default.
   - `users` (`InputPeerLike[]`, optional): the excluded people for `'everyone'` / `'contacts'`, the allowed ones for `'selected'`.
@@ -10521,7 +11459,7 @@ what `tg.stories.post` posts.
   - `pinned` (`boolean`, optional): also keep it on the profile.
   - `protect` (`boolean`, optional): no forwarding or saving.
   - `peer` (`InputPeerLike`, optional): a channel to post to; `'me'` by default.
-  - `fileName` (`string`, optional): the upload's file name, `story.jpg` by default.
+  - `fileName` (`string`, optional): the upload's file name: the path's file name, else `story.jpg` (`story.mp4` for a video).
 
 Example:
 
@@ -11532,6 +12470,114 @@ Example:
 ```ts
 const { transactions } = await tg.stars.history()
 for (const entry of transactions.filter((item) => item.gift)) console.log(entry.stars, entry.gift?.title)
+```
+
+## money
+
+read-only access to Money, tele's wallet: the balance, the address and incoming transfers. nothing here sends grams, shows keys or changes the wallet. it all needs the [`money.read`](#grant-moneyread) grant.
+
+when tele's "Turn off Money" option is on, `tg.money.balance()` throws `TeleError` `unsupported` (`Money is off`). while tele is locked with its passcode, or while tele's local password guards sending grams and isn't entered, it throws `TeleError` `forbidden` (`Money is locked`). `onIncoming` never throws for these; it just stays silent.
+
+### tg.money.balance()
+
+```ts
+balance(): Promise<MoneyBalance | null>
+```
+
+reads this account's Money balance and wallet address.
+
+- **grant:** `money.read`.
+- **returns:** the balance, or `null` when the account has no wallet or Money can't read it. when Money hasn't loaded yet, it waits for it (up to 15 s).
+- **throws:** `TeleError` `unsupported` (`Money is off`), `TeleError` `forbidden` (`Money is locked`), `TeleError` `not-granted`. the off and locked checks run again when the answer is ready, so a wait for Money that ends after a lock rejects.
+
+Example:
+
+```ts
+const balance = await tg.money.balance()
+if (balance) tg.toast(`${balance.grams} grams on ${balance.address}`)
+```
+
+### tg.money.onIncoming(callback)
+
+```ts
+onIncoming(callback: (transfer: MoneyTransfer) => unknown): Disposer
+```
+
+calls `callback` for every incoming transfer to this account's wallet tele notices from now on.
+
+- **grant:** `money.read`.
+- **parameters:**
+  - `callback` (`(transfer: MoneyTransfer) => unknown`): gets the transfer.
+- **returns:** `Disposer` that stops the calls.
+- **throws:** `TypeError: tg.money.onIncoming(function)`, `TeleError` `not-granted`.
+- **notes:**
+  - it uses tele's incoming transfer tracker (the one behind the "Incoming transfers" notifications), which keeps running while any script listens: telegram pushes balance changes, and tele checks the history every 10 minutes while the Money window is closed. so a transfer can come minutes late.
+  - failed, spam-suspected and collectible transfers and key changes are skipped.
+  - transfers that came before the first check aren't reported.
+
+Example:
+
+```ts
+tg.money.onIncoming((transfer) => {
+  tg.notify(`+${transfer.grams} grams`, transfer.comment ?? `from ${transfer.from}`)
+})
+```
+
+### type MoneyBalance
+
+```ts
+export interface MoneyBalance {
+  nano: bigint
+  grams: string
+  address: string
+}
+```
+
+what `tg.money.balance()` gives.
+
+- **fields:**
+  - `nano` (`bigint`): the balance in nanograms (a billionth of a gram).
+  - `grams` (`string`): the same in grams as a decimal string without trailing zeros, like `'12.5'`.
+  - `address` (`string`): the wallet's address in its friendly form.
+
+Example:
+
+```ts
+const { nano } = (await tg.money.balance()) ?? { nano: 0n }
+```
+
+### type MoneyTransfer
+
+```ts
+export interface MoneyTransfer {
+  id: string
+  nano: bigint
+  grams: string
+  date: number
+  chatId: bigint | null
+  address: string | null
+  from: string
+  comment: string | null
+}
+```
+
+one incoming transfer.
+
+- **fields:**
+  - `id` (`string`): the transaction's id.
+  - `nano` (`bigint`), `grams` (`string`): the amount, as in `MoneyBalance`.
+  - `date` (`number`): unix time of the transfer.
+  - `chatId` (`bigint | null`): the marked id of the telegram user or channel it came from, `null` for a plain address.
+  - `address` (`string | null`): the sender's address, when telegram gives one.
+  - `from` (`string`): a name to show: the user's or channel's name, the domain, or a shortened address.
+  - `comment` (`string | null`): the transfer's comment, `null` without one or when it's encrypted.
+
+Example:
+
+```ts
+tg.money.onIncoming(({ grams, chatId }) => {
+  if (chatId !== null) console.log(chatId, 'sent', grams)
+})
 ```
 
 ## local messages and decorations
@@ -13168,7 +14214,7 @@ readonly scripts: Scripts
 
 messaging between this account's running scripts.
 
-- **grant:** none for `list`; `scripts` for `emit`, `on`, `expose` and `call`.
+- **grant:** none for `list` and `stats`; `scripts` for `emit`, `on`, `expose` and `call`.
 - **returns:** the `Scripts` object (frozen).
 - **notes:**
   - data travels through the storage serializer: everything `StorageValue` allows (json values, `bigint`, `Uint8Array`) survives, `undefined` arrives as `null`, and anything else throws like `tg.storage.set` (functions, `Map`, `Set`, `Date`, class instances, cycles).
@@ -13185,6 +14231,7 @@ console.log(tg.scripts.list().filter((script) => script.running).map((script) =>
 ```ts
 export interface Scripts {
   list(): ScriptListing[]
+  stats(): ScriptStats
   emit(event: string, data?: unknown, options?: { to?: string }): number
   on(event: string, callback: (data: unknown, from: ScriptRef) => unknown): Disposer
   expose(name: string, handler: (request: { args: unknown[], from: ScriptRef }) => unknown): Disposer
@@ -13196,6 +14243,7 @@ the type of `tg.scripts`.
 
 - **fields:**
   - `list` (`() => ScriptListing[]`): every script in the folder.
+  - `stats` (`() => ScriptStats`): the time this script spent in its hooks.
   - `emit` (`(event, data?, options?) => number`): sends an event.
   - `on` (`(event, callback) => Disposer`): receives events.
   - `expose` (`(name, handler) => Disposer`): offers a callable function.
@@ -13222,6 +14270,88 @@ Example:
 
 ```ts
 const helper = tg.scripts.list().find((script) => script.name === 'translator' && script.running)
+```
+
+### tg.scripts.stats()
+
+```ts
+stats(): ScriptStats
+```
+
+the time this script spent in its hooks since it started, the same numbers as the Time spent block on its page in the Scripts manager. only the script itself: there's no way to read another script's stats.
+
+- **grant:** none.
+- **returns:** `ScriptStats`.
+- **notes:**
+  - a hook is anything tele calls into the script after setup: interceptors, `onUpdate` and the other listeners, menu items, buttons, commands, decorators, settings page items, timers. each kind is named the way the log names it: `interceptSendMessage`, `interceptRpc messages.sendMessage`, `onUpdate updateNewMessage`, `command /calc`, `menu item`, `a timer`.
+  - a call's time is the wall time of its synchronous part plus the promise jobs that run right after it. time after an `await` on something slow (`tg.call`, `fetch`) isn't counted, because the script isn't running then. `setup`, cleanup and `onUnload` aren't counted.
+  - a hook tele calls while another hook of the same script is still running counts toward the outer one.
+  - a call that takes 50 ms or more is slow: the last one is in `lastSlow`.
+  - the numbers reset when the script restarts (a reload, turning it off and on, a restart of tele).
+  - measuring costs two clock reads per call and allocates nothing for a hook name it has already seen. at most 512 hook names are tracked.
+
+Example:
+
+```ts
+tg.registerCommand({
+  name: 'perf',
+  run: () => {
+    const { hooks, total, calls } = tg.scripts.stats()
+    const top = hooks.slice(0, 3).map((hook) => `${hook.name}: ${hook.total.toFixed(1)} ms in ${hook.calls}`)
+    return [`${total.toFixed(0)} ms in ${calls} calls`, ...top].join('\n')
+  },
+})
+```
+
+### type ScriptStats
+
+```ts
+export interface ScriptStats {
+  hooks: HookStats[]
+  calls: number
+  total: number
+  lastSlow: { name: string, duration: number, at: number } | null
+}
+```
+
+what `tg.scripts.stats()` returns. times are milliseconds with fractions.
+
+- **fields:**
+  - `hooks` (`HookStats[]`): one entry per hook name, the most total time first.
+  - `calls` (`number`): calls of every hook.
+  - `total` (`number`): ms spent in every hook.
+  - `lastSlow` (`{ name, duration, at } | null`): the last call that took 50 ms or more: its hook, its ms and when it happened (unix seconds). `null` when no call was slow.
+
+Example:
+
+```ts
+const slow = tg.scripts.stats().lastSlow
+if (slow) console.warn(`${slow.name} took ${slow.duration.toFixed(0)} ms`)
+```
+
+### type HookStats
+
+```ts
+export interface HookStats {
+  name: string
+  calls: number
+  total: number
+  max: number
+}
+```
+
+one entry of `ScriptStats.hooks`.
+
+- **fields:**
+  - `name` (`string`): the hook, as the log names it.
+  - `calls` (`number`): how many times tele called it.
+  - `total` (`number`): ms spent in it.
+  - `max` (`number`): the slowest call, in ms.
+
+Example:
+
+```ts
+const updates = tg.scripts.stats().hooks.filter((hook: HookStats) => hook.name.startsWith('onUpdate '))
 ```
 
 ### tg.scripts.emit(event, data?, options?)
@@ -14924,7 +16054,7 @@ adds a button to tele's main settings page, after tele's own entries and a divid
   - `TypeError: tg.ui.registerSettingsEntry needs a page from tg.ui.settingsPage` for a disposed page.
   - `TypeError: tg.ui.registerSettingsEntry({ ..., onClick })` when `onClick` is given but isn't a function.
   - `TypeError: tg.ui.registerSettingsEntry: <problem>` for a bad `icon`, see `type MenuIcon`.
-- **notes:** entries of all scripts (of every account) are listed in the order they were registered. they disappear when the script stops.
+- **notes:** each window lists the entries of its own account's scripts, in the order they were registered. they disappear when the script stops.
 
 Example:
 
@@ -14982,7 +16112,7 @@ saveFile(
 
 shows the system's save dialog and writes `data` to the chosen path.
 
-- **grant:** none: the user picks the location (writing to arbitrary paths without asking is `files.write`, through `tg.downloadMedia`).
+- **grant:** none: the user picks the location (writing to a path without asking is `tg.downloadMedia({ saveTo })` with an `fs.write` grant).
 - **parameters:**
   - `data` (`Uint8Array | string`): the content; a string is written as UTF-8.
   - `options.title` (`string`, optional): the dialog title, the script's name by default.
@@ -15203,15 +16333,15 @@ the icon of a menu item, a drawer item or a settings entry: `icon` in `ActionOpt
   - an image: a `.png`, `.jpg` / `.jpeg` or `.webp` file, or its bytes as a `Uint8Array`. drawn as it is, scaled down to the icon size.
   - a custom emoji: its document id as a `bigint` (the `documentId` of a `messageEntityCustomEmoji` or an `emojiStatus`). drawn like in messages: animated (power saving stops it), and in the icon color when it's a text-colored emoji.
 - **notes:**
-  - built-in names follow the current client. `tTLAny` was removed with telegram desktop 7.4.0; use `tTL`.
+  - built-in names follow the current client. `tTLAny` was removed with telegram desktop 7.4.0; use `tTL`. `makeBig` and `makeSmall`, removed upstream in 7.3.2, still work and show `enlarge` and `shrink`.
   - file paths are relative to the script's folder (the scripts folder for a single-file script); absolute paths work too. the file is read once, when the item is registered. files and bytes are limited to 1 MB.
-  - the icon sits in the menu's icon column, at the same size as tele's icons. menus without an icon column, like the tray menu, show the item without it.
+  - the icon sits in the menu's icon column, at the same size as tele's icons. the tray menu has one only on Windows; elsewhere tray items show without icons.
   - in the media viewer's and the story viewer's dark menus, tele icons and SVGs take the menu's light text color.
   - the menu editor shows tele icons on script items; other icons show as the experimental icon in the editor, and the real menu keeps them however the items are moved.
+  - a string that is none of the forms above (an unknown or renamed icon name, several emoji, plain text) doesn't throw: the item gets tele's experimental icon and the script's console gets a warning, `<method>: icon '<text>' isn't a tele icon name, one emoji, an <svg> or an image file, showing the experimental icon`.
 - **throws:** `TypeError` with the registering method's name in front, e.g. `TypeError: tg.registerMessageAction: icon can't be empty`:
   - `icon must be a string, a bigint or a Uint8Array`.
   - `icon can't be empty` for a blank string.
-  - `icon '<text>' isn't a tele icon name, one emoji, an <svg> or an image file`.
   - `the icon isn't a valid SVG`.
   - `can't read the icon file <path>`, `the icon file is over 1 MB`, `the icon is over 1 MB` (bytes).
   - `the icon file isn't a valid SVG, PNG, JPEG or WebP image`, `the icon bytes aren't a valid SVG, PNG, JPEG or WebP image`.
@@ -15281,7 +16411,7 @@ adds an item to the chat's menus: the ⋮ menu at the top of an open chat (and i
 - **throws:**
   - the same `TypeError`s as `tg.registerMessageAction`, with `tg.registerChatAction` in the message.
   - `TypeError: tg.registerChatAction: unknown placement '<value>', expected 'chat' or 'chatRow'` (nothing is registered then).
-- **notes:** each placement is its own menu for the menu editor; the same `id` may be used once per placement. topics and folders don't get chat actions.
+- **notes:** each placement is its own menu for the menu editor; the same `id` may be used once per placement. a topic's ⋯ menu and topic rows get chat actions with `ctx.topicId` set; folders don't get them.
 
 Example:
 
@@ -15364,6 +16494,8 @@ tg.registerChatAction(options)
 export interface ActionContext {
   chatId: bigint
   chat: PeerInfo
+  topicId: number | null
+  sublistPeerId: bigint | null
 }
 ```
 
@@ -15372,6 +16504,8 @@ what chat actions, profile actions, buttons (`tg.registerButton`) and message ac
 - **fields:**
   - `chatId` (`bigint`): the chat's marked id: a user's id, `-chatId` for a basic group, `-1000000000000 - channelId` for channels and supergroups.
   - `chat` (`PeerInfo`): the chat's info from tele's cache (name, kind, username, input peer...). pass it straight to any method that takes an `InputPeerLike`: it needs no `account.read(peers)` grant, unlike a bare `chatId`.
+  - `topicId` (`number | null`): the forum topic (its root message id) of the menu or of the message, `null` outside topics. a chat action in a topic's ⋯ menu or a topic row gets it.
+  - `sublistPeerId` (`bigint | null`): for message actions, the saved messages sublist or channel direct messages conversation of the message (its peer's marked id); `null` otherwise.
 
 Example:
 
@@ -15395,6 +16529,8 @@ what a message action's `onClick` and `visible` receive.
 - **fields:**
   - `chatId` (`bigint`): the chat's marked id.
   - `chat` (`PeerInfo`): the chat.
+  - `topicId` (`number | null`): the message's forum topic, `null` outside forums.
+  - `sublistPeerId` (`bigint | null`): the message's saved messages sublist or channel direct messages conversation, `null` otherwise.
   - `messageId` (`number`): the message's id in that chat.
   - `text` (`string`): tele's local copy of the message text (empty for media without a caption, service messages and the like). no grant is needed for it: the user pointed at the message.
 - **notes:** for the full message use `tg.getMessages(ctx.chat, ctx.messageId)` (`account.read(messages)`) or `tg.getCachedMessage(ctx.chat, ctx.messageId)`.
@@ -15501,6 +16637,8 @@ tg.registerCommand(options)
 export interface CommandContext {
   chat: PeerInfo
   chatId: bigint
+  topicId: number | null
+  sublistPeerId: bigint | null
   text: string
   setText(text: InputText): void
 }
@@ -15511,6 +16649,8 @@ the second argument of a command's `run`.
 - **fields:**
   - `chat` (`PeerInfo`): the chat the command was typed in.
   - `chatId` (`bigint`): its marked id.
+  - `topicId` (`number | null`): the forum topic the command was typed in, `null` outside topics. what `run` returns is sent into that topic.
+  - `sublistPeerId` (`bigint | null`): the channel direct messages conversation or saved messages sublist it was typed in, `null` otherwise.
   - `text` (`string`): the whole typed text, `/name` included.
   - `setText` (`(text: InputText) => void`): puts a string or `{ text, entities }` into the compose field with the cursor at the end. works while `run` is still going (show progress, then the result). after the command finished it throws `TeleError` `handle-expired` (`ctx.setText was called after the command finished`); a value that isn't text throws `TypeError: ctx.setText takes a string or { text, entities }`.
 
@@ -15714,7 +16854,7 @@ adds an item to the left drawer (the main menu behind the ☰ button) or to the 
   - `options.place` (`'main' | 'tray'`): `'main'` adds it at the end of the left drawer, after a separator; `'tray'` adds it to the tray menu before Quit.
   - `options.text` (`string`): the item's label.
   - `options.emoji` (`string`, optional): drawn before the label.
-  - `options.icon` (`MenuIcon`, optional): drawn in the drawer row's icon column like tele's own items, see `type MenuIcon`. the tray menu has no icon column and ignores it.
+  - `options.icon` (`MenuIcon`, optional): drawn in the drawer row's icon column like tele's own items, see `type MenuIcon`. on Windows the tray menu shows it too (the menu gets an icon column when any item has an icon); macOS and Linux tray menus have no icons.
   - `options.onClick` (`() => unknown`): runs when the item is clicked (the drawer closes first).
 - **returns:** `Disposer` that removes the item.
 - **throws:**
@@ -15722,7 +16862,7 @@ adds an item to the left drawer (the main menu behind the ☰ button) or to the 
   - `TypeError: tg.ui.registerMenuItem: place is 'main' or 'tray'`.
   - `TypeError: tg.ui.registerMenuItem: <problem>` for a bad `icon`, see `type MenuIcon`.
 - **notes:**
-  - the drawer and the tray belong to the whole app, so items of every account's scripts show there, in registration order.
+  - each window's drawer shows the items of its own account's scripts, in registration order. the tray belongs to the whole app: a script running on several accounts shows its tray items once. they come from the active account's copy of the script when that account runs it, otherwise from the copy that registered its tray items first, and a click goes to that copy.
   - tray items are hidden while tele is locked with a passcode.
   - these items are not part of the menu editor.
 
@@ -15895,6 +17035,230 @@ tg.registerInline({
 })
 ```
 
+## ai providers
+
+a script can do telegram's ai work instead of telegram's servers. once it registers a provider, the matching translate, summarize, "Rewrite with AI" and transcribe buttons send their text or audio to the script, and show up without premium. with no provider everything works exactly as in telegram, and tele's "Turn off AI features" option hides all of it, provider or not.
+
+### tg.ai.registerProvider(provider)
+
+```ts
+registerProvider(provider: AiProvider): Disposer
+```
+
+registers functions that do telegram's ai work for this account.
+
+- **grant:** `ai.provide`.
+- **parameters:**
+  - `provider` (`AiProvider`): an object with at least one of `translate`, `summarize`, `rewrite` and `transcribe`.
+- **returns:** `Disposer` that removes the provider. it also goes away when the script stops.
+- **throws:**
+  - `TypeError: tg.ai.registerProvider needs translate, summarize, rewrite or transcribe`, `TypeError: tg.ai.registerProvider: <name> must be a function`.
+  - `TeleError` `not-granted` (`tg.ai.registerProvider needs the grant 'ai.provide'`).
+- **notes:**
+  - what each one takes over:
+    - `translate`: the message menu's Translate box (shown when Settings > Language > Show Translate Button is on), the translate bar and the translation of whole chats, and the "Translate Entire Chats" switch in the language settings, which normally need premium.
+    - `summarize`: the summarize button telegram puts on long messages.
+    - `rewrite`: the AI tools in the message field ("Rewrite with AI", proofreading, emoji, styles, translating) and its in-place shortcut.
+    - `transcribe`: the transcribe button on voice and video messages, which normally needs premium or one of a few free tries a week. tele's on-device voice-to-text, when it's turned on, still comes first.
+  - only translations you ask for go to `translate`: the Translate box, and the translate bar's translation of a chat. channels that telegram translates automatically, tele's own translation of the messages you send, and text translated from a photo in the media viewer when tele can't tell which chat it's from, keep using telegram (or the system translation, or the `translate-url-template` option, when set). for what you ask for, the provider wins over those two.
+  - nothing from tele's secret chats ever reaches a provider: there translate, summarize and transcribe work as without one (premium rules included), and "Rewrite with AI" isn't sent to a provider while a secret chat is open in a window of the account.
+  - each call has 30 s. when a function throws, returns an empty text or runs out of time, telegram's feature fails the way it does on a server error: the translate box shows its error, the AI tools show an error toast (`AI_PROVIDER_FAILED`), the transcription shows as failed. a timeout aborts `context.signal`.
+  - when several scripts provide the same thing, the provider registered last is used; disposing it hands the work back to the one before, and with none left it goes to telegram again.
+  - translating a whole chat calls `translate` once per message, all at once.
+  - the script's own `tg.call` requests (`messages.translateText` as a fallback, for example) go to telegram, never back to a provider.
+  - login codes are masked like everywhere else (unless the script has `unsafe.disableApiFiltering`): in messages in or from telegram's service account, and in every text `translate` gets without a message (`messageId` `null`), since tele can't tell where those came from.
+
+Example:
+
+```ts
+export default defineScript({
+  name: 'my translator',
+  grants: ['ai.provide', 'fetch(api.example.com)'],
+  setup(tg) {
+    return tg.ai.registerProvider({
+      async translate({ text, to }, { signal }) {
+        const response = await fetch('https://api.example.com/translate', {
+          method: 'POST',
+          body: JSON.stringify({ text, to }),
+          signal,
+        })
+        return (await response.json()).text
+      },
+      async transcribe({ audio, mimeType }) {
+        const response = await fetch('https://api.example.com/stt', { method: 'POST', headers: { 'content-type': mimeType }, body: audio })
+        return (await response.json()).text
+      },
+    })
+  },
+})
+```
+
+### type AiProvider
+
+```ts
+export interface AiProvider {
+  translate?(input: AiTranslateInput, context: AiContext): AiResult
+  summarize?(input: AiSummarizeInput, context: AiContext): AiResult
+  rewrite?(input: AiRewriteInput, context: AiContext): AiResult
+  transcribe?(
+    input: AiTranscribeInput,
+    context: AiContext,
+  ): string | Promise<string>
+}
+
+export type AiResult = InputText | Promise<InputText>
+```
+
+what `tg.ai.registerProvider` takes. every function may be async.
+
+- **fields:**
+  - `translate` (optional): gets a text and the language to translate to, returns the translation: a string or `{ text, entities }`.
+  - `summarize` (optional): gets a message's text, returns a short summary.
+  - `rewrite` (optional): gets the text from the message field and the style picked in the AI tools, returns the new text.
+  - `transcribe` (optional): gets the audio of a voice or video message, returns its text (entities are ignored).
+
+Example:
+
+```ts
+tg.ai.registerProvider({ summarize: ({ text }) => text.split('. ')[0] + '.' })
+```
+
+### type AiContext
+
+```ts
+export interface AiContext {
+  signal: AbortSignal
+}
+```
+
+the second argument of every provider function.
+
+- **fields:**
+  - `signal` (`AbortSignal`): aborted when the call runs out of its 30 s. pass it to `fetch`.
+
+Example:
+
+```ts
+translate: async ({ text, to }, { signal }) => (await fetch(`https://api.example.com/t?to=${to}`, { method: 'POST', body: text, signal })).text()
+```
+
+### type AiTranslateInput
+
+```ts
+export interface AiTranslateInput extends AiSource {
+  text: string
+  entities: tl.TypeMessageEntity[]
+  to: string
+  tone: string | null
+}
+
+export interface AiSource {
+  chatId: bigint | null
+  messageId: number | null
+}
+```
+
+what `translate` gets.
+
+- **fields:**
+  - `text` (`string`), `entities` (`tl.TypeMessageEntity[]`): what to translate. return entities that fit the translated text, or none.
+  - `to` (`string`): the two-letter code of the language to translate to (`'en'`, `'ru'`…).
+  - `tone` (`string | null`): a tone telegram asks for, `null` usually.
+  - `chatId` (`bigint | null`), `messageId` (`number | null`): the message being translated, when telegram translates a message by id; `null` for a text (a caption with its transcription, a translation from the media viewer).
+
+Example:
+
+```ts
+translate: ({ text, to }) => myTranslate(text, to)
+```
+
+### type AiSummarizeInput
+
+```ts
+export interface AiSummarizeInput extends AiSource {
+  text: string
+  entities: tl.TypeMessageEntity[]
+  to: string | null
+  tone: string | null
+}
+```
+
+what `summarize` gets.
+
+- **fields:**
+  - `text` (`string`), `entities` (`tl.TypeMessageEntity[]`): the message's text.
+  - `to` (`string | null`): the language of the summary when the chat is being translated, `null` for the message's own language.
+  - `tone` (`string | null`): a tone telegram asks for, `null` usually.
+  - `chatId` (`bigint | null`), `messageId` (`number | null`): the message.
+
+Example:
+
+```ts
+summarize: async ({ text, to }) => mySummary(text, to ?? undefined)
+```
+
+### type AiRewriteInput
+
+```ts
+export interface AiRewriteInput {
+  text: string
+  entities: tl.TypeMessageEntity[]
+  style: AiRewriteStyle
+}
+
+export interface AiRewriteStyle {
+  tone: string | null
+  title: string | null
+  prompt: string | null
+  proofread: boolean
+  emojify: boolean
+  translateTo: string | null
+}
+```
+
+what `rewrite` gets.
+
+- **fields:**
+  - `text` (`string`), `entities` (`tl.TypeMessageEntity[]`): the text from the message field (the selection, for the in-place shortcut).
+  - `style.tone` (`string | null`): the picked style: a built-in tone's type (like `'formal'`) or a custom style's slug, `null` without one.
+  - `style.title` (`string | null`): the style's name as the AI tools show it.
+  - `style.prompt` (`string | null`): the style's instructions when tele knows them (your own styles, a one-time custom prompt).
+  - `style.proofread` (`boolean`): fix mistakes only.
+  - `style.emojify` (`boolean`): add emoji.
+  - `style.translateTo` (`string | null`): translate into this language as well.
+
+Example:
+
+```ts
+rewrite: ({ text, style }) => style.proofread ? myProofread(text) : myRewrite(text, style.prompt ?? style.title ?? 'neutral')
+```
+
+### type AiTranscribeInput
+
+```ts
+export interface AiTranscribeInput extends AiSource {
+  audio: Uint8Array
+  mimeType: string
+  duration: number
+  kind: 'voice' | 'round'
+}
+```
+
+what `transcribe` gets.
+
+- **fields:**
+  - `audio` (`Uint8Array`): the whole file: an Ogg Opus voice message or an MP4 video message. tele downloads it first when needed (up to a minute, 64 MB at most).
+  - `mimeType` (`string`): its mime type, like `audio/ogg` or `video/mp4`.
+  - `duration` (`number`): its length in seconds.
+  - `kind` (`'voice' | 'round'`): a voice message or a video message.
+  - `chatId` (`bigint | null`), `messageId` (`number | null`): the message.
+
+Example:
+
+```ts
+transcribe: async ({ audio, mimeType }, { signal }) => (await (await fetch('https://api.example.com/stt', { method: 'POST', headers: { 'content-type': mimeType }, body: audio, signal })).json()).text
+```
+
 ## navigation and compose
 
 moving around this account's window and working with the text the user is typing. navigation, banners and the message selection need no grant; the compose field's text is a draft, so reading and changing it uses the `draft` scopes of `account.read` and `account.write`, while its reply, attachments and send options have their own rules (see each item).
@@ -15904,19 +17268,24 @@ a note on peers: these methods take any `InputPeerLike`. a `PeerInfo` (like `ctx
 ### tg.ui.openChat(peer, options?)
 
 ```ts
-openChat(peer: InputPeerLike, options?: { message?: number }): Promise<void>
+openChat(
+  peer: InputPeerLike,
+  options?: { message?: number, topic?: number },
+): Promise<void>
 ```
 
-opens a chat in this account's window, optionally scrolled to a message (which is highlighted, like after clicking a reply).
+opens a chat or one of its forum topics in this account's window, optionally scrolled to a message (which is highlighted, like after clicking a reply).
 
 - **grant:** none (`account.read(peers)` when `peer` is a bare id or a username).
 - **parameters:**
   - `peer` (`InputPeerLike`): the chat.
   - `options.message` (`number`, optional): a message id in that chat to jump to. without it the chat opens where tele would open it (at the first unread message).
+  - `options.topic` (`number`, optional): a forum topic's id (its root message id, like `message.topicId` or `ctx.topicId`) to open instead of the whole forum. a topic tele hasn't loaded is requested first.
 - **returns:** `Promise<void>` that resolves once the navigation is queued; the chat opens on the next event-loop turn.
 - **throws:**
   - rejects with `TeleError` `not-found` for an id tele has never seen or a free username.
   - rejects with `TypeError: this peer isn't in tele's cache` for an input peer of a chat tele hasn't loaded.
+  - rejects with `TypeError: tg.ui.openChat: this chat has no topics` when `topic` is given for a chat that isn't a forum.
   - rejects with `TeleError` `unsupported` (`this account has no window`).
 - **notes:** the chat opens like a click in the chat list: the stack of sections opened before it is cleared.
 
@@ -15968,15 +17337,19 @@ tg.registerMessageAction({
 openSettings(section?: SettingsSection): void
 ```
 
-opens tele's settings at a section.
+opens a settings section, a page of tele's own settings, the Money window or the Scripts manager.
 
 - **grant:** none.
 - **parameters:**
-  - `section` (`SettingsSection`, optional): which section, `'main'` by default. see `type SettingsSection` for the list.
-- **returns:** nothing. the section opens on the next event-loop turn.
+  - `section` (`SettingsSection`, optional): what to open, `'main'` by default. see `type SettingsSection` for the list.
+- **returns:** nothing. it opens on the next event-loop turn.
 - **throws:**
-  - `TypeError: tg.ui.openSettings: <name> isn't a settings section` for anything else.
+  - `TypeError: tg.ui.openSettings: '<name>' isn't a settings section, expected one of main, chat, …` for anything else (the message lists every valid name).
+  - `TeleError` `forbidden` (`tele is locked`) while tele is locked with its passcode, for every section.
+  - `TeleError` `unsupported` (`tg.ui.openSettings: Money is off`) for `'money'` when Money isn't available: turned off in tele's settings or not offered to this account.
+  - `TeleError` `forbidden` (`Money is locked`) for `'money'` while tele's local password guards sending grams and isn't entered.
   - `TeleError` `unsupported` (`this account has no window`).
+- **notes:** the checks run again when the section opens on the next turn; if tele got locked in between, nothing opens.
 
 Example:
 
@@ -15989,11 +17362,13 @@ tg.registerChatAction({ id: 'privacy', text: 'privacy settings', onClick: () => 
 ```ts
 export type SettingsSection =
   | 'main' | 'chat' | 'notifications' | 'privacy' | 'advanced' | 'folders'
-  | 'calls' | 'information' | 'premium' | 'sessions' | 'blocked'
-  | 'shortcuts' | 'tele'
+  | 'calls' | 'information' | 'premium' | 'sessions' | 'blocked' | 'shortcuts'
+  | 'tele' | 'tele/interface' | 'tele/chats' | 'tele/messages' | 'tele/sending'
+  | 'tele/notifications' | 'tele/menus' | …
+  | 'money' | 'scripts'
 ```
 
-the settings sections `tg.ui.openSettings` can open.
+everything `tg.ui.openSettings` can open. `tele.d.ts` lists the exact `tele/…` names of the running tele.
 
 - **values:**
   - `'main'`: the main settings page with the list of sections (and scripts' `registerSettingsEntry` buttons).
@@ -16009,11 +17384,15 @@ the settings sections `tg.ui.openSettings` can open.
   - `'blocked'`: the blocked users list.
   - `'shortcuts'`: keyboard shortcuts.
   - `'tele'`: tele's own settings page.
+  - `'tele/<page>'`: one page of tele's settings, by the same path as its `tg://settings/tele/<page>` link: `interface`, `chats`, `messages`, `sending`, `notifications`, `menus` and the others. `'tele/new'` is the "What's new" page; `'tele/server'`, `'tele/backup'` and `'tele/updates'` open the tele page.
+  - `'money'`: the Money window.
+  - `'scripts'`: the Scripts manager.
+- **notes:** before tele 32, `'tele'` opened the "What's new" page; it opens tele's settings page now, and `'tele/new'` opens "What's new".
 
 Example:
 
 ```ts
-tg.ui.registerMenuItem({ place: 'main', emoji: '⚙️', text: 'tele settings', onClick: () => tg.ui.openSettings('tele') })
+tg.ui.registerMenuItem({ place: 'main', emoji: '⚙️', text: 'tele interface', onClick: () => tg.ui.openSettings('tele/interface') })
 ```
 
 ### tg.ui.back()
@@ -16037,7 +17416,12 @@ tg.registerShortcut('Alt+Left', () => tg.ui.back())
 ### tg.ui.current()
 
 ```ts
-current(): { chatId: bigint | null, windowActive: boolean }
+current(): {
+  chatId: bigint | null
+  topicId: number | null
+  sublistPeerId: bigint | null
+  windowActive: boolean
+}
 ```
 
 tells what this account's window shows right now.
@@ -16045,6 +17429,8 @@ tells what this account's window shows right now.
 - **grant:** none.
 - **returns:**
   - `chatId` (`bigint | null`): the marked id of the open chat, `null` when no chat is open or the account has no window.
+  - `topicId` (`number | null`): the forum topic open in that chat (its root message id), `null` outside topics.
+  - `sublistPeerId` (`bigint | null`): the marked id of the open saved messages sublist (whose messages you saved) or the open conversation of a channel's direct messages, `null` otherwise.
   - `windowActive` (`boolean`): whether the window is the focused one on the desktop. `false` when minimized, behind other apps or missing.
 - **notes:** cheap and synchronous, fine to call in listeners: for example to skip a notification for the chat the user is looking at.
 
@@ -16472,6 +17858,8 @@ if (state?.replyTo) {
 ```ts
 export interface ComposeState {
   chatId: bigint
+  topicId: number | null
+  sublistPeerId: bigint | null
   replyTo: { chatId: bigint, messageId: number } | null
   editing: number | null
   silent: boolean
@@ -16485,6 +17873,8 @@ the state of one compose field.
 
 - **fields:**
   - `chatId` (`bigint`): the field's chat (marked id).
+  - `topicId` (`number | null`): the forum topic the field writes to, `null` outside topics.
+  - `sublistPeerId` (`bigint | null`): the channel direct messages conversation or saved messages sublist the field belongs to, `null` otherwise.
   - `replyTo` (`{ chatId, messageId } | null`): the message the next send replies to; `chatId` differs from the field's chat for a reply to another chat. `null` without a reply.
   - `editing` (`number | null`): the id of the message being edited, `null` when not editing.
   - `silent` (`boolean`): `true` when posts in this channel go out without sound (the bell in the field). always `false` outside channels.
@@ -16878,6 +18268,7 @@ sees every page of messages tele's chat-list message search finds in this accoun
   - several interceptors (of this script, then of later scripts) run one after another; each gets what the previous one kept.
   - the "N messages found" counter keeps the server's number.
   - a message found by its link (pasted `t.me/...` link) isn't passed and always shows.
+  - in messages from or to 777000, runs of 5 or more digits come as `*` like everywhere else (see [account protection](#account-protection)), unless the script has `unsafe.disableApiFiltering`.
 
 Example:
 
@@ -17776,6 +19167,7 @@ it reaches into internals: widget types and layouts are tele's and tdesktop's ow
 - **grant:** `ui.read` (caution, "see everything tele shows in its windows: texts, buttons and layout") to look; `ui.write` (caution, "change, hide or add to anything tele shows") to change and add; `unsafe.automate` (dangerous, "press any button in tele for you") to click.
 - **notes:**
   - the tree is app-wide: every window of tele, whichever account it shows, not only this script's account.
+  - a few places are fenced off, see "what the widget layer never touches".
   - every change a script makes (`setVisible`, `setText`, `insert`, `insertRow`, `addMenuItem`) is undone when it stops, in reverse order.
   - all of it runs on tele's main thread; a `find` over a big window walks thousands of widgets, so narrow it with `within` and a `limit`, and prefer `observe` to polling.
 
@@ -17785,6 +19177,30 @@ Example:
 for (const root of tg.ui.widgets.roots()) console.log(root.type, root.rect)
 const buttons = tg.ui.widgets.find({ role: 'button', within: { type: /MainWindow/ } }, 20)
 console.log(buttons.map((button) => button.name || button.type))
+```
+
+### what the widget layer never touches
+
+```ts
+// Money, the Scripts manager, script permission boxes,
+// passcode and password prompts, login and two-step verification
+```
+
+places no script sees, changes or clicks, whatever it was granted.
+
+- **grant:** none unlocks them.
+- **notes:**
+  - the Money window and everything in it (keys, recovery words, send and confirm boxes), and Money boxes that open in a chat window: buying, selling and offering on-chain gifts, their confirmations, withdrawing an offer, the "key changed" box, and the recovery phrase and import boxes wherever they open.
+  - the Scripts manager and the script permissions box, wherever it opens.
+  - local passcode boxes and the passcode lock screen, tele's local password prompts, and every password field anywhere.
+  - the login screens and the two-step verification password boxes and settings pages.
+  - they're left out of `roots()`, `find`, `children` and `observe`, and a `Widget` you already had for something inside them turns `alive: false`.
+
+Example:
+
+```ts
+// the Money window isn't among the roots, even while it's open
+console.log(tg.ui.widgets.roots().map((root) => root.type))
 ```
 
 ### tg.ui.widgets
@@ -19740,10 +21156,10 @@ tg.calls.onGroupChange((call, changes) => {
 ### tg.accounts
 
 ```ts
-readonly accounts: { list(): AccountInfo[], switchTo(id: bigint): boolean }
+readonly accounts: Accounts
 ```
 
-the accounts logged in to this tele. scripts can see them and switch the active one; they can't act as another account (each account turns on and approves its own scripts).
+the accounts logged in to this tele. scripts can see them, switch the active one and follow changes. account scripts can't act as another account (each account turns on and approves its own scripts); [app scripts](#app-scripts) reach every account through `tg.account(id)`.
 
 - **grant:** `accounts` (caution, "see your other accounts in tele and switch between them").
 
@@ -19762,7 +21178,7 @@ list(): AccountInfo[]
 lists the logged-in accounts in tele's order (the order of the account switcher).
 
 - **grant:** `accounts`.
-- **returns:** `AccountInfo[]`; the script's own account is always there, marked with `self: true`.
+- **returns:** `AccountInfo[]`; the script's own account is always there, marked with `self: true`. in an app script no entry is `self`, and before any login the list is empty.
 - **throws:** `TeleError` `not-granted` without the grant.
 - **notes:**
   - while tele is starting, the list has only the accounts loaded so far, none of them `active`. call it again later, for example from a timer, for the full list.
@@ -19795,6 +21211,146 @@ Example:
 ```ts
 const next = tg.accounts.list().find((account) => !account.active && account.unread > 0)
 if (next) tg.accounts.switchTo(next.id)
+```
+
+### tg.accounts.onChange(callback)
+
+```ts
+onChange(callback: (change: AccountChange) => unknown): Disposer
+```
+
+calls back when an account logs in or out, or another account becomes the active one.
+
+- **grant:** `accounts`.
+- **parameters:**
+  - `callback` (`(change: AccountChange) => unknown`): one call per change.
+- **returns:** a `Disposer`.
+- **throws:**
+  - `TypeError: tg.accounts.onChange(function)` without a function.
+  - `TeleError` `not-granted` without the grant.
+- **notes:**
+  - changes are counted from the moment of the first `onChange` call; accounts already logged in aren't reported.
+  - a login reports `added` and, when tele shows it, `switched`; a logout reports `removed`.
+
+Example:
+
+```ts
+tg.accounts.onChange((change) => {
+  if (change.type === 'switched') console.log('now showing', change.id)
+})
+```
+
+### type AccountChange
+
+```ts
+export interface AccountChange {
+  readonly type: 'added' | 'removed' | 'switched'
+  readonly id: bigint
+}
+```
+
+- **fields:**
+  - `type`: `'added'` (logged in), `'removed'` (logged out) or `'switched'` (became the active account).
+  - `id` (`bigint`): the account's user id, as in `AccountInfo.id`.
+
+Example:
+
+```ts
+const live = new Set(tg.accounts.list().map((account) => account.id))
+tg.accounts.onChange(({ type, id }) => (type === 'removed' ? live.delete(id) : live.add(id)))
+```
+
+### type Accounts
+
+```ts
+export interface Accounts {
+  list(): AccountInfo[]
+  switchTo(id: bigint): boolean
+  onChange(callback: (change: AccountChange) => unknown): Disposer
+}
+```
+
+the type of `tg.accounts`; see its three members above.
+
+Example:
+
+```ts
+const accounts: Accounts = tg.accounts
+```
+
+### tg.account(id)
+
+```ts
+account(id: bigint): Tg | null
+```
+
+app scripts only: the full `tg` of one logged-in account.
+
+- **grant:** `accounts`; what you then do with it needs the usual grants.
+- **parameters:**
+  - `id` (`bigint`): the account's user id from `tg.accounts.list()` (a whole number is accepted too).
+- **returns:** that account's `Tg`, or `null` when no logged-in account has this id. the same object every time for as long as the account stays logged in.
+- **throws:**
+  - `TypeError: tg.account needs an account id from tg.accounts.list()` for a value that isn't an id.
+  - `TeleError` `not-granted` without the grant.
+- **notes:**
+  - it's the api an account script gets, with `tg.selfId` set to that account, its own `tg.storage` and the app script's grants. everything it registers belongs to that account and goes away when the account logs out or the app script stops.
+  - after a logout the old object throws `the script was stopped`; call `tg.account(id)` again after the account comes back.
+  - its errors come from that account's engine, so compare `error.name` rather than `instanceof`.
+
+Example:
+
+```ts
+for (const account of tg.accounts.list()) {
+  const me = await tg.account(account.id)?.getMe()
+  console.log(account.id, me?._ === 'user' ? me.firstName : '?')
+}
+```
+
+### type AppTg
+
+```ts
+export interface AppTg extends Pick<
+  Tg,
+  | 'scriptName'
+  | 'version'
+  | 'storage'
+  | 'toast'
+  | 'ui'
+  | 'openUrl'
+  | 'clipboard'
+  | 'randomId'
+  | 'app'
+  | 'options'
+  | 'unsafe'
+  | 'accounts'
+  | 'onWake'
+  | 'schedule'
+  | 'registerSettings'
+  | 'onUnload'
+  | 'Message'
+> {
+  account(id: bigint): Tg | null
+}
+```
+
+the `tg` an [app script](#app-scripts)'s `setup` gets.
+
+- **notes:**
+  - `ui` keeps its full type, but its per-account members (`openChat`, `current`, `banner`, `webview`, `notice`...) throw `TeleError` `unsupported` on the root; see [app scripts](#app-scripts) for what works.
+  - `storage` is the app-wide store, encrypted like the accounts' stores and kept in tele's data folder.
+
+Example:
+
+```ts
+export default defineScript({
+  name: 'counter',
+  scope: 'app',
+  setup(tg: AppTg) {
+    const starts = Number(tg.storage.get('starts') ?? 0) + 1
+    tg.storage.set('starts', starts)
+  },
+})
 ```
 
 ### type AccountInfo

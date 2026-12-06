@@ -10,7 +10,8 @@
       "account.write(send)"
     ],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/away-auto-reply"
+    "homepage": "https://gettele.app/scripting/away-auto-reply",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/away-auto-reply/script.ts"
   },
   {
     "id": "calculator",
@@ -20,7 +21,8 @@
     "icon": "🧮",
     "grants": [],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/calculator-command"
+    "homepage": "https://gettele.app/scripting/calculator-command",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/calculator/script.ts"
   },
   {
     "id": "call-assistant",
@@ -33,7 +35,8 @@
       "app"
     ],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/call-assistant"
+    "homepage": "https://gettele.app/scripting/call-assistant",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/call-assistant/script.ts"
   },
   {
     "id": "compose-snippets",
@@ -46,7 +49,8 @@
       "account.write(draft)"
     ],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/compose-snippets"
+    "homepage": "https://gettele.app/scripting/compose-snippets",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/compose-snippets/script.ts"
   },
   {
     "id": "drop-guard",
@@ -58,7 +62,8 @@
       "interceptDrop"
     ],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/drop-guard"
+    "homepage": "https://gettele.app/scripting/drop-guard",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/drop-guard/script.ts"
   },
   {
     "id": "link-cleaner",
@@ -70,7 +75,8 @@
       "interceptLink"
     ],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/link-cleaner"
+    "homepage": "https://gettele.app/scripting/link-cleaner",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/link-cleaner/script.ts"
   },
   {
     "id": "music-status",
@@ -82,7 +88,8 @@
       "call(account.updateProfile)"
     ],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/music-status-in-your-bio"
+    "homepage": "https://gettele.app/scripting/music-status-in-your-bio",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/music-status/script.ts"
   },
   {
     "id": "quick-translate",
@@ -95,7 +102,8 @@
       "display(messages)"
     ],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/quick-translate-button"
+    "homepage": "https://gettele.app/scripting/quick-translate-button",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/quick-translate/script.ts"
   },
   {
     "id": "quiet-hours",
@@ -108,7 +116,8 @@
       "account.read(messages)"
     ],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/quiet-hours"
+    "homepage": "https://gettele.app/scripting/quiet-hours",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/quiet-hours/script.ts"
   },
   {
     "id": "theme-scheduler",
@@ -120,6 +129,7 @@
       "app"
     ],
     "version": "1.0.0",
-    "homepage": "https://gettele.app/scripting/theme-scheduler"
+    "homepage": "https://gettele.app/scripting/theme-scheduler",
+    "source": "https://raw.githubusercontent.com/nitreojs/tele/main/docs/scripts/theme-scheduler/script.ts"
   }
 ]
