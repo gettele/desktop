@@ -4,9 +4,3813 @@ Date: Sat, 5 Dec 2026 15:24:37 +0300
 Subject: [PATCH] fix: private chats and channels only suggest aliases of bots
 
 ---
- Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp | 5 +++++
- 1 file changed, 5 insertions(+)
+ .../Resources/tele/changelog_history.json     | 1103 +++++++++++------
+ .../chat_helpers/field_autocomplete.cpp       |    5 +
+ 2 files changed, 710 insertions(+), 398 deletions(-)
 
+diff --git a/Telegram/Resources/tele/changelog_history.json b/Telegram/Resources/tele/changelog_history.json
+index b145436ae2a99023556a598733384b8551a21a2c..44779b552c00dc0d1c7370b2aadcee9319bdc95e 100644
+--- a/Telegram/Resources/tele/changelog_history.json
++++ b/Telegram/Resources/tele/changelog_history.json
+@@ -1,5 +1,322 @@
+ {
+ 	"releases": [
++		{
++			"version": 32,
++			"tag": "v7.5.1-tele.32",
++			"title": "tele 32",
++			"url": "https://github.com/nitreojs/tele/releases/tag/v7.5.1-tele.32",
++			"items": [
++				{
++					"number": 369,
++					"text": "private chats and channels only suggest aliases of bots in the @ list, people's aliases stay in groups",
++					"where": "tele → chats → username aliases",
++					"category": "chats",
++					"options": [
++						"tele-username-aliases"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0369-fix-private-chats-and-channels-only-suggest-aliases-.patch"
++				},
++				{
++					"number": 370,
++					"text": "inline results with buttons still go out via @bot, since the bot usually updates those messages later",
++					"where": "tele → bots",
++					"category": "bots",
++					"options": [
++						"tele-inline-without-via"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0370-fix-inline-results-with-buttons-keep-via-when-sent-w.patch"
++				},
++				{
++					"number": 371,
++					"text": "with your online status hidden, ghost mode goes offline right after every read and send, so marking as read, reading when you reply, polls and scheduled sends no longer show you online for 5 minutes",
++					"where": "tele → privacy",
++					"category": "privacy",
++					"options": [
++						"tele-ghost-in-menu"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0371-fix-ghost-mode-goes-offline-right-after-every-read-a.patch"
++				},
++				{
++					"number": 372,
++					"text": "stop telling telegram how long you look at each channel post, forwarded ones included. ghost mode's hidden read receipts stop it too",
++					"where": "tele → privacy, off",
++					"category": "privacy",
++					"options": [
++						"tele-no-read-metrics"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0372-feat-turn-off-post-reading-statistics.patch"
++				},
++				{
++					"number": 373,
++					"text": "hiding sponsored messages also hides the ads in news",
++					"where": "tele → chats",
++					"category": "chats",
++					"options": [
++						"tele-hide-sponsored"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0373-feat-hide-sponsored-messages-also-hides-ads-in-news.patch"
++				},
++				{
++					"number": 374,
++					"text": "people and channels you only meet in comments or news open their real profile, instead of \"last seen a long time ago\" or \"1 subscriber\"",
++					"where": "always on",
++					"category": "everywhere",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0374-fix-people-and-channels-seen-in-comments-and-news-lo.patch"
++				},
++				{
++					"number": 375,
++					"text": "the side menu joins the menu editor: reorder, hide, rename and re-icon its items, add any tele option as a switch, settings pages, telegram switches and your own buttons to a person, chat, message or link, and put badges with your own text and color on any item, telegram's \"new\" included",
++					"where": "tele → menus",
++					"category": "menus",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0375-feat-customize-the-side-menu.patch"
++				},
++				{
++					"number": 376,
++					"text": "deleting one photo of an album fades only that photo, or gives it a trash badge with the trash icon option. the whole album is marked only when every part of it is deleted",
++					"where": "tele → messages",
++					"category": "messages",
++					"options": [
++						"tele-keep-deleted",
++						"tele-deleted-icon"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0376-fix-deleting-one-photo-of-an-album-marks-only-that-p.patch"
++				},
++				{
++					"number": 377,
++					"text": "table cells in articles and markdown files grow to fit their wrapped text instead of spilling into the next row",
++					"where": "always on",
++					"category": "everywhere",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0377-fix-table-cells-grow-to-fit-their-wrapped-text.patch"
++				},
++				{
++					"number": 378,
++					"text": "the tray menu joins the menu editor: reorder, hide and rename its items, both states of show/hide and notifications included, add tele options and telegram switches with a checkmark, settings pages and your own buttons, with icons on windows",
++					"where": "tele → menus",
++					"category": "menus",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0378-feat-customize-the-tray-menu.patch"
++				},
++				{
++					"number": 379,
++					"text": "the media viewer no longer catches ctrl+f, ctrl+0 and ctrl+s pressed in the main window",
++					"where": "always on",
++					"category": "everywhere",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0379-fix-the-media-viewer-catches-its-shortcuts-only-whil.patch"
++				},
++				{
++					"number": 380,
++					"text": "docked media shows the estimated size of a trimmed video, marked with ~",
++					"where": "tele → sending",
++					"category": "sending",
++					"options": [
++						"tele-docked-attachments",
++						"tele-docked-grid"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0380-fix-docked-media-shows-the-size-of-trimmed-videos.patch"
++				},
++				{
++					"number": 381,
++					"text": "settings that need a restart, like tele's language or turning off widgets, take effect on the first restart instead of the second",
++					"where": "always on",
++					"category": "everywhere",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0381-fix-settings-that-need-a-restart-apply-on-the-first-.patch"
++				},
++				{
++					"number": 382,
++					"text": "rounded corners for the main window and its shadow on windows 10, in beta",
++					"where": "tele → interface, off",
++					"category": "interface",
++					"options": [
++						"tele-rounded-window-corners"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0382-feat-round-window-corners-on-windows-10.patch"
++				},
++				{
++					"number": 383,
++					"text": "picking your own tray icon turns off telegram's monochrome tray icon, which used to win over it",
++					"where": "tele → interface → app icon",
++					"category": "interface",
++					"options": [
++						"tele-app-icon",
++						"tele-tray-icon"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0383-fix-picking-a-custom-tray-icon-turns-off-the-monochr.patch"
++				},
++				{
++					"number": 384,
++					"text": "long titles in tele's settings search, like in russian, no longer overlap their descriptions",
++					"where": "always on",
++					"category": "everywhere",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0384-fix-tele-settings-search-results-no-longer-overlap-l.patch"
++				},
++				{
++					"number": 385,
++					"text": "select several chats says it takes over alt+click from chat previews",
++					"where": "tele → interface",
++					"category": "interface",
++					"options": [
++						"tele-select-chats"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0385-chore-say-that-selecting-several-chats-takes-alt-cli.patch"
++				},
++				{
++					"number": 386,
++					"text": "with media attached above the field, editing the caption of a message that is still uploading happens in the field instead of a box",
++					"where": "tele → sending",
++					"category": "sending",
++					"options": [
++						"tele-docked-attachments",
++						"tele-docked-grid"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0386-feat-edit-the-caption-of-an-uploading-message-in-the.patch"
++				},
++				{
++					"number": 387,
++					"text": "ask a question opens the tele support bot @teleAppSupportBot, and telegram features becomes tele updates and opens @teleAppUpdates",
++					"where": "always on",
++					"category": "everywhere",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0387-feat-ask-a-question-opens-the-tele-support-bot-tele-.patch"
++				},
++				{
++					"number": 388,
++					"text": "updates also come from github.com/gettele/desktop, ready for this repository's move",
++					"where": "tele → updates",
++					"category": "updates",
++					"options": [
++						"tele-auto-update"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0388-feat-accept-updates-from-gettele-desktop-too.patch"
++				},
++				{
++					"number": 389,
++					"text": "scripting catches up with telegram 7.5: rich messages go through the send hook, new draft fields stay behind the drafts grant, silent sending per chat survives scripts, checklists, video streams and widgets get their own media types, 230 menu icons with a fallback for unknown names, and script menu items show only in their own account's window",
++					"where": "tele → scripts β",
++					"category": "other",
++					"options": [
++						"tele-notices-scripts"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0389-feat-scripting-follows-telegram-7.5.patch"
++				},
++				{
++					"number": 390,
++					"text": "scripts ask for stronger grants: tiers follow what a grant can do and the consent box sorts by them, it warns when a script can read your data and send it out, file access can't reach tele's folders, other clients' data, shortcuts or network shares, money, passwords and login stay hidden from scripts, and install links must use https",
++					"where": "tele → scripts β",
++					"category": "other",
++					"options": [
++						"tele-notices-scripts"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0390-fix-tighten-script-permissions-and-file-access.patch"
++				},
++				{
++					"number": 391,
++					"text": "scripts can answer telegram's translate, summarize, rewrite and transcribe buttons without premium, read the money balance and incoming transfers, know the open topic, vote in polls, tick checklists, post video stories and open more settings pages",
++					"where": "tele → scripts β",
++					"category": "other",
++					"options": [
++						"tele-notices-scripts"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0391-feat-scripts-can-provide-ai-read-money-and-use-topic.patch"
++				},
++				{
++					"number": 392,
++					"text": "app-wide scripts run once for the whole app and reach every account, tg.version and a minimum tele version, and script names and descriptions in several languages",
++					"where": "tele → scripts β",
++					"category": "other",
++					"options": [
++						"tele-notices-scripts"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0392-feat-app-wide-scripts-version-checks-and-localized-s.patch"
++				},
++				{
++					"number": 393,
++					"text": "scripts install and update from zip packages with their assets, and the scripts manager shows how much time each script spends in its hooks",
++					"where": "tele → scripts β",
++					"category": "other",
++					"options": [
++						"tele-notices-scripts"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0393-feat-zip-script-packages-and-hook-timing.patch"
++				},
++				{
++					"number": 394,
++					"text": "scripts get streaming fetch with the web's Response, Headers, Blob and FormData, abort signals for calls, downloads, uploads, files and websockets, and fetch in workers",
++					"where": "tele → scripts β",
++					"category": "other",
++					"options": [
++						"tele-notices-scripts"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0394-feat-streaming-fetch-and-abort-signals-for-scripts.patch"
++				},
++				{
++					"number": 395,
++					"text": "avatars can be circles, rounded squares or squares everywhere, story rings and the online dot included",
++					"where": "tele → interface, circle, needs a restart",
++					"category": "interface",
++					"options": [
++						"tele-avatar-shape"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0395-feat-choose-the-avatar-shape.patch"
++				},
++				{
++					"number": 396,
++					"text": "with read receipts hidden, the unread counter drops as you scroll and the jump down button goes to the newest message",
++					"where": "tele → privacy",
++					"category": "privacy",
++					"options": [
++						"tele-ghost",
++						"tele-ghost-read",
++						"tele-ghost-read-on-reply",
++						"tele-ghost-typing",
++						"tele-ghost-online",
++						"tele-ghost-schedule",
++						"tele-ghost-stories",
++						"tele-ghost-chats"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0396-fix-ghost-reading-counts-read-messages-locally-and-t.patch"
++				},
++				{
++					"number": 1015,
++					"text": "the part of renaming side menu items that lives in the ui library",
++					"where": "tele → menus",
++					"category": "menus",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0013-feat-let-settings-buttons-override-their-text.patch"
++				},
++				{
++					"number": 1016,
++					"text": "window shadows on windows 10 no longer pile up into several outlines when a window gets a new native handle",
++					"where": "always on",
++					"category": "everywhere",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0014-fix-window-shadows-no-longer-stack-up-when-the-windo.patch"
++				},
++				{
++					"number": 1017,
++					"text": "the part of rounded window corners that lives in the ui library",
++					"where": "tele → interface",
++					"category": "interface",
++					"options": [
++						"tele-rounded-window-corners"
++					],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0015-feat-let-windows-round-their-corners-on-windows-10.patch"
++				},
++				{
++					"number": 1018,
++					"text": "the part of applying restart settings on the first restart that lives in the base library",
++					"where": "always on",
++					"category": "everywhere",
++					"options": [],
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_base/0001-feat-let-the-app-write-pending-options-right-away.patch"
++				}
++			]
++		},
+ 		{
+ 			"version": 31,
+ 			"tag": "v7.5.1-tele.31",
+@@ -15,7 +332,7 @@
+ 						"tele-menu-layouts",
+ 						"tele-message-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0012-feat-let-menus-detach-items-and-move-submenus.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0012-feat-let-menus-detach-items-and-move-submenus.patch"
+ 				},
+ 				{
+ 					"number": 363,
+@@ -25,20 +342,10 @@
+ 					"options": [
+ 						"tele-no-widgets"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0363-feat-turn-off-widgets-also-turns-off-bot-profile-pag.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0363-feat-turn-off-widgets-also-turns-off-bot-profile-pag.patch"
+ 				},
+ 				{
+ 					"number": 364,
+-					"text": "turn off ai features also turns off dictation, speaking a voice message to send it as text",
+-					"where": "tele → chats",
+-					"category": "chats",
+-					"options": [
+-						"tele-no-ai"
+-					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0364-feat-turn-off-ai-features-also-turns-off-dictation.patch"
+-				},
+-				{
+-					"number": 365,
+ 					"text": "sending silently per chat builds on telegram's own silent default from chat settings, and a saved send silently by default moves there once",
+ 					"where": "tele → notifications",
+ 					"category": "notifications",
+@@ -46,30 +353,30 @@
+ 						"tele-silent-by-default",
+ 						"tele-silent-per-chat"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0365-feat-choosing-silent-sending-per-chat-builds-on-tele.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0364-feat-choosing-silent-sending-per-chat-builds-on-tele.patch"
+ 				},
+ 				{
+-					"number": 366,
++					"number": 365,
+ 					"text": "turn off telegram's news feed of channel and recommended posts. channels already moved to news stay out of the chat list",
+ 					"where": "tele → chats, off, needs a restart",
+ 					"category": "chats",
+ 					"options": [
+ 						"tele-no-news"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0366-feat-turn-off-news.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0365-feat-turn-off-news.patch"
+ 				},
+ 				{
+-					"number": 367,
++					"number": 366,
+ 					"text": "the local password can guard staking grams",
+ 					"where": "tele → privacy",
+ 					"category": "privacy",
+ 					"options": [
+ 						"tele-local-password-staking"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0367-feat-the-local-password-guards-gram-staking.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0366-feat-the-local-password-guards-gram-staking.patch"
+ 				},
+ 				{
+-					"number": 368,
++					"number": 367,
+ 					"text": "pick the app icon from tele's own set: 22 designs, round or squircle, with or without liquid glass, and a different one for the dark theme",
+ 					"where": "tele → interface → app icon",
+ 					"category": "interface",
+@@ -77,17 +384,17 @@
+ 						"tele-app-icon",
+ 						"tele-tray-icon"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0368-feat-pick-the-app-icon-from-tele-s-icon-set.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0367-feat-pick-the-app-icon-from-tele-s-icon-set.patch"
+ 				},
+ 				{
+-					"number": 369,
++					"number": 368,
+ 					"text": "the local password can guard sending grams from the wallet",
+ 					"where": "tele → privacy",
+ 					"category": "privacy",
+ 					"options": [
+ 						"tele-local-password-grams"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0369-feat-the-local-password-guards-sending-grams.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0368-feat-the-local-password-guards-sending-grams.patch"
+ 				}
+ 			]
+ 		},
+@@ -103,7 +410,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0009-fix-links-keep-their-hover-between-their-lines.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0009-fix-links-keep-their-hover-between-their-lines.patch"
+ 				},
+ 				{
+ 					"number": 355,
+@@ -113,7 +420,7 @@
+ 					"options": [
+ 						"tele-cycle-code-formatting"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0355-feat-cycle-code-formatting-with-ctrl-shift-m.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0355-feat-cycle-code-formatting-with-ctrl-shift-m.patch"
+ 				},
+ 				{
+ 					"number": 1012,
+@@ -123,7 +430,7 @@
+ 					"options": [
+ 						"tele-cycle-code-formatting"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0010-feat-let-ctrl-shift-m-cycle-code-formatting.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0010-feat-let-ctrl-shift-m-cycle-code-formatting.patch"
+ 				},
+ 				{
+ 					"number": 356,
+@@ -136,7 +443,7 @@
+ 						"tele-merge-separator",
+ 						"tele-merge-custom-separator"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0356-feat-merge-consecutive-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0356-feat-merge-consecutive-messages.patch"
+ 				},
+ 				{
+ 					"number": 357,
+@@ -144,7 +451,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0357-feat-export-a-whole-forum-with-a-folder-per-topic.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0357-feat-export-a-whole-forum-with-a-folder-per-topic.patch"
+ 				},
+ 				{
+ 					"number": 358,
+@@ -152,7 +459,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0358-feat-limit-the-total-media-size-of-an-export.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0358-feat-limit-the-total-media-size-of-an-export.patch"
+ 				},
+ 				{
+ 					"number": 359,
+@@ -162,7 +469,7 @@
+ 					"options": [
+ 						"tele-classic-open-sans"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0359-feat-bring-back-the-classic-open-sans.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0359-feat-bring-back-the-classic-open-sans.patch"
+ 				},
+ 				{
+ 					"number": 1013,
+@@ -172,7 +479,7 @@
+ 					"options": [
+ 						"tele-classic-open-sans"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0011-feat-let-the-app-swap-the-bundled-open-sans.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0011-feat-let-the-app-swap-the-bundled-open-sans.patch"
+ 				},
+ 				{
+ 					"number": 360,
+@@ -182,7 +489,7 @@
+ 					"options": [
+ 						"tele-calcmula"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0360-feat-calcmula-reuses-the-answer-you-reply-to.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0360-feat-calcmula-reuses-the-answer-you-reply-to.patch"
+ 				},
+ 				{
+ 					"number": 361,
+@@ -193,7 +500,7 @@
+ 						"tele-keep-deleted",
+ 						"tele-deleted-icon"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0361-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0361-fix-deleting-the-message-you-edit-closes-the-edit-ba.patch"
+ 				},
+ 				{
+ 					"number": 362,
+@@ -201,7 +508,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0362-fix-reply-headers-say-via-before-the-bot.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0362-fix-reply-headers-say-via-before-the-bot.patch"
+ 				}
+ 			]
+ 		},
+@@ -219,7 +526,7 @@
+ 					"options": [
+ 						"tele-promote-reply-quotes"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0345-feat-show-matching-blockquotes-as-reply-quotes.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0345-feat-show-matching-blockquotes-as-reply-quotes.patch"
+ 				},
+ 				{
+ 					"number": 346,
+@@ -227,7 +534,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0346-fix-stalled-media-downloads-fall-back-to-the-regular.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0346-fix-stalled-media-downloads-fall-back-to-the-regular.patch"
+ 				},
+ 				{
+ 					"number": 347,
+@@ -235,7 +542,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0347-feat-ship-the-widget-helper-with-updates.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0347-feat-ship-the-widget-helper-with-updates.patch"
+ 				},
+ 				{
+ 					"number": 348,
+@@ -243,7 +550,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0348-fix-replying-to-the-next-message-no-longer-steps-pas.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0348-fix-replying-to-the-next-message-no-longer-steps-pas.patch"
+ 				},
+ 				{
+ 					"number": 349,
+@@ -253,7 +560,7 @@
+ 					"options": [
+ 						"tele-hide-bot-previews"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0349-feat-hide-bot-previews.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0349-feat-hide-bot-previews.patch"
+ 				},
+ 				{
+ 					"number": 350,
+@@ -261,7 +568,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0350-fix-folder-emoji-icons-render-sharp.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0350-fix-folder-emoji-icons-render-sharp.patch"
+ 				},
+ 				{
+ 					"number": 351,
+@@ -271,7 +578,7 @@
+ 					"options": [
+ 						"tele-plain-search-calendar"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0351-feat-plain-search-calendar.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0351-feat-plain-search-calendar.patch"
+ 				},
+ 				{
+ 					"number": 352,
+@@ -281,7 +588,7 @@
+ 					"options": [
+ 						"tele-hide-gift-offers"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0352-feat-hide-gift-offers.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0352-feat-hide-gift-offers.patch"
+ 				},
+ 				{
+ 					"number": 353,
+@@ -291,7 +598,7 @@
+ 					"options": [
+ 						"tele-no-money"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0353-feat-turn-off-money-also-covers-on-chain-gift-offers.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0353-feat-turn-off-money-also-covers-on-chain-gift-offers.patch"
+ 				},
+ 				{
+ 					"number": 354,
+@@ -302,7 +609,7 @@
+ 						"tele-money-incoming-notify",
+ 						"tele-money-incoming-badge"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0354-feat-notify-about-incoming-money-transfers.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0354-feat-notify-about-incoming-money-transfers.patch"
+ 				}
+ 			]
+ 		},
+@@ -320,7 +627,7 @@
+ 					"options": [
+ 						"tele-classic-update-button"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0338-feat-restore-the-classic-update-button-optionally.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0338-feat-restore-the-classic-update-button-optionally.patch"
+ 				},
+ 				{
+ 					"number": 339,
+@@ -331,7 +638,7 @@
+ 						"tele-gift-hidden-dim",
+ 						"tele-gift-select"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0339-feat-delete-and-drag-select-several-gifts.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0339-feat-delete-and-drag-select-several-gifts.patch"
+ 				},
+ 				{
+ 					"number": 340,
+@@ -339,7 +646,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0340-fix-discard-old-tempo-audio-when-changing-speed.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0340-fix-discard-old-tempo-audio-when-changing-speed.patch"
+ 				},
+ 				{
+ 					"number": 341,
+@@ -347,7 +654,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0341-fix-stop-marking-money-as-new.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0341-fix-stop-marking-money-as-new.patch"
+ 				},
+ 				{
+ 					"number": 342,
+@@ -357,7 +664,7 @@
+ 					"options": [
+ 						"tele-remove-invisible-copy-links"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0342-feat-strip-invisible-links-when-copying.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0342-feat-strip-invisible-links-when-copying.patch"
+ 				},
+ 				{
+ 					"number": 1010,
+@@ -367,7 +674,7 @@
+ 					"options": [
+ 						"tele-remove-invisible-copy-links"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0008-feat-filter-hidden-text-links-on-copy.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0008-feat-filter-hidden-text-links-on-copy.patch"
+ 				},
+ 				{
+ 					"number": 343,
+@@ -375,7 +682,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0343-fix-keep-emoji-in-message-ranks.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0343-fix-keep-emoji-in-message-ranks.patch"
+ 				},
+ 				{
+ 					"number": 344,
+@@ -383,7 +690,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0344-fix-show-sender-avatars-beside-forum-topic-tabs.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0344-fix-show-sender-avatars-beside-forum-topic-tabs.patch"
+ 				}
+ 			]
+ 		},
+@@ -399,7 +706,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0337-chore-refresh-bundled-release-history.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0337-chore-refresh-bundled-release-history.patch"
+ 				}
+ 			]
+ 		},
+@@ -415,7 +722,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/ThirdParty/widget-sandbox/packages/ios/Sources/CQuickJS/quickjs/0001-fix-bound-eval-closure-scope-indexes.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/ThirdParty/widget-sandbox/packages/ios/Sources/CQuickJS/quickjs/0001-fix-bound-eval-closure-scope-indexes.patch"
+ 				}
+ 			]
+ 		},
+@@ -433,7 +740,7 @@
+ 					"options": [
+ 						"tele-no-text-sending-animation"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0329-feat-turn-off-text-sending-animation.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0329-feat-turn-off-text-sending-animation.patch"
+ 				},
+ 				{
+ 					"number": 330,
+@@ -443,7 +750,7 @@
+ 					"options": [
+ 						"tele-pad-photos"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0330-feat-pad-extreme-image-shapes-for-photo-sending.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0330-feat-pad-extreme-image-shapes-for-photo-sending.patch"
+ 				},
+ 				{
+ 					"number": 331,
+@@ -455,7 +762,7 @@
+ 						"tele-auto-close-brackets",
+ 						"tele-keep-indentation"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0331-feat-add-optional-composer-editing-helpers.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0331-feat-add-optional-composer-editing-helpers.patch"
+ 				},
+ 				{
+ 					"number": 332,
+@@ -463,7 +770,7 @@
+ 					"where": "tele → interface",
+ 					"category": "interface",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0332-feat-separate-music-video-voice-and-round-video-volu.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0332-feat-separate-music-video-voice-and-round-video-volu.patch"
+ 				},
+ 				{
+ 					"number": 333,
+@@ -471,7 +778,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0333-fix-put-off-first-in-the-auto-delete-picker.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0333-fix-put-off-first-in-the-auto-delete-picker.patch"
+ 				},
+ 				{
+ 					"number": 334,
+@@ -481,7 +788,7 @@
+ 					"options": [
+ 						"tele-select-chats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0334-feat-stop-selected-bots-without-deleting-their-chats.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0334-feat-stop-selected-bots-without-deleting-their-chats.patch"
+ 				},
+ 				{
+ 					"number": 335,
+@@ -489,7 +796,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0335-fix-keep-pending-sends-stable-on-confirmation.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0335-fix-keep-pending-sends-stable-on-confirmation.patch"
+ 				},
+ 				{
+ 					"number": 336,
+@@ -500,7 +807,7 @@
+ 						"tele-indent-selected-lines",
+ 						"tele-composer-indentation"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0336-feat-indent-selected-composer-lines.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0336-feat-indent-selected-composer-lines.patch"
+ 				}
+ 			]
+ 		},
+@@ -518,7 +825,7 @@
+ 					"options": [
+ 						"tele-language"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0327-feat-translate-tele-into-russian-and-ukrainian.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0327-feat-translate-tele-into-russian-and-ukrainian.patch"
+ 				},
+ 				{
+ 					"number": 328,
+@@ -528,7 +835,7 @@
+ 					"options": [
+ 						"tele-no-widgets"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0328-feat-turn-off-bot-widgets.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0328-feat-turn-off-bot-widgets.patch"
+ 				},
+ 				{
+ 					"number": 1008,
+@@ -536,7 +843,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_rpl/0001-fix-topic-tabs-no-longer-crash-after-you-move-them.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_rpl/0001-fix-topic-tabs-no-longer-crash-after-you-move-them.patch"
+ 				}
+ 			]
+ 		},
+@@ -554,7 +861,7 @@
+ 					"options": [
+ 						"tele-keep-deleted-chats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0317-fix-deleted-chats-with-people-and-bots-stay-writable.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0317-fix-deleted-chats-with-people-and-bots-stay-writable.patch"
+ 				},
+ 				{
+ 					"number": 318,
+@@ -564,7 +871,7 @@
+ 					"options": [
+ 						"tele-observed-activity"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0318-feat-show-the-last-activity-next-to-a-hidden-last-se.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0318-feat-show-the-last-activity-next-to-a-hidden-last-se.patch"
+ 				},
+ 				{
+ 					"number": 319,
+@@ -572,7 +879,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0319-feat-update-buttons-open-tele-s-updates.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0319-feat-update-buttons-open-tele-s-updates.patch"
+ 				},
+ 				{
+ 					"number": 320,
+@@ -582,7 +889,7 @@
+ 					"options": [
+ 						"tele-rich-quote"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0320-fix-quote-rich-messages-chooses-tele-s-or-telegram-s.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0320-fix-quote-rich-messages-chooses-tele-s-or-telegram-s.patch"
+ 				},
+ 				{
+ 					"number": 321,
+@@ -592,7 +899,7 @@
+ 					"options": [
+ 						"tele-typing-hidden-last-seen"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0321-feat-show-typing-in-the-chat-list-with-a-hidden-last.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0321-feat-show-typing-in-the-chat-list-with-a-hidden-last.patch"
+ 				},
+ 				{
+ 					"number": 322,
+@@ -602,7 +909,7 @@
+ 					"options": [
+ 						"tele-keep-deleted-chats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0322-fix-deleted-messages-only-lists-messages-deleted-one.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0322-fix-deleted-messages-only-lists-messages-deleted-one.patch"
+ 				},
+ 				{
+ 					"number": 323,
+@@ -612,7 +919,7 @@
+ 					"options": [
+ 						"tele-bigger-round-videos"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0323-feat-bigger-video-messages-while-playing.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0323-feat-bigger-video-messages-while-playing.patch"
+ 				},
+ 				{
+ 					"number": 324,
+@@ -622,7 +929,7 @@
+ 					"options": [
+ 						"tele-round-seek-anywhere"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0324-feat-seek-anywhere-on-video-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0324-feat-seek-anywhere-on-video-messages.patch"
+ 				},
+ 				{
+ 					"number": 325,
+@@ -630,7 +937,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0325-fix-file-pickers-on-macos-no-longer-crash-when-their.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0325-fix-file-pickers-on-macos-no-longer-crash-when-their.patch"
+ 				},
+ 				{
+ 					"number": 326,
+@@ -638,7 +945,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0326-fix-picking-files-on-macos-no-longer-freezes-tele.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0326-fix-picking-files-on-macos-no-longer-freezes-tele.patch"
+ 				}
+ 			]
+ 		},
+@@ -654,7 +961,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0312-fix-gifts-in-money-look-like-gift-cards-instead-of-a.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0312-fix-gifts-in-money-look-like-gift-cards-instead-of-a.patch"
+ 				},
+ 				{
+ 					"number": 313,
+@@ -664,7 +971,7 @@
+ 					"options": [
+ 						"tele-viewer-mouse-back"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0313-feat-close-the-media-viewer-with-mouse-back.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0313-feat-close-the-media-viewer-with-mouse-back.patch"
+ 				},
+ 				{
+ 					"number": 314,
+@@ -674,7 +981,7 @@
+ 					"options": [
+ 						"tele-shot"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0314-feat-show-skipped-messages-in-shots.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0314-feat-show-skipped-messages-in-shots.patch"
+ 				},
+ 				{
+ 					"number": 315,
+@@ -684,7 +991,7 @@
+ 					"options": [
+ 						"tele-restrict-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0315-feat-restrict-members-from-message-menus-and-find-th.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0315-feat-restrict-members-from-message-menus-and-find-th.patch"
+ 				},
+ 				{
+ 					"number": 316,
+@@ -694,7 +1001,7 @@
+ 					"options": [
+ 						"tele-quick-view"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0316-feat-open-json-code-text-and-csv-files-in-tele.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0316-feat-open-json-code-text-and-csv-files-in-tele.patch"
+ 				}
+ 			]
+ 		},
+@@ -712,7 +1019,7 @@
+ 					"options": [
+ 						"tele-profile-photo-bg-whole"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0301-feat-fill-the-whole-profile-with-the-blurred-photo-s.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0301-feat-fill-the-whole-profile-with-the-blurred-photo-s.patch"
+ 				},
+ 				{
+ 					"number": 302,
+@@ -722,7 +1029,7 @@
+ 					"options": [
+ 						"tele-scroll-zoom"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0302-feat-scroll-to-zoom-in-the-media-viewer.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0302-feat-scroll-to-zoom-in-the-media-viewer.patch"
+ 				},
+ 				{
+ 					"number": 303,
+@@ -732,7 +1039,7 @@
+ 					"options": [
+ 						"tele-scroll-stats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0303-feat-smoother-wheel-glides-in-chats.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0303-feat-smoother-wheel-glides-in-chats.patch"
+ 				},
+ 				{
+ 					"number": 304,
+@@ -740,7 +1047,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0304-fix-quote-the-fee-of-a-wallet-key-update-again.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0304-fix-quote-the-fee-of-a-wallet-key-update-again.patch"
+ 				},
+ 				{
+ 					"number": 305,
+@@ -750,7 +1057,7 @@
+ 					"options": [
+ 						"tele-wallet-private-keys"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0305-build-take-wallet-engine-from-gettele-money-for-priv.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0305-build-take-wallet-engine-from-gettele-money-for-priv.patch"
+ 				},
+ 				{
+ 					"number": 306,
+@@ -760,7 +1067,7 @@
+ 					"options": [
+ 						"tele-wallet-private-keys"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0306-feat-import-wallets-from-private-keys.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0306-feat-import-wallets-from-private-keys.patch"
+ 				},
+ 				{
+ 					"number": 307,
+@@ -770,7 +1077,7 @@
+ 					"options": [
+ 						"tele-wallet-copy-words"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0307-feat-copy-secret-words-without-waiting.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0307-feat-copy-secret-words-without-waiting.patch"
+ 				},
+ 				{
+ 					"number": 308,
+@@ -780,7 +1087,7 @@
+ 					"options": [
+ 						"tele-money-hide-balances"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0308-feat-hide-the-other-balances-above-the-money-card.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0308-feat-hide-the-other-balances-above-the-money-card.patch"
+ 				},
+ 				{
+ 					"number": 309,
+@@ -793,7 +1100,7 @@
+ 						"tele-confirm-gifs",
+ 						"tele-confirm-voice"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0309-fix-confirm-stickers-sent-from-sticker-set-boxes.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0309-fix-confirm-stickers-sent-from-sticker-set-boxes.patch"
+ 				},
+ 				{
+ 					"number": 310,
+@@ -803,7 +1110,7 @@
+ 					"options": [
+ 						"tele-recover-forwarded"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0310-feat-recover-deleted-channel-posts-from-forwards.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0310-feat-recover-deleted-channel-posts-from-forwards.patch"
+ 				},
+ 				{
+ 					"number": 311,
+@@ -813,7 +1120,7 @@
+ 					"options": [
+ 						"tele-sticker-formats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0311-feat-filter-stickers-and-emoji-by-format.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0311-feat-filter-stickers-and-emoji-by-format.patch"
+ 				},
+ 				{
+ 					"number": 1007,
+@@ -823,7 +1130,7 @@
+ 					"options": [
+ 						"tele-smooth-scroll"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0007-feat-glide-at-the-screen-refresh-rate.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0007-feat-glide-at-the-screen-refresh-rate.patch"
+ 				}
+ 			]
+ 		},
+@@ -841,7 +1148,7 @@
+ 					"options": [
+ 						"tele-wallet-rotate"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0283-feat-update-the-secret-phrase-of-wallets-without-a-b.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0283-feat-update-the-secret-phrase-of-wallets-without-a-b.patch"
+ 				},
+ 				{
+ 					"number": 284,
+@@ -849,7 +1156,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0284-feat-copy-links-to-wallet-transactions.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0284-feat-copy-links-to-wallet-transactions.patch"
+ 				},
+ 				{
+ 					"number": 285,
+@@ -859,7 +1166,7 @@
+ 					"options": [
+ 						"tele-wallet-keep-old"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0285-feat-send-while-an-old-wallet-stays-on-this-device.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0285-feat-send-while-an-old-wallet-stays-on-this-device.patch"
+ 				},
+ 				{
+ 					"number": 286,
+@@ -869,7 +1176,7 @@
+ 					"options": [
+ 						"tele-no-money"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0286-feat-turn-off-money.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0286-feat-turn-off-money.patch"
+ 				},
+ 				{
+ 					"number": 287,
+@@ -877,7 +1184,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0287-feat-say-that-the-money-passcode-is-tele-s-passcode.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0287-feat-say-that-the-money-passcode-is-tele-s-passcode.patch"
+ 				},
+ 				{
+ 					"number": 288,
+@@ -885,7 +1192,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0288-feat-dim-every-other-address-group-like-ios.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0288-feat-dim-every-other-address-group-like-ios.patch"
+ 				},
+ 				{
+ 					"number": 289,
+@@ -893,7 +1200,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0289-fix-clicking-another-collage-item-switches-the-open-.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0289-fix-clicking-another-collage-item-switches-the-open-.patch"
+ 				},
+ 				{
+ 					"number": 290,
+@@ -901,7 +1208,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0290-fix-double-click-selects-words-in-service-messages-a.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0290-fix-double-click-selects-words-in-service-messages-a.patch"
+ 				},
+ 				{
+ 					"number": 291,
+@@ -911,7 +1218,7 @@
+ 					"options": [
+ 						"tele-local-drafts"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0291-fix-closing-the-rich-editor-keeps-drafts-on-this-dev.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0291-fix-closing-the-rich-editor-keeps-drafts-on-this-dev.patch"
+ 				},
+ 				{
+ 					"number": 292,
+@@ -919,7 +1226,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0292-fix-dismissing-the-draft-save-box-no-longer-blocks-c.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0292-fix-dismissing-the-draft-save-box-no-longer-blocks-c.patch"
+ 				},
+ 				{
+ 					"number": 293,
+@@ -927,7 +1234,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0293-feat-copy-the-text-of-service-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0293-feat-copy-the-text-of-service-messages.patch"
+ 				},
+ 				{
+ 					"number": 294,
+@@ -935,7 +1242,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0294-feat-copy-and-open-transaction-links-from-money-tran.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0294-feat-copy-and-open-transaction-links-from-money-tran.patch"
+ 				},
+ 				{
+ 					"number": 295,
+@@ -943,7 +1250,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0295-feat-resize-the-money-window.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0295-feat-resize-the-money-window.patch"
+ 				},
+ 				{
+ 					"number": 296,
+@@ -951,7 +1258,7 @@
+ 					"where": "tele → debug",
+ 					"category": "debug",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0296-feat-open-the-mtproto-inspector-and-console-as-panel.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0296-feat-open-the-mtproto-inspector-and-console-as-panel.patch"
+ 				},
+ 				{
+ 					"number": 297,
+@@ -961,7 +1268,7 @@
+ 					"options": [
+ 						"tele-profile-photo-bg"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0297-feat-use-the-blurred-profile-photo-as-the-profile-ba.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0297-feat-use-the-blurred-profile-photo-as-the-profile-ba.patch"
+ 				},
+ 				{
+ 					"number": 298,
+@@ -971,7 +1278,7 @@
+ 					"options": [
+ 						"tele-compact-folders"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0298-feat-compact-icon-only-folders.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0298-feat-compact-icon-only-folders.patch"
+ 				},
+ 				{
+ 					"number": 299,
+@@ -981,7 +1288,7 @@
+ 					"options": [
+ 						"tele-remove-my-messages"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0299-feat-remove-all-your-messages-from-a-chat.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0299-feat-remove-all-your-messages-from-a-chat.patch"
+ 				},
+ 				{
+ 					"number": 1005,
+@@ -989,7 +1296,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0005-fix-the-maximize-button-follows-the-real-window-stat.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0005-fix-the-maximize-button-follows-the-real-window-stat.patch"
+ 				},
+ 				{
+ 					"number": 300,
+@@ -999,7 +1306,7 @@
+ 					"options": [
+ 						"tele-notices-scripts"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0300-feat-scripting-prototype.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0300-feat-scripting-prototype.patch"
+ 				},
+ 				{
+ 					"number": 1006,
+@@ -1009,7 +1316,7 @@
+ 					"options": [
+ 						"tele-notices-scripts"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0006-feat-let-scripts-swap-label-texts-and-find-full-widt.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0006-feat-let-scripts-swap-label-texts-and-find-full-widt.patch"
+ 				}
+ 			]
+ 		},
+@@ -1027,7 +1334,7 @@
+ 					"options": [
+ 						"tele-bubble-badges"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0274-feat-badges-on-forwarded-and-reply-headers.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0274-feat-badges-on-forwarded-and-reply-headers.patch"
+ 				},
+ 				{
+ 					"number": 275,
+@@ -1035,7 +1342,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0275-feat-select-table-cells-as-a-range.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0275-feat-select-table-cells-as-a-range.patch"
+ 				},
+ 				{
+ 					"number": 276,
+@@ -1045,7 +1352,7 @@
+ 					"options": [
+ 						"tele-force-wallet"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0276-feat-turn-on-the-wallet-before-telegram-does.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0276-feat-turn-on-the-wallet-before-telegram-does.patch"
+ 				},
+ 				{
+ 					"number": 277,
+@@ -1055,7 +1362,7 @@
+ 					"options": [
+ 						"tele-hide-birthdays"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0277-feat-hide-birthday-banners-and-effects.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0277-feat-hide-birthday-banners-and-effects.patch"
+ 				},
+ 				{
+ 					"number": 278,
+@@ -1065,7 +1372,7 @@
+ 					"options": [
+ 						"tele-chain-mentions"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0278-feat-mention-several-people-in-a-row.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0278-feat-mention-several-people-in-a-row.patch"
+ 				},
+ 				{
+ 					"number": 279,
+@@ -1075,7 +1382,7 @@
+ 					"options": [
+ 						"tele-search-types"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0279-feat-filter-chat-search-by-message-type.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0279-feat-filter-chat-search-by-message-type.patch"
+ 				},
+ 				{
+ 					"number": 280,
+@@ -1085,7 +1392,7 @@
+ 					"options": [
+ 						"tele-peek-last-seen"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0280-feat-peek-at-a-hidden-last-seen.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0280-feat-peek-at-a-hidden-last-seen.patch"
+ 				},
+ 				{
+ 					"number": 281,
+@@ -1095,7 +1402,7 @@
+ 					"options": [
+ 						"tele-keep-deleted-chats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0281-feat-keep-deleted-chats-and-topics.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0281-feat-keep-deleted-chats-and-topics.patch"
+ 				},
+ 				{
+ 					"number": 282,
+@@ -1105,7 +1412,7 @@
+ 					"options": [
+ 						"tele-secret-chats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0282-feat-secret-chats-prototype.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0282-feat-secret-chats-prototype.patch"
+ 				}
+ 			]
+ 		},
+@@ -1121,7 +1428,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0248-fix-unbreakable-characters-no-longer-push-message-te.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0248-fix-unbreakable-characters-no-longer-push-message-te.patch"
+ 				},
+ 				{
+ 					"number": 249,
+@@ -1129,7 +1436,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0249-fix-the-failed-send-badge-is-clock-sized-and-no-long.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0249-fix-the-failed-send-badge-is-clock-sized-and-no-long.patch"
+ 				},
+ 				{
+ 					"number": 250,
+@@ -1137,7 +1444,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0250-fix-messages-with-relative-dates-no-longer-freeze-te.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0250-fix-messages-with-relative-dates-no-longer-freeze-te.patch"
+ 				},
+ 				{
+ 					"number": 251,
+@@ -1148,7 +1455,7 @@
+ 						"tele-peer-ids-without-spaces",
+ 						"tele-bot-api-peer-ids"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0251-fix-copy-peer-ids-as-plain-digits.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0251-fix-copy-peer-ids-as-plain-digits.patch"
+ 				},
+ 				{
+ 					"number": 252,
+@@ -1158,7 +1465,7 @@
+ 					"options": [
+ 						"tele-quick-replies-by-name"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0252-feat-send-quick-replies-by-their-exact-name.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0252-feat-send-quick-replies-by-their-exact-name.patch"
+ 				},
+ 				{
+ 					"number": 253,
+@@ -1168,7 +1475,7 @@
+ 					"options": [
+ 						"tele-copy-file-path"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0253-feat-copy-file-paths-from-the-message-menu.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0253-feat-copy-file-paths-from-the-message-menu.patch"
+ 				},
+ 				{
+ 					"number": 254,
+@@ -1178,7 +1485,7 @@
+ 					"options": [
+ 						"tele-deleted-out-of-lists"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0254-feat-leave-kept-deleted-messages-out-of-the-chat-lis.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0254-feat-leave-kept-deleted-messages-out-of-the-chat-lis.patch"
+ 				},
+ 				{
+ 					"number": 255,
+@@ -1186,7 +1493,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0255-fix-a-line-under-every-open-group-of-tele-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0255-fix-a-line-under-every-open-group-of-tele-settings.patch"
+ 				},
+ 				{
+ 					"number": 256,
+@@ -1196,7 +1503,7 @@
+ 					"options": [
+ 						"tele-title"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0256-feat-lowercase-the-default-title-bar-label.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0256-feat-lowercase-the-default-title-bar-label.patch"
+ 				},
+ 				{
+ 					"number": 257,
+@@ -1206,7 +1513,7 @@
+ 					"options": [
+ 						"tele-forward-one-by-one"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0257-feat-forward-messages-one-by-one.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0257-feat-forward-messages-one-by-one.patch"
+ 				},
+ 				{
+ 					"number": 258,
+@@ -1216,7 +1523,7 @@
+ 					"options": [
+ 						"tele-voice-quality"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0258-feat-record-voice-in-higher-quality.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0258-feat-record-voice-in-higher-quality.patch"
+ 				},
+ 				{
+ 					"number": 259,
+@@ -1226,7 +1533,7 @@
+ 					"options": [
+ 						"tele-photo-quality"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0259-feat-compress-photos-less.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0259-feat-compress-photos-less.patch"
+ 				},
+ 				{
+ 					"number": 260,
+@@ -1236,7 +1543,7 @@
+ 					"options": [
+ 						"tele-thin-brush"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0260-feat-thinner-brush-in-the-photo-editor.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0260-feat-thinner-brush-in-the-photo-editor.patch"
+ 				},
+ 				{
+ 					"number": 261,
+@@ -1246,7 +1553,7 @@
+ 					"options": [
+ 						"tele-big-export"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0261-feat-bigger-faster-chat-export.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0261-feat-bigger-faster-chat-export.patch"
+ 				},
+ 				{
+ 					"number": 262,
+@@ -1256,7 +1563,7 @@
+ 					"options": [
+ 						"tele-small-window"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0262-feat-smaller-minimum-window-size.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0262-feat-smaller-minimum-window-size.patch"
+ 				},
+ 				{
+ 					"number": 263,
+@@ -1266,7 +1573,7 @@
+ 					"options": [
+ 						"tele-media-upload-date"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0263-feat-show-when-media-was-uploaded-in-the-media-viewe.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0263-feat-show-when-media-was-uploaded-in-the-media-viewe.patch"
+ 				},
+ 				{
+ 					"number": 264,
+@@ -1276,7 +1583,7 @@
+ 					"options": [
+ 						"tele-sticker-set-owner"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0264-feat-copy-the-owner-id-of-sticker-sets.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0264-feat-copy-the-owner-id-of-sticker-sets.patch"
+ 				},
+ 				{
+ 					"number": 265,
+@@ -1286,7 +1593,7 @@
+ 					"options": [
+ 						"tele-hide-bubble-tails"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0265-feat-hide-bubble-tails.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0265-feat-hide-bubble-tails.patch"
+ 				},
+ 				{
+ 					"number": 266,
+@@ -1296,7 +1603,7 @@
+ 					"options": [
+ 						"tele-online-in-big-groups"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0266-feat-show-online-members-in-big-groups.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0266-feat-show-online-members-in-big-groups.patch"
+ 				},
+ 				{
+ 					"number": 267,
+@@ -1306,7 +1613,7 @@
+ 					"options": [
+ 						"tele-select-many"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0267-feat-select-more-than-100-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0267-feat-select-more-than-100-messages.patch"
+ 				},
+ 				{
+ 					"number": 268,
+@@ -1316,7 +1623,7 @@
+ 					"options": [
+ 						"tele-no-emoji-outline"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0268-feat-no-outline-on-large-emoji.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0268-feat-no-outline-on-large-emoji.patch"
+ 				},
+ 				{
+ 					"number": 269,
+@@ -1324,7 +1631,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0269-feat-add-tele-to-the-start-menu.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0269-feat-add-tele-to-the-start-menu.patch"
+ 				},
+ 				{
+ 					"number": 270,
+@@ -1334,7 +1641,7 @@
+ 					"options": [
+ 						"tele-bubble-padding"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0270-feat-classic-text-padding-in-bubbles.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0270-feat-classic-text-padding-in-bubbles.patch"
+ 				},
+ 				{
+ 					"number": 271,
+@@ -1344,7 +1651,7 @@
+ 					"options": [
+ 						"tele-font-fix"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0271-feat-fix-fonts-picked-in-chat-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0271-feat-fix-fonts-picked-in-chat-settings.patch"
+ 				},
+ 				{
+ 					"number": 272,
+@@ -1354,7 +1661,7 @@
+ 					"options": [
+ 						"tele-shot"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0272-fix-sharp-boost-icons-and-button-emoji-in-scaled-sho.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0272-fix-sharp-boost-icons-and-button-emoji-in-scaled-sho.patch"
+ 				},
+ 				{
+ 					"number": 273,
+@@ -1364,7 +1671,7 @@
+ 					"options": [
+ 						"tele-smooth-scroll"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0273-feat-smooth-wheel-scrolling.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0273-feat-smooth-wheel-scrolling.patch"
+ 				},
+ 				{
+ 					"number": 1001,
+@@ -1372,7 +1679,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0001-fix-unbreakable-characters-no-longer-scroll-text-fie.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0001-fix-unbreakable-characters-no-longer-scroll-text-fie.patch"
+ 				},
+ 				{
+ 					"number": 1002,
+@@ -1382,7 +1689,7 @@
+ 					"options": [
+ 						"tele-font-fix"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0002-feat-let-picked-fonts-use-their-real-metrics-on-wind.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0002-feat-let-picked-fonts-use-their-real-metrics-on-wind.patch"
+ 				},
+ 				{
+ 					"number": 1003,
+@@ -1392,7 +1699,7 @@
+ 					"options": [
+ 						"tele-shot"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0003-fix-icon-emoji-stay-sharp-in-renders-at-a-higher-rat.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0003-fix-icon-emoji-stay-sharp-in-renders-at-a-higher-rat.patch"
+ 				},
+ 				{
+ 					"number": 1004,
+@@ -1402,7 +1709,7 @@
+ 					"options": [
+ 						"tele-smooth-scroll"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/Telegram/lib_ui/0004-feat-ease-mouse-wheel-steps-in-scroll-areas.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/Telegram/lib_ui/0004-feat-ease-mouse-wheel-steps-in-scroll-areas.patch"
+ 				}
+ 			]
+ 		},
+@@ -1429,7 +1736,7 @@
+ 						"tele-invisible-names-fallback",
+ 						"tele-invisible-names-phrase"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0206-feat-show-usernames-for-invisible-names.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0206-feat-show-usernames-for-invisible-names.patch"
+ 				},
+ 				{
+ 					"number": 207,
+@@ -1439,7 +1746,7 @@
+ 					"options": [
+ 						"tele-show-hidden-chars"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0207-feat-show-hidden-characters.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0207-feat-show-hidden-characters.patch"
+ 				},
+ 				{
+ 					"number": 208,
+@@ -1449,7 +1756,7 @@
+ 					"options": [
+ 						"tele-multi-quote"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0208-feat-multiple-quotes-in-one-reply.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0208-feat-multiple-quotes-in-one-reply.patch"
+ 				},
+ 				{
+ 					"number": 209,
+@@ -1457,7 +1764,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0209-feat-quote-voice-message-transcriptions.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0209-feat-quote-voice-message-transcriptions.patch"
+ 				},
+ 				{
+ 					"number": 210,
+@@ -1467,7 +1774,7 @@
+ 					"options": [
+ 						"tele-notices-log-limits"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0210-fix-rate-limit-notices-for-slowmode-and-download-thr.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0210-fix-rate-limit-notices-for-slowmode-and-download-thr.patch"
+ 				},
+ 				{
+ 					"number": 211,
+@@ -1478,7 +1785,7 @@
+ 						"tele-gift-hidden-dim",
+ 						"tele-gift-select"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0211-fix-gift-batches-survive-flood-waits-and-bad-items.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0211-fix-gift-batches-survive-flood-waits-and-bad-items.patch"
+ 				},
+ 				{
+ 					"number": 212,
+@@ -1486,7 +1793,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0212-fix-say-why-a-download-couldn-t-be-saved.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0212-fix-say-why-a-download-couldn-t-be-saved.patch"
+ 				},
+ 				{
+ 					"number": 213,
+@@ -1494,7 +1801,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0213-fix-retry-failed-upload-parts.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0213-fix-retry-failed-upload-parts.patch"
+ 				},
+ 				{
+ 					"number": 214,
+@@ -1502,7 +1809,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0214-fix-teleoffline-keeps-features-that-only-use-telegra.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0214-fix-teleoffline-keeps-features-that-only-use-telegra.patch"
+ 				},
+ 				{
+ 					"number": 215,
+@@ -1513,7 +1820,7 @@
+ 						"tele-local-password-paid-messages",
+ 						"tele-local-password-bot-payments"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0215-feat-local-password-for-bot-payments-and-paid-messag.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0215-feat-local-password-for-bot-payments-and-paid-messag.patch"
+ 				},
+ 				{
+ 					"number": 216,
+@@ -1521,7 +1828,7 @@
+ 					"where": "tele → debug, ctrl+alt+m",
+ 					"category": "debug",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0216-fix-confirm-more-irreversible-methods-in-the-mtproto.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0216-fix-confirm-more-irreversible-methods-in-the-mtproto.patch"
+ 				},
+ 				{
+ 					"number": 217,
+@@ -1529,7 +1836,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0217-fix-deletions-that-fail-on-the-server-come-back.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0217-fix-deletions-that-fail-on-the-server-come-back.patch"
+ 				},
+ 				{
+ 					"number": 218,
+@@ -1537,7 +1844,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0218-feat-retry-failed-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0218-feat-retry-failed-messages.patch"
+ 				},
+ 				{
+ 					"number": 219,
+@@ -1545,7 +1852,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0219-feat-find-any-group-member-when-mentioning.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0219-feat-find-any-group-member-when-mentioning.patch"
+ 				},
+ 				{
+ 					"number": 220,
+@@ -1553,7 +1860,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0220-fix-load-the-call-log-in-the-right-page-sizes.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0220-fix-load-the-call-log-in-the-right-page-sizes.patch"
+ 				},
+ 				{
+ 					"number": 221,
+@@ -1561,7 +1868,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0221-fix-read-archived-stickers-from-cache-for-every-acco.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0221-fix-read-archived-stickers-from-cache-for-every-acco.patch"
+ 				},
+ 				{
+ 					"number": 222,
+@@ -1569,7 +1876,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0222-fix-retry-loading-gift-collections.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0222-fix-retry-loading-gift-collections.patch"
+ 				},
+ 				{
+ 					"number": 223,
+@@ -1577,7 +1884,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0223-fix-shared-media-calendar-follows-the-open-sublist.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0223-fix-shared-media-calendar-follows-the-open-sublist.patch"
+ 				},
+ 				{
+ 					"number": 224,
+@@ -1587,7 +1894,7 @@
+ 					"options": [
+ 						"tele-queue-behind-media"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0224-feat-see-and-release-messages-queued-behind-an-uploa.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0224-feat-see-and-release-messages-queued-behind-an-uploa.patch"
+ 				},
+ 				{
+ 					"number": 225,
+@@ -1597,7 +1904,7 @@
+ 					"options": [
+ 						"tele-ghost-schedule-pending"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0225-feat-show-pending-ghost-scheduled-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0225-feat-show-pending-ghost-scheduled-messages.patch"
+ 				},
+ 				{
+ 					"number": 226,
+@@ -1607,7 +1914,7 @@
+ 					"options": [
+ 						"tele-mute-ignored"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0226-feat-ignored-users-and-hidden-words-can-stay-silent.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0226-feat-ignored-users-and-hidden-words-can-stay-silent.patch"
+ 				},
+ 				{
+ 					"number": 227,
+@@ -1617,7 +1924,7 @@
+ 					"options": [
+ 						"tele-invisible-stories"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0227-fix-invisible-stories-follow-ghost-settings-and-surv.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0227-fix-invisible-stories-follow-ghost-settings-and-surv.patch"
+ 				},
+ 				{
+ 					"number": 228,
+@@ -1625,7 +1932,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0228-fix-tgs-stickers-telegram-would-reject.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0228-fix-tgs-stickers-telegram-would-reject.patch"
+ 				},
+ 				{
+ 					"number": 229,
+@@ -1635,7 +1942,7 @@
+ 					"options": [
+ 						"tele-start-param"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0229-feat-show-the-start-parameter-on-the-start-button.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0229-feat-show-the-start-parameter-on-the-start-button.patch"
+ 				},
+ 				{
+ 					"number": 230,
+@@ -1645,7 +1952,7 @@
+ 					"options": [
+ 						"tele-notices-mentions"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0230-feat-mentions-and-replies-in-the-notification-centre.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0230-feat-mentions-and-replies-in-the-notification-centre.patch"
+ 				},
+ 				{
+ 					"number": 231,
+@@ -1655,7 +1962,7 @@
+ 					"options": [
+ 						"tele-hide-bot-edited"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0231-feat-no-edited-mark-on-bot-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0231-feat-no-edited-mark-on-bot-messages.patch"
+ 				},
+ 				{
+ 					"number": 232,
+@@ -1666,7 +1973,7 @@
+ 						"tele-gift-studio-menu",
+ 						"tele-gift-studio-main-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0232-feat-more-gifts-and-models-in-the-gift-studio.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0232-feat-more-gifts-and-models-in-the-gift-studio.patch"
+ 				},
+ 				{
+ 					"number": 233,
+@@ -1677,7 +1984,7 @@
+ 						"tele-reactions-strip-count",
+ 						"tele-reactions-order"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0233-feat-your-own-reaction-strip.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0233-feat-your-own-reaction-strip.patch"
+ 				},
+ 				{
+ 					"number": 234,
+@@ -1688,7 +1995,7 @@
+ 						"tele-docked-attachments",
+ 						"tele-docked-grid"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0234-feat-captioned-stickers-go-to-the-docked-media.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0234-feat-captioned-stickers-go-to-the-docked-media.patch"
+ 				},
+ 				{
+ 					"number": 235,
+@@ -1698,7 +2005,7 @@
+ 					"options": [
+ 						"tele-known-settings"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0235-feat-browse-every-tele-version-s-changes.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0235-feat-browse-every-tele-version-s-changes.patch"
+ 				},
+ 				{
+ 					"number": 236,
+@@ -1706,7 +2013,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0236-fix-late-sent-messages-show-their-real-sent-time.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0236-fix-late-sent-messages-show-their-real-sent-time.patch"
+ 				},
+ 				{
+ 					"number": 237,
+@@ -1718,7 +2025,7 @@
+ 						"tele-notices-limits",
+ 						"tele-notices-tele-toasts"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0237-fix-notification-centre-shows-whole-entries.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0237-fix-notification-centre-shows-whole-entries.patch"
+ 				},
+ 				{
+ 					"number": 238,
+@@ -1728,7 +2035,7 @@
+ 					"options": [
+ 						"tele-notices-copies"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0238-feat-copied-values-in-the-notification-centre.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0238-feat-copied-values-in-the-notification-centre.patch"
+ 				},
+ 				{
+ 					"number": 239,
+@@ -1738,7 +2045,7 @@
+ 					"options": [
+ 						"tele-known-settings"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0239-feat-what-s-new-as-a-settings-page-with-live-toggles.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0239-feat-what-s-new-as-a-settings-page-with-live-toggles.patch"
+ 				},
+ 				{
+ 					"number": 240,
+@@ -1748,7 +2055,7 @@
+ 					"options": [
+ 						"tele-silent-video-as"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0240-feat-choose-how-silent-videos-are-sent.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0240-feat-choose-how-silent-videos-are-sent.patch"
+ 				},
+ 				{
+ 					"number": 241,
+@@ -1758,7 +2065,7 @@
+ 					"options": [
+ 						"tele-trusted-app-links"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0241-feat-skip-the-mini-app-terms-box-for-trusted-apps.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0241-feat-skip-the-mini-app-terms-box-for-trusted-apps.patch"
+ 				},
+ 				{
+ 					"number": 242,
+@@ -1766,7 +2073,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0242-feat-live-previews-in-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0242-feat-live-previews-in-settings.patch"
+ 				},
+ 				{
+ 					"number": 243,
+@@ -1776,7 +2083,7 @@
+ 					"options": [
+ 						"tele-live-markdown"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0243-feat-markdown-renders-as-you-type.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0243-feat-markdown-renders-as-you-type.patch"
+ 				},
+ 				{
+ 					"number": 244,
+@@ -1786,7 +2093,7 @@
+ 					"options": [
+ 						"tele-notices-mentions"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0244-feat-reply-and-mention-badges-in-the-notification-ce.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0244-feat-reply-and-mention-badges-in-the-notification-ce.patch"
+ 				},
+ 				{
+ 					"number": 245,
+@@ -1794,7 +2101,7 @@
+ 					"where": "tele → profiles and ids",
+ 					"category": "profiles and ids",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0245-feat-open-anyone-s-gifts-in-the-gift-grid.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0245-feat-open-anyone-s-gifts-in-the-gift-grid.patch"
+ 				},
+ 				{
+ 					"number": 246,
+@@ -1805,7 +2112,7 @@
+ 						"tele-gift-studio-menu",
+ 						"tele-gift-studio-main-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0246-feat-rarity-tiers-and-pills-in-the-gift-studio.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0246-feat-rarity-tiers-and-pills-in-the-gift-studio.patch"
+ 				},
+ 				{
+ 					"number": 247,
+@@ -1815,7 +2122,7 @@
+ 					"options": [
+ 						"tele-webapps-no-fullscreen"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0247-feat-never-open-web-apps-in-fullscreen.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0247-feat-never-open-web-apps-in-fullscreen.patch"
+ 				}
+ 			]
+ 		},
+@@ -1831,7 +2138,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0201-feat-gift-studio.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0201-feat-gift-studio.patch"
+ 				}
+ 			]
+ 		},
+@@ -1847,7 +2154,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0192-fix-show-oversized-stickers-as-files-like-the-server.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0192-fix-show-oversized-stickers-as-files-like-the-server.patch"
+ 				},
+ 				{
+ 					"number": 193,
+@@ -1855,7 +2162,7 @@
+ 					"where": "tele → debug, ctrl+alt+m",
+ 					"category": "debug",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0193-feat-mtproto-console.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0193-feat-mtproto-console.patch"
+ 				},
+ 				{
+ 					"number": 194,
+@@ -1865,7 +2172,7 @@
+ 					"options": [
+ 						"tele-show-dc"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0194-feat-show-the-media-s-data-center-in-the-media-viewe.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0194-feat-show-the-media-s-data-center-in-the-media-viewe.patch"
+ 				},
+ 				{
+ 					"number": 195,
+@@ -1876,7 +2183,7 @@
+ 						"tele-gift-studio-menu",
+ 						"tele-gift-studio-main-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0195-feat-gift-studio.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0195-feat-gift-studio.patch"
+ 				},
+ 				{
+ 					"number": 196,
+@@ -1886,7 +2193,7 @@
+ 					"options": [
+ 						"tele-gift-fake-upgrade"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0196-feat-fake-gift-upgrades.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0196-feat-fake-gift-upgrades.patch"
+ 				},
+ 				{
+ 					"number": 197,
+@@ -1896,7 +2203,7 @@
+ 					"options": [
+ 						"tele-rich-quote"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0197-feat-quote-rich-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0197-feat-quote-rich-messages.patch"
+ 				},
+ 				{
+ 					"number": 198,
+@@ -1904,7 +2211,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0198-feat-select-service-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0198-feat-select-service-messages.patch"
+ 				},
+ 				{
+ 					"number": 199,
+@@ -1912,7 +2219,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0199-fix-hide-the-upgraded-gift-s-number-and-model-until-.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0199-fix-hide-the-upgraded-gift-s-number-and-model-until-.patch"
+ 				},
+ 				{
+ 					"number": 200,
+@@ -1920,7 +2227,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0200-feat-send-crash-reports-without-a-dump.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0200-feat-send-crash-reports-without-a-dump.patch"
+ 				},
+ 				{
+ 					"number": 201,
+@@ -1928,7 +2235,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0201-feat-report-freezes.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0201-feat-report-freezes.patch"
+ 				},
+ 				{
+ 					"number": 202,
+@@ -1936,7 +2243,7 @@
+ 					"where": "tele → profiles and ids",
+ 					"category": "profiles and ids",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0202-feat-gift-grid-builder.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0202-feat-gift-grid-builder.patch"
+ 				},
+ 				{
+ 					"number": 203,
+@@ -1948,7 +2255,7 @@
+ 						"tele-notices-limits",
+ 						"tele-notices-tele-toasts"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0203-feat-notification-centre.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0203-feat-notification-centre.patch"
+ 				},
+ 				{
+ 					"number": 204,
+@@ -1958,7 +2265,7 @@
+ 					"options": [
+ 						"tele-notices-server"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0204-feat-server-notices.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0204-feat-server-notices.patch"
+ 				},
+ 				{
+ 					"number": 205,
+@@ -1966,7 +2273,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0205-feat-copy-a-gift-collection-s-link.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0205-feat-copy-a-gift-collection-s-link.patch"
+ 				}
+ 			]
+ 		},
+@@ -1985,7 +2292,7 @@
+ 						"tele-sticker-captions-show",
+ 						"tele-sticker-captions-send"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0173-feat-sticker-captions.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0173-feat-sticker-captions.patch"
+ 				},
+ 				{
+ 					"number": 174,
+@@ -1995,7 +2302,7 @@
+ 					"options": [
+ 						"tele-calcmula-inline"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0174-feat-inline-calcmula-results-after.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0174-feat-inline-calcmula-results-after.patch"
+ 				},
+ 				{
+ 					"number": 175,
+@@ -2003,7 +2310,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0175-fix-stop-the-chat-list-repainting-while-idle.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0175-fix-stop-the-chat-list-repainting-while-idle.patch"
+ 				},
+ 				{
+ 					"number": 176,
+@@ -2011,7 +2318,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0176-fix-send-large-crash-dumps-zipped.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0176-fix-send-large-crash-dumps-zipped.patch"
+ 				},
+ 				{
+ 					"number": 177,
+@@ -2021,7 +2328,7 @@
+ 					"options": [
+ 						"tele-username-aliases"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0177-feat-copy-or-delete-aliases-from-their-menu.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0177-feat-copy-or-delete-aliases-from-their-menu.patch"
+ 				},
+ 				{
+ 					"number": 178,
+@@ -2029,7 +2336,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0178-fix-userpics-in-compact-chat-list-rows.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0178-fix-userpics-in-compact-chat-list-rows.patch"
+ 				},
+ 				{
+ 					"number": 179,
+@@ -2039,7 +2346,7 @@
+ 					"options": [
+ 						"tele-full-chat-preview"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0179-feat-preview-chats-in-the-chat-area.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0179-feat-preview-chats-in-the-chat-area.patch"
+ 				},
+ 				{
+ 					"number": 180,
+@@ -2051,7 +2358,7 @@
+ 						"tele-keep-deleted-persist",
+ 						"tele-saved-history-period"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0180-feat-keep-deleted-messages-and-edit-history-after-a-.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0180-feat-keep-deleted-messages-and-edit-history-after-a-.patch"
+ 				},
+ 				{
+ 					"number": 181,
+@@ -2059,7 +2366,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0181-fix-who-reacted-list-matches-the-reaction-count.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0181-fix-who-reacted-list-matches-the-reaction-count.patch"
+ 				},
+ 				{
+ 					"number": 182,
+@@ -2069,7 +2376,7 @@
+ 					"options": [
+ 						"tele-gift-quantity"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0182-feat-send-several-gifts-at-once.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0182-feat-send-several-gifts-at-once.patch"
+ 				},
+ 				{
+ 					"number": 183,
+@@ -2080,7 +2387,7 @@
+ 						"tele-gift-hidden-dim",
+ 						"tele-gift-select"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0183-feat-dim-hidden-gifts-and-select-several.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0183-feat-dim-hidden-gifts-and-select-several.patch"
+ 				},
+ 				{
+ 					"number": 184,
+@@ -2090,7 +2397,7 @@
+ 					"options": [
+ 						"tele-gift-search"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0184-feat-search-gifts.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0184-feat-search-gifts.patch"
+ 				},
+ 				{
+ 					"number": 185,
+@@ -2109,7 +2416,7 @@
+ 						"tele-local-password-paid-media",
+ 						"tele-local-password-subscriptions"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0185-feat-local-password-for-stars-and-gift-actions.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0185-feat-local-password-for-stars-and-gift-actions.patch"
+ 				},
+ 				{
+ 					"number": 186,
+@@ -2117,7 +2424,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0186-fix-who-read-list-follows-the-read-state.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0186-fix-who-read-list-follows-the-read-state.patch"
+ 				},
+ 				{
+ 					"number": 187,
+@@ -2127,7 +2434,7 @@
+ 					"options": [
+ 						"tele-show-dc"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0187-fix-show-a-chat-s-data-center-from-its-first-photo.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0187-fix-show-a-chat-s-data-center-from-its-first-photo.patch"
+ 				},
+ 				{
+ 					"number": 188,
+@@ -2138,7 +2445,7 @@
+ 						"tele-gift-hidden-dim",
+ 						"tele-gift-select"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0188-feat-more-bulk-gift-actions.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0188-feat-more-bulk-gift-actions.patch"
+ 				},
+ 				{
+ 					"number": 189,
+@@ -2148,7 +2455,7 @@
+ 					"options": [
+ 						"tele-list-keys"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0189-feat-page-keys-in-lists-and-safer-box-edges.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0189-feat-page-keys-in-lists-and-safer-box-edges.patch"
+ 				},
+ 				{
+ 					"number": 190,
+@@ -2158,7 +2465,7 @@
+ 					"options": [
+ 						"tele-stars-tools"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0190-feat-search-filter-and-export-star-transactions.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0190-feat-search-filter-and-export-star-transactions.patch"
+ 				},
+ 				{
+ 					"number": 191,
+@@ -2168,7 +2475,7 @@
+ 					"options": [
+ 						"tele-list-dates"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0191-feat-filter-long-lists-by-date.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0191-feat-filter-long-lists-by-date.patch"
+ 				}
+ 			]
+ 		},
+@@ -2186,7 +2493,7 @@
+ 					"options": [
+ 						"tele-hide-gift-button"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0123-feat-hide-the-gift-button-in-the-message-field.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0123-feat-hide-the-gift-button-in-the-message-field.patch"
+ 				},
+ 				{
+ 					"number": 124,
+@@ -2197,7 +2504,7 @@
+ 						"tele-bookmarks",
+ 						"tele-return-point"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0124-feat-bookmark-messages-and-return-to-where-you-were-.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0124-feat-bookmark-messages-and-return-to-where-you-were-.patch"
+ 				},
+ 				{
+ 					"number": 125,
+@@ -2207,7 +2514,7 @@
+ 					"options": [
+ 						"tele-pin-sets"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0125-feat-pin-sticker-and-emoji-sets.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0125-feat-pin-sticker-and-emoji-sets.patch"
+ 				},
+ 				{
+ 					"number": 126,
+@@ -2218,7 +2525,7 @@
+ 						"tele-silent-by-default",
+ 						"tele-silent-per-chat"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0126-feat-send-silently-by-default.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0126-feat-send-silently-by-default.patch"
+ 				},
+ 				{
+ 					"number": 127,
+@@ -2228,7 +2535,7 @@
+ 					"options": [
+ 						"tele-hide-list-previews"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0127-feat-hide-message-previews-in-the-chat-list.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0127-feat-hide-message-previews-in-the-chat-list.patch"
+ 				},
+ 				{
+ 					"number": 128,
+@@ -2241,7 +2548,7 @@
+ 						"tele-confirm-gifs",
+ 						"tele-confirm-voice"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0128-feat-confirm-stickers-gifs-and-voice-messages-before.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0128-feat-confirm-stickers-gifs-and-voice-messages-before.patch"
+ 				},
+ 				{
+ 					"number": 129,
+@@ -2253,7 +2560,7 @@
+ 						"tele-no-swipe-reply",
+ 						"tele-no-swipe-back"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0129-feat-turn-off-touchpad-gestures.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0129-feat-turn-off-touchpad-gestures.patch"
+ 				},
+ 				{
+ 					"number": 130,
+@@ -2265,7 +2572,7 @@
+ 						"tele-hide-similar-join",
+ 						"tele-hide-similar-profile"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0130-feat-hide-similar-channels.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0130-feat-hide-similar-channels.patch"
+ 				},
+ 				{
+ 					"number": 131,
+@@ -2279,7 +2586,7 @@
+ 						"tele-counter-skip-archive",
+ 						"tele-uncounted-accounts"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0131-feat-hide-unread-counters.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0131-feat-hide-unread-counters.patch"
+ 				},
+ 				{
+ 					"number": 132,
+@@ -2287,7 +2594,7 @@
+ 					"where": "tele → chats, on",
+ 					"category": "chats",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0132-feat-hide-and-show-the-pinned-bar-from-the-chat-menu.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0132-feat-hide-and-show-the-pinned-bar-from-the-chat-menu.patch"
+ 				},
+ 				{
+ 					"number": 133,
+@@ -2297,7 +2604,7 @@
+ 					"options": [
+ 						"tele-voice-no-fade"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0133-feat-record-voice-without-fading.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0133-feat-record-voice-without-fading.patch"
+ 				},
+ 				{
+ 					"number": 134,
+@@ -2305,17 +2612,17 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0134-fix-close-the-tele-chat-profile-card-after-a-resize.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0134-fix-close-the-tele-chat-profile-card-after-a-resize.patch"
+ 				},
+ 				{
+ 					"number": 135,
+-					"text": "turn off telegram's ai features with one switch. turn off ai features also removes the ai rewrite button and the translate actions when editing your bot's info",
++					"text": "turn off telegram's ai features with one switch, including the ai rewrite button and the translate actions when editing your bot's info, and dictation, which turns a spoken voice message into text",
+ 					"where": "tele → chats, off",
+ 					"category": "chats",
+ 					"options": [
+ 						"tele-no-ai"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0135-feat-turn-off-ai-features.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0135-feat-turn-off-ai-features.patch"
+ 				},
+ 				{
+ 					"number": 136,
+@@ -2323,7 +2630,7 @@
+ 					"where": "tele → messages → open links in apps",
+ 					"category": "messages",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0136-feat-choose-the-map-service-for-locations.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0136-feat-choose-the-map-service-for-locations.patch"
+ 				},
+ 				{
+ 					"number": 137,
+@@ -2333,7 +2640,7 @@
+ 					"options": [
+ 						"tele-copy-markdown"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0137-feat-copy-messages-as-markdown-or-html.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0137-feat-copy-messages-as-markdown-or-html.patch"
+ 				},
+ 				{
+ 					"number": 138,
+@@ -2343,7 +2650,7 @@
+ 					"options": [
+ 						"tele-viewer-loop"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0138-feat-loop-videos-in-the-media-viewer.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0138-feat-loop-videos-in-the-media-viewer.patch"
+ 				},
+ 				{
+ 					"number": 139,
+@@ -2351,7 +2658,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0139-fix-count-typed-emoji-in-recent-emoji.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0139-fix-count-typed-emoji-in-recent-emoji.patch"
+ 				},
+ 				{
+ 					"number": 140,
+@@ -2361,7 +2668,7 @@
+ 					"options": [
+ 						"tele-code-line-numbers"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0140-feat-number-the-lines-of-long-code-blocks.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0140-feat-number-the-lines-of-long-code-blocks.patch"
+ 				},
+ 				{
+ 					"number": 141,
+@@ -2371,7 +2678,7 @@
+ 					"options": [
+ 						"tele-no-collectible-tooltip"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0141-feat-hide-the-collectible-status-tooltip-in-profiles.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0141-feat-hide-the-collectible-status-tooltip-in-profiles.patch"
+ 				},
+ 				{
+ 					"number": 142,
+@@ -2381,7 +2688,7 @@
+ 					"options": [
+ 						"tele-rewrite-preview-only"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0142-feat-rewrite-only-the-link-preview.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0142-feat-rewrite-only-the-link-preview.patch"
+ 				},
+ 				{
+ 					"number": 143,
+@@ -2391,7 +2698,7 @@
+ 					"options": [
+ 						"tele-rmb-beside-bubble"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0143-feat-open-the-message-menu-next-to-the-bubble.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0143-feat-open-the-message-menu-next-to-the-bubble.patch"
+ 				},
+ 				{
+ 					"number": 144,
+@@ -2399,7 +2706,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0144-fix-taller-shot-box-docked-shot-sending-and-a-center.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0144-fix-taller-shot-box-docked-shot-sending-and-a-center.patch"
+ 				},
+ 				{
+ 					"number": 145,
+@@ -2407,7 +2714,7 @@
+ 					"where": "tele → messages, on",
+ 					"category": "messages",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0145-feat-remember-when-your-messages-were-read.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0145-feat-remember-when-your-messages-were-read.patch"
+ 				},
+ 				{
+ 					"number": 146,
+@@ -2417,7 +2724,7 @@
+ 					"options": [
+ 						"tele-calcmula-preview"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0146-feat-calcmula-suggestions-and-sending-without-calcul.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0146-feat-calcmula-suggestions-and-sending-without-calcul.patch"
+ 				},
+ 				{
+ 					"number": 147,
+@@ -2427,7 +2734,7 @@
+ 					"options": [
+ 						"tele-view-as-tl"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0147-feat-open-view-as-tl-inside-tele.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0147-feat-open-view-as-tl-inside-tele.patch"
+ 				},
+ 				{
+ 					"number": 148,
+@@ -2437,7 +2744,7 @@
+ 					"options": [
+ 						"tele-title-build-hash"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0148-feat-make-build-the-bare-build-number.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0148-feat-make-build-the-bare-build-number.patch"
+ 				},
+ 				{
+ 					"number": 149,
+@@ -2449,7 +2756,7 @@
+ 						"tele-keep-deleted-saved",
+ 						"tele-keep-deleted-own"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0149-feat-choose-which-deleted-messages-to-keep.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0149-feat-choose-which-deleted-messages-to-keep.patch"
+ 				},
+ 				{
+ 					"number": 150,
+@@ -2459,7 +2766,7 @@
+ 					"options": [
+ 						"tele-scale-1"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0150-feat-interface-scale-in-1-steps.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0150-feat-interface-scale-in-1-steps.patch"
+ 				},
+ 				{
+ 					"number": 151,
+@@ -2467,7 +2774,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0151-fix-send-mkv-files-as-videos.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0151-fix-send-mkv-files-as-videos.patch"
+ 				},
+ 				{
+ 					"number": 152,
+@@ -2478,7 +2785,7 @@
+ 						"tele-reduce-motion",
+ 						"tele-reduce-motion-saved"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0152-feat-reduce-motion.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0152-feat-reduce-motion.patch"
+ 				},
+ 				{
+ 					"number": 153,
+@@ -2488,7 +2795,7 @@
+ 					"options": [
+ 						"tele-online-notify"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0153-feat-notify-when-people-come-online.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0153-feat-notify-when-people-come-online.patch"
+ 				},
+ 				{
+ 					"number": 154,
+@@ -2496,7 +2803,7 @@
+ 					"where": "tele → notifications, on",
+ 					"category": "notifications",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0154-feat-mute-folders-and-silence-chats-completely.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0154-feat-mute-folders-and-silence-chats-completely.patch"
+ 				},
+ 				{
+ 					"number": 155,
+@@ -2504,7 +2811,7 @@
+ 					"where": "tele → sending, on",
+ 					"category": "sending",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0155-feat-send-an-audio-file-as-a-voice-message.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0155-feat-send-an-audio-file-as-a-voice-message.patch"
+ 				},
+ 				{
+ 					"number": 156,
+@@ -2514,7 +2821,7 @@
+ 					"options": [
+ 						"tele-downloads-per-chat"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0156-feat-download-folders-per-chat.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0156-feat-download-folders-per-chat.patch"
+ 				},
+ 				{
+ 					"number": 157,
+@@ -2525,7 +2832,7 @@
+ 						"tele-resizable-field",
+ 						"tele-field-height"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0157-feat-resize-the-message-field.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0157-feat-resize-the-message-field.patch"
+ 				},
+ 				{
+ 					"number": 158,
+@@ -2536,7 +2843,7 @@
+ 						"tele-streamer-mode",
+ 						"tele-streamer-mode-in-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0158-feat-streamer-mode.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0158-feat-streamer-mode.patch"
+ 				},
+ 				{
+ 					"number": 159,
+@@ -2546,7 +2853,7 @@
+ 					"options": [
+ 						"tele-translate-out-to"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0159-feat-translate-your-message-before-sending.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0159-feat-translate-your-message-before-sending.patch"
+ 				},
+ 				{
+ 					"number": 160,
+@@ -2556,7 +2863,7 @@
+ 					"options": [
+ 						"tele-unsorted-folder"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0160-feat-unsorted-folder.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0160-feat-unsorted-folder.patch"
+ 				},
+ 				{
+ 					"number": 161,
+@@ -2564,7 +2871,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0161-fix-gif-frame-timing-and-same-name-downloads.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0161-fix-gif-frame-timing-and-same-name-downloads.patch"
+ 				},
+ 				{
+ 					"number": 162,
+@@ -2574,7 +2881,7 @@
+ 					"options": [
+ 						"tele-media-past-limit"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0162-feat-keep-saved-gifs-and-stickers-past-the-limit.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0162-feat-keep-saved-gifs-and-stickers-past-the-limit.patch"
+ 				},
+ 				{
+ 					"number": 163,
+@@ -2584,7 +2891,7 @@
+ 					"options": [
+ 						"tele-select-chats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0163-feat-select-several-chats-in-the-list.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0163-feat-select-several-chats-in-the-list.patch"
+ 				},
+ 				{
+ 					"number": 164,
+@@ -2594,7 +2901,7 @@
+ 					"options": [
+ 						"tele-hidden-words"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0164-feat-hide-messages-by-keyword-or-regex.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0164-feat-hide-messages-by-keyword-or-regex.patch"
+ 				},
+ 				{
+ 					"number": 165,
+@@ -2619,7 +2926,7 @@
+ 						"tele-drafts-menu",
+ 						"tele-counter-accounts"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0165-fix-show-tele-menu-items-only-when-their-feature-is-.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0165-fix-show-tele-menu-items-only-when-their-feature-is-.patch"
+ 				},
+ 				{
+ 					"number": 166,
+@@ -2629,7 +2936,7 @@
+ 					"options": [
+ 						"tele-regex-search"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0166-feat-regex-search-in-loaded-history.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0166-feat-regex-search-in-loaded-history.patch"
+ 				},
+ 				{
+ 					"number": 167,
+@@ -2637,7 +2944,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0167-feat-regroup-tele-settings-pages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0167-feat-regroup-tele-settings-pages.patch"
+ 				},
+ 				{
+ 					"number": 168,
+@@ -2645,7 +2952,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0168-feat-collapsible-sub-toggles-in-tele-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0168-feat-collapsible-sub-toggles-in-tele-settings.patch"
+ 				},
+ 				{
+ 					"number": 169,
+@@ -2656,7 +2963,7 @@
+ 						"tele-menu-layouts",
+ 						"tele-message-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0169-feat-rearrange-menus-with-groups-and-submenus-in-a-m.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0169-feat-rearrange-menus-with-groups-and-submenus-in-a-m.patch"
+ 				},
+ 				{
+ 					"number": 170,
+@@ -2666,7 +2973,7 @@
+ 					"options": [
+ 						"tele-hide-phone-in-profile"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0170-feat-hide-phone-numbers-in-profiles.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0170-feat-hide-phone-numbers-in-profiles.patch"
+ 				},
+ 				{
+ 					"number": 171,
+@@ -2676,7 +2983,7 @@
+ 					"options": [
+ 						"tele-deleted-quote-name"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0171-feat-choose-how-quoted-names-of-deleted-messages-lin.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0171-feat-choose-how-quoted-names-of-deleted-messages-lin.patch"
+ 				},
+ 				{
+ 					"number": 172,
+@@ -2684,7 +2991,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0172-fix-land-the-send-animation-where-the-message-really.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0172-fix-land-the-send-animation-where-the-message-really.patch"
+ 				}
+ 			]
+ 		},
+@@ -2703,7 +3010,7 @@
+ 						"tele-docked-attachments",
+ 						"tele-docked-grid"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0105-feat-attach-media-above-the-field-beta.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0105-feat-attach-media-above-the-field-beta.patch"
+ 				},
+ 				{
+ 					"number": 106,
+@@ -2711,7 +3018,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0106-fix-show-server-badges-on-the-personal-channel-in-pr.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0106-fix-show-server-badges-on-the-personal-channel-in-pr.patch"
+ 				},
+ 				{
+ 					"number": 107,
+@@ -2719,7 +3026,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0107-fix-explain-a-missing-changelog-instead-of-doing-not.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0107-fix-explain-a-missing-changelog-instead-of-doing-not.patch"
+ 				},
+ 				{
+ 					"number": 108,
+@@ -2729,7 +3036,7 @@
+ 					"options": [
+ 						"tele-known-settings"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0108-feat-show-new-settings-after-an-update.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0108-feat-show-new-settings-after-an-update.patch"
+ 				},
+ 				{
+ 					"number": 109,
+@@ -2739,7 +3046,7 @@
+ 					"options": [
+ 						"tele-allow-screen-capture"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0109-feat-never-block-screen-capture.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0109-feat-never-block-screen-capture.patch"
+ 				},
+ 				{
+ 					"number": 110,
+@@ -2749,7 +3056,7 @@
+ 					"options": [
+ 						"tele-shot-view"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0110-feat-choose-what-shots-show.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0110-feat-choose-what-shots-show.patch"
+ 				},
+ 				{
+ 					"number": 111,
+@@ -2757,7 +3064,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0111-fix-trim-settings-descriptions.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0111-fix-trim-settings-descriptions.patch"
+ 				},
+ 				{
+ 					"number": 112,
+@@ -2767,7 +3074,7 @@
+ 					"options": [
+ 						"tele-copy-protected"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0112-feat-forward-protected-messages-as-copies.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0112-feat-forward-protected-messages-as-copies.patch"
+ 				},
+ 				{
+ 					"number": 113,
+@@ -2775,7 +3082,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0113-fix-stop-videos-at-their-end.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0113-fix-stop-videos-at-their-end.patch"
+ 				},
+ 				{
+ 					"number": 114,
+@@ -2783,7 +3090,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0114-feat-hide-settings-until-their-parent-is-on.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0114-feat-hide-settings-until-their-parent-is-on.patch"
+ 				},
+ 				{
+ 					"number": 115,
+@@ -2793,7 +3100,7 @@
+ 					"options": [
+ 						"tele-hide-communities"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0115-feat-hide-communities.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0115-feat-hide-communities.patch"
+ 				},
+ 				{
+ 					"number": 116,
+@@ -2803,7 +3110,7 @@
+ 					"options": [
+ 						"tele-send-older-replies"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0116-feat-send-replies-to-older-messages-past-the-queue.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0116-feat-send-replies-to-older-messages-past-the-queue.patch"
+ 				},
+ 				{
+ 					"number": 117,
+@@ -2813,7 +3120,7 @@
+ 					"options": [
+ 						"tele-double-enter-send"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0117-feat-send-right-away-on-double-enter.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0117-feat-send-right-away-on-double-enter.patch"
+ 				},
+ 				{
+ 					"number": 118,
+@@ -2821,7 +3128,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0118-feat-regroup-the-sending-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0118-feat-regroup-the-sending-settings.patch"
+ 				},
+ 				{
+ 					"number": 119,
+@@ -2831,7 +3138,7 @@
+ 					"options": [
+ 						"tele-username-aliases"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0119-feat-use-aliases-for-inline-bots.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0119-feat-use-aliases-for-inline-bots.patch"
+ 				},
+ 				{
+ 					"number": 120,
+@@ -2842,7 +3149,7 @@
+ 						"tele-hide-mentions-button",
+ 						"tele-hide-reactions-button"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0120-feat-hide-mention-and-reaction-badges-in-the-chat-li.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0120-feat-hide-mention-and-reaction-badges-in-the-chat-li.patch"
+ 				},
+ 				{
+ 					"number": 121,
+@@ -2852,7 +3159,7 @@
+ 					"options": [
+ 						"tele-local-pins"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0121-feat-pin-chats-past-the-limit.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0121-feat-pin-chats-past-the-limit.patch"
+ 				},
+ 				{
+ 					"number": 122,
+@@ -2862,7 +3169,7 @@
+ 					"options": [
+ 						"tele-local-folders"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0122-feat-folders-past-the-limit.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0122-feat-folders-past-the-limit.patch"
+ 				}
+ 			]
+ 		},
+@@ -2880,7 +3187,7 @@
+ 					"options": [
+ 						"tele-chat-list-no-reorder-animation"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0080-feat-move-chats-instantly-in-the-chat-list.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0080-feat-move-chats-instantly-in-the-chat-list.patch"
+ 				},
+ 				{
+ 					"number": 81,
+@@ -2890,7 +3197,7 @@
+ 					"options": [
+ 						"tele-nft-purchase-price"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0081-feat-show-collectible-prices-at-the-purchase-date.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0081-feat-show-collectible-prices-at-the-purchase-date.patch"
+ 				},
+ 				{
+ 					"number": 82,
+@@ -2901,7 +3208,7 @@
+ 						"tele-app-icon",
+ 						"tele-tray-icon"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0082-feat-set-your-own-app-and-tray-icons.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0082-feat-set-your-own-app-and-tray-icons.patch"
+ 				},
+ 				{
+ 					"number": 83,
+@@ -2911,7 +3218,7 @@
+ 					"options": [
+ 						"tele-link-previews"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0083-feat-choose-when-links-get-previews-and-set-your-own.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0083-feat-choose-when-links-get-previews-and-set-your-own.patch"
+ 				},
+ 				{
+ 					"number": 84,
+@@ -2919,7 +3226,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0084-feat-turn-username-into-a-t.me-link-in-the-link-box.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0084-feat-turn-username-into-a-t.me-link-in-the-link-box.patch"
+ 				},
+ 				{
+ 					"number": 85,
+@@ -2929,7 +3236,7 @@
+ 					"options": [
+ 						"tele-shot"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0085-feat-save-messages-as-a-picture.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0085-feat-save-messages-as-a-picture.patch"
+ 				},
+ 				{
+ 					"number": 86,
+@@ -2937,7 +3244,7 @@
+ 					"where": "tele → debug",
+ 					"category": "debug",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0086-feat-debug-logs-and-an-mtproto-inspector.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0086-feat-debug-logs-and-an-mtproto-inspector.patch"
+ 				},
+ 				{
+ 					"number": 87,
+@@ -2945,7 +3252,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0087-feat-new-tele-app-and-tray-icons.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0087-feat-new-tele-app-and-tray-icons.patch"
+ 				},
+ 				{
+ 					"number": 88,
+@@ -2953,7 +3260,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0088-fix-name-the-item-Copy-Callback-Data-like-telegram-d.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0088-fix-name-the-item-Copy-Callback-Data-like-telegram-d.patch"
+ 				},
+ 				{
+ 					"number": 89,
+@@ -2963,7 +3270,7 @@
+ 					"options": [
+ 						"tele-server-usernames"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0089-feat-usernames-from-the-tele-server.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0089-feat-usernames-from-the-tele-server.patch"
+ 				},
+ 				{
+ 					"number": 90,
+@@ -2971,7 +3278,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0090-fix-open-custom-emoji-in-rich-and-emoji-only-message.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0090-fix-open-custom-emoji-in-rich-and-emoji-only-message.patch"
+ 				},
+ 				{
+ 					"number": 91,
+@@ -2979,7 +3286,7 @@
+ 					"where": "tele → sending, on",
+ 					"category": "sending",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0091-feat-send-gifs-as-videos-and-videos-as-gifs.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0091-feat-send-gifs-as-videos-and-videos-as-gifs.patch"
+ 				},
+ 				{
+ 					"number": 92,
+@@ -2989,7 +3296,7 @@
+ 					"options": [
+ 						"tele-local-drafts"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0092-feat-keep-drafts-on-this-device.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0092-feat-keep-drafts-on-this-device.patch"
+ 				},
+ 				{
+ 					"number": 93,
+@@ -2999,7 +3306,7 @@
+ 					"options": [
+ 						"tele-punctual-scheduled"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0093-feat-send-scheduled-messages-on-time.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0093-feat-send-scheduled-messages-on-time.patch"
+ 				},
+ 				{
+ 					"number": 94,
+@@ -3009,7 +3316,7 @@
+ 					"options": [
+ 						"tele-merge-id-dc"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0094-feat-show-id-and-dc-in-one-row.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0094-feat-show-id-and-dc-in-one-row.patch"
+ 				},
+ 				{
+ 					"number": 95,
+@@ -3019,7 +3326,7 @@
+ 					"options": [
+ 						"tele-title"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0095-feat-redesign-the-title-template-editor.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0095-feat-redesign-the-title-template-editor.patch"
+ 				},
+ 				{
+ 					"number": 96,
+@@ -3027,7 +3334,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0096-fix-ignore-reply-counters-on-scheduled-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0096-fix-ignore-reply-counters-on-scheduled-messages.patch"
+ 				},
+ 				{
+ 					"number": 97,
+@@ -3035,7 +3342,7 @@
+ 					"where": "tele → sending → drafts",
+ 					"category": "sending",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0097-feat-save-drafts-for-later.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0097-feat-save-drafts-for-later.patch"
+ 				},
+ 				{
+ 					"number": 98,
+@@ -3045,7 +3352,7 @@
+ 					"options": [
+ 						"tele-hd-photos"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0098-feat-send-photos-in-hd-by-default.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0098-feat-send-photos-in-hd-by-default.patch"
+ 				},
+ 				{
+ 					"number": 99,
+@@ -3055,7 +3362,7 @@
+ 					"options": [
+ 						"tele-username-aliases"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0099-feat-find-chats-by-their-aliases.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0099-feat-find-chats-by-their-aliases.patch"
+ 				},
+ 				{
+ 					"number": 100,
+@@ -3063,7 +3370,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0100-fix-show-seen-and-reacted-counts-separately.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0100-fix-show-seen-and-reacted-counts-separately.patch"
+ 				},
+ 				{
+ 					"number": 101,
+@@ -3071,7 +3378,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0101-feat-send-an-inline-bot-query-as-text.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0101-feat-send-an-inline-bot-query-as-text.patch"
+ 				},
+ 				{
+ 					"number": 102,
+@@ -3081,7 +3388,7 @@
+ 					"options": [
+ 						"tele-app-links"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0102-feat-choose-which-app-opens-each-service.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0102-feat-choose-which-app-opens-each-service.patch"
+ 				},
+ 				{
+ 					"number": 103,
+@@ -3091,7 +3398,7 @@
+ 					"options": [
+ 						"tele-shot"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0103-feat-scale-shots-up-to-4x-and-show-your-messages-as-.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0103-feat-scale-shots-up-to-4x-and-show-your-messages-as-.patch"
+ 				},
+ 				{
+ 					"number": 104,
+@@ -3099,7 +3406,7 @@
+ 					"where": "tele → backup",
+ 					"category": "backup",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0104-feat-export-and-import-tele-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0104-feat-export-and-import-tele-settings.patch"
+ 				}
+ 			]
+ 		},
+@@ -3118,7 +3425,7 @@
+ 						"tele-keep-deleted",
+ 						"tele-deleted-icon"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0056-feat-keep-messages-you-delete-yourself.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0056-feat-keep-messages-you-delete-yourself.patch"
+ 				},
+ 				{
+ 					"number": 57,
+@@ -3126,7 +3433,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0057-feat-show-server-and-updates-on-the-tele-settings-pa.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0057-feat-show-server-and-updates-on-the-tele-settings-pa.patch"
+ 				},
+ 				{
+ 					"number": 58,
+@@ -3134,7 +3441,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0058-feat-pick-brush-colors-from-the-image.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0058-feat-pick-brush-colors-from-the-image.patch"
+ 				},
+ 				{
+ 					"number": 59,
+@@ -3144,7 +3451,7 @@
+ 					"options": [
+ 						"tele-edit-history"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0059-feat-show-edit-history-as-a-chat.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0059-feat-show-edit-history-as-a-chat.patch"
+ 				},
+ 				{
+ 					"number": 60,
+@@ -3155,7 +3462,7 @@
+ 						"tele-call-button",
+ 						"tele-group-call-button"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0060-feat-hide-or-confirm-call-and-voice-chat-buttons.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0060-feat-hide-or-confirm-call-and-voice-chat-buttons.patch"
+ 				},
+ 				{
+ 					"number": 61,
+@@ -3163,7 +3470,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0061-feat-group-the-tele-interface-and-profile-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0061-feat-group-the-tele-interface-and-profile-settings.patch"
+ 				},
+ 				{
+ 					"number": 62,
+@@ -3173,7 +3480,7 @@
+ 					"options": [
+ 						"tele-ghost-in-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0062-feat-more-ghost-mode-options.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0062-feat-more-ghost-mode-options.patch"
+ 				},
+ 				{
+ 					"number": 63,
+@@ -3183,7 +3490,7 @@
+ 					"options": [
+ 						"tele-show-regular-gift-ids"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0063-feat-show-ids-on-regular-gifts.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0063-feat-show-ids-on-regular-gifts.patch"
+ 				},
+ 				{
+ 					"number": 64,
+@@ -3193,7 +3500,7 @@
+ 					"options": [
+ 						"tele-inline-without-via"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0064-feat-send-inline-results-without-via.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0064-feat-send-inline-results-without-via.patch"
+ 				},
+ 				{
+ 					"number": 65,
+@@ -3203,7 +3510,7 @@
+ 					"options": [
+ 						"tele-no-rich-paste-prompt"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0065-feat-skip-the-rich-message-prompt-on-paste.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0065-feat-skip-the-rich-message-prompt-on-paste.patch"
+ 				},
+ 				{
+ 					"number": 66,
+@@ -3213,7 +3520,7 @@
+ 					"options": [
+ 						"tele-chat-backgrounds"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0066-feat-set-or-remove-chat-backgrounds-only-for-you.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0066-feat-set-or-remove-chat-backgrounds-only-for-you.patch"
+ 				},
+ 				{
+ 					"number": 67,
+@@ -3223,7 +3530,7 @@
+ 					"options": [
+ 						"tele-deleted-reply"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0067-feat-skip-or-quote-deleted-messages-when-replying.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0067-feat-skip-or-quote-deleted-messages-when-replying.patch"
+ 				},
+ 				{
+ 					"number": 68,
+@@ -3231,7 +3538,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0068-feat-add-test-server-accounts-with-a-plain-right-cli.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0068-feat-add-test-server-accounts-with-a-plain-right-cli.patch"
+ 				},
+ 				{
+ 					"number": 69,
+@@ -3241,7 +3548,7 @@
+ 					"options": [
+ 						"tele-username-aliases"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0069-feat-link-usernames-to-profiles-locally.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0069-feat-link-usernames-to-profiles-locally.patch"
+ 				},
+ 				{
+ 					"number": 70,
+@@ -3252,7 +3559,7 @@
+ 						"tele-hide-mentions-button",
+ 						"tele-hide-reactions-button"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0070-feat-hide-the-mentions-and-reactions-buttons.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0070-feat-hide-the-mentions-and-reactions-buttons.patch"
+ 				},
+ 				{
+ 					"number": 71,
+@@ -3260,7 +3567,7 @@
+ 					"where": "tele → privacy",
+ 					"category": "privacy",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0071-feat-pick-ignored-users-and-ghost-chats-like-privacy.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0071-feat-pick-ignored-users-and-ghost-chats-like-privacy.patch"
+ 				},
+ 				{
+ 					"number": 72,
+@@ -3270,7 +3577,7 @@
+ 					"options": [
+ 						"tele-changelog-accounts"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0072-feat-show-what-s-new-in-a-local-tele-chat.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0072-feat-show-what-s-new-in-a-local-tele-chat.patch"
+ 				},
+ 				{
+ 					"number": 73,
+@@ -3280,7 +3587,7 @@
+ 					"options": [
+ 						"tele-no-phone-in-header"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0073-feat-show-names-instead-of-phone-numbers-in-chat-hea.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0073-feat-show-names-instead-of-phone-numbers-in-chat-hea.patch"
+ 				},
+ 				{
+ 					"number": 74,
+@@ -3291,7 +3598,7 @@
+ 						"tele-emoji-panel-click",
+ 						"tele-attach-menu-click"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0074-feat-open-the-emoji-panel-and-attach-menu-by-click-o.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0074-feat-open-the-emoji-panel-and-attach-menu-by-click-o.patch"
+ 				},
+ 				{
+ 					"number": 75,
+@@ -3301,7 +3608,7 @@
+ 					"options": [
+ 						"tele-link-rewrites"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0075-feat-rewrite-pasted-links-with-your-own-rules.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0075-feat-rewrite-pasted-links-with-your-own-rules.patch"
+ 				},
+ 				{
+ 					"number": 76,
+@@ -3311,7 +3618,7 @@
+ 					"options": [
+ 						"tele-local-names"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0076-feat-name-people-only-for-you.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0076-feat-name-people-only-for-you.patch"
+ 				},
+ 				{
+ 					"number": 77,
+@@ -3319,7 +3626,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0077-feat-add-launch-flags-to-turn-off-tele-s-own-network.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0077-feat-add-launch-flags-to-turn-off-tele-s-own-network.patch"
+ 				},
+ 				{
+ 					"number": 78,
+@@ -3329,7 +3636,7 @@
+ 					"options": [
+ 						"tele-calcmula-preview"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0078-feat-preview-calcmula-results-while-typing.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0078-feat-preview-calcmula-results-while-typing.patch"
+ 				},
+ 				{
+ 					"number": 79,
+@@ -3337,7 +3644,7 @@
+ 					"where": "tele → server → clear cached data",
+ 					"category": "server",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0079-feat-clear-server-data-and-explain-custom-verificati.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0079-feat-clear-server-data-and-explain-custom-verificati.patch"
+ 				}
+ 			]
+ 		},
+@@ -3356,7 +3663,7 @@
+ 						"tele-static-userpics-list",
+ 						"tele-static-userpics-chats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0036-feat-turn-off-animated-userpics.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0036-feat-turn-off-animated-userpics.patch"
+ 				},
+ 				{
+ 					"number": 37,
+@@ -3367,7 +3674,7 @@
+ 						"tele-show-changelog",
+ 						"tele-changelog-shown"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0037-feat-show-what-s-new-in-tele-after-an-update.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0037-feat-show-what-s-new-in-tele-after-an-update.patch"
+ 				},
+ 				{
+ 					"number": 38,
+@@ -3375,7 +3682,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0038-feat-call-the-app-tele-everywhere.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0038-feat-call-the-app-tele-everywhere.patch"
+ 				},
+ 				{
+ 					"number": 39,
+@@ -3385,7 +3692,7 @@
+ 					"options": [
+ 						"tele-window-title"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0039-feat-customize-the-window-title-and-format-template-.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0039-feat-customize-the-window-title-and-format-template-.patch"
+ 				},
+ 				{
+ 					"number": 40,
+@@ -3393,7 +3700,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0040-feat-group-and-search-tele-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0040-feat-group-and-search-tele-settings.patch"
+ 				},
+ 				{
+ 					"number": 41,
+@@ -3403,7 +3710,7 @@
+ 					"options": [
+ 						"tele-parallel-uploads"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0041-feat-upload-media-in-several-chats-at-once.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0041-feat-upload-media-in-several-chats-at-once.patch"
+ 				},
+ 				{
+ 					"number": 42,
+@@ -3411,7 +3718,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0042-feat-reply-timestamps-for-media-in-rich-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0042-feat-reply-timestamps-for-media-in-rich-messages.patch"
+ 				},
+ 				{
+ 					"number": 43,
+@@ -3421,7 +3728,7 @@
+ 					"options": [
+ 						"tele-calcmula"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0043-feat-compute-messages-starting-with-via-calcmula.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0043-feat-compute-messages-starting-with-via-calcmula.patch"
+ 				},
+ 				{
+ 					"number": 44,
+@@ -3429,7 +3736,7 @@
+ 					"where": "tele → profiles and ids",
+ 					"category": "profiles and ids",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0044-feat-move-show-peer-ids-into-tele-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0044-feat-move-show-peer-ids-into-tele-settings.patch"
+ 				},
+ 				{
+ 					"number": 45,
+@@ -3437,7 +3744,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0045-feat-show-the-tele-build-in-the-main-menu.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0045-feat-show-the-tele-build-in-the-main-menu.patch"
+ 				},
+ 				{
+ 					"number": 46,
+@@ -3447,7 +3754,7 @@
+ 					"options": [
+ 						"tele-seetg-button"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0046-feat-open-collectible-gifts-in-see.tg.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0046-feat-open-collectible-gifts-in-see.tg.patch"
+ 				},
+ 				{
+ 					"number": 47,
+@@ -3457,7 +3764,7 @@
+ 					"options": [
+ 						"tele-sent-to-bottom"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0047-feat-move-late-sent-messages-to-the-bottom.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0047-feat-move-late-sent-messages-to-the-bottom.patch"
+ 				},
+ 				{
+ 					"number": 48,
+@@ -3467,7 +3774,7 @@
+ 					"options": [
+ 						"tele-queue-behind-media"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0048-feat-queue-messages-behind-an-uploading-media.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0048-feat-queue-messages-behind-an-uploading-media.patch"
+ 				},
+ 				{
+ 					"number": 49,
+@@ -3477,7 +3784,7 @@
+ 					"options": [
+ 						"tele-open-links-in-apps"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0049-feat-open-links-in-their-desktop-apps.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0049-feat-open-links-in-their-desktop-apps.patch"
+ 				},
+ 				{
+ 					"number": 50,
+@@ -3488,7 +3795,7 @@
+ 						"tele-clean-opened-links",
+ 						"tele-clean-sent-links"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0050-feat-clean-tracking-parameters-from-links.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0050-feat-clean-tracking-parameters-from-links.patch"
+ 				},
+ 				{
+ 					"number": 51,
+@@ -3498,7 +3805,7 @@
+ 					"options": [
+ 						"tele-reveal-spoilers"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0051-feat-reveal-spoilers-automatically.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0051-feat-reveal-spoilers-automatically.patch"
+ 				},
+ 				{
+ 					"number": 52,
+@@ -3506,7 +3813,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0052-feat-move-tele-tools-to-the-bottom-of-the-message-me.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0052-feat-move-tele-tools-to-the-bottom-of-the-message-me.patch"
+ 				},
+ 				{
+ 					"number": 53,
+@@ -3516,7 +3823,7 @@
+ 					"options": [
+ 						"tele-copy-emoji-id"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0053-feat-copy-custom-emoji-ids-from-the-message-menu.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0053-feat-copy-custom-emoji-ids-from-the-message-menu.patch"
+ 				},
+ 				{
+ 					"number": 54,
+@@ -3524,7 +3831,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0054-fix-change-the-speed-instead-of-moving-the-media-vie.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0054-fix-change-the-speed-instead-of-moving-the-media-vie.patch"
+ 				},
+ 				{
+ 					"number": 55,
+@@ -3534,7 +3841,7 @@
+ 					"options": [
+ 						"tele-message-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0055-feat-reorder-and-hide-message-menu-items.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0055-feat-reorder-and-hide-message-menu-items.patch"
+ 				}
+ 			]
+ 		},
+@@ -3552,7 +3859,7 @@
+ 					"options": [
+ 						"tele-message-seconds"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0017-feat-show-seconds-in-message-times.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0017-feat-show-seconds-in-message-times.patch"
+ 				},
+ 				{
+ 					"number": 18,
+@@ -3562,7 +3869,7 @@
+ 					"options": [
+ 						"tele-edit-history"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0018-feat-keep-the-edit-history-of-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0018-feat-keep-the-edit-history-of-messages.patch"
+ 				},
+ 				{
+ 					"number": 19,
+@@ -3573,7 +3880,7 @@
+ 						"tele-keep-deleted",
+ 						"tele-deleted-icon"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0019-feat-keep-deleted-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0019-feat-keep-deleted-messages.patch"
+ 				},
+ 				{
+ 					"number": 20,
+@@ -3583,7 +3890,7 @@
+ 					"options": [
+ 						"tele-hide-calls"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0020-feat-hide-call-buttons.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0020-feat-hide-call-buttons.patch"
+ 				},
+ 				{
+ 					"number": 21,
+@@ -3593,7 +3900,7 @@
+ 					"options": [
+ 						"tele-lowercase"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0021-feat-lowercase-every-interface-text.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0021-feat-lowercase-every-interface-text.patch"
+ 				},
+ 				{
+ 					"number": 22,
+@@ -3603,7 +3910,7 @@
+ 					"options": [
+ 						"tele-show-dc"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0022-feat-show-the-data-center-in-profiles.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0022-feat-show-the-data-center-in-profiles.patch"
+ 				},
+ 				{
+ 					"number": 23,
+@@ -3613,7 +3920,7 @@
+ 					"options": [
+ 						"tele-hide-sponsored"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0023-feat-hide-sponsored-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0023-feat-hide-sponsored-messages.patch"
+ 				},
+ 				{
+ 					"number": 24,
+@@ -3623,7 +3930,7 @@
+ 					"options": [
+ 						"tele-no-link-warning"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0024-feat-open-links-without-confirmation.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0024-feat-open-links-without-confirmation.patch"
+ 				},
+ 				{
+ 					"number": 25,
+@@ -3633,7 +3940,7 @@
+ 					"options": [
+ 						"tele-keep-secret-media"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0025-feat-open-disappearing-media-without-burning-it.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0025-feat-open-disappearing-media-without-burning-it.patch"
+ 				},
+ 				{
+ 					"number": 26,
+@@ -3643,7 +3950,7 @@
+ 					"options": [
+ 						"tele-screenshot-secret-media"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0026-feat-allow-screenshots-of-disappearing-media.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0026-feat-allow-screenshots-of-disappearing-media.patch"
+ 				},
+ 				{
+ 					"number": 27,
+@@ -3651,7 +3958,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0027-feat-copy-the-callback-data-of-bot-buttons.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0027-feat-copy-the-callback-data-of-bot-buttons.patch"
+ 				},
+ 				{
+ 					"number": 28,
+@@ -3661,7 +3968,7 @@
+ 					"options": [
+ 						"tele-message-id-menu"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0028-feat-show-the-message-id-in-the-message-menu.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0028-feat-show-the-message-id-in-the-message-menu.patch"
+ 				},
+ 				{
+ 					"number": 32,
+@@ -3671,7 +3978,7 @@
+ 					"options": [
+ 						"tele-view-as-tl"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0032-feat-view-messages-and-telegram-objects-as-tl.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0032-feat-view-messages-and-telegram-objects-as-tl.patch"
+ 				},
+ 				{
+ 					"number": 29,
+@@ -3681,7 +3988,7 @@
+ 					"options": [
+ 						"tele-hide-all-chats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0029-feat-hide-the-all-chats-folder.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0029-feat-hide-the-all-chats-folder.patch"
+ 				},
+ 				{
+ 					"number": 30,
+@@ -3691,7 +3998,7 @@
+ 					"options": [
+ 						"tele-jump-to-first"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0030-feat-jump-to-the-first-message-of-a-chat.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0030-feat-jump-to-the-first-message-of-a-chat.patch"
+ 				},
+ 				{
+ 					"number": 31,
+@@ -3708,7 +4015,7 @@
+ 						"tele-ghost-stories",
+ 						"tele-ghost-chats"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0031-feat-add-ghost-mode.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0031-feat-add-ghost-mode.patch"
+ 				},
+ 				{
+ 					"number": 33,
+@@ -3718,7 +4025,7 @@
+ 					"options": [
+ 						"tele-hide-proxy-sponsor"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0033-feat-hide-the-mtproxy-sponsor-channel.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0033-feat-hide-the-mtproxy-sponsor-channel.patch"
+ 				},
+ 				{
+ 					"number": 34,
+@@ -3728,7 +4035,7 @@
+ 					"options": [
+ 						"tele-lowercase"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0034-feat-lowercase-tele-s-own-texts-too.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0034-feat-lowercase-tele-s-own-texts-too.patch"
+ 				},
+ 				{
+ 					"number": 35,
+@@ -3736,7 +4043,7 @@
+ 					"where": "tele → server, on with the server",
+ 					"category": "server",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0035-feat-send-crash-reports-to-the-tele-server.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0035-feat-send-crash-reports-to-the-tele-server.patch"
+ 				}
+ 			]
+ 		},
+@@ -3754,7 +4061,7 @@
+ 					"options": [
+ 						"tele-show-gift-ids"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0013-feat-show-gift-ids.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0013-feat-show-gift-ids.patch"
+ 				},
+ 				{
+ 					"number": 14,
+@@ -3765,7 +4072,7 @@
+ 						"tele-peer-ids-without-spaces",
+ 						"tele-bot-api-peer-ids"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0014-feat-show-the-peer-id-as-its-own-profile-row.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0014-feat-show-the-peer-id-as-its-own-profile-row.patch"
+ 				},
+ 				{
+ 					"number": 15,
+@@ -3773,7 +4080,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0015-feat-copy-links-to-tele-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0015-feat-copy-links-to-tele-settings.patch"
+ 				},
+ 				{
+ 					"number": 16,
+@@ -3784,7 +4091,7 @@
+ 						"tele-hide-ignored",
+ 						"tele-ignored-users"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0016-feat-ignore-users-by-hiding-or-fading-their-messages.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0016-feat-ignore-users-by-hiding-or-fading-their-messages.patch"
+ 				}
+ 			]
+ 		},
+@@ -3802,7 +4109,7 @@
+ 					"options": [
+ 						"tele-group-quick-replies"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0008-feat-send-quick-replies-in-groups-and-channels.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0008-feat-send-quick-replies-in-groups-and-channels.patch"
+ 				},
+ 				{
+ 					"number": 9,
+@@ -3812,7 +4119,7 @@
+ 					"options": [
+ 						"tele-server-url"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0009-feat-apply-verification-and-marks-from-the-tele-serv.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0009-feat-apply-verification-and-marks-from-the-tele-serv.patch"
+ 				},
+ 				{
+ 					"number": 10,
+@@ -3822,7 +4129,7 @@
+ 					"options": [
+ 						"tele-title"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0010-feat-make-the-title-bar-label-a-live-template.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0010-feat-make-the-title-bar-label-a-live-template.patch"
+ 				},
+ 				{
+ 					"number": 11,
+@@ -3830,7 +4137,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0011-feat-remove-the-account-limit.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0011-feat-remove-the-account-limit.patch"
+ 				},
+ 				{
+ 					"number": 12,
+@@ -3840,7 +4147,7 @@
+ 					"options": [
+ 						"tele-bubble-badges"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0012-feat-show-checkmarks-and-custom-verification-everywh.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0012-feat-show-checkmarks-and-custom-verification-everywh.patch"
+ 				}
+ 			]
+ 		},
+@@ -3856,7 +4163,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0001-feat-show-the-tele-build-number-in-the-title-bar.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0001-feat-show-the-tele-build-number-in-the-title-bar.patch"
+ 				},
+ 				{
+ 					"number": 2,
+@@ -3864,7 +4171,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0002-feat-add-a-tele-section-to-the-settings.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0002-feat-add-a-tele-section-to-the-settings.patch"
+ 				},
+ 				{
+ 					"number": 3,
+@@ -3874,7 +4181,7 @@
+ 					"options": [
+ 						"tele-hide-stories"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0003-feat-add-an-option-to-hide-stories-everywhere.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0003-feat-add-an-option-to-hide-stories-everywhere.patch"
+ 				},
+ 				{
+ 					"number": 4,
+@@ -3884,7 +4191,7 @@
+ 					"options": [
+ 						"tele-invisible-stories"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0004-feat-add-an-option-to-watch-stories-invisibly.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0004-feat-add-an-option-to-watch-stories-invisibly.patch"
+ 				},
+ 				{
+ 					"number": 5,
+@@ -3894,7 +4201,7 @@
+ 					"options": [
+ 						"tele-button-payloads"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0005-feat-show-bot-button-payloads-in-tooltips.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0005-feat-show-bot-button-payloads-in-tooltips.patch"
+ 				},
+ 				{
+ 					"number": 6,
+@@ -3904,7 +4211,7 @@
+ 					"options": [
+ 						"tele-auto-update"
+ 					],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0006-feat-update-from-the-tele-github-releases.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0006-feat-update-from-the-tele-github-releases.patch"
+ 				},
+ 				{
+ 					"number": 7,
+@@ -3912,7 +4219,7 @@
+ 					"where": "always on",
+ 					"category": "everywhere",
+ 					"options": [],
+-					"url": "https://github.com/nitreojs/tele/blob/704752717d3987350a856cb3be7a1e5201ee497a/patches/tdesktop/0007-feat-rename-the-app-to-tele.patch"
++					"url": "https://github.com/nitreojs/tele/blob/6ad774451179cb0d96ab30e3944cf628d660d7c6/patches/tdesktop/0007-feat-rename-the-app-to-tele.patch"
+ 				}
+ 			]
+ 		}
 diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 index 65df56bdfb9af8758b3e436f010f06b8faca9aaa..b7944843fb8d9ce9802aef1b265d0e71e2f697e5 100644
 --- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
