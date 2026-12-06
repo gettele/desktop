@@ -71,7 +71,7 @@ a release that moves to a newer tdesktop opens the notes, the post and the in-ap
 - **build provenance.** every zip and the dmg are attested in the job that built them, with github's `actions/attest`. for macos that's the job that joins the arm64 and x86_64 builds into one universal app and signs it. the attestation stays valid when the files are published later from that run. anyone can check a download:
 
   ```
-  gh attestation verify tele-<version>-win64.zip --repo nitreojs/tele
+  gh attestation verify tele-<version>-win64.zip --repo gettele/desktop
   ```
 
 ## new upstream releases

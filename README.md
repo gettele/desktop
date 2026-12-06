@@ -6,7 +6,7 @@ a telegram desktop fork: a queue of patches applied on top of every stable [tdes
 
 ## download
 
-grab the latest build from [releases](https://github.com/nitreojs/tele/releases/latest). none of them touch an installed telegram or its data.
+grab the latest build from [releases](https://github.com/gettele/desktop/releases/latest). none of them touch an installed telegram or its data.
 
 | platform | file | |
 |---|---|---|
@@ -20,10 +20,10 @@ xattr -dr com.apple.quarantine /Applications/tele.app
 
 tele updates itself: it checks these releases every 3 hours, downloads new builds in the background and asks you to restart. the feed is signed, so a build that isn't from here won't be installed. turn it off in settings → tele → updates.
 
-every zip and dmg has a [build provenance attestation](https://github.com/nitreojs/tele/attestations). check a download with the [github cli](https://cli.github.com):
+every zip and dmg has a [build provenance attestation](https://github.com/gettele/desktop/attestations). check a download with the [github cli](https://cli.github.com):
 
 ```
-gh attestation verify tele-<version>-win64.zip --repo nitreojs/tele
+gh attestation verify tele-<version>-win64.zip --repo gettele/desktop
 ```
 
 ## highlights
