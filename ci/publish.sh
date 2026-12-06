@@ -17,7 +17,11 @@ case "$platform" in
     ;;
 esac
 platforms=(win64 linux64 macos)
-url="$GITHUB_SERVER_URL/$GH_REPO"
+# tele 31 and older only accept feed and changelog links under nitreojs/tele (tele_updater.cpp kDownloadPrefix); github redirects them after the move to gettele/desktop
+url="https://github.com/nitreojs/tele"
+if [ "$COUNTER" -ge 35 ]; then
+  echo "::notice::feeds still link github.com/nitreojs/tele; once tele 31 and older are gone, switch publish.sh and the client's feed url to gettele/desktop"
+fi
 
 for file in "${files[@]}"; do
   test -f "$file"
