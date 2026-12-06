@@ -26,6 +26,8 @@ every zip and dmg has a [build provenance attestation](https://github.com/gettel
 gh attestation verify tele-<version>-win64.zip --repo gettele/desktop
 ```
 
+releases up to tele 32 were built before the move from nitreojs/tele, so check those with `--owner nitreojs --signer-repo nitreojs/tele` instead of `--repo gettele/desktop`.
+
 ## highlights
 
 everything tele adds lives in settings → tele, right below the language row.

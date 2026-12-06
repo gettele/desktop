@@ -74,6 +74,8 @@ a release that moves to a newer tdesktop opens the notes, the post and the in-ap
   gh attestation verify tele-<version>-win64.zip --repo gettele/desktop
   ```
 
+  releases up to tele 32 were attested as nitreojs/tele and github didn't move their attestations with the repository: check them with `--owner nitreojs --signer-repo nitreojs/tele`.
+
 ## new upstream releases
 
 sync.yml checks for a new stable tdesktop release every 3 hours. betas are skipped.
