@@ -22,7 +22,7 @@ every tele patch, grouped by the settings page that holds its switch. [releases]
 
 everything tele adds lives in settings → tele, right below the language row, grouped into pages. the search at the top of the page, and the main settings search, find every tele setting. right-click any of them to copy a link that opens it.
 
-backup exports your tele settings to a file you can give to anyone, and imports one with a preview of what changes. it covers tele's switches and lists, not telegram's own settings (like interface scale) or data kept per account (local pins, pinned sets, bookmarks, local folders). to move everything to another folder or pc, copy the whole `tdata` folder next to tele.
+backup exports your tele settings to a file you can give to anyone, and imports one with a preview of what changes. it covers tele's switches and lists and, optionally, telegram's own settings (like interface scale; applying them needs a restart, and this computer's audio devices, camera, download folder, proxy and window positions stay as they are). data kept per account (telegram's per-account settings, local pins, pinned sets, bookmarks, local folders) isn't included. to move everything to another folder or pc, copy the whole `tdata` folder next to tele.
 
 "toggle" is where the switch is and its default. `always on` has no switch, `with N` follows the switch of patch N.
 

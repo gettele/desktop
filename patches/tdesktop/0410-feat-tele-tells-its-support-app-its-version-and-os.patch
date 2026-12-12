@@ -1,0 +1,175 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Mon, 7 Dec 2026 05:02:14 +0300
+Subject: [PATCH] feat: tele tells its support app its version and os
+
+---
+ Telegram/CMakeLists.txt                       |   2 +
+ .../inline_bots/bot_attach_web_view.cpp       |   2 +
+ .../SourceFiles/tele/tele_support_app.cpp     | 105 ++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_support_app.h  |  11 ++
+ 4 files changed, 120 insertions(+)
+ create mode 100644 Telegram/SourceFiles/tele/tele_support_app.cpp
+ create mode 100644 Telegram/SourceFiles/tele/tele_support_app.h
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 54e4397a3a93e80c3ba26c4525f55687e778074b..927f9e0a2640d2ee2ef2f31518cc32202c50925e 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3512,6 +3512,8 @@ PRIVATE
+     tele/tele_sticker_formats.h
+     tele/tele_sticker_truth.cpp
+     tele/tele_sticker_truth.h
++    tele/tele_support_app.cpp
++    tele/tele_support_app.h
+     tele/tele_table_selection.cpp
+     tele/tele_table_selection.h
+     tele/tele_tgs_rules.cpp
+diff --git a/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp b/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
+index 6c40618754c3faa14659d1cb48edec26c8ff7e02..199cebed9b2ca36c2c590b9eac92dc73720e50ad 100644
+--- a/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
++++ b/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
+@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/storage_account.h"
+ #include "tele/scripting/tele_script_miniapps.h"
+ #include "tele/tele_options.h"
++#include "tele/tele_support_app.h"
+ #include "storage/storage_domain.h"
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/chat/attach/attach_bot_webview.h"
+@@ -1457,6 +1458,7 @@ void WebViewInstance::show(ShowArgs &&args) {
+ 		_botFullWaitingArgs.emplace(std::move(args));
+ 		return;
+ 	}
++	args.result.url = Tele::SupportAppUrl(_bot->username(), args.result.url);
+ 	auto title = args.title.isEmpty()
+ 		? Info::Profile::NameValue(_bot)
+ 		: rpl::single(args.title);
+diff --git a/Telegram/SourceFiles/tele/tele_support_app.cpp b/Telegram/SourceFiles/tele/tele_support_app.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..26522f72a9068678491d9e19df5c1c51d2b18d67
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_support_app.cpp
+@@ -0,0 +1,105 @@
++#include "tele/tele_support_app.h"
++
++#include "base/platform/base_platform_info.h"
++#include "core/version.h"
++#include "tele/tele_build.h"
++
++#include <QtCore/QOperatingSystemVersion>
++#include <QtCore/QSettings>
++#include <QtCore/QSysInfo>
++#include <QtCore/QUrl>
++
++namespace Tele {
++namespace {
++
++constexpr auto kUsername = "teleAppSupportBot";
++
++[[nodiscard]] QString Arch() {
++	const auto arch = QSysInfo::currentCpuArchitecture();
++	if (arch == u"x86_64"_q) {
++		return u"x64"_q;
++	} else if (arch == u"i386"_q) {
++		return u"x86"_q;
++	}
++	return arch;
++}
++
++[[nodiscard]] QStringList SystemParts() {
++#if defined Q_OS_WIN
++	const auto current = QSettings(
++		"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
++		QSettings::Registry64Format);
++	auto release = current.value("DisplayVersion").toString();
++	if (release.isEmpty()) {
++		release = current.value("ReleaseId").toString();
++	}
++	const auto name = Platform::IsWindows11OrGreater()
++		? u"11"_q
++		: Platform::IsWindows10OrGreater()
++		? u"10"_q
++		: QSysInfo::productVersion().toLower();
++	return { u"windows"_q, name, release };
++#elif defined Q_OS_MAC
++	const auto version = QOperatingSystemVersion::current();
++	return {
++		u"macos"_q,
++		u"%1.%2"_q.arg(version.majorVersion()).arg(version.minorVersion()),
++	};
++#else
++	const auto type = QSysInfo::productType().toLower();
++	if (type.isEmpty() || type == u"unknown"_q) {
++		return { QSysInfo::kernelType().toLower() };
++	}
++	return {
++		QSysInfo::kernelType().toLower(),
++		type,
++		QSysInfo::productVersion().toLower(),
++	};
++#endif
++}
++
++[[nodiscard]] QString Encoded(const QString &value) {
++	return QString::fromLatin1(QUrl::toPercentEncoding(value));
++}
++
++} // namespace
++
++QString SupportAppVersion() {
++	const auto build = BuildNumber();
++	return u"%1.%2.%3-tele.%4"_q.arg(
++		QString::number(AppVersion / 1000000),
++		QString::number((AppVersion / 1000) % 1000),
++		QString::number(AppVersion % 1000),
++		(build > 0) ? QString::number(build) : u"dev"_q);
++}
++
++QString SupportAppOs() {
++	static const auto result = [] {
++		auto parts = SystemParts();
++		parts.push_back(Arch());
++		parts.removeAll(QString());
++		return parts.join(' ');
++	}();
++	return result;
++}
++
++QString SupportAppUrl(const QString &botUsername, const QString &url) {
++	if (botUsername.compare(
++			QLatin1String(kUsername),
++			Qt::CaseInsensitive) != 0) {
++		return url;
++	}
++	const auto facts = u"tele_version="_q
++		+ Encoded(SupportAppVersion())
++		+ u"&tele_os="_q
++		+ Encoded(SupportAppOs());
++	const auto hash = url.indexOf('#');
++	if (hash < 0) {
++		return url + '#' + facts;
++	} else if (hash + 1 == url.size() || url.endsWith('&')) {
++		return url + facts;
++	}
++	return url + '&' + facts;
++}
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_support_app.h b/Telegram/SourceFiles/tele/tele_support_app.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a42f83a9c0caeb10e8cc2b4adc8434cd91d4242
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_support_app.h
+@@ -0,0 +1,11 @@
++#pragma once
++
++namespace Tele {
++
++[[nodiscard]] QString SupportAppVersion();
++[[nodiscard]] QString SupportAppOs();
++[[nodiscard]] QString SupportAppUrl(
++	const QString &botUsername,
++	const QString &url);
++
++} // namespace Tele

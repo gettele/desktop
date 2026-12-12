@@ -1,0 +1,559 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Mon, 7 Dec 2026 18:32:16 +0300
+Subject: [PATCH] feat: animated mascot in what's new and about tele
+
+---
+ Telegram/Resources/qrc/telegram/telegram.qrc  |   1 +
+ Telegram/Resources/tele/mascot/happy.tgs      | Bin 0 -> 5242 bytes
+ Telegram/SourceFiles/boxes/about_box.cpp      |   3 +
+ .../SourceFiles/settings/settings_tele.cpp    |  16 +-
+ Telegram/SourceFiles/tele/tele_mascot.cpp     | 224 ++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_mascot.h       |  10 +
+ .../SourceFiles/tele/tele_update_post.cpp     |  36 +--
+ 7 files changed, 254 insertions(+), 36 deletions(-)
+ create mode 100644 Telegram/Resources/tele/mascot/happy.tgs
+
+diff --git a/Telegram/Resources/qrc/telegram/telegram.qrc b/Telegram/Resources/qrc/telegram/telegram.qrc
+index 2dddb31ab89474ed92b802ee6e167ef4ba62f5ff..221759f81bbb314dddbd12cb9970ce271563fc3a 100644
+--- a/Telegram/Resources/qrc/telegram/telegram.qrc
++++ b/Telegram/Resources/qrc/telegram/telegram.qrc
+@@ -102,6 +102,7 @@
+     <file alias="api.tl">../../../SourceFiles/mtproto/scheme/api.tl</file>
+     <file alias="mtproto.tl">../../../SourceFiles/mtproto/scheme/mtproto.tl</file>
+     <file alias="changelog_history.json">../../tele/changelog_history.json</file>
++    <file alias="mascot/happy.tgs">../../tele/mascot/happy.tgs</file>
+     <file alias="translations/ru.json">../../tele/translations/ru.json</file>
+     <file alias="fonts/OpenSans-Regular.ttf">../../tele/fonts/OpenSans-Regular.ttf</file>
+     <file alias="fonts/OpenSans-Italic.ttf">../../tele/fonts/OpenSans-Italic.ttf</file>
+diff --git a/Telegram/Resources/tele/mascot/happy.tgs b/Telegram/Resources/tele/mascot/happy.tgs
+new file mode 100644
+index 0000000000000000000000000000000000000000..febe9cabda30e44f8b954e8b495cdad485666e62
+GIT binary patch
+literal 5242
+zcmYjS1yodF)25_Rx^qF078WF>K|okaLZlm|7Xc+!Vx_y05Ts)fMA#*klJ4#nkZzae
+z2mHSCfA`#T=9!u2nR)M=x%V=K<D%VN7??X5J#KT)NM&wTVJegd*q7+Qnb*Djt5DLO
+z>h7qWxP(-=_BpDVF0wt(ov1Sm2vxKovtnBISeYWKzLA`3Y?NpK^lV5M=yOzrMrJ0B
+z)Xj`=Blruxlo#m#jpqORNN&gU+WX^UTw@T^a#j}Pha3|O>33xVok#j^Wg%<p>X0?P
+z6V6E^1trcCHM@I|wHcADg>%##M519C*VS{&*|&-ml8J=h7=K8OuJ&4BN*Zz0T~kHs
+zJuWYbnL%piiBxVoZ(o(1BZ)u8zg-%3;F5IFmzGH}xrEd;Z2fLLedAdjHn9{856hZg
+z$h4SqcAl?m^g9v0Ia!My;Vz*@1vk_qq&W_j&Np{F!|Lm<4$q{z2MMfUjZ^rLnohsi
+z&beTns^6J=5VbTm+4#RhU&U`wrW)nD&XC5xJKHB)iH5*X>s7h}=cI{?O6^K5^Bcp3
+zuXR6?ri9MxX5j{v`-}?u2DL36%}~b#k!)<b_3%kiS5&C4M9og~b)s_|A9tu4s%bfk
+z$l2`#Ex=u8nkp{R1(m+2g4;Ri>F2svI<%S*Lp@(1_sg((;<EolnQs);7wEfp5__08
+zA;8(4taY~9uG7t-az@XUMaY$PDY_a@rFR{<MGS$<wwd@GL8N%hjlg-{JSUiud%Qu<
+zhmG^wu4{MY8lsB2yQzepFwMHC#)ItpptD$S!cLJpLVp^`%M;P+F(}Q3bxjorT;h1l
+z1VHLW53Ix5qzQO5u{QEQRHA_gy4Wxk!qAx!^`sc#0H6hQTe#8nIVr)<oo#_-c!%1z
+zhKQjk@yKf9aK~wdtC6SMqarQJ@;M$`+z3ttc@wfo)FE;CXHp@bKam4BiL2;${2{KX
+zPibuw+s)W5(X<L^bmX$NG-Qt7-=We4Z-+t7D&zivgU!Z~^8W`>^JA-U1qM_{#pO$E
+z%6yivF0pvfA3)I*ne%MQ=rwpK5AAQ?cQdGV{W$5^<L@m_vl=l&_!|YUbp^_~R0HK!
+zm$M$|Jqd7_8DXw2X^Vb(+Xamq?XC-@qs{+z!Q5DRD0JUt!9QW5s*|1A56@6FyyX?x
+znu0e8;JBrfa}7Q)eEBL_^QQPu)*6#_BDs5R_Bq9?MvP6WpXZM?8{dwZcCJPehg6kw
+z?erA-#{Mjiswx+kc=-GnUoE~NqASXVzWuTrerm;r*GdVGO-5jwPX4Tz(PTgHWgWuE
+z^D4tyq%aZ$)-0>ZQx1TU`&))2B5Bt+0@(V!ucO4jbx;6LN(_^NJ`oxSQn`I##Y)O^
+zW-q1i?khKn{w?=jqK;53^IiUsNxR*|NbK2!m|$aL$Kb}tYcb;ioik~3&kFguZ9ZvB
+z&!Kj2BLfq%AB8?H-%2e%fUTK~!Y-XS>fv0VymwbV@9`J}ewA^?GmRuDR_wpiCv{-1
+zw~ZnG6Vesn5vsbSE1)hXgIyYiURzH_+H?4fbsQhL<_UY@mW|A4SR<io5}NIy*=<5!
+zl*FNAdtdE;{1N6P`V--GqqGm5?bXgTUU*2^nfLBQv_7Ctr3OYWzRQlMe$FAQ!sEoz
+zaO4uqy#nY=cNW-O;8#(PLkB2c#Tc33`71`!RLK2JTYxi$LZ>}E=)ix_QrNvo;u+pk
+z=QPCGk0aw`FBX-CUVE=Hq(313Hp<Oo@-B3<a<XY`feq8D;4zDdx+HB=HLhV*mO_d*
+zPw{*->F2x-`w}l1p7QR}93*qSUaxTD+vnWo?<OW>vBY+nM--%66oMH7KIRn*(r*;*
+zxP2=O7Sh)%v*JXP0NnaU_X|g#U?==!^}}qLsBa3@LsjzIn@}}hPXhhhFijuk-J0cS
+z6^%=WwrWQOWh4`v>})^Tj*SvjM+M|d5L%pTsdSOzjR=tHIY};!d#-3>Z0qsC0>KA)
+zPQJ#7lcQ2l>#5x1<E?jg4}7;LsG7>lXP{4Il0D@BZrfXLS$JqWkW#m3{^2hsJPXiB
+z!`F={@tA18REwZLv;1vc))s`w?;42gZY#`RsmKJ_*wH@zF0=1tVmpJ?q5XcO>mI9s
+zR_uH^$P5>OJI$iVzC#C50}!C6=J<y2?FIeHX^Sx6K22LdFm^%DJv`E1fHKwN8-ltX
+zK6=N+^fzvG)>N_{%SqCAm!HmTeSbEq{&Y60u>VTSXLq0p4B21QCUF?JB5~Q*pl7@U
+z3ILSo0OF?{#etAqu``Y+(Dg~C7+JJeYQdCAw*ye{$TO@LSC|zDj1jBrfzBx&O&R-j
+z?=Ew-#Fw;iO7r-Y(Ak5Y;hQS28*nbW)*6`~7~(Z?o1t%BQFmc*L86+g^mW7w)*&QN
+zSPDQ{N2Z6Xi{IG(c7e={2|HI4i4DeU{&$1^ro5oE9<k%MtZMCR^wgy_sg66K7lX(8
+zu%DP-u`0SpbIh9^;4|_=g6outJY%iNXedjSTGiQ(Ystk*uymaPk0%wXO{hZp%Y$U9
+zf=9;~1^w#CP45P^>EV&|0&qQIAU$pn41DQQnh@i<uc#+-*krK}J?bIf@Fn9amP&+;
+zt?c7J)JkkrwAl%kFaC_NqmM~G*iiU>AbfWqLgUjL6I`#KoA!BUq6J^JzvSYC?PX~7
+zvSwXrSY8=eGQ1~UN``y8mZ$tl#1g5j#zKBybKRPKUZ?LR`Pd|ELKV$Kwy$o?@(|Wp
+zdbTL8wy=6;imBiDx_i@K?}ryT+5pv0OuG*>pD3;#pHY}iT*6N3)e5a_aX$POy%8FX
+z297T2nOt0%PEob%I&lunhz0QHUZ^qS%|z;rdh!{S6f9B9QlCdZ8jewT41y8cIPXe`
+z2XjP)eZ4rYnx_t9!?K$Gjqmz5zmg@1$V91>!l!TV?hEBB;oW7q@if29uf8pReQWRc
+znc&EgFhkpqI-|=osf@0!Yt{JYq8F!C;G5do8<#^pSH$YPuQ+c%;3@aQu11by(D}^_
+z(JKL`FD!$wGRRq9^2c*&Cn;a9WAEhc-7VLAadStt2o2&t54TRGh<c8dlK_NrE}psH
+zG5P4=II{3c!+2IPzNddaEUwwZuY{czX0xo&0=eMxqn#6zAv)QK(!;|yb6nVC`+S0}
+zzx5cZG$x9NaPrDn=3*oEf`P--!-2%<o+oPKf7PxXp2zP|o%A-8WVnpGXBt<zC@LYb
+z+rHw1o+&9wrL}&=XOwc?5asoE&y*=#3yAhf@|RU!uYD&(UNwY}5~1CU1s_reEx!HD
+z#<sk8ZC^WCyOWg<MfFKn?qsd6Wr0Kyxc#-*Mk;io5<tWW5nNm7+XsooX`1p97S%aW
+zhAk~%qZlD>ISAHK)CcN2QZ3s~f6%woD$d|EtlCX`;$A}TYm;N<yYE41k;CBR33Pjk
+z9=Pu^GX|}C8~kRv<xDw-+V#8G#bmzlIt|>4)fJDhB~VYFRb)r9Inz-==rDjpV0Qxv
+z`BrHPmq?J03Q0S5VfVfAld^3n%N)>$@X1~y)DP!6)+*{s@;mo3Z+yK^&UWXLXBI#(
+zsdd5j_*4Nun~1El4%_zATgc9oMYB>cWOMJNIo)PxR{mx3?=pAL$LBs;zzV*#lwa0u
+zZ-e#~|H^#+@?ZLGZlm)*N{0U^J?@nG|0wpA{}lIpn$*-=%M9j%+?TdJJh)BLI^H`4
+z75@%H`|h8c{m=d9tltHrmWwX$i$Ovo4%)MjFfc|yWktjRZqQ;N%?b%_O9!x>b?~UE
+zZ)E@AHu|dh1+aZ09shZ{0HgogQ_XfSW!X*YUg~I>&X{|CGtM3V$FUmHbQE}pi31+l
+zM7;QlFLkHjI(2FH!jcnax>G2x-z%a&Ti!Kl?htIBpr4h#HUHJD`^Sg>J4NK$J#`@c
+zp1S43V=0NTlrNfeTXO%EK!N~rjrrK@u5#e`y=mRKGcBz<26w^z+vgF+`2xOI+5A&|
+z6}}T^THh~$tEA;6SzT*$!~w+yM?bZxW6oCb)i&oY<m@WhRLVG-1M$eY4aUkB0{(`Z
+z--<(&?p+h6De0rqlj`;&Jc#8$iuDTv&u?V#BWDD`(bP*aBo?Z*sE(mAda>GH)4Wab
+zk~(ld(lDL!%khxw1)~HEue)_Uba-685{gH&x?>Yp2%VCq#toTKML3^f9cA0DDY)72
+z-YB+n4L`^`^9J9924DDyiWZelwj84KTPBg$=~WM!*zIjuNWpkt;jX-Pq<PaYsOz|M
+zNrT2$ANZs;&uG`6fjCYot4i7`Rv=2nNZgRJ5$btjtV~!5rrLF9LKkJB0D+-)QDLd9
+zDHG90Tf9Q~E=2F&=&X)w)(Pu66P<*Qd5iAVf4tds_cz^~H~k7?33A=Db?|Kb)BK3f
+zcDJM5e6P_HCC`05d0ZPgT~_9(+iz}D_&NlfE?{%R?~_WId-)kMZ_?0!xb}gZU;N#_
+z3CAbM_9Z)#D6C#P{W~JP6cGrH9vPQfe)W=gIU4@nW!ZsY6|+0SD>wj-IVD?M0^<2R
+zkmDm$Aypoy_9P!z>^#xzF1Ol;J@+d_gexR^G;{>`eshF;-BxJKR+^9Q;(c{dLS}wd
+z(Y!|{5{A7q>x<3%qIwl?(fn6Aow(Tn2m7aBC=VJ#-NYm#DRawtZ=u&`YYA8bukHq6
+zkNW$aZE1U^hNOq&(H_UnU&w9=mqmtF27kYK%xG@`tE)=*gxwwrp#w_yZ1YECxLv6B
+z<m(XGMKKA8{iVK_r6m0ixLX65cc@xC$P;~U9<5L{UtA)@NW)}^cP$1jV>Pjg7wc=*
+zXq(Sc)57P|=&-14-|~qQsiLswX<waLT4QG4F)oyX<+6owzCxEWmVVF^Dl+3vOf#wO
+ze3~$R638WrqA8MC#As$M4A{G_+rNg2Vavj`uP3i$QmFm8;D6?{?Xak<`x1K$)^mbr
+zv23kf<9Y&uvn@j#S-r4y_ZxuoEw}-D%=6ma=UgDVXRsPDGir?PWZ?Gw=vSw3UNri-
+zU(v^e%>t*MA_6>=L-CHM*iWkd<jn)FHHxT1W2-UWtCOV*UEyeub;G8nI`yb-&$Ksp
+zne!}DhQi3BJyi7V3SLltXv08yPAa>H1E^12q?Ud_w$#CEDPp<+JO=8kHGXxh?qVbo
+zjxX8V^_*>W3#Do{_=D%X?SVwtsdEky{TJEWKMJYb9bm?qu<WoQE(}2NabZo{#d>Hh
+zb)N^6$qBiz4>WZttI`t6iR)Xw@FT|k3I6su>XMmwel{$dRT}r0=lQE)g6h=<Z~V~d
+zv-w@l+1+sWpOjr+9O;|mp|M}+55p`pAK3c(nT4|FbQTTf9;K8k9BE?QjtI=pb|6_*
+z<IN&*@ZN)Er1vYF08xn?GTI?Z7m~1D1v<Dl4ao`k6W8ytRpbz*Z&CL54o(5FJ~G1L
+zxbsDnA7Tx~iHiB2+Ii}XQVF%qgL3))D9p{7?rC`5?E1fqC%}gFqw9|p;LOg4%KhNr
+z2)pJ4Nk4Bp(daicdMbwE<F2YVTWUmQyd5h(=;-m#Xl{=(01yYDBDtr9TqI%eN+kH&
+z#(D8P!tngz1?_Z;B0;hR8%D6KSG=7P(xjbvlsJ@D{9~9*A;HO6ulfx1cWUH^1=vEN
+zhsJ?JouAx*(*;x10Au2at!IaMmpd_MW=5wz!-)i1Ed(%e>_?+)kS_<41DXm^N+_m(
+zVyBA@*Sa><+KEmFfMhPVXFhxMn<zYXZ^N@&TB!ES1gdE1{8F*o4fl9X3RFxFqO7)J
+zGsLIv@@Xk)*aLqh=TM{%em4F1yQ|3gWge$mm?)!T@*yn5^Sn_zf!tMcI^z|4-7$y#
+zg?z3sdqA1JvDSKUBOsoIBYSRURN0PPj`S52MX0Dq!jWVDWE1RBkn&`i?Fb6!egVh{
+zA*0J+z%jnbmOs$^bzt{n=a<NV)PhBr0RW^xfYLy1O99OxO{A^>!{8j`K#30g7ETA<
+zLhBLKKnPIO8Tj65-eWIjiQyxgOsFVHSp@$kU8FWH$*sc8bhO59Ew4)!qyS!fW1e;3
+zW$zY4Hl%P45Fmf9kS=PBNE)UqSIKUrC2Q^_DwQvQu&`BGcvg7{<Q&ms45%ZPbFGu}
+z!&x%qpG;U!JrG6bos(w!T`%YM2MgS%V%Ka$lFb?`cRM(QyVA6Bvyu|5%*A<w4v6*O
+zCvSRCbqVpC(REGI(y!<oWzxo$8w~qL6$fc#gAO|3<{3Cdit~yxYKDu`dGQ(Ux~4)p
+zNe}oIbBlDLoLbRAbR-;6G-0RaxdV|20g)kOL$k@pyz<a4t4}nH>)L2!(coS2h=R}2
+zzxZxv3O!KtU8w1<l=e>-at<y^KZ+d$Ea#3X+3{Rxnvu9->nmw9mPMpMUM!@fFZ+hX
+z3(*%31WS?2rdPG&_Cz5|4T^bcnK>Lo6Zwbbn?-LQX9D*HQXM@)D_1J|_zf9iaxRe(
+zk7hJQ2r_Bhu#};$-XrLb2Fgsk%pFc{kmr6XLIIMSS+JT^E<}?POn{?~#jvW-XIoV4
+z)>q9lIv)0!41S8ItQyDFJMevDCf^-E=@N$;5!+C+9e;vJU-BuwTHO5f4>&GGa8Mqk
+zF!DWl?}D-?!JpA>7?<kvBLPzCLV==w^UkdZ`~-9+H^4MMVT-i>tUn*7)NeLvr4*BM
+zH+KUAS1UBlGz`TQn~T{M?<re(O^aY--vxX983F>jPoKZhJux}lUul%`Jh|LtIy)2|
+XW5#mwd5dxJ>jurtoeijffsXcn=6YS~
+
+literal 0
+HcmV?d00001
+
+diff --git a/Telegram/SourceFiles/boxes/about_box.cpp b/Telegram/SourceFiles/boxes/about_box.cpp
+index 0382dd2eaa8c8bb3bd37aad36d786a4d49cb669d..d843c15f0b14f8410bc6e829d860ac310bc66811 100644
+--- a/Telegram/SourceFiles/boxes/about_box.cpp
++++ b/Telegram/SourceFiles/boxes/about_box.cpp
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "core/update_checker.h"
+ #include "core/version.h"
+ #include "lang/lang_keys.h"
++#include "tele/tele_mascot.h"
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/text/text_utilities.h"
+ #include "ui/widgets/buttons.h"
+@@ -115,6 +116,8 @@ void AboutBox(not_null<Ui::GenericBox*> box) {
+ 		}
+ 	});
+ 
++	Ui::AddSkip(layout, st::aboutTopSkip);
++	layout->add(Tele::MakeWatchingMascot(box));
+ 	Ui::AddSkip(layout, st::aboutTopSkip);
+ 
+ 	const auto addText = [&](rpl::producer<TextWithEntities> text) {
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 689a23c584511b55c8594fc151a28578b5b18b39..13a2ab45cd58e5f503bc0f4bf1f4a285dde82e68 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -206,6 +206,8 @@ private:
+ 
+ 	const NewPages _pages;
+ 	HighlightRegistry _highlights;
++	Ui::SlideWrap<Ui::RpWidget> *_header = nullptr;
++	Fn<void()> _playHeader;
+ 	Ui::VerticalLayout *_content = nullptr;
+ 	Ui::SlideWrap<Ui::SubTabs> *_tabsWrap = nullptr;
+ 	Ui::SubTabs *_tabs = nullptr;
+@@ -5337,6 +5339,7 @@ rpl::producer<QString> NewSection::title() {
+ void NewSection::showFinished() {
+ 	Section<NewSection>::showFinished();
+ 	::Tele::MarkNewSettingsSeen();
++	_playHeader();
+ 	for (const auto &[id, entry] : _highlights) {
+ 		if (entry.widget) {
+ 			controller()->checkHighlightControl(
+@@ -5381,6 +5384,7 @@ void NewSection::sectionRestoreState(const std::any &state) {
+ 	if (_tabsWrap) {
+ 		_tabsWrap->toggle(_query.isEmpty(), anim::type::instant);
+ 	}
++	_header->toggle(_query.isEmpty(), anim::type::instant);
+ 	rebuild();
+ }
+ 
+@@ -5419,7 +5423,14 @@ base::weak_qptr<Ui::RpWidget> NewSection::createPinnedToTop(
+ }
+ 
+ void NewSection::setupContent() {
+-	_content = Ui::CreateChild<Ui::VerticalLayout>(this);
++	const auto root = Ui::CreateChild<Ui::VerticalLayout>(this);
++	auto header = ::Tele::MakeHappyMascotHeader(root);
++	_playHeader = std::move(header.play);
++	_header = root->add(object_ptr<Ui::SlideWrap<Ui::RpWidget>>(
++		root,
++		std::move(header.widget)));
++	_header->toggle(_query.isEmpty(), anim::type::instant);
++	_content = root->add(object_ptr<Ui::VerticalLayout>(root));
+ 	if (const auto version = ReleaseWithOption(
+ 			controller()->highlightControlId())) {
+ 		_version = version;
+@@ -5440,7 +5451,7 @@ void NewSection::setupContent() {
+ 	}, lifetime());
+ 	::Tele::RefreshChangelogHistory();
+ 	rebuild();
+-	Ui::ResizeFitChild(this, _content);
++	Ui::ResizeFitChild(this, root);
+ }
+ 
+ void NewSection::refreshTabs() {
+@@ -5480,6 +5491,7 @@ void NewSection::setQuery(const QString &query) {
+ 	if (_tabsWrap) {
+ 		_tabsWrap->toggle(_query.isEmpty(), anim::type::normal);
+ 	}
++	_header->toggle(_query.isEmpty(), anim::type::instant);
+ 	rebuild();
+ }
+ 
+diff --git a/Telegram/SourceFiles/tele/tele_mascot.cpp b/Telegram/SourceFiles/tele/tele_mascot.cpp
+index af6678b499017a89442d7d21ac3c219eedf2a610..53fa7b18a67ab3bb6833b38e2868fc59152983b7 100644
+--- a/Telegram/SourceFiles/tele/tele_mascot.cpp
++++ b/Telegram/SourceFiles/tele/tele_mascot.cpp
+@@ -1,12 +1,21 @@
+ #include "tele/tele_mascot.h"
+ 
++#include "base/random.h"
++#include "base/timer.h"
++#include "lottie/lottie_icon.h"
++#include "settings/settings_common.h"
++#include "ui/effects/animations.h"
++#include "ui/power_saving.h"
+ #include "ui/style/style_core_icon.h"
+ #include "ui/widgets/labels.h"
+ #include "ui/wrap/vertical_layout.h"
+ #include "ui/painter.h"
+ #include "ui/rp_widget.h"
++#include "styles/style_settings.h"
+ #include "styles/style_widgets.h"
+ 
++#include <QtGui/QCursor>
++
+ namespace Tele {
+ namespace {
+ 
+@@ -100,6 +109,24 @@ constexpr char kConfusedEmpty[] =
+ 	"M471.37 105.01C474.46 118 455.82 122.96 452.22 110.58C448.63 98.2 "
+ 	"467.02 92.4 471.37 105.01Z\"/></svg>";
+ 
++
++constexpr auto kBubbleLeft = 426.5;
++constexpr auto kBubbleTop = 330.02;
++constexpr auto kBubbleWidth = 264.35;
++constexpr auto kBubbleHeight = 279.36;
++constexpr auto kEyeLeftX = 526.19;
++constexpr auto kEyeRightX = 592.19;
++constexpr auto kEyeOpen = QRectF(-14.935, -29.685, 29.87, 59.37);
++constexpr auto kEyeClosed = QRectF(-21.655, -10.755, 43.31, 21.51);
++constexpr auto kEyeOpenY = 458.565;
++constexpr auto kEyeClosedY = 470.565;
++constexpr auto kEyeReach = 16.;
++constexpr auto kPollDelay = crl::time(50);
++constexpr auto kFollowTau = 70.;
++constexpr auto kBlinkDuration = crl::time(220);
++constexpr auto kBlinkMin = crl::time(2500);
++constexpr auto kBlinkSpread = 3500;
++
+ using style::internal::IconMask;
+ using style::internal::MonoIcon;
+ 
+@@ -122,6 +149,146 @@ template <std::size_t N>
+ 	return (face == MascotFace::Confused) ? confused : look;
+ }
+ 
++[[nodiscard]] float64 Mix(float64 from, float64 to, float64 progress) {
++	return from + (to - from) * progress;
++}
++
++[[nodiscard]] bool StaticMascots() {
++	return anim::Disabled() || PowerSaving::On(PowerSaving::kAnimations);
++}
++
++class WatchingMascot final : public Ui::RpWidget {
++public:
++	explicit WatchingMascot(QWidget *parent);
++
++protected:
++	void paintEvent(QPaintEvent *e) override;
++
++private:
++	[[nodiscard]] QRectF bubbleRect() const;
++	[[nodiscard]] QPointF lookTarget() const;
++	void poll();
++	void follow(crl::time now);
++	void blink();
++	void scheduleBlink();
++
++	base::Timer _poll;
++	base::Timer _blinkTimer;
++	Ui::Animations::Basic _follow;
++	Ui::Animations::Simple _blink;
++	QPointF _eyes;
++	QPointF _target;
++	crl::time _followed = 0;
++
++};
++
++WatchingMascot::WatchingMascot(QWidget *parent)
++: RpWidget(parent)
++, _poll([=] { poll(); })
++, _blinkTimer([=] { blink(); })
++, _follow([=](crl::time now) { follow(now); }) {
++	resize(width(), style::ConvertScale(72));
++	if (!StaticMascots()) {
++		_poll.callEach(kPollDelay);
++		scheduleBlink();
++	}
++}
++
++QRectF WatchingMascot::bubbleRect() const {
++	const auto h = float64(height());
++	const auto w = h * kBubbleWidth / kBubbleHeight;
++	return QRectF((width() - w) / 2., 0., w, h);
++}
++
++QPointF WatchingMascot::lookTarget() const {
++	const auto rect = bubbleRect();
++	const auto scale = rect.height() / kBubbleHeight;
++	const auto eyes = QPointF(
++		rect.x() + ((kEyeLeftX + kEyeRightX) / 2. - kBubbleLeft) * scale,
++		rect.y() + (kEyeOpenY - kBubbleTop) * scale);
++	const auto delta = QPointF(mapFromGlobal(QCursor::pos())) - eyes;
++	const auto distance = std::hypot(delta.x(), delta.y());
++	if (distance < 1.) {
++		return {};
++	}
++	const auto reach = kEyeReach
++		* std::min(distance / (rect.height() * 1.5), 1.);
++	return delta * (reach / distance);
++}
++
++void WatchingMascot::poll() {
++	if (!isVisible()) {
++		return;
++	}
++	const auto target = lookTarget();
++	if (target == _target) {
++		return;
++	}
++	_target = target;
++	if (!_follow.animating()) {
++		_followed = crl::now();
++		_follow.start();
++	}
++}
++
++void WatchingMascot::follow(crl::time now) {
++	const auto elapsed = float64(now - std::exchange(_followed, now));
++	const auto progress = 1. - std::exp(-elapsed / kFollowTau);
++	_eyes += (_target - _eyes) * progress;
++	const auto left = _target - _eyes;
++	if (std::abs(left.x()) < 0.05 && std::abs(left.y()) < 0.05) {
++		_eyes = _target;
++		_follow.stop();
++	}
++	update();
++}
++
++void WatchingMascot::blink() {
++	_blink.start([=] { update(); }, 0., 1., kBlinkDuration);
++	scheduleBlink();
++}
++
++void WatchingMascot::scheduleBlink() {
++	_blinkTimer.callOnce(kBlinkMin + base::RandomIndex(kBlinkSpread));
++}
++
++void WatchingMascot::paintEvent(QPaintEvent *e) {
++	auto p = QPainter(this);
++	auto hq = PainterHighQualityEnabler(p);
++	const auto rect = bubbleRect();
++	const auto scale = rect.height() / kBubbleHeight;
++	p.translate(rect.topLeft());
++	p.scale(scale, scale);
++	p.translate(-kBubbleLeft, -kBubbleTop);
++
++	auto gradient = QLinearGradient(
++		0.,
++		kBubbleTop,
++		0.,
++		kBubbleTop + kBubbleHeight);
++	gradient.setColorAt(0., QColor(0x3C, 0xB0, 0xED));
++	gradient.setColorAt(1., QColor(0x22, 0x91, 0xD9));
++	p.fillPath(MascotBubble(), gradient);
++
++	const auto progress = _blink.value(0.);
++	const auto closed = 1. - std::abs(2. * progress - 1.);
++	const auto shape = QRectF(
++		Mix(kEyeOpen.x(), kEyeClosed.x(), closed),
++		Mix(kEyeOpen.y(), kEyeClosed.y(), closed),
++		Mix(kEyeOpen.width(), kEyeClosed.width(), closed),
++		Mix(kEyeOpen.height(), kEyeClosed.height(), closed));
++	const auto radius = std::min(shape.width(), shape.height()) / 2.;
++	const auto y = Mix(kEyeOpenY, kEyeClosedY, closed);
++	p.setPen(Qt::NoPen);
++	p.setBrush(QColor(0x17, 0x21, 0x2D));
++	for (const auto x : { kEyeLeftX, kEyeRightX }) {
++		p.drawRoundedRect(
++			shape.translated(QPointF(x, y) + _eyes),
++			radius,
++			radius);
++	}
++}
++
+ } // namespace
+ 
+ const style::icon &MascotSettingsIcon() {
+@@ -159,4 +326,61 @@ object_ptr<Ui::RpWidget> MakeMascotEmptyState(
+ 	return result;
+ }
+ 
++QPainterPath MascotBubble() {
++	auto result = QPainterPath(QPointF(451.62, 538.75));
++	result.cubicTo(450.85, 550.33, 448.26, 563.58, 444.62, 574.12);
++	result.cubicTo(442.87, 580.18, 440.33, 586.2, 437.38, 591.75);
++	result.cubicTo(435.56, 594.78, 434.09, 597.73, 431.88, 600.62);
++	result.cubicTo(431.33, 602.54, 424.72, 608.16, 426.5, 609.38);
++	result.cubicTo(441.15, 609.29, 456.77, 606.24, 470.38, 602.75);
++	result.cubicTo(477.76, 600.94, 485.26, 598.49, 492.25, 595.75);
++	result.cubicTo(499.8, 593.38, 506.8, 588.57, 514.12, 586.12);
++	const auto center = QPointF(559.09, 461.78);
++	const auto radius = 131.76;
++	const auto angle = [&](QPointF point) {
++		return std::atan2(
++			center.y() - point.y(),
++			point.x() - center.x()) * 180. / M_PI;
++	};
++	const auto from = angle({ 514.12, 586.12 });
++	auto sweep = angle({ 451.62, 538.75 }) - from;
++	while (sweep <= 0.) {
++		sweep += 360.;
++	}
++	result.arcTo(
++		QRectF(
++			center.x() - radius,
++			center.y() - radius,
++			radius * 2.,
++			radius * 2.),
++		from,
++		sweep);
++	result.closeSubpath();
++	return result;
++}
++
++MascotHeader MakeHappyMascotHeader(not_null<QWidget*> parent) {
++	const auto size = st::settingsCloudPasswordIconSize;
++	auto icon = Settings::CreateLottieIcon(
++		parent,
++		{
++			.path = u":/tele/mascot/happy.tgs"_q,
++			.sizeOverride = { size, size },
++		},
++		st::settingsFilterIconPadding);
++	return {
++		.widget = std::move(icon.widget),
++		.play = [animate = std::move(icon.animate)] {
++			if (!StaticMascots()
++				&& !PowerSaving::On(PowerSaving::kStickersChat)) {
++				animate(anim::repeat::once);
++			}
++		},
++	};
++}
++
++object_ptr<Ui::RpWidget> MakeWatchingMascot(not_null<QWidget*> parent) {
++	return object_ptr<WatchingMascot>(parent.get());
++}
++
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_mascot.h b/Telegram/SourceFiles/tele/tele_mascot.h
+index ed0186a69dbdbfca9458bc8648e9b59a2b932c2b..4bb00978daff04d7089c6c85c0a86f3cd6d66937 100644
+--- a/Telegram/SourceFiles/tele/tele_mascot.h
++++ b/Telegram/SourceFiles/tele/tele_mascot.h
+@@ -24,4 +24,14 @@ enum class MascotFace {
+ 	rpl::producer<QString> text,
+ 	const style::FlatLabel &st);
+ 
++[[nodiscard]] QPainterPath MascotBubble();
++
++struct MascotHeader {
++	object_ptr<Ui::RpWidget> widget;
++	Fn<void()> play;
++};
++[[nodiscard]] MascotHeader MakeHappyMascotHeader(not_null<QWidget*> parent);
++[[nodiscard]] object_ptr<Ui::RpWidget> MakeWatchingMascot(
++	not_null<QWidget*> parent);
++
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_update_post.cpp b/Telegram/SourceFiles/tele/tele_update_post.cpp
+index 10e081d5609fb4f2374cc5028267da45cd19221f..bf56da1eb953d3797a3478b57560574f95573a46 100644
+--- a/Telegram/SourceFiles/tele/tele_update_post.cpp
++++ b/Telegram/SourceFiles/tele/tele_update_post.cpp
+@@ -7,6 +7,7 @@
+ #include "history/history_item_components.h"
+ #include "iv/iv_rich_page.h"
+ #include "main/main_session.h"
++#include "tele/tele_mascot.h"
+ #include "tele/tele_options.h"
+ #include "tele/tele_shot.h"
+ #include "tele/tele_updater.h"
+@@ -36,39 +37,6 @@ struct Tracker {
+ 	rpl::lifetime lifetime;
+ };
+ 
+-[[nodiscard]] QPainterPath MarkBubble() {
+-	auto result = QPainterPath(QPointF(451.62, 538.75));
+-	result.cubicTo(450.85, 550.33, 448.26, 563.58, 444.62, 574.12);
+-	result.cubicTo(442.87, 580.18, 440.33, 586.2, 437.38, 591.75);
+-	result.cubicTo(435.56, 594.78, 434.09, 597.73, 431.88, 600.62);
+-	result.cubicTo(431.33, 602.54, 424.72, 608.16, 426.5, 609.38);
+-	result.cubicTo(441.15, 609.29, 456.77, 606.24, 470.38, 602.75);
+-	result.cubicTo(477.76, 600.94, 485.26, 598.49, 492.25, 595.75);
+-	result.cubicTo(499.8, 593.38, 506.8, 588.57, 514.12, 586.12);
+-	const auto center = QPointF(559.09, 461.78);
+-	const auto radius = 131.76;
+-	const auto angle = [&](QPointF point) {
+-		return std::atan2(
+-			center.y() - point.y(),
+-			point.x() - center.x()) * 180. / M_PI;
+-	};
+-	const auto from = angle({ 514.12, 586.12 });
+-	auto sweep = angle({ 451.62, 538.75 }) - from;
+-	while (sweep <= 0.) {
+-		sweep += 360.;
+-	}
+-	result.arcTo(
+-		QRectF(
+-			center.x() - radius,
+-			center.y() - radius,
+-			radius * 2.,
+-			radius * 2.),
+-		from,
+-		sweep);
+-	result.closeSubpath();
+-	return result;
+-}
+-
+ [[nodiscard]] QPainterPath MarkEyes(bool happy) {
+ 	auto result = QPainterPath();
+ 	if (happy) {
+@@ -101,7 +69,7 @@ struct MarkPaths {
+ 
+ [[nodiscard]] const MarkPaths &Mark() {
+ 	static const auto result = [] {
+-		const auto front = MarkBubble();
++		const auto front = MascotBubble();
+ 		auto stroker = QPainterPathStroker();
+ 		stroker.setWidth(47.);
+ 		stroker.setJoinStyle(Qt::RoundJoin);

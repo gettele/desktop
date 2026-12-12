@@ -1,0 +1,658 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Mon, 7 Dec 2026 01:23:20 +0300
+Subject: [PATCH] feat: check for updates from tele's channel posts
+
+---
+ Telegram/CMakeLists.txt                       |   2 +
+ .../history/history_item_components.cpp       |  32 +-
+ .../history/history_item_components.h         |  13 +
+ .../history/view/history_view_element.cpp     |   7 +-
+ .../SourceFiles/tele/tele_update_post.cpp     | 459 ++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_update_post.h  |  13 +
+ 6 files changed, 521 insertions(+), 5 deletions(-)
+ create mode 100644 Telegram/SourceFiles/tele/tele_update_post.cpp
+ create mode 100644 Telegram/SourceFiles/tele/tele_update_post.h
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index b450cf7f07123cb7e2df4038cea1992f7236fd09..54e4397a3a93e80c3ba26c4525f55687e778074b 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3538,6 +3538,8 @@ PRIVATE
+     tele/tele_unsorted_folder.h
+     tele/tele_update_buttons.cpp
+     tele/tele_update_buttons.h
++    tele/tele_update_post.cpp
++    tele/tele_update_post.h
+     tele/tele_updater.cpp
+     tele/tele_updater.h
+     tele/tele_upload_edit.cpp
+diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
+index ab4bcd1fa6a773ed75be84ba2c330b79619e09ba..a963c20e0688e123fe0bd47be326edc6484afa82 100644
+--- a/Telegram/SourceFiles/history/history_item_components.cpp
++++ b/Telegram/SourceFiles/history/history_item_components.cpp
+@@ -1024,6 +1024,8 @@ void ReplyKeyboard::appendRows(
+ 			button.characters = extra.text.isEmpty() ? 1 : extra.text.size();
+ 			button.color = extra.color;
+ 			button.link = std::move(extra.link);
++			button.paint = std::move(extra.paint);
++			button.extraWidth = extra.extraWidth;
+ 			newRow.push_back(std::move(button));
+ 		}
+ 		_rows.push_back(std::move(newRow));
+@@ -1046,7 +1048,8 @@ void ReplyKeyboard::resize(int width, int height) {
+ 		auto widthOfText = 0;
+ 		auto maxMinButtonWidth = 0;
+ 		for (const auto &button : row) {
+-			widthOfText += std::max(button.text.maxWidth(), 1);
++			widthOfText += std::max(button.text.maxWidth(), 1)
++				+ button.extraWidth;
+ 			int minButtonWidth = _st->minButtonWidth(button.iconType);
+ 			widthForText -= minButtonWidth;
+ 			accumulate_max(maxMinButtonWidth, minButtonWidth);
+@@ -1057,7 +1060,8 @@ void ReplyKeyboard::resize(int width, int height) {
+ 
+ 		auto x = 0.;
+ 		for (auto &button : row) {
+-			int buttonw = std::max(button.text.maxWidth(), 1);
++			int buttonw = std::max(button.text.maxWidth(), 1)
++				+ button.extraWidth;
+ 			float64 textw = buttonw, minw = _st->minButtonWidth(button.iconType);
+ 			float64 w = textw;
+ 			if (exact) {
+@@ -1097,7 +1101,8 @@ bool ReplyKeyboard::isEnoughSpace(
+ 		auto s = int(row.size());
+ 		auto widthLeft = width - ((s - 1) * st.margin + s * 2 * st.padding);
+ 		for (const auto &button : row) {
+-			widthLeft -= std::max(button.text.maxWidth(), 1);
++			widthLeft -= std::max(button.text.maxWidth(), 1)
++				+ button.extraWidth;
+ 			if (widthLeft < 0) {
+ 				if (row.size() > 3) {
+ 					return false;
+@@ -1127,7 +1132,9 @@ int ReplyKeyboard::naturalWidth() const {
+ 		for (const auto &button : row) {
+ 			accumulate_max(
+ 				rowMaxButtonWidth,
+-				std::max(button.text.maxWidth(), 1) + maxMinButtonWidth);
++				std::max(button.text.maxWidth(), 1)
++					+ button.extraWidth
++					+ maxMinButtonWidth);
+ 		}
+ 
+ 		const auto rowSize = int(row.size());
+@@ -1361,6 +1368,23 @@ void ReplyKeyboard::Style::paintButton(
+ 		Ui::BubbleRounding rounding,
+ 		bool paused) const {
+ 	const auto &rect = button.rect;
++	if (button.paint) {
++		button.paint(p, {
++			.rect = rect,
++			.rounding = rounding,
++			.over = button.howMuchOver,
++			.text = &button.text,
++			.paused = paused,
++		});
++		if (button.ripple) {
++			static const auto color = QColor(255, 255, 255, 64);
++			button.ripple->paint(p, rect.x(), rect.y(), outerWidth, &color);
++			if (button.ripple->empty()) {
++				button.ripple.reset();
++			}
++		}
++		return;
++	}
+ 	paintButtonBg(p, st, rect, button.color, rounding, button.howMuchOver);
+ 	if (button.ripple) {
+ 		const auto color = st
+diff --git a/Telegram/SourceFiles/history/history_item_components.h b/Telegram/SourceFiles/history/history_item_components.h
+index e8f7e2f2a8e74b0db50c4131ce6e9170c7d1ee83..8077d3796e0120d6a0563f67656f2f1d1e8a87bd 100644
+--- a/Telegram/SourceFiles/history/history_item_components.h
++++ b/Telegram/SourceFiles/history/history_item_components.h
+@@ -585,10 +585,21 @@ public:
+ 
+ 	};
+ 
++	struct ButtonPaintArgs {
++		QRect rect;
++		Ui::BubbleRounding rounding;
++		float64 over = 0.;
++		not_null<const Ui::Text::String*> text;
++		bool paused = false;
++	};
++	using ButtonPainter = Fn<void(QPainter &p, const ButtonPaintArgs &args)>;
++
+ 	struct ExtraButton {
+ 		QString text;
+ 		HistoryMessageMarkupButton::Color color = {};
+ 		std::shared_ptr<ReplyMarkupClickHandler> link;
++		ButtonPainter paint;
++		int extraWidth = 0;
+ 	};
+ 
+ 	ReplyKeyboard(
+@@ -645,6 +656,8 @@ private:
+ 		HistoryMessageMarkupButton::Type iconType = {};
+ 		HistoryMessageMarkupButton::Color color = {};
+ 		std::shared_ptr<ReplyMarkupClickHandler> link;
++		ButtonPainter paint;
++		int extraWidth = 0;
+ 		mutable std::unique_ptr<Ui::RippleAnimation> ripple;
+ 	};
+ 	struct ButtonCoords {
+diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
+index 78c74f7e7ea78528773b52ea19012804e9bc669e..cee117b3507b114fa2348fa8d817e8c41dd24ee5 100644
+--- a/Telegram/SourceFiles/history/view/history_view_element.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
+@@ -87,6 +87,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_shot.h"
+ #include "tele/tele_shot_sharp.h"
+ #include "tele/tele_time.h"
++#include "tele/tele_update_post.h"
+ 
+ #include "styles/style_chat.h"
+ #include "styles/style_chat_style.h"
+@@ -2449,7 +2450,8 @@ void Element::validateInlineKeyboard(HistoryMessageReplyMarkup *markup) {
+ 
+ void Element::validateScriptKeyboard(HistoryMessageReplyMarkup *markup) {
+ 	const auto item = data();
+-	if (!Tele::Scripting::HasDecorationButtons(item)) {
++	const auto updatePost = Tele::HasUpdatePostButton(item);
++	if (!Tele::Scripting::HasDecorationButtons(item) && !updatePost) {
+ 		_scriptKeyboard = nullptr;
+ 		return;
+ 	}
+@@ -2460,6 +2462,9 @@ void Element::validateScriptKeyboard(HistoryMessageReplyMarkup *markup) {
+ 			[=] { item->history()->owner().requestItemRepaint(item); }),
+ 		markup && !markup->hiddenBy(item->media()));
+ 	Tele::Scripting::AppendDecorationButtons(item, _scriptKeyboard.get());
++	if (updatePost) {
++		Tele::AppendUpdatePostButton(item, _scriptKeyboard.get());
++	}
+ }
+ 
+ void Element::previousInBlocksChanged() {
+diff --git a/Telegram/SourceFiles/tele/tele_update_post.cpp b/Telegram/SourceFiles/tele/tele_update_post.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..42797da940599ae455534d1c37b3f30a904600d2
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_update_post.cpp
+@@ -0,0 +1,459 @@
++#include "tele/tele_update_post.h"
++
++#include "data/data_channel.h"
++#include "data/data_session.h"
++#include "history/history.h"
++#include "history/history_item.h"
++#include "history/history_item_components.h"
++#include "iv/iv_rich_page.h"
++#include "main/main_session.h"
++#include "tele/tele_options.h"
++#include "tele/tele_shot.h"
++#include "tele/tele_updater.h"
++#include "ui/chat/chat_style_radius.h"
++#include "ui/effects/animations.h"
++#include "ui/painter.h"
++#include "styles/style_chat.h"
++
++#include <QtGui/QPainterPathStroker>
++
++namespace Tele {
++namespace {
++
++constexpr auto kMarkLeft = 305.32;
++constexpr auto kMarkTop = 300.87;
++constexpr auto kMarkWidth = 414.68;
++constexpr auto kMarkHeight = 422.84;
++constexpr auto kShimmerPeriod = crl::time(1400);
++
++[[nodiscard]] QColor Ink(int alpha = 255) {
++	return QColor(0x17, 0x21, 0x2D, alpha);
++}
++
++struct Tracker {
++	base::flat_set<FullMsgId> ids;
++	Ui::Animations::Basic shimmer;
++	rpl::lifetime lifetime;
++};
++
++[[nodiscard]] QPainterPath MarkBubble() {
++	auto result = QPainterPath(QPointF(451.62, 538.75));
++	result.cubicTo(450.85, 550.33, 448.26, 563.58, 444.62, 574.12);
++	result.cubicTo(442.87, 580.18, 440.33, 586.2, 437.38, 591.75);
++	result.cubicTo(435.56, 594.78, 434.09, 597.73, 431.88, 600.62);
++	result.cubicTo(431.33, 602.54, 424.72, 608.16, 426.5, 609.38);
++	result.cubicTo(441.15, 609.29, 456.77, 606.24, 470.38, 602.75);
++	result.cubicTo(477.76, 600.94, 485.26, 598.49, 492.25, 595.75);
++	result.cubicTo(499.8, 593.38, 506.8, 588.57, 514.12, 586.12);
++	const auto center = QPointF(559.09, 461.78);
++	const auto radius = 131.76;
++	const auto angle = [&](QPointF point) {
++		return std::atan2(
++			center.y() - point.y(),
++			point.x() - center.x()) * 180. / M_PI;
++	};
++	const auto from = angle({ 514.12, 586.12 });
++	auto sweep = angle({ 451.62, 538.75 }) - from;
++	while (sweep <= 0.) {
++		sweep += 360.;
++	}
++	result.arcTo(
++		QRectF(
++			center.x() - radius,
++			center.y() - radius,
++			radius * 2.,
++			radius * 2.),
++		from,
++		sweep);
++	result.closeSubpath();
++	return result;
++}
++
++[[nodiscard]] QPainterPath MarkEyes(bool happy) {
++	auto result = QPainterPath();
++	if (happy) {
++		auto arcs = QPainterPath();
++		for (const auto x : { 526.19, 592.19 }) {
++			arcs.moveTo(x - 16., 470.06);
++			arcs.quadTo(x, 446.06, x + 16., 470.06);
++		}
++		auto stroker = QPainterPathStroker();
++		stroker.setWidth(21.51);
++		stroker.setCapStyle(Qt::RoundCap);
++		stroker.setJoinStyle(Qt::RoundJoin);
++		result = stroker.createStroke(arcs);
++	} else {
++		for (const auto x : { 526.19, 592.19 }) {
++			result.addRoundedRect(
++				QRectF(x - 14.94, 428.88, 29.87, 59.37),
++				14.94,
++				14.94);
++		}
++	}
++	return result;
++}
++
++[[nodiscard]] QImage MarkImage(int height, int ratio, bool happy) {
++	struct Cached {
++		int height = 0;
++		int ratio = 0;
++		QImage image;
++	};
++	static auto cache = std::array<Cached, 2>();
++	auto &cached = cache[happy ? 1 : 0];
++	if (cached.height == height && cached.ratio == ratio) {
++		return cached.image;
++	}
++	const auto front = MarkBubble();
++	auto stroker = QPainterPathStroker();
++	stroker.setWidth(47.);
++	stroker.setJoinStyle(Qt::RoundJoin);
++	const auto gap = stroker.createStroke(front).united(front);
++	auto shift = QTransform();
++	shift.translate(-90.325, 87.153);
++	shift.scale(0.99675, 0.99675);
++	const auto back = shift.map(front).subtracted(gap);
++	const auto face = front.subtracted(MarkEyes(happy));
++
++	const auto scale = height / kMarkHeight;
++	const auto width = int(std::ceil(kMarkWidth * scale));
++	auto image = QImage(
++		QSize(width, height) * ratio,
++		QImage::Format_ARGB32_Premultiplied);
++	image.setDevicePixelRatio(ratio);
++	image.fill(Qt::transparent);
++	{
++		auto p = QPainter(&image);
++		auto hq = PainterHighQualityEnabler(p);
++		p.scale(scale, scale);
++		p.translate(-kMarkLeft, -kMarkTop);
++		p.fillPath(back, Ink());
++		p.fillPath(face, Ink());
++	}
++	cached = { height, ratio, image };
++	return image;
++}
++
++[[nodiscard]] int MarkHeight() {
++	return style::ConvertScale(18);
++}
++
++[[nodiscard]] int MarkSkip() {
++	return style::ConvertScale(6);
++}
++
++[[nodiscard]] int MarkExtraWidth() {
++	return int(std::ceil(kMarkWidth * MarkHeight() / kMarkHeight))
++		+ MarkSkip();
++}
++
++[[nodiscard]] QPainterPath ButtonShape(
++		const QRectF &rect,
++		Ui::BubbleRounding rounding) {
++	using Corner = Ui::BubbleCornerRounding;
++	const auto radius = [](Corner corner) {
++		return (corner == Corner::Large)
++			? float64(Ui::BubbleRadiusLarge())
++			: (corner == Corner::None)
++			? 0.
++			: float64(Ui::BubbleRadiusSmall());
++	};
++	const auto tl = radius(rounding.topLeft);
++	const auto tr = radius(rounding.topRight);
++	const auto bl = radius(rounding.bottomLeft);
++	const auto br = radius(rounding.bottomRight);
++	auto result = QPainterPath();
++	result.moveTo(rect.left() + tl, rect.top());
++	result.lineTo(rect.right() - tr, rect.top());
++	result.arcTo(
++		QRectF(rect.right() - 2 * tr, rect.top(), 2 * tr, 2 * tr),
++		90,
++		-90);
++	result.lineTo(rect.right(), rect.bottom() - br);
++	result.arcTo(
++		QRectF(rect.right() - 2 * br, rect.bottom() - 2 * br, 2 * br, 2 * br),
++		0,
++		-90);
++	result.lineTo(rect.left() + bl, rect.bottom());
++	result.arcTo(
++		QRectF(rect.left(), rect.bottom() - 2 * bl, 2 * bl, 2 * bl),
++		270,
++		-90);
++	result.lineTo(rect.left(), rect.top() + tl);
++	result.arcTo(QRectF(rect.left(), rect.top(), 2 * tl, 2 * tl), 180, -90);
++	result.closeSubpath();
++	return result;
++}
++
++[[nodiscard]] bool Shimmers(const UpdateStatus &status) {
++	return (status.state == UpdateState::Checking) && !anim::Disabled();
++}
++
++void PaintButton(QPainter &p, const ReplyKeyboard::ButtonPaintArgs &args) {
++	const auto status = CurrentUpdateStatus();
++	const auto rect = QRectF(args.rect);
++	const auto shape = ButtonShape(rect, args.rounding);
++	{
++		auto hq = PainterHighQualityEnabler(p);
++		auto gradient = QLinearGradient(rect.topLeft(), rect.bottomLeft());
++		gradient.setStops({
++			{ 0., QColor(0x3C, 0xB0, 0xED) },
++			{ 1., QColor(0x22, 0x91, 0xD9) },
++		});
++		p.fillPath(shape, gradient);
++		p.save();
++		p.setClipPath(shape, Qt::IntersectClip);
++		if (args.over > 0.) {
++			p.fillRect(rect, QColor(255, 255, 255, int(26 * args.over)));
++		}
++		if (status.state == UpdateState::Downloading && status.total > 0) {
++			const auto progress = std::clamp(
++				float64(status.ready) / status.total,
++				0.,
++				1.);
++			p.fillRect(
++				QRectF(
++					rect.x(),
++					rect.y(),
++					rect.width() * progress,
++					rect.height()),
++				Ink(31));
++		} else if (Shimmers(status) && !args.paused) {
++			const auto phase = (crl::now() % kShimmerPeriod)
++				/ float64(kShimmerPeriod);
++			const auto band = rect.width() * 0.4;
++			const auto left = rect.x() - band
++				+ (rect.width() + band) * phase;
++			auto shimmer = QLinearGradient(left, 0., left + band, 0.);
++			shimmer.setStops({
++				{ 0., QColor(255, 255, 255, 0) },
++				{ 0.5, QColor(255, 255, 255, 64) },
++				{ 1., QColor(255, 255, 255, 0) },
++			});
++			p.fillRect(QRectF(left, rect.y(), band, rect.height()), shimmer);
++		}
++		p.restore();
++	}
++
++	const auto &st = st::msgBotKbButton;
++	const auto ratio = int(std::ceil(p.device()->devicePixelRatioF()));
++	const auto icon = MarkImage(
++		MarkHeight(),
++		std::max(ratio, 1),
++		status.state == UpdateState::Ready);
++	const auto iconWidth = int(icon.width() / icon.devicePixelRatio());
++	const auto iconHeight = int(icon.height() / icon.devicePixelRatio());
++	const auto skip = MarkSkip();
++	const auto inner = args.rect.width() - 2 * st.padding;
++	const auto withIcon = (inner - iconWidth - skip)
++		>= std::min(args.text->maxWidth(), st::botKbStyle.font->elidew);
++	const auto available = inner - (withIcon ? (iconWidth + skip) : 0);
++	const auto textWidth = std::max(
++		std::min(args.text->maxWidth(), available),
++		0);
++	const auto full = textWidth + (withIcon ? (iconWidth + skip) : 0);
++	auto left = args.rect.x() + (args.rect.width() - full) / 2;
++	if (withIcon) {
++		p.drawImage(
++			QPointF(left, args.rect.y() + (args.rect.height() - iconHeight) / 2.),
++			icon);
++		left += iconWidth + skip;
++	}
++	p.setPen(Ink());
++	args.text->draw(p, {
++		.position = {
++			left,
++			args.rect.y() + st.textTop + (args.rect.height() - st.height) / 2,
++		},
++		.availableWidth = textWidth,
++		.align = style::al_left,
++		.paused = args.paused,
++		.elisionLines = 1,
++	});
++}
++
++[[nodiscard]] auto Trackers()
++-> base::flat_map<not_null<Main::Session*>, std::unique_ptr<Tracker>> & {
++	static auto result = base::flat_map<
++		not_null<Main::Session*>,
++		std::unique_ptr<Tracker>>();
++	return result;
++}
++
++class UpdateClickHandler final : public ReplyMarkupClickHandler {
++public:
++	UpdateClickHandler(not_null<Data::Session*> owner, FullMsgId id)
++	: ReplyMarkupClickHandler(owner, -1, -1, id) {
++	}
++
++	QString tooltip() const override {
++		return QString();
++	}
++
++	void onClick(ClickContext context) const override {
++		if (context.button == Qt::LeftButton) {
++			PressUpdateButton();
++		}
++	}
++
++};
++
++[[nodiscard]] bool ButtonShown() {
++	return (CurrentUpdateStatus().state != UpdateState::Disabled)
++		&& AutoUpdate();
++}
++
++[[nodiscard]] rpl::producer<bool> ButtonShownValue() {
++	return rpl::combine(
++		UpdateStatusValue(),
++		AutoUpdateValue()
++	) | rpl::map([](const UpdateStatus &status, bool autoUpdate) {
++		return (status.state != UpdateState::Disabled) && autoUpdate;
++	}) | rpl::distinct_until_changed();
++}
++
++[[nodiscard]] bool HasDesktopTag(const QString &text) {
++	static const auto tag = QRegularExpression(
++		u"(^|[^\\w#])#desktop(?!\\w)"_q,
++		QRegularExpression::CaseInsensitiveOption
++			| QRegularExpression::UseUnicodePropertiesOption);
++	return text.contains(tag);
++}
++
++[[nodiscard]] bool HasDesktopTag(const Iv::RichPage::Block &block);
++
++[[nodiscard]] bool HasDesktopTag(
++		const std::vector<Iv::RichPage::Block> &blocks) {
++	return ranges::any_of(blocks, [](const Iv::RichPage::Block &block) {
++		return HasDesktopTag(block);
++	});
++}
++
++bool HasDesktopTag(const Iv::RichPage::Block &block) {
++	return HasDesktopTag(block.text.text.text)
++		|| HasDesktopTag(block.caption.text.text)
++		|| HasDesktopTag(block.blocks)
++		|| ranges::any_of(block.listItems, [](const auto &item) {
++			return HasDesktopTag(item.text.text.text)
++				|| HasDesktopTag(item.blocks);
++		});
++}
++
++[[nodiscard]] bool IsUpdatePost(not_null<const HistoryItem*> item) {
++	const auto channel = item->history()->peer->asBroadcast();
++	if (!channel) {
++		return false;
++	}
++	const auto matches = [](const QString &username) {
++		return !username.compare(u"teleAppUpdates"_q, Qt::CaseInsensitive);
++	};
++	if (!matches(channel->username())
++		&& !ranges::any_of(channel->usernames(), matches)) {
++		return false;
++	}
++	if (HasDesktopTag(item->originalText().text)) {
++		return true;
++	}
++	for (const auto &page : { item->richPage(), item->fullRichPage() }) {
++		if (page && HasDesktopTag(page->blocks)) {
++			return true;
++		}
++	}
++	return false;
++}
++
++void RefreshPosts(not_null<Main::Session*> session) {
++	const auto i = Trackers().find(session);
++	if (i == end(Trackers())) {
++		return;
++	}
++	auto &owner = session->data();
++	auto &ids = i->second->ids;
++	for (const auto &id : std::vector<FullMsgId>(begin(ids), end(ids))) {
++		if (const auto item = owner.message(id)) {
++			owner.requestItemResize(item);
++		} else {
++			ids.remove(id);
++		}
++	}
++}
++
++void RepaintPosts(not_null<Main::Session*> session) {
++	const auto i = Trackers().find(session);
++	if (i == end(Trackers())) {
++		return;
++	}
++	if (!Shimmers(CurrentUpdateStatus())) {
++		i->second->shimmer.stop();
++	}
++	auto &owner = session->data();
++	for (const auto &id : i->second->ids) {
++		if (const auto item = owner.message(id)) {
++			owner.requestItemRepaint(item);
++		}
++	}
++}
++
++void Track(not_null<HistoryItem*> item) {
++	const auto session = &item->history()->session();
++	auto &trackers = Trackers();
++	auto i = trackers.find(session);
++	if (i == end(trackers)) {
++		i = trackers.emplace(session, std::make_unique<Tracker>()).first;
++		rpl::combine(
++			UpdateButtonTextValue(),
++			ButtonShownValue()
++		) | rpl::skip(1) | rpl::on_next([=] {
++			RefreshPosts(session);
++		}, i->second->lifetime);
++		const auto tracker = i->second.get();
++		tracker->shimmer.init([=] {
++			RepaintPosts(session);
++		});
++		UpdateStatusValue(
++		) | rpl::map(Shimmers) | rpl::distinct_until_changed(
++		) | rpl::on_next([=](bool shimmers) {
++			if (shimmers) {
++				tracker->shimmer.start();
++			} else {
++				tracker->shimmer.stop();
++			}
++		}, tracker->lifetime);
++		session->lifetime().add([=] {
++			Trackers().remove(session);
++		});
++	}
++	i->second->ids.emplace(item->fullId());
++}
++
++} // namespace
++
++bool HasUpdatePostButton(not_null<HistoryItem*> item) {
++	if (item->isAdminLogEntry()
++		|| item->isSponsored()
++		|| ShotHidesInlineButtons()
++		|| !IsUpdatePost(item)) {
++		return false;
++	}
++	Track(item);
++	return ButtonShown();
++}
++
++void AppendUpdatePostButton(
++		not_null<HistoryItem*> item,
++		not_null<ReplyKeyboard*> keyboard) {
++	auto row = std::vector<ReplyKeyboard::ExtraButton>();
++	row.push_back({
++		.text = UpdateButtonText(),
++		.link = std::make_shared<UpdateClickHandler>(
++			&item->history()->owner(),
++			item->fullId()),
++		.paint = PaintButton,
++		.extraWidth = MarkExtraWidth(),
++	});
++	auto rows = std::vector<std::vector<ReplyKeyboard::ExtraButton>>();
++	rows.push_back(std::move(row));
++	keyboard->appendRows(std::move(rows));
++}
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_update_post.h b/Telegram/SourceFiles/tele/tele_update_post.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2bd079e56895d0603191652e48a8b1e6cb87426
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_update_post.h
+@@ -0,0 +1,13 @@
++#pragma once
++
++class HistoryItem;
++class ReplyKeyboard;
++
++namespace Tele {
++
++[[nodiscard]] bool HasUpdatePostButton(not_null<HistoryItem*> item);
++void AppendUpdatePostButton(
++	not_null<HistoryItem*> item,
++	not_null<ReplyKeyboard*> keyboard);
++
++} // namespace Tele

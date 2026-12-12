@@ -1,0 +1,454 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Mon, 7 Dec 2026 18:32:15 +0300
+Subject: [PATCH] feat: tele's mascot in settings and empty pages
+
+---
+ Telegram/CMakeLists.txt                       |   2 +
+ .../SourceFiles/settings/settings_tele.cpp    |  11 +-
+ .../tele/scripting/tele_script_manager.cpp    |  19 +-
+ .../SourceFiles/tele/tele_bookmarks_box.cpp   |   6 +-
+ .../tele/tele_link_rewrites_box.cpp           |   6 +-
+ Telegram/SourceFiles/tele/tele_mascot.cpp     | 162 ++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_mascot.h       |  27 +++
+ .../SourceFiles/tele/tele_notices_section.cpp |  16 +-
+ 8 files changed, 228 insertions(+), 21 deletions(-)
+ create mode 100644 Telegram/SourceFiles/tele/tele_mascot.cpp
+ create mode 100644 Telegram/SourceFiles/tele/tele_mascot.h
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 927f9e0a2640d2ee2ef2f31518cc32202c50925e..e70b9a710fafdc8314a69e93e1df27e94f2f116c 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3324,6 +3324,8 @@ PRIVATE
+     tele/tele_lowercase.h
+     tele/tele_maps.cpp
+     tele/tele_maps.h
++    tele/tele_mascot.cpp
++    tele/tele_mascot.h
+     tele/tele_mention_search.cpp
+     tele/tele_mention_search.h
+     tele/tele_menu_apply.cpp
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 9c58a8203fa8977d63784f140947091dec08b5a0..689a23c584511b55c8594fc151a28578b5b18b39 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -49,6 +49,7 @@
+ #include "tele/tele_local_password.h"
+ #include "tele/tele_launch_flags.h"
+ #include "tele/tele_lowercase.h"
++#include "tele/tele_mascot.h"
+ #include "tele/tele_menu_editor.h"
+ #include "tele/tele_menu_registry.h"
+ #include "tele/tele_merge_messages.h"
+@@ -5304,8 +5305,11 @@ void FillNew(
+ 	if (first) {
+ 		builder.add([&](const WidgetContext &ctx) {
+ 			return SectionBuilder::WidgetToAdd{
+-				.widget = object_ptr<Ui::FlatLabel>(
++				.widget = ::Tele::MakeMascotEmptyState(
+ 					ctx.container,
++					(words.isEmpty()
++						? ::Tele::MascotFace::Look
++						: ::Tele::MascotFace::Confused),
+ 					(words.isEmpty()
+ 						? rpl::producer<QString>(rpl::single(::Tele::Lower(
+ 							u"No release notes yet."_q)))
+@@ -5695,8 +5699,9 @@ void TeleSection::applyQuery(const QString &query) {
+ 	}
+ 	if (!_openFirst) {
+ 		list->add(
+-			object_ptr<Ui::FlatLabel>(
++			::Tele::MakeMascotEmptyState(
+ 				list,
++				::Tele::MascotFace::Confused,
+ 				tr::lng_search_tab_no_results(),
+ 				st::settingsSearchNoResults),
+ 			st::settingsSearchNoResultsPadding);
+@@ -5855,7 +5860,7 @@ void AddTeleSectionButton(Builder::SectionBuilder &builder) {
+ 	const auto button = builder.addSectionButton({
+ 		.title = rpl::single(u"tele"_q),
+ 		.targetSection = TeleSection::Id(),
+-		.icon = { &st::menuIconCustomize },
++		.icon = { &::Tele::MascotSettingsIcon() },
+ 		.keywords = { u"tele"_q, u"fork"_q },
+ 	});
+ 	if (button) {
+diff --git a/Telegram/SourceFiles/tele/scripting/tele_script_manager.cpp b/Telegram/SourceFiles/tele/scripting/tele_script_manager.cpp
+index 36cd8cb06540fba398bfe66d0ef9081c813c093d..765b0857c88aadb9495666bc606dc6ab2a215da8 100644
+--- a/Telegram/SourceFiles/tele/scripting/tele_script_manager.cpp
++++ b/Telegram/SourceFiles/tele/scripting/tele_script_manager.cpp
+@@ -16,6 +16,7 @@
+ #include "tele/scripting/tele_script_ui.h"
+ #include "tele/scripting/tele_script_widgets.h"
+ #include "tele/tele_lowercase.h"
++#include "tele/tele_mascot.h"
+ #include "tele/tele_mtp_console.h"
+ #include "tele/tele_translations.h"
+ #include "ui/boxes/confirm_box.h"
+@@ -348,7 +349,7 @@ QImage ScriptRow::prepareRippleMask() const {
+ }
+ 
+ void ScriptRow::paintEvent(QPaintEvent *e) {
+-	auto p = Painter(this);
++	auto p = QPainter(this);
+ 	p.fillRect(e->rect(), isOver() ? st::windowBgOver : st::windowBg);
+ 	paintRipple(p, 0, 0);
+ 	const auto padding = st::boxRowPadding.left();
+@@ -363,14 +364,16 @@ void ScriptRow::paintEvent(QPaintEvent *e) {
+ 	const auto top = (height() - lines) / 2;
+ 	p.setFont(st::semiboldFont);
+ 	p.setPen(st::windowFg);
+-	p.drawTextLeft(
++	Ui::DrawTextLeft(
++		p,
+ 		left,
+ 		top,
+ 		width(),
+ 		st::semiboldFont->elided(_state.name, available));
+ 	p.setFont(st::normalFont);
+ 	p.setPen(StatusColor(_state));
+-	p.drawTextLeft(
++	Ui::DrawTextLeft(
++		p,
+ 		left,
+ 		top + st::semiboldFont->height,
+ 		width(),
+@@ -1144,9 +1147,10 @@ void FillList(
+ 		list->clear();
+ 		if (scripts.empty()) {
+ 			list->add(
+-				object_ptr<Ui::FlatLabel>(
++				MakeMascotEmptyState(
+ 					list,
+-					(all.empty()
++					MascotFace::Look,
++					rpl::single(all.empty()
+ 						? Lower(u"No scripts yet. Put a .ts or .js file, or "
+ 							"a folder with an index.ts, into the scripts "
+ 							"folder, or install one from the \u22ee menu."_q)
+@@ -1223,7 +1227,7 @@ void AddHeader(
+ 	const auto line = details.join(u" \u00B7 "_q);
+ 	header->paintRequest(
+ 	) | rpl::on_next([=] {
+-		auto p = Painter(header);
++		auto p = QPainter(header);
+ 		icon->paint(p, state, QRect(padding, padding, size, size));
+ 		const auto left = padding * 2 + size;
+ 		const auto available = std::max(header->width() - left - padding, 0);
+@@ -1240,7 +1244,8 @@ void AddHeader(
+ 			metrics.elidedText(state.name, Qt::ElideRight, available));
+ 		p.setFont(st::normalFont);
+ 		p.setPen(st::windowSubTextFg);
+-		p.drawTextLeft(
++		Ui::DrawTextLeft(
++			p,
+ 			left,
+ 			top + metrics.height(),
+ 			header->width(),
+diff --git a/Telegram/SourceFiles/tele/tele_bookmarks_box.cpp b/Telegram/SourceFiles/tele/tele_bookmarks_box.cpp
+index f336d148ca73ac06871b989ea3f433bb88a44302..ee7c27b1c50f2d4215d18f0accbd7353089272a0 100644
+--- a/Telegram/SourceFiles/tele/tele_bookmarks_box.cpp
++++ b/Telegram/SourceFiles/tele/tele_bookmarks_box.cpp
+@@ -5,6 +5,7 @@
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
+ #include "tele/tele_bookmarks.h"
++#include "tele/tele_mascot.h"
+ #include "tele/tele_lowercase.h"
+ #include "ui/layers/generic_box.h"
+ #include "ui/painter.h"
+@@ -103,9 +104,10 @@ void BookmarksBox(
+ 			: std::vector<Bookmark>();
+ 		if (bookmarks.empty()) {
+ 			list->add(
+-				object_ptr<Ui::FlatLabel>(
++				MakeMascotEmptyState(
+ 					list,
+-					Lower(u"No bookmarks"_q),
++					MascotFace::Look,
++					rpl::single(Lower(u"No bookmarks"_q)),
+ 					st::boxDividerLabel),
+ 				st::boxRowPadding);
+ 			return;
+diff --git a/Telegram/SourceFiles/tele/tele_link_rewrites_box.cpp b/Telegram/SourceFiles/tele/tele_link_rewrites_box.cpp
+index afb5d8c80390d62b5f7e5cef9864632d7dbfb244..fe2b70f6aa32154a762de73ba79f7fd9bb62e1c4 100644
+--- a/Telegram/SourceFiles/tele/tele_link_rewrites_box.cpp
++++ b/Telegram/SourceFiles/tele/tele_link_rewrites_box.cpp
+@@ -4,6 +4,7 @@
+ #include "settings/settings_common.h"
+ #include "tele/tele_link_rewrites.h"
+ #include "tele/tele_lowercase.h"
++#include "tele/tele_mascot.h"
+ #include "tele/tele_options.h"
+ #include "ui/layers/generic_box.h"
+ #include "ui/layers/show.h"
+@@ -404,9 +405,10 @@ void LinkRewritesBox(not_null<Ui::GenericBox*> box) {
+ 		list->clear();
+ 		if (state->rules.empty()) {
+ 			list->add(
+-				object_ptr<Ui::FlatLabel>(
++				MakeMascotEmptyState(
+ 					list,
+-					Lower(u"No rules yet."_q),
++					MascotFace::Look,
++					rpl::single(Lower(u"No rules yet."_q)),
+ 					st::boxDividerLabel),
+ 				st::boxRowPadding);
+ 			Ui::AddSkip(list);
+diff --git a/Telegram/SourceFiles/tele/tele_mascot.cpp b/Telegram/SourceFiles/tele/tele_mascot.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..af6678b499017a89442d7d21ac3c219eedf2a610
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_mascot.cpp
+@@ -0,0 +1,162 @@
++#include "tele/tele_mascot.h"
++
++#include "ui/style/style_core_icon.h"
++#include "ui/widgets/labels.h"
++#include "ui/wrap/vertical_layout.h"
++#include "ui/painter.h"
++#include "ui/rp_widget.h"
++#include "styles/style_widgets.h"
++
++namespace Tele {
++namespace {
++
++constexpr char kSettingsIcon[] =
++	"SVG:<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"20.84 9.21 48"
++	"7.65 487.65\"><path fill=\"#fff\" d=\"M114.35 348.06C104.32 332.28 96."
++	"27 315.54 91.04 297.55C67.86 217.73 100.49 131.78 171.12 87.81C215"
++	".87 59.95 271.69 52.58 322.16 67.73C359.59 78.97 393.02 102.26 416"
++	".59 133.43C437.3 160.81 450.06 193.87 453.22 228.04C456.24 260.73 "
++	"450.42 294.03 436.43 323.75C402.81 395.17 327.29 437.67 248.78 429"
++	".08C232 427.24 215.86 422.93 200.12 416.91C190.98 420.29 182.49 42"
++	"5.13 173.36 428.51C159.77 433.51 145.72 437.19 131.56 440.11C113.2"
++	" 443.9 94.52 446.41 75.74 446.04C75.4 445.75 75.27 445.38 75.37 44"
++	"4.93C75.7 443.57 76.79 442.29 77.69 441.28C79.41 439.34 81.4 437.3"
++	"3 83.02 435.22C85.73 431.71 81.65 436.91 83.7 434.01C86.6 429.94 8"
++	"9.21 426.17 91.84 421.8C96.46 414.1 99.86 405.83 102.86 397.4C108."
++	"64 381.12 112.27 365.17 114.35 348.06ZM246.68 198.03C234.29 198.24"
++	" 225.41 206.67 224.98 219.16C224.5 232.92 224.04 246.7 223.61 260."
++	"45C223.39 267.61 227.55 274.35 233.41 278.18C236.46 280.18 240.24 "
++	"281.35 243.89 281.4C256.21 281.61 265.17 272.38 265.6 260.27C266.0"
++	"7 246.52 266.55 232.75 266.97 218.99C267.32 207.49 257.66 198.77 2"
++	"46.68 198.03ZM339.27 201.13C329.02 201.3 320.22 207.42 318.1 217.8"
++	"1C317.52 220.65 317.61 223.67 317.51 226.52C317.1 238.9 316.67 251"
++	".27 316.29 263.64C316.06 270.77 320.21 277.48 326.04 281.3C329.07 "
++	"283.29 332.85 284.45 336.48 284.51C345.79 284.66 354.35 278.85 357"
++	".15 269.85C358.23 266.35 358.12 262.76 358.24 259.12C358.65 246.74"
++	" 359.1 234.38 359.48 222C359.83 210.55 350.21 201.87 339.27 201.13"
++	"Z\"/></svg>";
++
++constexpr char kLookEmpty[] =
++	"SVG:<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"72.97 58.64 3"
++	"83.4 388.8\"><path fill=\"#fff\" d=\"M114.35 348.06C104.32 332.28 96.2"
++	"7 315.54 91.04 297.55C67.86 217.73 100.49 131.78 171.12 87.81C215."
++	"87 59.95 271.69 52.58 322.16 67.73C359.59 78.97 393.02 102.26 416."
++	"59 133.43C437.3 160.81 450.06 193.87 453.22 228.04C456.24 260.73 4"
++	"50.42 294.03 436.43 323.75C402.81 395.17 327.29 437.67 248.78 429."
++	"08C232 427.24 215.86 422.93 200.12 416.91C190.98 420.29 182.49 425"
++	".13 173.36 428.51C159.77 433.51 145.72 437.19 131.56 440.11C113.2 "
++	"443.9 94.52 446.41 75.74 446.04C75.4 445.75 75.27 445.38 75.37 444"
++	".93C75.7 443.57 76.79 442.29 77.69 441.28C79.41 439.34 81.4 437.33"
++	" 83.02 435.22C85.73 431.71 81.65 436.91 83.7 434.01C86.6 429.94 89"
++	".21 426.17 91.84 421.8C96.46 414.1 99.86 405.83 102.86 397.4C108.6"
++	"4 381.12 112.27 365.17 114.35 348.06ZM246.68 198.03C234.29 198.24 "
++	"225.41 206.67 224.98 219.16C224.5 232.92 224.04 246.7 223.61 260.4"
++	"5C223.39 267.61 227.55 274.35 233.41 278.18C236.46 280.18 240.24 2"
++	"81.35 243.89 281.4C256.21 281.61 265.17 272.38 265.6 260.27C266.07"
++	" 246.52 266.55 232.75 266.97 218.99C267.32 207.49 257.66 198.77 24"
++	"6.68 198.03ZM339.27 201.13C329.02 201.3 320.22 207.42 318.1 217.81"
++	"C317.52 220.65 317.61 223.67 317.51 226.52C317.1 238.9 316.67 251."
++	"27 316.29 263.64C316.06 270.77 320.21 277.48 326.04 281.3C329.07 2"
++	"83.29 332.85 284.45 336.48 284.51C345.79 284.66 354.35 278.85 357."
++	"15 269.85C358.23 266.35 358.12 262.76 358.24 259.12C358.65 246.74 "
++	"359.1 234.38 359.48 222C359.83 210.55 350.21 201.87 339.27 201.13Z"
++	"\"/></svg>";
++
++constexpr char kConfusedEmpty[] =
++	"SVG:<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"79.49 7.16 40"
++	"5 496.8\"><path fill=\"#fff\" d=\"M131.95 397.92C119.35 384.1 108.55 3"
++	"69.01 100.3 352.18C63.71 277.55 81.05 187.28 143.05 131.78C182.32 "
++	"96.63 236.05 79.75 288.37 85.98C327.18 90.6 364.11 107.78 392.71 1"
++	"34.42C417.81 157.83 436.08 188.2 445.08 221.32C453.7 253.02 453.7 "
++	"286.81 445.04 318.49C424.22 394.64 357.15 449.52 278.34 454.58C261"
++	".49 455.66 244.84 454.19 228.31 450.97C219.89 455.86 212.36 462.11"
++	" 203.94 467C191.43 474.26 178.22 480.3 164.77 485.63C147.34 492.53"
++	" 129.37 498.22 110.81 501.1C110.43 500.87 110.23 500.51 110.26 500"
++	".06C110.34 498.67 111.19 497.21 111.9 496.05C113.25 493.85 114.87 "
++	"491.53 116.1 489.18C118.17 485.25 115.05 491.07 116.58 487.86C118."
++	"73 483.35 120.66 479.21 122.5 474.45C125.73 466.07 127.63 457.33 1"
++	"29.13 448.51C131.98 431.75 133.08 414.89 131.95 397.92ZM287.84 204"
++	".67C275.98 206.54 267.55 216.16 269.25 228.49C271.64 245.74 274.07"
++	" 262.98 276.51 280.22C277.69 288.58 283.83 295.32 291.91 297.61C29"
++	"5.96 298.76 300.44 298.48 304.37 297.09C312.9 294.07 318.66 285.57"
++	" 318.31 276.52C317.6 258.4 313.39 240.58 310.85 222.63C310.65 221."
++	"22 310.32 219.83 309.84 218.5C306.55 209.24 297.42 203.98 287.84 2"
++	"04.67ZM198.38 233.81C186.61 235.67 178.26 245.21 179.93 257.43C181"
++	".18 266.49 182.46 275.55 183.77 284.62C184.7 291.02 189.33 297.01 "
++	"195.16 299.73C198.89 301.48 203.09 302.29 207.19 301.64C218.43 299"
++	".87 226.48 289.51 224.92 278.11C223.67 269.05 222.39 259.99 221.09"
++	" 250.92C220.21 244.88 216.11 239.4 210.89 236.42C207.02 234.22 202"
++	".78 233.49 198.38 233.81ZM432.26 48.93C432.58 51.22 433.31 53.51 4"
++	"32.85 55.83C431.26 63.9 420.2 65.39 416.54 58C415 54.91 414.88 50."
++	"75 414.69 47.38C414.13 37.46 417.11 27.12 424.18 19.93C428.76 15.2"
++	"6 434.7 12.28 441.05 10.89C456.21 7.59 470.12 13.66 477.74 27.16C4"
++	"80.04 31.25 481.81 36.07 482.46 40.72C483.68 49.59 479.55 57.02 47"
++	"3.51 63.22C470.68 66.11 467.03 69.03 464.85 72.57C463.05 75.5 464."
++	"97 78.71 463.49 81.8C461.17 86.65 455.13 88.62 450.56 85.44C447.64"
++	" 83.41 446.78 80.13 446.57 76.73C445.89 65.44 453.77 58.5 461.05 5"
++	"1.09C462.65 49.46 464.77 47.34 465.26 44.99C465.6 43.36 464.92 41."
++	"61 464.43 40.08C463.21 36.25 461.14 32.52 457.87 30.09C450.47 24.5"
++	"9 438.35 27.59 434.1 35.59C431.93 39.65 431.84 44.46 432.26 48.93Z"
++	"M471.37 105.01C474.46 118 455.82 122.96 452.22 110.58C448.63 98.2 "
++	"467.02 92.4 471.37 105.01Z\"/></svg>";
++
++using style::internal::IconMask;
++using style::internal::MonoIcon;
++
++template <std::size_t N>
++[[nodiscard]] IconMask MakeMask(const char (&svg)[N], QSize size) {
++	return IconMask(reinterpret_cast<const uchar (&)[N - 1]>(svg), size);
++}
++
++[[nodiscard]] const style::icon &EmptyIcon(MascotFace face) {
++	static const auto lookMask = MakeMask(kLookEmpty, QSize(71, 72));
++	static const auto confusedMask = MakeMask(
++		kConfusedEmpty,
++		QSize(75, 92));
++	static const auto look = style::icon(
++		std::in_place,
++		MonoIcon{ &lookMask, st::windowSubTextFg, QMargins() });
++	static const auto confused = style::icon(
++		std::in_place,
++		MonoIcon{ &confusedMask, st::windowSubTextFg, QMargins() });
++	return (face == MascotFace::Confused) ? confused : look;
++}
++
++} // namespace
++
++const style::icon &MascotSettingsIcon() {
++	static const auto mask = MakeMask(kSettingsIcon, QSize(24, 24));
++	static const auto icon = style::icon(
++		std::in_place,
++		MonoIcon{ &mask, st::menuIconColor, QMargins() });
++	return icon;
++}
++
++object_ptr<Ui::RpWidget> MakeMascotEmptyState(
++		not_null<QWidget*> parent,
++		MascotFace face,
++		rpl::producer<QString> text,
++		const style::FlatLabel &st) {
++	auto result = object_ptr<Ui::VerticalLayout>(parent);
++	const auto layout = result.data();
++	const auto &icon = EmptyIcon(face);
++	const auto mascot = layout->add(object_ptr<Ui::RpWidget>(layout));
++	mascot->resize(mascot->width(), icon.height());
++	mascot->paintRequest() | rpl::on_next([=, &icon] {
++		auto p = QPainter(mascot);
++		icon.paint(
++			p,
++			(mascot->width() - icon.width()) / 2,
++			0,
++			mascot->width());
++	}, mascot->lifetime());
++	const auto centered = layout->lifetime().make_state<style::FlatLabel>(st);
++	centered->align = style::al_top;
++	layout->add(
++		object_ptr<Ui::FlatLabel>(layout, std::move(text), *centered),
++		QMargins(0, st::normalFont->height, 0, 0),
++		style::al_top)->setTryMakeSimilarLines(true);
++	return result;
++}
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_mascot.h b/Telegram/SourceFiles/tele/tele_mascot.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed0186a69dbdbfca9458bc8648e9b59a2b932c2b
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_mascot.h
+@@ -0,0 +1,27 @@
++#pragma once
++
++#include "base/object_ptr.h"
++
++namespace Ui {
++class RpWidget;
++} // namespace Ui
++
++namespace style {
++struct FlatLabel;
++} // namespace style
++
++namespace Tele {
++
++enum class MascotFace {
++	Look,
++	Confused,
++};
++
++[[nodiscard]] const style::icon &MascotSettingsIcon();
++[[nodiscard]] object_ptr<Ui::RpWidget> MakeMascotEmptyState(
++	not_null<QWidget*> parent,
++	MascotFace face,
++	rpl::producer<QString> text,
++	const style::FlatLabel &st);
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_notices_section.cpp b/Telegram/SourceFiles/tele/tele_notices_section.cpp
+index 08d5f1d9583958eba15418649f7e8d6f5542366d..16f6f5641d57dedb59a47ef44e2f3dbf437ccb51 100644
+--- a/Telegram/SourceFiles/tele/tele_notices_section.cpp
++++ b/Telegram/SourceFiles/tele/tele_notices_section.cpp
+@@ -9,6 +9,7 @@
+ #include "main/main_session.h"
+ #include "settings/settings_common_session.h"
+ #include "tele/tele_lowercase.h"
++#include "tele/tele_mascot.h"
+ #include "tele/tele_notices.h"
+ #include "tele/tele_notices_mentions.h"
+ #include "ui/boxes/confirm_box.h"
+@@ -460,7 +461,7 @@ int Entry::resizeGetHeight(int newWidth) {
+ }
+ 
+ void Entry::paintEvent(QPaintEvent *e) {
+-	auto p = Painter(this);
++	auto p = QPainter(this);
+ 	if (_fresh) {
+ 		p.fillRect(rect(), st::windowBgOver);
+ 	}
+@@ -502,7 +503,8 @@ void Entry::paintEvent(QPaintEvent *e) {
+ 	});
+ 	p.setPen(st::windowSubTextFg);
+ 	p.setFont(st::normalFont);
+-	p.drawTextLeft(
++	Ui::DrawTextLeft(
++		p,
+ 		width() - right() - _timeWidth,
+ 		_timeTop,
+ 		width(),
+@@ -781,18 +783,18 @@ void NoticesSection::rebuild() {
+ 	}
+ 	if (_shown.empty()) {
+ 		_content->add(
+-			object_ptr<Ui::FlatLabel>(
++			MakeMascotEmptyState(
+ 				_content,
+-				Lower(list.empty()
++				MascotFace::Look,
++				rpl::single(Lower(list.empty()
+ 					? u"No notifications yet."_q
+-					: u"Nothing here."_q),
++					: u"Nothing here."_q)),
+ 				st::boxDividerLabel),
+ 			st::boxRowPadding + QMargins(
+ 				0,
+ 				st::boxRowPadding.left(),
+ 				0,
+-				st::boxRowPadding.left()),
+-			style::al_top);
++				st::boxRowPadding.left()));
+ 	}
+ 	_content->resizeToWidth(width());
+ }

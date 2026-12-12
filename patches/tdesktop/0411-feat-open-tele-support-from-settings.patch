@@ -1,0 +1,195 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Mon, 7 Dec 2026 05:02:14 +0300
+Subject: [PATCH] feat: open tele support from settings
+
+---
+ Telegram/Resources/tele/translations/ru.json  |  1 +
+ Telegram/Resources/tele/translations/uk.json  |  1 +
+ .../SourceFiles/settings/settings_tele.cpp    | 28 +++++++++
+ .../SourceFiles/tele/tele_support_app.cpp     | 59 +++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_support_app.h  |  6 ++
+ 5 files changed, 95 insertions(+)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index f34ebc015170c4cac1e7584dbbb44ce88879bc0c..ac1c4db5873bc0a365b823d4a483e96a3cad1633 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -2158,6 +2158,7 @@
+ 		"Submenu": "Подменю",
+ 		"Subscriptions": "Подписки",
+ 		"Subtitle": "Подзаголовок",
++		"Support": "Поддержка",
+ 		"Sweep": "Перебор вариантов",
+ 		"Sweep cancelled.": "Перебор отменён.",
+ 		"Sweep: %1 of %2. ": "Перебор: %1 из %2. ",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 2669f080844fbddb20bc53d27789a87748ce0993..79b49c0b5f3b67997aebf24c490e9b24d4845f10 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -2158,6 +2158,7 @@
+ 		"Submenu": "Підменю",
+ 		"Subscriptions": "Підписки",
+ 		"Subtitle": "Підзаголовок",
++		"Support": "Підтримка",
+ 		"Sweep": "Перебір",
+ 		"Sweep cancelled.": "Перебір скасовано.",
+ 		"Sweep: %1 of %2. ": "Перебір: %1 з %2. ",
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 202acc0ac4aef91c96ff5f03b7cf88ef406c54a5..9c58a8203fa8977d63784f140947091dec08b5a0 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -61,6 +61,7 @@
+ #include "tele/tele_reaction_editor.h"
+ #include "tele/tele_server_notices.h"
+ #include "tele/tele_settings_io_box.h"
++#include "tele/tele_support_app.h"
+ #include "tele/tele_title_box.h"
+ #include "tele/tele_translations.h"
+ #include "tele/tele_updater.h"
+@@ -4698,6 +4699,32 @@ void AddNewEntry(SectionBuilder &builder) {
+ 	AddGroupDivider(builder);
+ }
+ 
++void AddSupport(SectionBuilder &builder) {
++	const auto controller = builder.controller();
++	const auto id = u"tele-support"_q;
++	AddSkip(builder);
++	const auto button = AddButton(builder, {
++		.id = id,
++		.title = rpl::single(::Tele::Lower(u"Support"_q)),
++		.icon = { &st::menuIconFaq },
++		.onClick = [=] {
++			::Tele::OpenSupportApp(controller);
++		},
++		.keywords = {
++			u"support"_q,
++			u"help"_q,
++			u"bug"_q,
++			u"report"_q,
++			u"feedback"_q,
++			u"question"_q,
++		},
++	});
++	if (button) {
++		SetupLink(button, id);
++	}
++	AddSkip(builder);
++}
++
+ void FillRoot(SectionBuilder &builder) {
+ 	if (!Picked) {
+ 		builder.addSkip();
+@@ -4738,6 +4765,7 @@ void FillRoot(SectionBuilder &builder) {
+ 	AddGroupDivider(builder);
+ 	AddGroupTitle(builder, u"Updates"_q);
+ 	AddUpdates(builder);
++	AddSupport(builder);
+ }
+ 
+ [[nodiscard]] std::vector<Category> MakeCategories() {
+diff --git a/Telegram/SourceFiles/tele/tele_support_app.cpp b/Telegram/SourceFiles/tele/tele_support_app.cpp
+index 26522f72a9068678491d9e19df5c1c51d2b18d67..d9f9994a0230d8d0e749714338b745259bb3376a 100644
+--- a/Telegram/SourceFiles/tele/tele_support_app.cpp
++++ b/Telegram/SourceFiles/tele/tele_support_app.cpp
+@@ -1,8 +1,16 @@
+ #include "tele/tele_support_app.h"
+ 
++#include "apiwrap.h"
+ #include "base/platform/base_platform_info.h"
+ #include "core/version.h"
++#include "data/data_peer.h"
++#include "data/data_session.h"
++#include "data/data_user.h"
++#include "inline_bots/bot_attach_web_view.h"
++#include "main/main_session.h"
+ #include "tele/tele_build.h"
++#include "tele/tele_help_links.h"
++#include "window/window_session_controller.h"
+ 
+ #include <QtCore/QOperatingSystemVersion>
+ #include <QtCore/QSettings>
+@@ -62,6 +70,28 @@ constexpr auto kUsername = "teleAppSupportBot";
+ 	return QString::fromLatin1(QUrl::toPercentEncoding(value));
+ }
+ 
++void OpenMainApp(
++		base::weak_ptr<Window::SessionController> weak,
++		not_null<PeerData*> peer) {
++	const auto strong = weak.get();
++	if (!strong) {
++		return;
++	}
++	const auto bot = peer->asUser();
++	if (!bot || !bot->botInfo || !bot->botInfo->hasMainApp) {
++		OpenSupportBot(strong);
++		return;
++	}
++	bot->session().attachWebView().open({
++		.bot = bot,
++		.context = {
++			.controller = strong,
++			.maySkipConfirmation = true,
++		},
++		.source = InlineBots::WebViewSourceBotProfile(),
++	});
++}
++
+ } // namespace
+ 
+ QString SupportAppVersion() {
+@@ -102,4 +132,33 @@ QString SupportAppUrl(const QString &botUsername, const QString &url) {
+ 	return url + '&' + facts;
+ }
+ 
++void OpenSupportApp(not_null<Window::SessionController*> window) {
++	const auto weak = base::make_weak(window);
++	const auto session = &window->session();
++	const auto username = QString::fromLatin1(kUsername);
++	if (const auto peer = session->data().peerByUsername(username)) {
++		OpenMainApp(weak, peer);
++		return;
++	}
++	using Flag = MTPcontacts_ResolveUsername::Flag;
++	session->api().request(MTPcontacts_ResolveUsername(
++		MTP_flags(Flag()),
++		MTP_string(username),
++		MTP_string()
++	)).done([=](const MTPcontacts_ResolvedPeer &result) {
++		const auto &data = result.data();
++		session->data().processUsers(data.vusers());
++		session->data().processChats(data.vchats());
++		if (const auto peerId = peerFromMTP(data.vpeer())) {
++			OpenMainApp(weak, session->data().peer(peerId));
++		} else if (const auto strong = weak.get()) {
++			OpenSupportBot(strong);
++		}
++	}).fail([=] {
++		if (const auto strong = weak.get()) {
++			OpenSupportBot(strong);
++		}
++	}).send();
++}
++
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_support_app.h b/Telegram/SourceFiles/tele/tele_support_app.h
+index 0a42f83a9c0caeb10e8cc2b4adc8434cd91d4242..c745ec2f271c1e4383381c4c4786145f9d4fcc0d 100644
+--- a/Telegram/SourceFiles/tele/tele_support_app.h
++++ b/Telegram/SourceFiles/tele/tele_support_app.h
+@@ -1,5 +1,9 @@
+ #pragma once
+ 
++namespace Window {
++class SessionController;
++} // namespace Window
++
+ namespace Tele {
+ 
+ [[nodiscard]] QString SupportAppVersion();
+@@ -8,4 +12,6 @@ namespace Tele {
+ 	const QString &botUsername,
+ 	const QString &url);
+ 
++void OpenSupportApp(not_null<Window::SessionController*> window);
++
+ } // namespace Tele

@@ -17,10 +17,10 @@ Subject: [PATCH] feat: show the message id in the message menu
  create mode 100644 Telegram/SourceFiles/tele/tele_message_menu.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 199e51a8e104f672558663f74a2c6c60effc456d..60a2906b0cc5f2c8eaaf60d214e7401a77436d00 100644
+index b62721f8520074d803dfc852fde0eff57d41bfb3..1bdd46b10dd722f9cab187ae8fddfef17f47407a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2927,6 +2927,8 @@ PRIVATE
+@@ -2994,6 +2994,8 @@ PRIVATE
      tele/tele_ignored.h
      tele/tele_lowercase.cpp
      tele/tele_lowercase.h
@@ -30,10 +30,10 @@ index 199e51a8e104f672558663f74a2c6c60effc456d..60a2906b0cc5f2c8eaaf60d214e7401a
      tele/tele_options.h
      tele/tele_peer_id.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 3b6510ce30d9525be0cae8b53b9036e232be7160..1ee6afeab9bd0ec4c53f8f73fa316d01a7e51a5b 100644
+index 93f7c384625cc7d9b4677a9407b0160b949e7e86..552c1527e32052a074fe9ad2f6714b4da24c6341 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -140,6 +140,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -138,6 +138,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_edit_history.h"
  #include "tele/tele_ignored.h"
  #include "tele/tele_secret_media.h"
@@ -41,7 +41,7 @@ index 3b6510ce30d9525be0cae8b53b9036e232be7160..1ee6afeab9bd0ec4c53f8f73fa316d01
  
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
-@@ -3975,6 +3976,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3996,6 +3997,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				poll);
  		}
  	}
@@ -53,10 +53,10 @@ index 3b6510ce30d9525be0cae8b53b9036e232be7160..1ee6afeab9bd0ec4c53f8f73fa316d01
  	if (_menu->empty()) {
  		_menu = nullptr;
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index a0c9c931306f7bc122d8d25e90fb82bf35568525..dc61815beb21381375de8e27f8cff0e026d539c7 100644
+index e88e26d8056bfcb7952fc6236997dc129a5596f0..e1759025b59a60fbe63cbeeb556099ec2bbd7646 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -121,6 +121,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -120,6 +120,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted.h"
  #include "tele/tele_edit_history.h"
  #include "tele/tele_secret_media.h"
@@ -64,7 +64,7 @@ index a0c9c931306f7bc122d8d25e90fb82bf35568525..dc61815beb21381375de8e27f8cff0e0
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -2016,6 +2017,10 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
+@@ -2103,6 +2104,10 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
  			InsertPollVoteRestrictionsLabel(result.get(), item, poll);
  		}
  	}

@@ -25,3 +25,5 @@ any variable takes modifiers after `|`, applied left to right: `{weekday|short|l
 the editor highlights variables in the field and points out mistakes under the preview. below are all the variables as chips: click one to insert it, right-click for its other forms with their current values, hover to see the value now. presets has a few ready templates.
 
 the window title (what the taskbar, alt+tab and the system window frame show) takes the same template, set next to the label. `{label}` puts the rendered label there, so `{label}` alone keeps both in sync. empty keeps telegram's own title, and a template that renders to nothing leaves the title blank.
+
+saved file names use the same engine with their own variables, see [file names](file-names.md).

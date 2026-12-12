@@ -20,10 +20,10 @@ Subject: [PATCH] feat: ignore users by hiding or fading their messages
  create mode 100644 Telegram/SourceFiles/tele/tele_ignored.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d6034788e62bfe47027d9f5c6d849a3c569c0f1f..0066d6ec0fd444851f493ed399f353814ef8abb7 100644
+index 4c9616fdd301d6110f502787f05256ddd579940b..619723c1c63a971b056a25af234d685324f1539e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2917,6 +2917,8 @@ PRIVATE
+@@ -2984,6 +2984,8 @@ PRIVATE
      tele/tele_button_payload.h
      tele/tele_gifts.cpp
      tele/tele_gifts.h
@@ -33,10 +33,10 @@ index d6034788e62bfe47027d9f5c6d849a3c569c0f1f..0066d6ec0fd444851f493ed399f35381
      tele/tele_options.h
      tele/tele_peer_id.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 6704bacf88bfd4b379d0e458f2519860205cedfe..f1da133816f1988b9b8cc0e1ea8c6026960767c6 100644
+index 41d2e2e1acac57d9823d3b1bb9c79caa97d63989..92e7ba06377ca1cb569b2695676d77b2a56fe976 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_controller.h"
  #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
@@ -44,7 +44,7 @@ index 6704bacf88bfd4b379d0e458f2519860205cedfe..f1da133816f1988b9b8cc0e1ea8c6026
  
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
-@@ -1748,6 +1749,7 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+@@ -1747,6 +1748,7 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
  		// paint the userpic if it intersects the painted rect
  		if (userpicTop + st::msgPhotoSize > clip.top()) {
  			const auto item = view->data();
@@ -53,10 +53,10 @@ index 6704bacf88bfd4b379d0e458f2519860205cedfe..f1da133816f1988b9b8cc0e1ea8c6026
  				item->id.bare);
  			if (shift) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index b082c65c9edd78b49366808ba61a98c8ea138571..6efcadeff2c62bb86b4225073e225ba6783c5fe6 100644
+index 6b7d538ca7e9a1c2f9a8659d4d5570ae09dbd247..e8c4c7e3d1be10d46a06a66987b74e1291e97f27 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -75,6 +75,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/themes/window_theme.h" // IsNightMode.
  #include "window/section_widget.h"
  #include "window/window_session_controller.h"
@@ -64,7 +64,7 @@ index b082c65c9edd78b49366808ba61a98c8ea138571..6efcadeff2c62bb86b4225073e225ba6
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_style.h"
-@@ -1278,6 +1279,7 @@ Element::Element(
+@@ -1283,6 +1284,7 @@ Element::Element(
  	| (countIsTopicRootReply() ? Flag::TopicRootReply : Flag()))
  , _context(delegate->elementContext()) {
  	history()->owner().registerItemView(this);
@@ -72,7 +72,7 @@ index b082c65c9edd78b49366808ba61a98c8ea138571..6efcadeff2c62bb86b4225073e225ba6
  	if (data->isTtlCoveredMedia()) {
  		AddComponents(TtlPaintState::Bit());
  	}
-@@ -1657,7 +1659,7 @@ bool Element::isHiddenByGroup() const {
+@@ -1655,7 +1657,7 @@ bool Element::isHiddenByGroup() const {
  }
  
  bool Element::isHidden() const {
@@ -81,7 +81,7 @@ index b082c65c9edd78b49366808ba61a98c8ea138571..6efcadeff2c62bb86b4225073e225ba6
  }
  
  void Element::overrideMedia(std::unique_ptr<Media> media) {
-@@ -3653,6 +3655,7 @@ Element::~Element() {
+@@ -3657,6 +3659,7 @@ Element::~Element() {
  		history()->owner().notifyViewRemoved(this);
  	}
  	history()->owner().unregisterItemView(this);
@@ -90,18 +90,18 @@ index b082c65c9edd78b49366808ba61a98c8ea138571..6efcadeff2c62bb86b4225073e225ba6
  
  void Element::Hovered(Element *view) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-index 1a9d236bbabf2ca3bc659413e328b529a865417e..626c4e6d55beda552b92314c351541ecf093e832 100644
+index 623573e9b9c58f196f7686f6c63208fe3ba10e47..1a2b187866b8add95b6408121e22bdd93047f47d 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-@@ -105,6 +105,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -103,6 +103,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_adaptive.h"
  #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
 +#include "tele/tele_ignored.h"
  
  #include "styles/style_chat.h"
- #include "styles/style_window.h" // columnMaximalWidthLeft
-@@ -3762,6 +3763,7 @@ void ListWidget::paintUserpics(
+ 
+@@ -3774,6 +3775,7 @@ void ListWidget::paintUserpics(
  		// paint the userpic if it intersects the painted rect
  		if (userpicTop + st::msgPhotoSize > clip.top()) {
  			const auto item = view->data();
@@ -109,7 +109,7 @@ index 1a9d236bbabf2ca3bc659413e328b529a865417e..626c4e6d55beda552b92314c351541ec
  			const auto shift = context.gestureHorizontal.visualTranslationFor(
  				item->id.bare);
  			if (shift) {
-@@ -4659,6 +4661,11 @@ void ListWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4716,6 +4718,11 @@ void ListWidget::showContextMenu(
  		return;
  	} else if (linkUserpicPeerId) {
  		_menu = _delegate->listFillSenderUserpicMenu(linkUserpicPeerId);
@@ -122,10 +122,10 @@ index 1a9d236bbabf2ca3bc659413e328b529a865417e..626c4e6d55beda552b92314c351541ec
  			Window::AddSenderUserpicModerateAction(
  				controller(),
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 7a7a56a031c6eb1b556d5f0ab9d4e3f2622be2e2..4fd6744f41c36ede667fc43f6c09f4fe6f18951e 100644
+index 32f0c3cefbd94d88b638affddcf1bbf5ccacf304..64c591ca734cb114b41896aa559119102754af34 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/unread_badge.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_bubble_badges.h"
@@ -133,7 +133,7 @@ index 7a7a56a031c6eb1b556d5f0ab9d4e3f2622be2e2..4fd6744f41c36ede667fc43f6c09f4fe
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -1868,6 +1869,7 @@ void Message::draw(Painter &p, const PaintContext &context) const {
+@@ -1878,6 +1879,7 @@ void Message::draw(QPainter &p, PaintContext context) const {
  	if (isHidden()) {
  		return;
  	}
@@ -820,10 +820,10 @@ index d1bebdec494e8825ae4e325ff3eb1060651c091f..0e1aabd4e07b37ff98696589a659f0fb
  void SetServerUrl(const QString &url);
  [[nodiscard]] rpl::producer<QString> ServerUrlValue();
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 630d72e98c2e75c8482557b843513fe20665b086..bc6e048d9569cc797574ae9b4a2892799ce5c4ef 100644
+index 12de74065bf6a721bfae239998661817763a9152..33989a4206ecfcae3623c1692894ef637047b95b 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -134,6 +134,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h"
  
  #include "styles/style_boxes.h"
@@ -831,7 +831,7 @@ index 630d72e98c2e75c8482557b843513fe20665b086..bc6e048d9569cc797574ae9b4a289279
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_credits.h"
-@@ -4504,6 +4505,7 @@ void FillSenderUserpicMenu(
+@@ -4511,6 +4512,7 @@ void FillSenderUserpicMenu(
  			}
  		}
  	}

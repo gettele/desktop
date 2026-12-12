@@ -9,10 +9,10 @@ Subject: [PATCH] feat: move tele tools to the bottom of the message menu
  2 files changed, 21 insertions(+), 17 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 13ddfffd33d4d26c067597215bc53fb3d6e21013..0daf48ca4d2b32113236754e1c331216329f8e0c 100644
+index d5ac6e1d9663a4dcc22f6aec116645d09b068cc8..8e37d31453adb27cab6d400a91727ca5719ce66e 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -3953,6 +3953,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3974,6 +3974,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			Menu::RateTranscribeCallbackFactory(rateTranscriptionItem)));
  	}
  
@@ -24,7 +24,7 @@ index 13ddfffd33d4d26c067597215bc53fb3d6e21013..0daf48ca4d2b32113236754e1c331216
  	if (!pollOptionLink.isEmpty() && leaderOrSelf && !_menu->empty()) {
  		const auto pollItemId = leaderOrSelf->fullId();
  		_menu->stashContent([=](not_null<Ui::PopupMenu*> menu) {
-@@ -3984,10 +3989,6 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4005,10 +4010,6 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				poll);
  		}
  	}

@@ -17,10 +17,10 @@ Subject: [PATCH] feat: clear server data and explain custom verifications
  create mode 100644 Telegram/SourceFiles/tele/tele_verify_details.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 65d21c54c91608185b6d32dad30622fd6e39c46e..01dc7237cb3f3dad945bdbbab3c661d5769ab0db 100644
+index 002fba3dcbad35804876bdbc5dbf4f19f14cf545..4ba2e24208f1ffa7f2461742579e6bed66d36567 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3006,6 +3006,8 @@ PRIVATE
+@@ -3073,6 +3073,8 @@ PRIVATE
      tele/tele_uploads.h
      tele/tele_username_aliases.cpp
      tele/tele_username_aliases.h
@@ -30,7 +30,7 @@ index 65d21c54c91608185b6d32dad30622fd6e39c46e..01dc7237cb3f3dad945bdbbab3c661d5
      tele/tele_view_tl.h
  )
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index a4bfc2e7d7a01f55a2cb1c048381b84995efe367..df781eae354f32f130eae62b51cf05b5ba556e51 100644
+index 2554d258a16dcffda2aa2c3ea3124b3e5bd51ecf..468c933e4f16753602541327a04a1c0a86613243 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 @@ -84,6 +84,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -41,7 +41,7 @@ index a4bfc2e7d7a01f55a2cb1c048381b84995efe367..df781eae354f32f130eae62b51cf05b5
  #include "ui/boxes/peer_qr_box.h"
  #include "ui/boxes/report_box_graphics.h"
  #include "ui/controls/userpic_button.h"
-@@ -2405,6 +2406,7 @@ void DetailsFiller::addBotVerify() {
+@@ -2404,6 +2405,7 @@ void DetailsFiller::addBotVerify() {
  	_blocks.addNote({
  		.text = std::move(description),
  		.shown = std::move(shown),
@@ -50,7 +50,7 @@ index a4bfc2e7d7a01f55a2cb1c048381b84995efe367..df781eae354f32f130eae62b51cf05b5
  }
  
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index 14951e1d79267617f546d0279dc05fda224fbb0e..28821eba60210bf8670c878c33022d065ec11492 100644
+index 8e0aebd28ad744ef7dc97db6c6d6ec99f9c650ce..c188cf4e7e19b120b8b8f7daf473b5fa5f8c16cd 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 @@ -111,6 +111,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

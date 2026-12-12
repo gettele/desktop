@@ -7275,7 +7275,7 @@ which tele, Telegram Desktop and MTProto layer the script runs on.
 Example:
 
 ```ts
-if (tg.version.layer < 236) console.warn('this tele is older than the TL layer this script was written for')
+if (tg.version.layer < 237) console.warn('this tele is older than the TL layer this script was written for')
 ```
 
 ### type TeleVersion
@@ -7290,7 +7290,7 @@ export interface TeleVersion {
 
 - **fields:**
   - `tele` (`number`): the tele release number, `32` for tele 32; `0` in a local build.
-  - `telegram` (`string`): the Telegram Desktop version tele is built on, as `major.minor.patch` (`'7.5.1'`).
+  - `telegram` (`string`): the Telegram Desktop version tele is built on, as `major.minor.patch` (`'7.5.2'`).
   - `layer` (`number`): the MTProto layer of the bundled schema, the one `tg.call` speaks.
 - **notes:** to refuse older releases before anything runs, use [definition.requires](#definitionrequires).
 
@@ -17058,7 +17058,7 @@ registers functions that do telegram's ai work for this account.
   - what each one takes over:
     - `translate`: the message menu's Translate box (shown when Settings > Language > Show Translate Button is on), the translate bar and the translation of whole chats, and the "Translate Entire Chats" switch in the language settings, which normally need premium.
     - `summarize`: the summarize button telegram puts on long messages.
-    - `rewrite`: the AI tools in the message field ("Rewrite with AI", proofreading, emoji, styles, translating) and its in-place shortcut.
+    - `rewrite`: the AI tools in the message field ("Rewrite with AI", proofreading, emoji, styles, translating) and its in-place shortcut. telegram's automatic rewrite of sent messages in a chat with an AI style isn't covered: it stays premium-only, and `interceptSendMessage` sees the text after that rewrite.
     - `transcribe`: the transcribe button on voice and video messages, which normally needs premium or one of a few free tries a week. tele's on-device voice-to-text, when it's turned on, still comes first.
   - only translations you ask for go to `translate`: the Translate box, and the translate bar's translation of a chat. channels that telegram translates automatically, tele's own translation of the messages you send, and text translated from a photo in the media viewer when tele can't tell which chat it's from, keep using telegram (or the system translation, or the `translate-url-template` option, when set). for what you ask for, the provider wins over those two.
   - nothing from tele's secret chats ever reaches a provider: there translate, summarize and transcribe work as without one (premium rules included), and "Rewrite with AI" isn't sent to a provider while a secret chat is open in a window of the account.

@@ -190,8 +190,8 @@ rate limits come from one hook in `mtproto/mtp_instance.cpp` (`rpcErrorOccured`)
 the release notes and the in-app "what's new" come from the same rows in `docs/releases.md`:
 
 1. a row describes a patch: `| [N](../patches/tdesktop/NNNN-....patch) | what it does | where to toggle |`.
-2. when the first platform is published, `ci/notes.py --json` writes `tele-changelog.json` with the new and changed patches, each with its text, where, url and category, and uploads it as a release asset.
-3. after an update, `tele/tele_changelog.cpp` fetches `releases/download/<tag>/tele-changelog.json` for the running build and posts it once per account in a local tele chat (`tele_changelog_chat.*`, `tele_changelog_section.*`), grouped by category. fresh installs and accounts that already saw this build skip it. the `tele-show-changelog` option turns it off.
+2. when the first platform is published, `ci/notes.py --json` writes `tele-changelog.json` with the new and changed patches, each with its text, where, url and category, and uploads it as a release asset. items whose patch adds tele options (`const char kOption…[] = "tele-…"` lines, or the patch a `with N` row points to) also carry `options`, every id the patch adds, and `option`, the one whose words best match the item's text.
+3. after an update, `tele/tele_changelog.cpp` fetches `releases/download/<tag>/tele-changelog.json` for the running build and posts it once per account in a local tele chat (`tele_changelog_chat.*`, `tele_changelog_section.*`), grouped by category. each item's where line links to tele's settings: to its option's row when it sits on the page the where line names, otherwise to the row or page the where path names (`tele → messages → link rewrites`), then to its option on any page, then to the named page or tele's root; `always on` stays plain. items without options take them from the bundled history by patch path. fresh installs and accounts that already saw this build skip it. the `tele-show-changelog` option turns it off.
 
 ### settings export and import
 
@@ -208,6 +208,8 @@ the release notes and the in-app "what's new" come from the same rows in `docs/r
 | `Internal(id)` | bookkeeping that is never exported |
 
 an option missing from the table isn't exported. export logs `Tele Settings: '<id>' is not classified for export.` for every changed `tele-` option it doesn't know.
+
+the optional `telegram` group stores `Core::Settings::serialize()` as `{"version": AppVersion, "settings": <base64>}`. device-bound values (download path, audio and camera device ids, window, viewer, iv, call panel and pip geometry, the display checksum, opengl and hardware video switches, the custom device model, account order, the mac icon digest, the tonsite token, system unlock, proxy, sound file overrides and the `prefs` map) are reset to defaults before export and keep their current values on import: the blob is read into a temporary `Core::Settings`, those values are copied over from the live settings, and the result is read into the live settings, saved, and the user is asked to restart. a blob from a newer `AppVersion` or one `addFromSerialized` can't read is skipped with a note; the tele part still imports.
 
 integer options keep the existing text contract in exported settings and `tg.options`: values are decimal strings, not JSON numbers, and imports reject values outside the declared bounds. playback volumes use 0–10000 for 0–100%; the internal migration value `-1` is accepted for voice and round-video volumes.
 

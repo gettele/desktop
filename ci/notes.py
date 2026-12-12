@@ -13,6 +13,8 @@ SOURCES = ('docs/releases.md', 'README.md')
 GITHUB_BODY_LIMIT = 125000
 ROW = re.compile(r'^\| \[(\d+)\]\((?:\.\./)?(patches/[^)]+\.patch)\) \| (.*) \| (.*) \|$')
 LINK = re.compile(r'\]\((?![a-z][a-z0-9+.-]*:)([^)\s]+)\)')
+OPTION = re.compile(r'^\+const char kOption\w+\[\] = "([^"]+)";', re.M)
+OPTION_STOP_WORDS = {'tele', 'on', 'in', 'to', 'of', 'by', 'as', 'at', 'the', 'and', 'for', 'no'}
 
 PLATFORMS = (
     ('windows', 'win64.zip', 'unpack anywhere and run `tele.exe`.'),
@@ -120,15 +122,63 @@ def app_where(where, wheres, seen=()):
     return re.sub(r'\s*\((see|with) \d+\)|,\s*(see|with) \d+', '', where).strip()
 
 
+def patch_options(repo, rev, path):
+    try:
+        return OPTION.findall(git(repo, 'show', f'{rev}:{path}'))
+    except subprocess.CalledProcessError:
+        return []
+
+
+def option_word(word):
+    return word[:-1] if len(word) > 3 and word.endswith('s') else word
+
+
+def best_option(options, text, where=''):
+    def words(value):
+        return {option_word(word) for word in re.findall(r'[a-z0-9]+', plain(value).lower())} - OPTION_STOP_WORDS
+
+    said, placed = words(text), words(where)
+
+    def score(option):
+        parts = [option_word(part) for part in option.lower().split('-') if part not in OPTION_STOP_WORDS]
+        if not parts:
+            return (0, 0)
+        return (sum(part in said for part in parts) / len(parts), sum(part in placed for part in parts) / len(parts))
+
+    return max(options, key=score) if options else ''
+
+
+def row_options(repo, rev, rows):
+    paths = {number: path for path, (number, _, _) in rows.items()}
+    cache = {}
+
+    def linked(path, seen=()):
+        if path not in cache:
+            cache[path] = patch_options(repo, rev, path)
+        number, _, where = rows[path]
+        related = re.match(r'with (\d+)', plain(where).strip().lower())
+        target = int(related.group(1)) if related else None
+        if cache[path] or target not in paths or target in seen:
+            return cache[path]
+        return linked(paths[target], (*seen, number))
+
+    return linked
+
+
 def changelog(args):
     _, paths, rows, added, changed, _ = changes(args)
     wheres = {number: where for number, _, where in rows.values()}
+    options = row_options(args.repo, args.rev, rows)
     items = []
     for name in added + changed:
         path = paths.get(name, '')
         if path in rows:
             _, what, where = rows[path]
             item = {'text': plain(what), 'where': app_where(where, wheres), 'category': category(where, wheres)}
+            found = options(path)
+            if found:
+                item['option'] = best_option(found, what, item['where'])
+                item['options'] = found
         else:
             item = {'text': name, 'where': '', 'category': 'other'}
         item['url'] = f'{args.url}/blob/{args.rev}/{path}' if path else ''

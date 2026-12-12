@@ -5,18 +5,18 @@ Subject: [PATCH] feat: group and search tele settings
 
 ---
  .../core/deep_links/deep_links_settings.cpp   |  10 +-
- .../SourceFiles/settings/settings_builder.cpp |   8 +-
+ .../SourceFiles/settings/settings_builder.cpp |  12 +-
  .../SourceFiles/settings/settings_builder.h   |   3 +-
  .../SourceFiles/settings/settings_tele.cpp    | 996 +++++++++++++-----
  Telegram/SourceFiles/settings/settings_tele.h |   2 +-
  Telegram/SourceFiles/tele/tele_options.cpp    | 152 +--
- 6 files changed, 769 insertions(+), 402 deletions(-)
+ 6 files changed, 772 insertions(+), 403 deletions(-)
 
 diff --git a/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp b/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
-index 984cdca411717e811df71c91d36f9efa4006f4f1..503322631d7de3c4bfc771bfdefed53954ccc9f2 100644
+index 382b7e277b0ea58c196f63d495cb08e7b50426aa..0cd899893439060ba5d2b2ec90e1baf1580672ca 100644
 --- a/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
 +++ b/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
-@@ -555,10 +555,12 @@ void RegisterSettingsHandlers(Router &router) {
+@@ -580,10 +580,12 @@ void RegisterSettingsHandlers(Router &router) {
  		.action = CodeBlock{ showExperimental },
  	});
  
@@ -34,10 +34,10 @@ index 984cdca411717e811df71c91d36f9efa4006f4f1..503322631d7de3c4bfc771bfdefed539
  	router.add(u"settings"_q, {
  		.path = u"privacy"_q,
 diff --git a/Telegram/SourceFiles/settings/settings_builder.cpp b/Telegram/SourceFiles/settings/settings_builder.cpp
-index 230c9c1fd783eb14b8bb7bd5272bf9976f3e2aa4..7278f6ef088f1d437fdc32d446236f6495e0e42c 100644
+index a760814bed8d676a20e48ea2798fbfde60cfed0f..327c01d19aca6074ab1da153152d5873e74ef2c3 100644
 --- a/Telegram/SourceFiles/settings/settings_builder.cpp
 +++ b/Telegram/SourceFiles/settings/settings_builder.cpp
-@@ -102,7 +102,7 @@ std::vector<SearchEntry> SearchRegistry::collectAll(
+@@ -247,7 +247,7 @@ std::vector<SearchEntry> SearchRegistry::collectAll(
  	for (const auto &[sectionId, meta] : _sections) {
  		if (meta->parentId) {
  			result.push_back({
@@ -46,7 +46,7 @@ index 230c9c1fd783eb14b8bb7bd5272bf9976f3e2aa4..7278f6ef088f1d437fdc32d446236f64
  				.section = sectionId,
  				.icon = { meta->icon },
  			});
-@@ -117,7 +117,11 @@ std::vector<SearchEntry> SearchRegistry::collectAll(
+@@ -262,7 +262,11 @@ std::vector<SearchEntry> SearchRegistry::collectAll(
  
  QString SearchRegistry::sectionTitle(Type sectionId) const {
  	const auto it = _sections.find(sectionId);
@@ -59,11 +59,22 @@ index 230c9c1fd783eb14b8bb7bd5272bf9976f3e2aa4..7278f6ef088f1d437fdc32d446236f64
  }
  
  QString SearchRegistry::sectionPath(Type sectionId, bool parentsOnly) const {
+@@ -282,7 +286,9 @@ QString SearchRegistry::sectionPath(Type sectionId, bool parentsOnly) const {
+ }
+ 
+ QString BuildHelper::title() const {
+-	return (*_meta.title)(tr::now);
++	return _meta.titleText
++		? _meta.titleText()
++		: (*_meta.title)(tr::now);
+ }
+ 
+ std::vector<SearchEntry> BuildHelper::index(
 diff --git a/Telegram/SourceFiles/settings/settings_builder.h b/Telegram/SourceFiles/settings/settings_builder.h
-index 3ac0a93b0826aae7d9ee82856b991bf8dac49908..68f5b66e0e6906606ee095bf4a9be13cfeee16b3 100644
+index 500d4898cf4ed3354ae87e7f152fce32a17fd853..db8a8519c99f57f0163bc5a6d2cc952568fceb9f 100644
 --- a/Telegram/SourceFiles/settings/settings_builder.h
 +++ b/Telegram/SourceFiles/settings/settings_builder.h
-@@ -84,8 +84,9 @@ struct SearchIndexerEntry {
+@@ -77,8 +77,9 @@ struct SearchEntry {
  struct SectionMeta {
  	Type id;
  	Type parentId;

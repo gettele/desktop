@@ -1,0 +1,134 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Mon, 7 Dec 2026 03:09:59 +0300
+Subject: [PATCH] fix: clearer update progress and a sharp icon on the channel
+ button
+
+---
+ .../SourceFiles/tele/tele_update_post.cpp     | 88 +++++++++----------
+ 1 file changed, 41 insertions(+), 47 deletions(-)
+
+diff --git a/Telegram/SourceFiles/tele/tele_update_post.cpp b/Telegram/SourceFiles/tele/tele_update_post.cpp
+index 42797da940599ae455534d1c37b3f30a904600d2..10e081d5609fb4f2374cc5028267da45cd19221f 100644
+--- a/Telegram/SourceFiles/tele/tele_update_post.cpp
++++ b/Telegram/SourceFiles/tele/tele_update_post.cpp
+@@ -93,45 +93,42 @@ struct Tracker {
+ 	return result;
+ }
+ 
+-[[nodiscard]] QImage MarkImage(int height, int ratio, bool happy) {
+-	struct Cached {
+-		int height = 0;
+-		int ratio = 0;
+-		QImage image;
+-	};
+-	static auto cache = std::array<Cached, 2>();
+-	auto &cached = cache[happy ? 1 : 0];
+-	if (cached.height == height && cached.ratio == ratio) {
+-		return cached.image;
+-	}
+-	const auto front = MarkBubble();
+-	auto stroker = QPainterPathStroker();
+-	stroker.setWidth(47.);
+-	stroker.setJoinStyle(Qt::RoundJoin);
+-	const auto gap = stroker.createStroke(front).united(front);
+-	auto shift = QTransform();
+-	shift.translate(-90.325, 87.153);
+-	shift.scale(0.99675, 0.99675);
+-	const auto back = shift.map(front).subtracted(gap);
+-	const auto face = front.subtracted(MarkEyes(happy));
++struct MarkPaths {
++	QPainterPath back;
++	QPainterPath open;
++	QPainterPath happy;
++};
+ 
++[[nodiscard]] const MarkPaths &Mark() {
++	static const auto result = [] {
++		const auto front = MarkBubble();
++		auto stroker = QPainterPathStroker();
++		stroker.setWidth(47.);
++		stroker.setJoinStyle(Qt::RoundJoin);
++		const auto gap = stroker.createStroke(front).united(front);
++		auto shift = QTransform();
++		shift.translate(-90.325, 87.153);
++		shift.scale(0.99675, 0.99675);
++		return MarkPaths{
++			.back = shift.map(front).subtracted(gap),
++			.open = front.subtracted(MarkEyes(false)),
++			.happy = front.subtracted(MarkEyes(true)),
++		};
++	}();
++	return result;
++}
++
++void PaintMark(QPainter &p, QPointF position, int height, bool happy) {
++	const auto &mark = Mark();
+ 	const auto scale = height / kMarkHeight;
+-	const auto width = int(std::ceil(kMarkWidth * scale));
+-	auto image = QImage(
+-		QSize(width, height) * ratio,
+-		QImage::Format_ARGB32_Premultiplied);
+-	image.setDevicePixelRatio(ratio);
+-	image.fill(Qt::transparent);
+-	{
+-		auto p = QPainter(&image);
+-		auto hq = PainterHighQualityEnabler(p);
+-		p.scale(scale, scale);
+-		p.translate(-kMarkLeft, -kMarkTop);
+-		p.fillPath(back, Ink());
+-		p.fillPath(face, Ink());
+-	}
+-	cached = { height, ratio, image };
+-	return image;
++	p.save();
++	auto hq = PainterHighQualityEnabler(p);
++	p.translate(position);
++	p.scale(scale, scale);
++	p.translate(-kMarkLeft, -kMarkTop);
++	p.fillPath(mark.back, Ink());
++	p.fillPath(happy ? mark.happy : mark.open, Ink());
++	p.restore();
+ }
+ 
+ [[nodiscard]] int MarkHeight() {
+@@ -217,7 +214,7 @@ void PaintButton(QPainter &p, const ReplyKeyboard::ButtonPaintArgs &args) {
+ 					rect.y(),
+ 					rect.width() * progress,
+ 					rect.height()),
+-				Ink(31));
++				Ink(72));
+ 		} else if (Shimmers(status) && !args.paused) {
+ 			const auto phase = (crl::now() % kShimmerPeriod)
+ 				/ float64(kShimmerPeriod);
+@@ -236,14 +233,9 @@ void PaintButton(QPainter &p, const ReplyKeyboard::ButtonPaintArgs &args) {
+ 	}
+ 
+ 	const auto &st = st::msgBotKbButton;
+-	const auto ratio = int(std::ceil(p.device()->devicePixelRatioF()));
+-	const auto icon = MarkImage(
+-		MarkHeight(),
+-		std::max(ratio, 1),
+-		status.state == UpdateState::Ready);
+-	const auto iconWidth = int(icon.width() / icon.devicePixelRatio());
+-	const auto iconHeight = int(icon.height() / icon.devicePixelRatio());
+ 	const auto skip = MarkSkip();
++	const auto iconWidth = MarkExtraWidth() - skip;
++	const auto iconHeight = MarkHeight();
+ 	const auto inner = args.rect.width() - 2 * st.padding;
+ 	const auto withIcon = (inner - iconWidth - skip)
+ 		>= std::min(args.text->maxWidth(), st::botKbStyle.font->elidew);
+@@ -254,9 +246,11 @@ void PaintButton(QPainter &p, const ReplyKeyboard::ButtonPaintArgs &args) {
+ 	const auto full = textWidth + (withIcon ? (iconWidth + skip) : 0);
+ 	auto left = args.rect.x() + (args.rect.width() - full) / 2;
+ 	if (withIcon) {
+-		p.drawImage(
++		PaintMark(
++			p,
+ 			QPointF(left, args.rect.y() + (args.rect.height() - iconHeight) / 2.),
+-			icon);
++			iconHeight,
++			status.state == UpdateState::Ready);
+ 		left += iconWidth + skip;
+ 	}
+ 	p.setPen(Ink());
