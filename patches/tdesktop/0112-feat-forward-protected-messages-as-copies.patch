@@ -558,10 +558,10 @@ index 3375c1a9255c742f93e12226ac3819c2ee98a5c1..c25c28967a5a43a880e754a504a7bf6a
  	AddGroupTitle(builder, u"Sending"_q);
  	AddOptionToggle(builder, ::Tele::kOptionParallelUploads);
 diff --git a/Telegram/SourceFiles/tele/tele_inline_via.cpp b/Telegram/SourceFiles/tele/tele_inline_via.cpp
-index 0f32bbbb3f500e210393a3184e9c6b062e92566a..819dd924d0c698fcdc212ce291eb6c9e36406bd9 100644
+index ff7e669cd447a62de0528fcb1c3fa121878dec0b..d61ffbddf0e47561c06202dc10d197373ad6d602 100644
 --- a/Telegram/SourceFiles/tele/tele_inline_via.cpp
 +++ b/Telegram/SourceFiles/tele/tele_inline_via.cpp
-@@ -10,6 +10,7 @@
+@@ -11,6 +11,7 @@
  #include "inline_bots/inline_bot_send_data.h"
  #include "main/main_session.h"
  #include "tele/tele_options.h"
@@ -569,7 +569,7 @@ index 0f32bbbb3f500e210393a3184e9c6b062e92566a..819dd924d0c698fcdc212ce291eb6c9e
  #include "ui/text/text_entity.h"
  
  namespace Tele {
-@@ -70,15 +71,17 @@ using namespace InlineBots::internal;
+@@ -75,15 +76,17 @@ using namespace InlineBots::internal;
  		});
  	}, [&](const MTPDmessageMediaVenue &media) {
  		return media.vgeo().match([&](const MTPDgeoPoint &point) {
