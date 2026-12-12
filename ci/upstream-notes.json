@@ -1,41 +1,63 @@
 {
- "7.4.4": [
-  "Harden widget HTML, CSS and SVG rendering against malformed content.",
-  "Limit memory and processing work for widget layouts, images, fonts and canvases.",
-  "Enforce script execution limits inside more array and string operations.",
-  "Stop widgets after failed host calls and enforce host input and storage limits.",
-  "Prevent excessive work and memory use when parsing wallet data.",
-  "Reject wallet contract initialization data containing more than 16 libraries."
- ],
- "7.4.5": [
-  "Update Qt to 6.12 and other dependencies."
- ],
- "7.4.6": [
-  "On-chain gift offers and sales in Money.",
-  "Memory-safe, process-isolated HTML widgets.",
-  "Story drafts and posting.",
-  "Bot preview media on bot profiles."
- ],
- "7.4.7": [
-  "Add music to stories.",
-  "Cancel story uploads from the stories list.",
-  "Improve text rendering on Windows."
- ],
- "7.5": [
-  "Read posts from your channels and recommended posts in News.",
-  "Speak a voice message and send it as text with Dictation.",
-  "Stake Grams from your Money section.",
-  "HTML profile pages of bots.",
-  "Share app sound in one-to-one screen shares."
- ],
- "7.5.1": [
-  "Add a volume slider to the call audio menu.",
-  "Fix launching on Windows 7.",
-  "Fix Replies and forum topic icons in the macOS window title.",
-  "Fix calls and voice chats freezing on the microphone permission prompt.",
-  "Keep drafts and text that arrive during a voice message recording.",
-  "Send a paused voice message only once, and never from Enter typed elsewhere.",
-  "Play view-once voice and video messages that fail to stream.",
-  "Report a save as failed when its file never reaches the disk."
- ]
+  "7.4.4": [
+    "Harden widget HTML, CSS and SVG rendering against malformed content.",
+    "Limit memory and processing work for widget layouts, images, fonts and canvases.",
+    "Enforce script execution limits inside more array and string operations.",
+    "Stop widgets after failed host calls and enforce host input and storage limits.",
+    "Prevent excessive work and memory use when parsing wallet data.",
+    "Reject wallet contract initialization data containing more than 16 libraries."
+  ],
+  "7.4.5": [
+    "Update Qt to 6.12 and other dependencies."
+  ],
+  "7.4.6": [
+    "On-chain gift offers and sales in Money.",
+    "Memory-safe, process-isolated HTML widgets.",
+    "Story drafts and posting.",
+    "Bot preview media on bot profiles."
+  ],
+  "7.4.7": [
+    "Add music to stories.",
+    "Cancel story uploads from the stories list.",
+    "Improve text rendering on Windows."
+  ],
+  "7.5": [
+    "Read posts from your channels and recommended posts in News.",
+    "Speak a voice message and send it as text with Dictation.",
+    "Stake Grams from your Money section.",
+    "HTML profile pages of bots.",
+    "Share app sound in one-to-one screen shares."
+  ],
+  "7.5.1": [
+    "Add a volume slider to the call audio menu.",
+    "Fix launching on Windows 7.",
+    "Fix Replies and forum topic icons in the macOS window title.",
+    "Fix calls and voice chats freezing on the microphone permission prompt.",
+    "Keep drafts and text that arrive during a voice message recording.",
+    "Send a paused voice message only once, and never from Enter typed elsewhere.",
+    "Play view-once voice and video messages that fail to stream.",
+    "Report a save as failed when its file never reaches the disk."
+  ],
+  "7.5.2": [
+    "Choose News channels by folders and hide channels from For You.",
+    "Translate For You posts automatically, set up in News Settings.",
+    "Open News in a separate window from the main menu.",
+    "Pin several selected messages at once.",
+    "Drag message text into the message field.",
+    "Rewrite with AI and turn off auto-rewrite from the send menu.",
+    "Preview settings and version links right in the chat.",
+    "Buy Stars-listed gifts with Grams from your wallet.",
+    "Choose the account in notification settings.",
+    "Keep unsent text through rich drafts, file boxes and windows."
+  ],
+  "7.5.3": [
+    "Craft a gift bought on-chain straight from the craft list.",
+    "Record voice messages without a muted start and fades.",
+    "Show WebM videos in the photo and video file filter.",
+    "Animated stickers and emoji in the macOS Touch Bar.",
+    "Fix editing large videos in existing stories.",
+    "Fix multiline translation in the media viewer.",
+    "Fix the Always auto-download exception for files in channels.",
+    "Decode AV1 video in calls."
+  ]
 }
