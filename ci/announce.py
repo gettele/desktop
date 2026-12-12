@@ -103,6 +103,9 @@ def upstream_move(repo, previous, now):
     return (was, upstream_changes(was, now)) if was and was != now else ('', [])
 
 
+SIGNOFFS = {'33': 'for those who come after'}
+
+
 def escape(text):
     text = re.sub(r'([\\`*_\[\]()~=|$!#+\-])', r'\\\1', text)
     return text.replace('<', '&#60;')
@@ -161,6 +164,10 @@ def message(args):
         f'<tg-button type="url" url="{args.url}/releases/tag/{args.tag}">download</tg-button>'
         f'<tg-button type="url" url="{args.url}/blob/main/docs/features.md">all patches</tg-button>'
         '</tg-button-row>',
+    ]
+    if number in SIGNOFFS:
+        lines += ['', f'_{escape(SIGNOFFS[number])}_']
+    lines += [
         '',
         '<footer>#desktop</footer>',
     ]
