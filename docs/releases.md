@@ -2,7 +2,7 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 461 patches, newest release first.
+all 462 patches, newest release first.
 
 ### [tele 33](https://github.com/gettele/desktop/releases/tag/v7.5.3-tele.33)
 
@@ -57,6 +57,7 @@ all 461 patches, newest release first.
 | [439](../patches/tdesktop/0439-fix-bot-commands-picked-with-docked-media-keep-the-m.patch) | bot commands picked from the list keep the media attached above the field | with 105 |
 | [440](../patches/tdesktop/0440-feat-pick-the-download-folder-and-delete-old-downloa.patch) | pick the download folder in tele's settings and let tele delete its old downloads by age or total size, only files it saved there itself that haven't changed since | tele → chats, off |
 | [441](../patches/tdesktop/0441-feat-save-selected-media-to-a-folder-or-a-zip.patch) | a save button for selected messages and profile media puts all their files into a folder or one zip | tele → chats, on |
+| [442](../patches/tdesktop/0442-build-use-telegram-s-fixed-qt-timer-patch-on-linux-a.patch) | linux and macos builds take telegram's fixed qt timer patch, since telegram desktop 7.5.3 pins a version that only applies on windows | always on |
 | [1019](../patches/Telegram/lib_ui/0016-fix-checkboxes-and-radios-keep-their-hover-state.patch) | checkboxes and radio buttons with formatted labels highlight on hover again | always on |
 | [1020](../patches/Telegram/lib_ui/0017-fix-rounded-window-corners-no-longer-flicker.patch) | the part of the rounded corners flicker fix that lives in the ui library | with 378 |
 
