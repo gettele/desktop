@@ -24,7 +24,7 @@ PIECE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 OPTION_TEXT = re.compile(r'\.(?:name|description)\s*=\s*((?:"(?:[^"\\]|\\.)*"\s*)+)')
 PLURAL = re.compile(r'Plural\(\s*' + LITERAL.pattern + r'\s*,\s*' + LITERAL.pattern)
 PAIR = re.compile(r'[(,]\s*' + LITERAL.pattern + r'\s*,\s*' + LITERAL.pattern)
-SKIP_LINE = re.compile(r'\b(?:LOG|DEBUG_LOG|TELE_LOG)\s*\(\(|\bqWarning\b|\bqDebug\b')
+SKIP_LINE = re.compile(r'\b(?:LOG|DEBUG_LOG|TELE_LOG)\s*\(\(|\bqWarning\b|\bqDebug\b|\bQRegularExpression\s*\(')
 IDENTIFIER = re.compile(r'^[a-z0-9_.:/#?=&%{}\[\]$@*+\\-]+$')
 
 
