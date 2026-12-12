@@ -4,7 +4,7 @@ every tele patch, grouped by the release that brought it, newest first. [feature
 
 all 461 patches, newest release first.
 
-### tele 33
+### [tele 33](https://github.com/gettele/desktop/releases/tag/v7.5.3-tele.33)
 
 | # | what it does | where to toggle |
 |---|---|---|
