@@ -57,7 +57,6 @@ settings → tele → interface.
 | [424](../patches/tdesktop/0424-feat-remember-where-shorter-media-stopped.patch) | videos, music and voice messages over 10 seconds resume where you left off | tele → interface, off |
 | [435](../patches/tdesktop/0435-feat-add-eight-new-app-icons.patch) | sunny, sleepy, sticker, plush, origami, sakura, lcd and blueprint join the app icon picker | with 366 |
 | [436](../patches/tdesktop/0436-fix-unread-count-changes-no-longer-flicker-rounded-w.patch) | rounded windows no longer flicker when the unread count changes | with 379 |
-| [441](../patches/tdesktop/0441-feat-add-the-expedition-33-app-icon.patch) | the expedition 33 app icon joins the picker for everyone who runs tele 33, and typing lumiere in settings unlocks it later | with 366 |
 | [1004](../patches/Telegram/lib_ui/0004-feat-ease-mouse-wheel-steps-in-scroll-areas.patch) | the part of smooth wheel scrolling that lives in the ui library's scroll areas | with 272 |
 | [1007](../patches/Telegram/lib_ui/0007-feat-glide-at-the-screen-refresh-rate.patch) | the part of smoother glides that lives in the ui library: a glide ticks at the monitor's refresh rate while other animations keep their pace | with 272 |
 | [1017](../patches/Telegram/lib_ui/0015-feat-let-windows-round-their-corners-on-windows-10.patch) | the part of rounded window corners that lives in the ui library | with 379 |
@@ -111,8 +110,10 @@ settings → tele → chats.
 | [429](../patches/tdesktop/0429-feat-go-to-the-first-message-from-the-calendar.patch) | the chat calendar can go straight to the first message | tele → chats, off |
 | [431](../patches/tdesktop/0431-feat-name-saved-files-with-a-template.patch) | downloaded files are named and sorted into folders by a template you write | tele → chats → file name template |
 | [432](../patches/tdesktop/0432-feat-download-sticker-and-emoji-sets-as-zip.patch) | download sticker and emoji sets as a zip, in the formats and size you pick, with a list of their emoji | tele → chats, off |
-| [438](../patches/tdesktop/0438-feat-save-single-stickers-as-png-or-gif.patch) | single stickers and emoji can be saved as png or gif from their menus | with 432 |
+| [438](../patches/tdesktop/0438-feat-save-single-stickers-as-png-or-gif.patch) | single stickers and emoji get one save as… that saves the original file, a png, a gif or the lottie json | with 432 |
 | [439](../patches/tdesktop/0439-feat-hide-the-staking-offer-in-money.patch) | the earn per year staking card in money can be hidden while you have nothing staked | tele → chats, off |
+| [441](../patches/tdesktop/0441-feat-pick-the-download-folder-and-delete-old-downloa.patch) | pick the download folder in tele's settings and let tele delete its old downloads by age or total size, only files it saved there itself that haven't changed since | tele → chats, off |
+| [442](../patches/tdesktop/0442-feat-save-selected-media-to-a-folder-or-a-zip.patch) | a save button for selected messages and profile media puts all their files into a folder or one zip | tele → chats, on |
 
 ## messages
 

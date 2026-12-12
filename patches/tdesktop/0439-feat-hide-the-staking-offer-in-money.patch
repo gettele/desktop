@@ -14,10 +14,10 @@ Subject: [PATCH] feat: hide the staking offer in money
  7 files changed, 36 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index be95b5d420dc59104a70f184a06c649b4d700dbc..f18d4cce8274e160b9dd33f34a20078e7011cefb 100644
+index dc673ca76295974cdef8d5e170bef067b98b7974..a17738c6d74e09bdc8baefd5272dfe18f2f37718 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -1255,6 +1255,7 @@
+@@ -1256,6 +1256,7 @@
  		"Hide the All chats folder": "Скрывать папку «Все чаты»",
  		"Hide the gift button in the message field": "Скрывать кнопку подарка в поле ввода",
  		"Hide the proxy sponsor channel": "Скрывать спонсорский канал прокси",
@@ -34,10 +34,10 @@ index be95b5d420dc59104a70f184a06c649b4d700dbc..f18d4cce8274e160b9dd33f34a20078e
  		"The MTProto inspector needs a webview, which isn't available right now.": "Встроенный браузер недоступен, поэтому инспектор MTProto не может открыться.",
  		"The TGS failed the self-check.": "TGS не прошёл самопроверку.",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 596fa9d68268148eda5cad7a556343c392caa3d8..11255ae8847f198a21b01047b5eed650b8f15771 100644
+index bfd6b483939ea0b3bf8383026d1bc420be7723e0..1a9c9ec647c7fdaf17813d4d7f2d8e07edfa6d45 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -1255,6 +1255,7 @@
+@@ -1256,6 +1256,7 @@
  		"Hide the All chats folder": "Приховати папку «Усі чати»",
  		"Hide the gift button in the message field": "Приховати кнопку подарунка в полі введення",
  		"Hide the proxy sponsor channel": "Приховати спонсорський канал проксі",

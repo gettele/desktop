@@ -2,7 +2,7 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 461 patches, newest release first.
+all 462 patches, newest release first.
 
 ### tele 33
 
@@ -52,10 +52,11 @@ all 461 patches, newest release first.
 | [434](../patches/tdesktop/0434-feat-translate-a-selection-in-the-composer.patch) | translate just the selected part of your message from the field's menu | always on |
 | [436](../patches/tdesktop/0436-fix-unread-count-changes-no-longer-flicker-rounded-w.patch) | rounded windows no longer flicker when the unread count changes | with 379 |
 | [437](../patches/tdesktop/0437-feat-edit-side-menu-items-with-right-click.patch) | right-click a side menu item to rename it, change its icon, hide it or open the menu editor | tele → menus, on |
-| [438](../patches/tdesktop/0438-feat-save-single-stickers-as-png-or-gif.patch) | single stickers and emoji can be saved as png or gif from their menus | with 432 |
+| [438](../patches/tdesktop/0438-feat-save-single-stickers-as-png-or-gif.patch) | single stickers and emoji get one save as… that saves the original file, a png, a gif or the lottie json | with 432 |
 | [439](../patches/tdesktop/0439-feat-hide-the-staking-offer-in-money.patch) | the earn per year staking card in money can be hidden while you have nothing staked | tele → chats, off |
 | [440](../patches/tdesktop/0440-fix-bot-commands-picked-with-docked-media-keep-the-m.patch) | bot commands picked from the list keep the media attached above the field | with 105 |
-| [441](../patches/tdesktop/0441-feat-add-the-expedition-33-app-icon.patch) | the expedition 33 app icon joins the picker for everyone who runs tele 33, and typing lumiere in settings unlocks it later | with 366 |
+| [441](../patches/tdesktop/0441-feat-pick-the-download-folder-and-delete-old-downloa.patch) | pick the download folder in tele's settings and let tele delete its old downloads by age or total size, only files it saved there itself that haven't changed since | tele → chats, off |
+| [442](../patches/tdesktop/0442-feat-save-selected-media-to-a-folder-or-a-zip.patch) | a save button for selected messages and profile media puts all their files into a folder or one zip | tele → chats, on |
 | [1019](../patches/Telegram/lib_ui/0016-fix-checkboxes-and-radios-keep-their-hover-state.patch) | checkboxes and radio buttons with formatted labels highlight on hover again | always on |
 | [1020](../patches/Telegram/lib_ui/0017-fix-rounded-window-corners-no-longer-flicker.patch) | the part of the rounded corners flicker fix that lives in the ui library | with 379 |
 

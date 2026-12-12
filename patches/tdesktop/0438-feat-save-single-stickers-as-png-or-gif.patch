@@ -4,20 +4,20 @@ Date: Sat, 12 Dec 2026 17:08:13 +0300
 Subject: [PATCH] feat: save single stickers as png or gif
 
 ---
- Telegram/Resources/tele/translations/ru.json  |   6 +-
- Telegram/Resources/tele/translations/uk.json  |   6 +-
+ Telegram/Resources/tele/translations/ru.json  |   5 +-
+ Telegram/Resources/tele/translations/uk.json  |   5 +-
  .../SourceFiles/boxes/sticker_set_box.cpp     |   1 +
  .../chat_helpers/emoji_list_widget.cpp        |   5 +
  .../chat_helpers/stickers_list_widget.cpp     |   2 +
- .../history/history_inner_widget.cpp          |   6 +
- .../view/history_view_context_menu.cpp        |   6 +
+ .../history/history_inner_widget.cpp          |   7 +-
+ .../view/history_view_context_menu.cpp        |  11 +-
  Telegram/SourceFiles/tele/tele_options.cpp    |   5 +-
- .../SourceFiles/tele/tele_sticker_zip.cpp     | 281 ++++++++++++++++++
- Telegram/SourceFiles/tele/tele_sticker_zip.h  |   9 +
- 10 files changed, 321 insertions(+), 6 deletions(-)
+ .../SourceFiles/tele/tele_sticker_zip.cpp     | 296 ++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_sticker_zip.h  |   8 +
+ 10 files changed, 337 insertions(+), 8 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 97ae4d0a235d99007bf2735ade55471113d35ecb..be95b5d420dc59104a70f184a06c649b4d700dbc 100644
+index 88d3f502ef1dcf5b9e46563833af392d161d4c19..dc673ca76295974cdef8d5e170bef067b98b7974 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -559,7 +559,6 @@
@@ -37,16 +37,15 @@ index 97ae4d0a235d99007bf2735ade55471113d35ecb..be95b5d420dc59104a70f184a06c649b
  		"Download the file first.": "Сначала скачайте файл.",
  		"Downloaded media is copied too, up to 200 MB per account.": "Загруженные медиа тоже копируются, до 200 МБ на аккаунт.",
  		"Downloading %1...": "Загрузка %1...",
-@@ -1940,6 +1939,8 @@
- 		"Save TGS": "Сохранить TGS",
- 		"Save WebM": "Сохранить WebM",
+@@ -1943,6 +1942,7 @@
  		"Save as": "Сохранить как",
-+		"Save as GIF": "Сохранить как GIF",
-+		"Save as PNG": "Сохранить как PNG",
  		"Save as draft": "Сохранить как черновик",
  		"Save as new draft": "Сохранить как новый черновик",
++		"Save as…": "Сохранить как…",
  		"Save downloads into a folder per chat": "Сохранять загрузки в отдельную папку для каждого чата",
-@@ -2218,6 +2219,7 @@
+ 		"Save draft": "Сохранить черновик",
+ 		"Save grid": "Сохранить сетку",
+@@ -2219,6 +2219,7 @@
  		"Sticker added to %1": "Стикер добавлен в %1",
  		"Sticker and emoji packs": "Наборы стикеров и эмодзи",
  		"Sticker count": "Число стикеров",
@@ -55,7 +54,7 @@ index 97ae4d0a235d99007bf2735ade55471113d35ecb..be95b5d420dc59104a70f184a06c649b
  		"Stickers": "Стикеры",
  		"Stickers can be up to 3 seconds long: raise the speed or shorten the frame range.": "Стикеры могут длиться до 3 секунд: увеличьте скорость или сократите диапазон кадров.",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 68ebbc53d63e9addeaa21bb1a9672017b2c9b773..596fa9d68268148eda5cad7a556343c392caa3d8 100644
+index 716430f2a5cc791c49b0a752889dbe723a5dba52..bfd6b483939ea0b3bf8383026d1bc420be7723e0 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -559,7 +559,6 @@
@@ -75,16 +74,15 @@ index 68ebbc53d63e9addeaa21bb1a9672017b2c9b773..596fa9d68268148eda5cad7a556343c3
  		"Download the file first.": "Спершу завантажте файл.",
  		"Downloaded media is copied too, up to 200 MB per account.": "Завантажені медіа теж копіюються, до 200 МБ на акаунт.",
  		"Downloading %1...": "Завантаження %1...",
-@@ -1940,6 +1939,8 @@
- 		"Save TGS": "Зберегти TGS",
- 		"Save WebM": "Зберегти WebM",
+@@ -1943,6 +1942,7 @@
  		"Save as": "Зберегти як",
-+		"Save as GIF": "Зберегти як GIF",
-+		"Save as PNG": "Зберегти як PNG",
  		"Save as draft": "Зберегти як чернетку",
  		"Save as new draft": "Зберегти як нову чернетку",
++		"Save as…": "Зберегти як…",
  		"Save downloads into a folder per chat": "Зберігати завантаження в окрему папку для кожного чату",
-@@ -2218,6 +2219,7 @@
+ 		"Save draft": "Зберегти чернетку",
+ 		"Save grid": "Зберегти сітку",
+@@ -2219,6 +2219,7 @@
  		"Sticker added to %1": "Стікер додано до %1",
  		"Sticker and emoji packs": "Набори стікерів та емодзі",
  		"Sticker count": "Кількість стікерів",
@@ -148,7 +146,7 @@ index 134ae5cfb138064ba95b0b77f0a974512d70d855..995a448539f4808f6cdfd8975649e9d1
  	SendMenu::AttachSendMenuEffect(
  		menu,
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index c724d6e9457139feafdfbacd8e4e3935df29dd41..10f11633b3c648bd907f65df7b6aca2456daf924 100644
+index c724d6e9457139feafdfbacd8e4e3935df29dd41..2e9e9b93b3fb6eec16269f5b2468e10a653380f6 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
 @@ -134,6 +134,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -159,20 +157,21 @@ index c724d6e9457139feafdfbacd8e4e3935df29dd41..10f11633b3c648bd907f65df7b6aca24
  #include "tele/scripting/tele_script_local.h"
  #include "tele/tele_ton_links.h"
  #include "tele/tele_file_names.h"
-@@ -3908,6 +3909,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3904,7 +3905,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ 								Api::ToggleFavedSticker(controller->uiShow(), document, itemId);
+ 							}, isFaved ? &st::menuIconUnfave : &st::menuIconFave);
+ 						}
+-						if (!hasCopyMediaRestriction(item)) {
++						if (!hasCopyMediaRestriction(item)
++							&& !Tele::AddStickerSaveActions(
++								_menu.get(),
++								_controller->uiShow(),
++								document)) {
  							_menu->addAction(tr::lng_context_save_image(tr::now), base::fn_delayed(st::defaultDropdownMenu.menu.ripple.hideDuration, this, [=] {
  								saveDocumentToFile(itemId, document);
  							}), &st::menuIconDownload);
-+							Tele::AddStickerSaveActions(
-+								_menu.get(),
-+								_controller->uiShow(),
-+								document,
-+								false);
- 						}
- 					}
- 				}
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index ef505975164533830ca55589424b299769b0759e..68a14125b1287f231732ec175ec97e675b5aa8b9 100644
+index ef505975164533830ca55589424b299769b0759e..aa3671f0217b026a3c22b24c050295f1de3c7d88 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -183,15 +182,20 @@ index ef505975164533830ca55589424b299769b0759e..68a14125b1287f231732ec175ec97e67
  #include "tele/secret/secret_chats.h"
  #include "tele/tele_ton_links.h"
  #include "tele/tele_file_names.h"
-@@ -546,6 +547,11 @@ void AddDocumentActions(
+@@ -545,7 +546,15 @@ void AddDocumentActions(
+ 				Menu::RateTranscribeCallbackFactory(item)));
  		}
  	}
- 	AddSaveDocumentAction(menu, item, document, list);
-+	Tele::AddStickerSaveActions(
-+		menu,
-+		list->controller()->uiShow(),
-+		document,
-+		false);
+-	AddSaveDocumentAction(menu, item, document, list);
++	const auto teleSave = item
++		&& !list->hasCopyMediaRestriction(item)
++		&& Tele::AddStickerSaveActions(
++			menu,
++			list->controller()->uiShow(),
++			document);
++	if (!teleSave) {
++		AddSaveDocumentAction(menu, item, document, list);
++	}
  	AddCopyFilename(
  		menu,
  		document,
@@ -212,7 +216,7 @@ index b65cdc6bb6934e4d8412f9f8b06bd4c82482f2c6..49e09d0ae0706e1a8e32691088e7ae76
  
  base::options::option<QString> StickerZipSettingsOption({
 diff --git a/Telegram/SourceFiles/tele/tele_sticker_zip.cpp b/Telegram/SourceFiles/tele/tele_sticker_zip.cpp
-index 3bb32c874763f653a3961492fa41d235d6a4ff99..72a9cb4f34bef65a368639f690e80435320966ea 100644
+index 3bb32c874763f653a3961492fa41d235d6a4ff99..1f4700943762e1358142c4731aa9a7a4ac088fcf 100644
 --- a/Telegram/SourceFiles/tele/tele_sticker_zip.cpp
 +++ b/Telegram/SourceFiles/tele/tele_sticker_zip.cpp
 @@ -1,6 +1,7 @@
@@ -231,7 +235,7 @@ index 3bb32c874763f653a3961492fa41d235d6a4ff99..72a9cb4f34bef65a368639f690e80435
  #include "settings/settings_common.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_file_names.h"
-@@ -1495,6 +1497,261 @@ void SettingsBox(
+@@ -1495,6 +1497,287 @@ void SettingsBox(
  	});
  }
  
@@ -344,6 +348,9 @@ index 3bb32c874763f653a3961492fa41d235d6a4ff99..72a9cb4f34bef65a368639f690e80435
 +					data = EncodeGif(*frames, settings, nullptr);
 +				}
 +			} break;
++			case Format::Json:
++				data = Images::UnpackGzip(bytes);
++				break;
 +			default:
 +				data = bytes;
 +				break;
@@ -460,31 +467,54 @@ index 3bb32c874763f653a3961492fa41d235d6a4ff99..72a9cb4f34bef65a368639f690e80435
 +	return base + '.' + extension;
 +}
 +
++[[nodiscard]] QString FilterFor(const QString &extension) {
++	return extension.toUpper() + u" (*."_q + extension + ')';
++}
++
 +void AskSingle(
 +		std::shared_ptr<Main::SessionShow> show,
-+		not_null<DocumentData*> document,
-+		Format format) {
-+	const auto extension = (format == Format::Png)
-+		? u"png"_q
-+		: (format == Format::Gif)
-+		? u"gif"_q
-+		: ExtensionOf(document);
++		not_null<DocumentData*> document) {
++	const auto original = ExtensionOf(document);
++	const auto sticker = document->sticker();
++	const auto animated = sticker->isLottie() || sticker->isWebm();
++	auto formats = std::vector<std::pair<QString, Format>>{
++		{ original, Format::Original },
++		{ u"png"_q, Format::Png },
++	};
++	if (animated) {
++		formats.emplace_back(u"gif"_q, Format::Gif);
++	}
++	if (sticker->isLottie()) {
++		formats.emplace_back(u"json"_q, Format::Json);
++	}
++	auto filters = QStringList();
++	for (const auto &[extension, format] : formats) {
++		filters.push_back(FilterFor(extension));
++	}
 +	const auto initial = QDir(FileDialogDirectory()).filePath(
-+		SingleName(document, extension));
-+	const auto filter = extension.toUpper()
-+		+ u" (*."_q
-+		+ extension
-+		+ u")"_q;
++		SingleName(document, original));
 +	const auto weak = std::weak_ptr<Main::SessionShow>(show);
 +	FileDialog::GetWritePath(
 +		Core::App().getFileDialogParent(),
 +		Lower(u"Save as"_q),
-+		filter,
++		filters.join(u";;"_q),
 +		initial,
-+		crl::guard(&document->session(), [=](const QString &path) {
++		crl::guard(&document->session(), [=](QString path) {
 +			if (path.isEmpty()) {
 +				return;
-+			} else if (const auto strong = weak.lock()) {
++			}
++			const auto suffix = QFileInfo(path).suffix().toLower();
++			const auto i = ranges::find(
++				formats,
++				suffix,
++				&std::pair<QString, Format>::first);
++			if (suffix.isEmpty()) {
++				path += '.' + original;
++			}
++			const auto format = (i != end(formats))
++				? i->second
++				: Format::Original;
++			if (const auto strong = weak.lock()) {
 +				StartSingle(strong, document, format, path);
 +			}
 +		}));
@@ -493,37 +523,26 @@ index 3bb32c874763f653a3961492fa41d235d6a4ff99..72a9cb4f34bef65a368639f690e80435
  } // namespace
  
  rpl::producer<Ui::DownloadBarContent> WithStickerZipBarContent(
-@@ -1607,4 +1864,28 @@ void AddStickerZipAction(
+@@ -1607,4 +1890,17 @@ void AddStickerZipAction(
  	}, &st::menuIconDownload);
  }
  
-+void AddStickerSaveActions(
++bool AddStickerSaveActions(
 +		not_null<Ui::PopupMenu*> menu,
 +		std::shared_ptr<Main::SessionShow> show,
-+		DocumentData *document,
-+		bool withOriginal) {
++		DocumentData *document) {
 +	if (!StickerZip() || !document || !document->sticker()) {
-+		return;
++		return false;
 +	}
-+	if (withOriginal) {
-+		menu->addAction(tr::lng_context_save_image(tr::now), [=] {
-+			AskSingle(show, document, Format::Original);
-+		}, &st::menuIconDownload);
-+	}
-+	menu->addAction(Lower(u"Save as PNG"_q), [=] {
-+		AskSingle(show, document, Format::Png);
-+	}, &st::menuIconPhoto);
-+	const auto sticker = document->sticker();
-+	if (sticker->isLottie() || sticker->isWebm()) {
-+		menu->addAction(Lower(u"Save as GIF"_q), [=] {
-+			AskSingle(show, document, Format::Gif);
-+		}, &st::menuIconGif);
-+	}
++	menu->addAction(Lower(u"Save as\u2026"_q), [=] {
++		AskSingle(show, document);
++	}, &st::menuIconDownload);
++	return true;
 +}
 +
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_sticker_zip.h b/Telegram/SourceFiles/tele/tele_sticker_zip.h
-index 945eb1ac1e5df310bbb452bf4be88b06549d04dc..76c20cd605c211647fbb3e6fe3f94a9ac0f3d89d 100644
+index 945eb1ac1e5df310bbb452bf4be88b06549d04dc..e328949572c36788876a311983055d1c64d14bf7 100644
 --- a/Telegram/SourceFiles/tele/tele_sticker_zip.h
 +++ b/Telegram/SourceFiles/tele/tele_sticker_zip.h
 @@ -4,6 +4,10 @@
@@ -537,14 +556,13 @@ index 945eb1ac1e5df310bbb452bf4be88b06549d04dc..76c20cd605c211647fbb3e6fe3f94a9a
  namespace ChatHelpers {
  class Show;
  } // namespace ChatHelpers
-@@ -41,5 +45,10 @@ void AddStickerZipAction(
+@@ -41,5 +45,9 @@ void AddStickerZipAction(
  	not_null<Ui::PopupMenu*> menu,
  	std::shared_ptr<ChatHelpers::Show> show,
  	Fn<StickerZipSet()> collect);
-+void AddStickerSaveActions(
++bool AddStickerSaveActions(
 +	not_null<Ui::PopupMenu*> menu,
 +	std::shared_ptr<Main::SessionShow> show,
-+	DocumentData *document,
-+	bool withOriginal = true);
++	DocumentData *document);
  
  } // namespace Tele

@@ -13,16 +13,16 @@ Subject: [PATCH] feat: edit side menu items with right-click
  Telegram/SourceFiles/tele/tele_options.cpp    |  11 ++
  Telegram/SourceFiles/tele/tele_options.h      |   2 +
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
- Telegram/SourceFiles/tele/tele_side_menu.cpp  | 164 +++++++++++++++++-
+ Telegram/SourceFiles/tele/tele_side_menu.cpp  | 171 +++++++++++++++++-
  Telegram/SourceFiles/tele/tele_side_menu.h    |   9 +
  .../SourceFiles/tele/tele_side_menu_boxes.cpp |  28 ++-
  .../SourceFiles/tele/tele_side_menu_boxes.h   |   4 +
  .../SourceFiles/window/window_main_menu.cpp   |   5 +
  .../window/window_main_menu_helpers.cpp       |   9 +
- 15 files changed, 244 insertions(+), 10 deletions(-)
+ 15 files changed, 251 insertions(+), 10 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index d01e4d3762227623c6e9d4054cde6d51a69a4830..97ae4d0a235d99007bf2735ade55471113d35ecb 100644
+index df208133460ce6f2a828c56a367f60d395267a1f..88d3f502ef1dcf5b9e46563833af392d161d4c19 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -708,6 +708,7 @@
@@ -49,7 +49,7 @@ index d01e4d3762227623c6e9d4054cde6d51a69a4830..97ae4d0a235d99007bf2735ade554711
  		"Edit support info": "Изменить данные поддержки",
  		"Edited %1": "Изменено %1",
  		"Edited %1 (%2)": "Изменено %1 (%2)",
-@@ -1859,6 +1862,7 @@
+@@ -1860,6 +1863,7 @@
  		"Rename": "Переименовать",
  		"Rename bookmark": "Переименовать закладку",
  		"Renames the model, backdrop and symbol on the card. Leave empty to keep the real names.": "Меняет названия модели, фона и узора на карточке. Оставьте пустым, чтобы сохранить настоящие.",
@@ -58,7 +58,7 @@ index d01e4d3762227623c6e9d4054cde6d51a69a4830..97ae4d0a235d99007bf2735ade554711
  		"Render markdown as you type": "Форматировать markdown при наборе",
  		"Rendering the %1: %2%": "Создание %1: %2%",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index fe82956b7360f270e7fa2e52120974258b1a6377..68ebbc53d63e9addeaa21bb1a9672017b2c9b773 100644
+index ed5579ba4e1a8d01686645e101c5ccc5c2d370a1..716430f2a5cc791c49b0a752889dbe723a5dba52 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -708,6 +708,7 @@
@@ -85,7 +85,7 @@ index fe82956b7360f270e7fa2e52120974258b1a6377..68ebbc53d63e9addeaa21bb1a9672017
  		"Edit support info": "Змінити дані підтримки",
  		"Edited %1": "Змінено %1",
  		"Edited %1 (%2)": "Змінено %1 (%2)",
-@@ -1859,6 +1862,7 @@
+@@ -1860,6 +1863,7 @@
  		"Rename": "Перейменувати",
  		"Rename bookmark": "Перейменувати закладку",
  		"Renames the model, backdrop and symbol on the card. Leave empty to keep the real names.": "Змінює назви моделі, фону та візерунка на картці. Залиште порожнім, щоб зберегти справжні.",
@@ -226,7 +226,7 @@ index a2f75cf1473b264ee00bd32e0b753656b7af1a74..73f77465321713c56d1ed6942a07d054
  		Toggle(kOptionServerUsernames),
  		Toggle(kOptionNoticesServer),
 diff --git a/Telegram/SourceFiles/tele/tele_side_menu.cpp b/Telegram/SourceFiles/tele/tele_side_menu.cpp
-index 3a60ac43e1ed948ed2e549b217bac8439107672e..6fb7211e4448a41d06b1462119be810d624f6bb9 100644
+index 3a60ac43e1ed948ed2e549b217bac8439107672e..390f26e6d69443944297d35497ffa45fc7346d34 100644
 --- a/Telegram/SourceFiles/tele/tele_side_menu.cpp
 +++ b/Telegram/SourceFiles/tele/tele_side_menu.cpp
 @@ -2,6 +2,7 @@
@@ -360,7 +360,7 @@ index 3a60ac43e1ed948ed2e549b217bac8439107672e..6fb7211e4448a41d06b1462119be810d
  		return;
  	}
  	Arrange(
-@@ -902,10 +981,87 @@ void ApplySideMenuLayout(
+@@ -902,8 +981,92 @@ void ApplySideMenuLayout(
  		CurrentMenuLayout(MenuKind::Side),
  		&controller->session(),
  		[=](const MenuEntry &entry) {
@@ -368,9 +368,9 @@ index 3a60ac43e1ed948ed2e549b217bac8439107672e..6fb7211e4448a41d06b1462119be810d
 +			const auto button = AddExtraRow(menu, entry, controller);
 +			SetupSideMenuRowMenu(button, entry.key, controller);
 +			return button;
- 		});
- }
- 
++		});
++}
++
 +void AddSideMenuRowActions(
 +		not_null<Ui::PopupMenu*> menu,
 +		const QString &key,
@@ -392,11 +392,18 @@ index 3a60ac43e1ed948ed2e549b217bac8439107672e..6fb7211e4448a41d06b1462119be810d
 +			crl::on_main(controller, callback);
 +		};
 +	};
++	const auto inBox = [=](Fn<void()> callback) {
++		return later([=] {
++			controller->window().hideSettingsAndLayer(
++				anim::type::instant);
++			callback();
+ 		});
++	};
 +	if (listed) {
-+		menu->addAction(Lower(u"Rename\u2026"_q), later([=] {
++		menu->addAction(Lower(u"Rename\u2026"_q), inBox([=] {
 +			EditSideMenuEntry(key, controller, SideMenuItemBox);
 +		}), &st::menuIconEdit);
-+		menu->addAction(Lower(u"Change icon\u2026"_q), later([=] {
++		menu->addAction(Lower(u"Change icon\u2026"_q), inBox([=] {
 +			EditSideMenuEntry(key, controller, SideMenuItemIconBox);
 +		}), &st::menuIconEmoji);
 +		const auto drawer = QPointer<QWidget>(menu->parentWidget());
@@ -407,7 +414,7 @@ index 3a60ac43e1ed948ed2e549b217bac8439107672e..6fb7211e4448a41d06b1462119be810d
 +			}
 +		}), &st::menuIconStealth);
 +	}
-+	menu->addAction(Lower(u"Customize menu\u2026"_q), later([=] {
++	menu->addAction(Lower(u"Customize menu\u2026"_q), inBox([=] {
 +		controller->show(Box(MenuEditorBox, MenuKind::Side, -1));
 +	}), &st::menuIconCustomize);
 +}
@@ -444,11 +451,9 @@ index 3a60ac43e1ed948ed2e549b217bac8439107672e..6fb7211e4448a41d06b1462119be810d
 +		}
 +		return base::EventFilterResult::Cancel;
 +	});
-+}
-+
+ }
+ 
  bool SideMenuArranged(not_null<Ui::VerticalLayout*> menu) {
- 	const auto marks = FindMarks(menu);
- 	return marks && marks->arranged;
 diff --git a/Telegram/SourceFiles/tele/tele_side_menu.h b/Telegram/SourceFiles/tele/tele_side_menu.h
 index f8c4e30cd10a3b19540fb728440ce6d91be436cf..5a0fd5bbe6002ff1f73924ec56d682909248deea 100644
 --- a/Telegram/SourceFiles/tele/tele_side_menu.h
