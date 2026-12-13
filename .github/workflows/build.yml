@@ -446,7 +446,16 @@ jobs:
           test -f modules/x64/TelegramWidgetHelper.exe
           7z a -tzip "$GITHUB_WORKSPACE/tele-$RELEASE_TAG-win64.zip" tele.exe modules/x64/TelegramWidgetHelper.exe > /dev/null
           cd "$GITHUB_WORKSPACE"
-          [ "$(unzip -Z1 "tele-$RELEASE_TAG-win64.zip" | sort | tr '\n' ' ')" = "modules/x64/TelegramWidgetHelper.exe tele.exe " ]
+          python - "tele-$RELEASE_TAG-win64.zip" <<'PY'
+          import sys
+          import zipfile
+
+          expected = ["modules/x64/TelegramWidgetHelper.exe", "tele.exe"]
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              actual = sorted(archive.namelist())
+          if actual != expected:
+              sys.exit(f"unexpected windows archive contents, expected {expected!r}, got {actual!r}")
+          PY
 
       - name: Attest the build
         uses: actions/attest@v4
