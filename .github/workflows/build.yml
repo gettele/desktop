@@ -312,7 +312,7 @@ jobs:
           rem source stages without their sources, so all three build again
           set "keys=%TBUILD%\Libraries\win64\cache_keys"
           if exist "%keys%\tdesktop_rust" if not exist "%TBUILD%\Libraries\win64\tdesktop_rust\out\src\wallet_engine\wallet_engine.cpp" del "%keys%\tdesktop_rust" "%keys%\tlottie" "%keys%\wallet-engine"
-          for %%s in (tlottie wallet-engine) do if exist "%keys%\%%s" if not exist "%TBUILD%\Libraries\win64\%%s\Cargo.toml" del "%keys%\%%s"
+          for %%s in (tlottie wallet-engine tinyasr tinylid tmath tmarkdown) do if exist "%keys%\%%s" if not exist "%TBUILD%\Libraries\win64\%%s\Cargo.toml" del "%keys%\%%s"
           %TBUILD%\tdesktop\Telegram\build\prepare\win.bat silent
 
       - name: Trim libraries
@@ -781,7 +781,7 @@ jobs:
           # the trim keeps only the headers of the rust source stages, so their keys still match;
           # clone them again so tdesktop_rust can rebuild when its own key changes. after the state
           # above, so cloning the same revisions again doesn't push a new copy of the libraries
-          for s in tlottie wallet-engine; do
+          for s in tlottie wallet-engine tinyasr tinylid tmath tmarkdown; do
             if [ -f "Libraries/cache_keys/$s" ] && [ ! -f "Libraries/$s/Cargo.toml" ]; then
               rm -f "Libraries/cache_keys/$s"
             fi
