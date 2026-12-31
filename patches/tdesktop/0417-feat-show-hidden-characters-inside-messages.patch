@@ -13,10 +13,10 @@ Subject: [PATCH] feat: show hidden characters inside messages
  6 files changed, 134 insertions(+), 18 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 00c47ada3bac5346964b8b81bfb5c354ac2d8d6b..c93e41c92161e2b8826599da99e12097db12b506 100644
+index 96856025bc094480812c7ba99ef4ec0546fa6b6d..a6036ded79b29ffb19345b089ba58ebcb15af3b6 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -1576,7 +1576,6 @@
+@@ -1577,7 +1577,6 @@
  		"Only the logs the app is writing right now are left.": "Остались только журналы, в которые приложение пишет сейчас.",
  		"Only this key can restore this wallet; Telegram backup doesn't keep it.": "Только этот ключ может восстановить кошелёк; резервная копия Telegram его не хранит.",
  		"Only this key restores the wallet. Keep it secret.": "Только этот ключ восстанавливает кошелёк. Держите его в секрете.",
@@ -24,7 +24,7 @@ index 00c47ada3bac5346964b8b81bfb5c354ac2d8d6b..c93e41c92161e2b8826599da99e12097
  		"Only when this device holds your current wallet's key.": "Только если на этом устройстве есть ключ вашего текущего кошелька.",
  		"Only you see them, set in a user's menu.": "Видны только вам, задаются в меню пользователя.",
  		"Open": "Открыть",
-@@ -1611,6 +1610,7 @@
+@@ -1612,6 +1611,7 @@
  		"Opens messages, chats and more on schema.jppgr.am.": "Открывает сообщения, чаты и не только на schema.jppgr.am.",
  		"Opens the gift in the see.tg mini app.": "Открывает подарок в мини-приложении see.tg.",
  		"Opens the real upgrade box for a regular gift and rolls the result locally. Nothing is bought or sent.": "Открывает настоящее окно улучшения обычного подарка и разыгрывает результат локально. Ничего не покупается и не отправляется.",
@@ -33,10 +33,10 @@ index 00c47ada3bac5346964b8b81bfb5c354ac2d8d6b..c93e41c92161e2b8826599da99e12097
  		"Original date of a forward": "Дата исходного сообщения при пересылке",
  		"Original key, not needed to restore": "Исходный ключ, для восстановления не нужен",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index d4c03c50febec3b5e6ab4dc9f4953ce628e2ab98..f8d877071debfd392d408ab09719b8cea4b1ce6d 100644
+index e67dd388b94e353604ce195fcfe39dcbcd804e3d..faf0ce743aad2243006579a48354696004828c6e 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -1576,7 +1576,6 @@
+@@ -1577,7 +1577,6 @@
  		"Only the logs the app is writing right now are left.": "Залишилися лише журнали, у які застосунок пише зараз.",
  		"Only this key can restore this wallet; Telegram backup doesn't keep it.": "Лише цей ключ може відновити гаманець; резервна копія Telegram його не зберігає.",
  		"Only this key restores the wallet. Keep it secret.": "Лише цей ключ відновлює гаманець. Тримайте його в секреті.",
@@ -44,7 +44,7 @@ index d4c03c50febec3b5e6ab4dc9f4953ce628e2ab98..f8d877071debfd392d408ab09719b8ce
  		"Only when this device holds your current wallet's key.": "Лише якщо на цьому пристрої є ключ вашого поточного гаманця.",
  		"Only you see them, set in a user's menu.": "Їх бачите лише ви; задаються в меню користувача.",
  		"Open": "Відкрити",
-@@ -1611,6 +1610,7 @@
+@@ -1612,6 +1611,7 @@
  		"Opens messages, chats and more on schema.jppgr.am.": "Відкриває повідомлення, чати та інше на schema.jppgr.am.",
  		"Opens the gift in the see.tg mini app.": "Відкриває подарунок у міні-застосунку see.tg.",
  		"Opens the real upgrade box for a regular gift and rolls the result locally. Nothing is bought or sent.": "Відкриває справжнє вікно покращення звичайного подарунка й розігрує результат локально. Нічого не купується й не надсилається.",

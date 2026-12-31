@@ -54,7 +54,7 @@ index 7ffe5b8e25876b6e398bf96f5d97d612c86c942b..961f1eb7b0089d707a9511ef5e09eec4
  
  void Session::appConfigRefreshed() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 6a5e2788192d5e84d1639c0a5b1dd84471cbf5c7..0c085528d524060168dfe826f00c579d6decebb1 100644
+index eb30197c6d0cbf698194da9dce17ccd13853d1d0..3add2ba7e6467619ff5dc393bd803eaf56494591 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -30,6 +30,7 @@
@@ -65,7 +65,7 @@ index 6a5e2788192d5e84d1639c0a5b1dd84471cbf5c7..0c085528d524060168dfe826f00c579d
  #include "tele/tele_link_rewrites.h"
  #include "tele/tele_link_rewrites_box.h"
  #include "tele/tele_local_drafts.h"
-@@ -1119,6 +1120,54 @@ void AddIgnoredUsers(SectionBuilder &builder) {
+@@ -1125,6 +1126,54 @@ void AddIgnoredUsers(SectionBuilder &builder) {
  	AddAbout(builder, u"tele-ignored-users"_q, description);
  }
  
@@ -120,7 +120,7 @@ index 6a5e2788192d5e84d1639c0a5b1dd84471cbf5c7..0c085528d524060168dfe826f00c579d
  class GhostChatRow final : public PeerListRowWithLink {
  public:
  	explicit GhostChatRow(not_null<PeerData*> peer)
-@@ -2107,6 +2156,9 @@ void FillChats(SectionBuilder &builder) {
+@@ -2113,6 +2162,9 @@ void FillChats(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Drafts"_q);
  	AddSavedDrafts(builder);
  	AddGroupDivider(builder);

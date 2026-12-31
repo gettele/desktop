@@ -119,10 +119,10 @@ index 7c402952eebd32b81c0b5659191d00903b32f804..2ea37a6c5f735df413bf9b1027efe472
  	auto data = Editor::ClipboardBlockData();
  	data.blocks = std::move(slice.blocks);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ac64d75ac25df270fe43b7bc989911f31d494b61..ed90aef99057d3d8c187f4a0d3dedf4eb49aa0f4 100644
+index 4e0c5ce8bedcf960ac0e668d07b14c987ef93618..1ffda139706d0ca68d6a1187790d8f3236ce485f 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3420,6 +3420,10 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3426,6 +3426,10 @@ void FillMessages(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionNoLinkWarning);
  	AddOptionToggle(builder, ::Tele::kOptionCleanOpenedLinks);
  	AddOptionToggle(builder, ::Tele::kOptionCleanSentLinks);

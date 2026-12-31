@@ -11,10 +11,10 @@ Subject: [PATCH] fix: picking a custom tray icon turns off the monochrome one
  4 files changed, 16 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 6066dd95544b3f36b1e871c385b9d2a279f265ee..f3478ee2e565fb499047a1805dbe85d325094051 100644
+index 13d544ede02936af87a46aacfeb29df0569c2aee..350430b5bda2def825e73b506139ce231ce49552 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -1616,6 +1616,7 @@
+@@ -1617,6 +1617,7 @@
  		"Pick a collection on the left and press upgrade.": "Выберите коллекцию слева и нажмите «Улучшить».",
  		"Pick a gift in the studio first.": "Сначала выберите подарок в студии.",
  		"Pick a gift.": "Выберите подарок.",
@@ -22,7 +22,7 @@ index 6066dd95544b3f36b1e871c385b9d2a279f265ee..f3478ee2e565fb499047a1805dbe85d3
  		"Pin": "Закрепить",
  		"Pin chats past the limit": "Закреплять чаты сверх лимита",
  		"Pin sticker and emoji sets": "Закреплять наборы стикеров и эмодзи",
-@@ -2199,7 +2200,6 @@
+@@ -2200,7 +2201,6 @@
  		"The long key stops working. Your address and the 12 new words restore the wallet.": "Длинный ключ перестанет работать. Восстановить кошелёк можно будет по вашему адресу и 12 новым словам.",
  		"The message menu keeps showing when a private chat read your message.": "В меню сообщения остаётся время, когда собеседник в личном чате прочитал ваше сообщение.",
  		"The model doesn't load.": "Модель не загружается.",
@@ -31,10 +31,10 @@ index 6066dd95544b3f36b1e871c385b9d2a279f265ee..f3478ee2e565fb499047a1805dbe85d3
  		"The parts are still loading.": "Элементы ещё загружаются.",
  		"The price is set for each of %1 gifts.": {
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index e75eb42be0845223753aaa22e781f55aaa5cf25b..e0cbd9cc47befc9dd70533067f17aeb3fdb6ad5b 100644
+index 95f472815034dd82f7b5baac3525609b65495fef..61d0b7d0e9be2be5e96cd3443dc9e5f06bdf19e7 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -1616,6 +1616,7 @@
+@@ -1617,6 +1617,7 @@
  		"Pick a collection on the left and press upgrade.": "Виберіть колекцію ліворуч і натисніть «Покращити».",
  		"Pick a gift in the studio first.": "Спершу виберіть подарунок у студії.",
  		"Pick a gift.": "Виберіть подарунок.",
@@ -42,7 +42,7 @@ index e75eb42be0845223753aaa22e781f55aaa5cf25b..e0cbd9cc47befc9dd70533067f17aeb3
  		"Pin": "Закріпити",
  		"Pin chats past the limit": "Закріплювати чати понад ліміт",
  		"Pin sticker and emoji sets": "Закріплювати набори стікерів та емодзі",
-@@ -2199,7 +2200,6 @@
+@@ -2200,7 +2201,6 @@
  		"The long key stops working. Your address and the 12 new words restore the wallet.": "Довгий ключ перестане працювати. Гаманець відновлюватимуть ваша адреса та 12 нових слів.",
  		"The message menu keeps showing when a private chat read your message.": "Меню повідомлення й далі показує, коли співрозмовник в особистому чаті прочитав ваше повідомлення.",
  		"The model doesn't load.": "Модель не завантажується.",
@@ -51,7 +51,7 @@ index e75eb42be0845223753aaa22e781f55aaa5cf25b..e0cbd9cc47befc9dd70533067f17aeb3
  		"The parts are still loading.": "Частини подарунка ще завантажуються.",
  		"The price is set for each of %1 gifts.": {
 diff --git a/Telegram/SourceFiles/tele/tele_app_icons.cpp b/Telegram/SourceFiles/tele/tele_app_icons.cpp
-index 452a248fafe4e84b722be59fb7a26eabb2ff68df..b414636a50fc3d349a097b86353c87eecfabe2ea 100644
+index 9a18975325698f1857c6a72d71bf1d40548ef055..457fd73a8b4182108955f4979cd9d74d83e0ad01 100644
 --- a/Telegram/SourceFiles/tele/tele_app_icons.cpp
 +++ b/Telegram/SourceFiles/tele/tele_app_icons.cpp
 @@ -1,6 +1,7 @@
@@ -60,9 +60,9 @@ index 452a248fafe4e84b722be59fb7a26eabb2ff68df..b414636a50fc3d349a097b86353c87ee
  #include "core/application.h"
 +#include "core/core_settings.h"
  #include "mainwindow.h"
+ #include "tele/tele_build.h"
  #include "tele/tele_options.h"
- #include "tray.h"
-@@ -169,6 +170,14 @@ void Forget(IconSlot slot) {
+@@ -191,6 +192,14 @@ void Forget(IconSlot slot) {
  	Loaded(slot) = LoadedIcon();
  }
  
@@ -77,7 +77,7 @@ index 452a248fafe4e84b722be59fb7a26eabb2ff68df..b414636a50fc3d349a097b86353c87ee
  void Apply() {
  	++Generation;
  	if (!Core::IsAppLaunched()) {
-@@ -304,6 +313,7 @@ bool SetCustomIcon(
+@@ -326,6 +335,7 @@ bool SetCustomIcon(
  		SetAppIcon(u"custom"_q);
  	} else {
  		SetTrayIcon(u"custom"_q);
@@ -85,7 +85,7 @@ index 452a248fafe4e84b722be59fb7a26eabb2ff68df..b414636a50fc3d349a097b86353c87ee
  	}
  	Apply();
  	return true;
-@@ -312,6 +322,9 @@ bool SetCustomIcon(
+@@ -334,6 +344,9 @@ bool SetCustomIcon(
  void SetTraySameAsApp() {
  	Forget(IconSlot::Tray);
  	SetTrayIcon(QString());

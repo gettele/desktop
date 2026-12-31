@@ -14,10 +14,10 @@ Subject: [PATCH] feat: back up telegram's own settings too
  7 files changed, 243 insertions(+), 25 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index c3647007a910a25edbe0f70e9bd46c9eee43fc79..1da7682519e8e17dc9582487fb309f3dcf65c012 100644
+index 9559ff59ef1e7635c076c23b579f434d7d7d9c39..ad6031dd20dc142ab6a7fe0639cb31e6b03a7afd 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -2183,6 +2183,10 @@
+@@ -2184,6 +2184,10 @@
  		"Telegram didn't accept this WebM file": "Telegram не принял этот файл WebM",
  		"Telegram option": "Параметр Telegram",
  		"Telegram records how long you look at each channel post, forwarded ones included.": "Telegram записывает, сколько вы смотрите на каждый пост канала, включая пересланные.",
@@ -28,7 +28,7 @@ index c3647007a910a25edbe0f70e9bd46c9eee43fc79..1da7682519e8e17dc9582487fb309f3d
  		"Telegram.lnk": "Telegram.lnk",
  		"Template": "Шаблон",
  		"Test a link": "Проверить ссылку",
-@@ -2497,6 +2501,7 @@
+@@ -2498,6 +2502,7 @@
  		"Withdrawals/refunds": "Выводы и возвраты",
  		"Without a username": "Без имени пользователя",
  		"Without photo and video thumbnails on its days.": "Дни без миниатюр фото и видео.",
@@ -36,7 +36,7 @@ index c3647007a910a25edbe0f70e9bd46c9eee43fc79..1da7682519e8e17dc9582487fb309f3d
  		"Without you": "Без вас",
  		"Wrap selected text": "Обрамлять выделенный текст",
  		"Write a draft, Enter saves it": "Напишите черновик, Enter сохранит его",
-@@ -2530,6 +2535,7 @@
+@@ -2531,6 +2536,7 @@
  		"You use some custom version of tele.": "Вы используете неофициальную версию tele.",
  		"You watch it": "Вы её смотрите",
  		"Your Private Key": "Ваш приватный ключ",
@@ -45,10 +45,10 @@ index c3647007a910a25edbe0f70e9bd46c9eee43fc79..1da7682519e8e17dc9582487fb309f3d
  		"Your privacy doesn't hide their last seen": "Ваши настройки конфиденциальности не скрывают время захода этого пользователя",
  		"Your secret phrase was updated.": "Ваша секретная фраза обновлена.",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 4be3a635860a49a91c493904f245350d906aa231..50e7cd8c1e696e596e9e6c83c2906c93bee01f11 100644
+index b0a7b69f0b1ad132561a984f4e9602052d683ea8..85eb7876878b84a1ee9356449f279a06014f3ba8 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -2183,6 +2183,10 @@
+@@ -2184,6 +2184,10 @@
  		"Telegram didn't accept this WebM file": "Telegram не прийняв цей файл WebM",
  		"Telegram option": "Параметр Telegram",
  		"Telegram records how long you look at each channel post, forwarded ones included.": "Telegram записує, скільки ви дивитеся на кожен пост каналу, зокрема пересланий.",
@@ -59,7 +59,7 @@ index 4be3a635860a49a91c493904f245350d906aa231..50e7cd8c1e696e596e9e6c83c2906c93
  		"Telegram.lnk": "Telegram.lnk",
  		"Template": "Шаблон",
  		"Test a link": "Перевірити посилання",
-@@ -2497,6 +2501,7 @@
+@@ -2498,6 +2502,7 @@
  		"Withdrawals/refunds": "Виведення та повернення",
  		"Without a username": "Без імені користувача",
  		"Without photo and video thumbnails on its days.": "Дні без мініатюр фото й відео.",
@@ -67,7 +67,7 @@ index 4be3a635860a49a91c493904f245350d906aa231..50e7cd8c1e696e596e9e6c83c2906c93
  		"Without you": "Без вас",
  		"Wrap selected text": "Обрамляти виділений текст",
  		"Write a draft, Enter saves it": "Напишіть чернетку, Enter збереже її",
-@@ -2530,6 +2535,7 @@
+@@ -2531,6 +2536,7 @@
  		"You use some custom version of tele.": "Ви використовуєте неофіційну версію tele.",
  		"You watch it": "Ви її переглядаєте",
  		"Your Private Key": "Ваш приватний ключ",

@@ -26,10 +26,10 @@ index d6990a1ad7a152b049af22e88fa27407a8834c82..09c6c8d1698cde5d1f12e1b68b6c8a86
  	const auto tooltip = std::make_shared<TableRowTooltipData>(
  		TableRowTooltipData{ .parent = container });
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 1ad81f81d5e34588a87207326d0547c3f6a16195..b1fa391b6fbe352ee58d497a5fc78c509e06f064 100644
+index 0098842b4685f2e8571c0e5ca79966f1fe7ce95c..42ceb366c52246c3075a4943d265a8669e0b68bb 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1137,6 +1137,7 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -1143,6 +1143,7 @@ void FillProfiles(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Gifts"_q);
  	AddOptionToggle(builder, ::Tele::kOptionShowGiftIds);

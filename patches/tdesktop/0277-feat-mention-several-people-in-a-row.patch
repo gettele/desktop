@@ -81,10 +81,10 @@ index 098f126f6c16ce1a37264e39587ef1f6d48c8c37..6c18cc2686321083f21590858cdc29d5
  
  	const auto sendCommand = descriptor.sendBotCommand;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 9e759a1158266126aa140da134187b13b853704d..69a177a07b5054edea248aafc99b22aedddd2f7b 100644
+index ed94f50c96a65f56ac0c5eeacb3e10a3dff50e29..b719eaff0b18300a5653db040e06ce7ce7d7c00d 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3280,6 +3280,10 @@ void FillSending(SectionBuilder &builder) {
+@@ -3286,6 +3286,10 @@ void FillSending(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionStickerCaptionsSend,
  		{ u"text"_q, u"edit"_q, u"message"_q });

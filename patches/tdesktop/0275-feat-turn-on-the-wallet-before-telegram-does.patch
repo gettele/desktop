@@ -33,10 +33,10 @@ index 730739d6593a597c9dd429fb68f6bf348f80c4d9..0f0756b9a0b48db1cb81d9d497dd246e
  
  QString AppConfig::speechToText() const {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index c4f5ac8991f71adeee44c75a1d3ecc6712d1a9d8..a2cc3e518308c97d7eaa92b5b9cf664d3af34479 100644
+index 2cf976aa2ff2329977f110ce17e6433089b18691..36e335db400a07da461922020ebb504c30aac4f4 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -4011,6 +4011,12 @@ void FillDebug(SectionBuilder &builder) {
+@@ -4017,6 +4017,12 @@ void FillDebug(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionFontFix,
  		{ u"font family"_q, u"cut off"_q, u"directwrite"_q, u"google sans"_q });

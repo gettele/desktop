@@ -183,7 +183,7 @@ index bd3a2f9cf8e82256f2a6a9811523674571315055..e8e01f063d66335994f72f8f1906f2aa
  		Tele::SetupPeerDcLabel(
  			addInfoOneLine(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index bf9ea10dcdd92f890285c12ccc8a7181a41c7357..6f1254df1b8665544f208719b49d1bc978f43ef2 100644
+index 1c4a4720f11092e116a5d3a9bdd86558a7e99f14..01ab3fcfc4231b640e25c520a472f0cfaf8b9816 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -26,6 +26,7 @@
@@ -194,7 +194,7 @@ index bf9ea10dcdd92f890285c12ccc8a7181a41c7357..6f1254df1b8665544f208719b49d1bc9
  #include "ui/boxes/confirm_box.h"
  #include "ui/boxes/single_choice_box.h"
  #include "ui/layers/generic_box.h"
-@@ -1177,6 +1178,162 @@ void AddChatBackgrounds(SectionBuilder &builder) {
+@@ -1183,6 +1184,162 @@ void AddChatBackgrounds(SectionBuilder &builder) {
  	AddAbout(builder, description);
  }
  
@@ -357,7 +357,7 @@ index bf9ea10dcdd92f890285c12ccc8a7181a41c7357..6f1254df1b8665544f208719b49d1bc9
  void FillInterface(SectionBuilder &builder) {
  	builder.addSkip();
  	AddGroupTitle(builder, u"Title bar"_q);
-@@ -1239,6 +1396,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -1245,6 +1402,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionHideSponsored);
  	AddOptionToggle(builder, ::Tele::kOptionHideProxySponsor);
  	AddChatBackgrounds(builder);

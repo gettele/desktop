@@ -85,7 +85,7 @@ index 41bb28f4bf21d392e6eeb5260d97a80faf226106..53a3655fe78b291e92b2e80205c6e2d7
  		peer->setMessagesTTL(ttl->v);
  	}
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index beec743960b7c2c4ce3a421c8f71aa7106446bd0..a1ddd01eb447bd457394aee2ec2636fd843f8981 100644
+index 8c699dce4baf9c142c4ceb166688c0d4f18d6b0b..8834a9674bbd77ae7827b6b139301fde8f956fdc 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -28,6 +28,7 @@
@@ -96,7 +96,7 @@ index beec743960b7c2c4ce3a421c8f71aa7106446bd0..a1ddd01eb447bd457394aee2ec2636fd
  #include "tele/tele_local_names.h"
  #include "tele/tele_launch_flags.h"
  #include "tele/tele_lowercase.h"
-@@ -997,6 +998,48 @@ void AddGhostChats(SectionBuilder &builder) {
+@@ -1003,6 +1004,48 @@ void AddGhostChats(SectionBuilder &builder) {
  	AddAbout(builder, description);
  }
  
@@ -145,7 +145,7 @@ index beec743960b7c2c4ce3a421c8f71aa7106446bd0..a1ddd01eb447bd457394aee2ec2636fd
  class ChatBackgroundsController final : public PeerListController {
  public:
  	explicit ChatBackgroundsController(
-@@ -1669,6 +1712,9 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -1675,6 +1718,9 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionHideStories);
  	AddOptionToggle(builder, ::Tele::kOptionInvisibleStories);
  	AddGroupDivider(builder);

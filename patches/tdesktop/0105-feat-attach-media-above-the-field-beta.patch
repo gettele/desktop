@@ -557,10 +557,10 @@ index 49ef71a90c2d10467307ef93ebaa24b6ccb41251..f2ba6f83f68de4fbe11ed53427858c7f
  
  void Gif::updateStatusText() const {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 3e4f50b6a3793df8eb09a607d716df0289a2e970..db19fd3ca31b1ab6167bd53224a3c01b9d160135 100644
+index 7f4d979e7b60ed4663ce6fead7cb911b85384a53..6a6797573cb6ddf2331ef0754147fc4813b0e9e3 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1637,6 +1637,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -1643,6 +1643,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionPunctualScheduled);
  	AddOptionToggle(builder, ::Tele::kOptionHdPhotos);
  	AddOptionToggle(builder, ::Tele::kOptionNoRichPastePrompt);

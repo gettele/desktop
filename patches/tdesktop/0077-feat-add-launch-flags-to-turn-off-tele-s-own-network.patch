@@ -161,7 +161,7 @@ index 3733c4c7dfc146ea427d5cd86aa7049f286a08b9..762fc54c2152a44d25e494f5f6b8fa86
  	Logs::start();
  	base::options::init(cWorkingDir() + "tdata/experimental_options.json");
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 7f2223974cd0c97e15b1e984679ead094c0fa5e7..2a8e5dd045e36bc156d110d088b6077f2cdcbab6 100644
+index ce984058a7525881da9189d4b4497e6d88f44e81..42672009ad031f66269978ebeae9415b29b458f2 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -26,6 +26,7 @@
@@ -172,7 +172,7 @@ index 7f2223974cd0c97e15b1e984679ead094c0fa5e7..2a8e5dd045e36bc156d110d088b6077f
  #include "tele/tele_lowercase.h"
  #include "tele/tele_menu_order.h"
  #include "tele/tele_options.h"
-@@ -367,14 +368,18 @@ void AddGroupDivider(SectionBuilder &builder) {
+@@ -373,14 +374,18 @@ void AddGroupDivider(SectionBuilder &builder) {
  void AddUpdates(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionAutoUpdate);
  	AddOptionToggle(builder, ::Tele::kOptionShowChangelog);
@@ -193,7 +193,7 @@ index 7f2223974cd0c97e15b1e984679ead094c0fa5e7..2a8e5dd045e36bc156d110d088b6077f
  				::Tele::RestartToUpdate();
  			} else {
  				::Tele::CheckForUpdates();
-@@ -436,7 +441,11 @@ void AddServer(SectionBuilder &builder) {
+@@ -442,7 +447,11 @@ void AddServer(SectionBuilder &builder) {
  		.title = rpl::single(::Tele::Lower(u"Server"_q)),
  		.st = &st::settingsButtonNoIcon,
  		.label = ::Tele::ServerUrlValue() | rpl::map([](const QString &url) {

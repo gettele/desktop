@@ -30,10 +30,10 @@ index 2cb9ddaed43b0277dcb8826bb1e4505767703196..891be457918e15b7fc8c25514b43aaa1
  set_source_files_properties(${src_loc}/tele/tele_build.cpp
  PROPERTIES
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 7538ac20e1da4202828d973699251548474ba9b7..776837a73b29c626d4bb29ad7578381dc9ec0a4b 100644
+index cb81e12cf76edd300cabe80e7e65c3561a42c824..8ade5fd25e8b7ea732ed2b1aa459c1b216e24abe 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2769,6 +2769,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2775,6 +2775,10 @@ void FillInterface(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionScaleOnePercent,
  		{ u"zoom"_q, u"size"_q, u"interface"_q });

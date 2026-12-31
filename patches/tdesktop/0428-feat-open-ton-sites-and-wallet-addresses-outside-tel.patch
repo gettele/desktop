@@ -35,10 +35,10 @@ index 663ac02ac7dda99beb1d8ae041eabf3da2f78fd4..547ebd902764073a790ab455dd4a7738
      tele/tele_translations.h
      tele/tele_unsorted_folder.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index f8e5f151f4e99816f599e33d37d50fd4486dddeb..e1cc8180a7f07f149096865be1243fe953bb9280 100644
+index ed4b37bc06b75185bf5a8729e604d91e747a5f65..0241ff806869c1a14a2360a3904e7a8b7ac6372c 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -1296,6 +1296,7 @@
+@@ -1297,6 +1297,7 @@
  		"In profiles": "В профилях",
  		"In the chat": "В чате",
  		"In the media viewer, when it differs from the message date.": "В просмотре медиа, если дата загрузки отличается от даты сообщения.",
@@ -46,7 +46,7 @@ index f8e5f151f4e99816f599e33d37d50fd4486dddeb..e1cc8180a7f07f149096865be1243fe9
  		"In your sets and the panel's search.": "В ваших наборах и в поиске на панели.",
  		"Include": "Включить",
  		"Include emoji.json": "Добавить emoji.json",
-@@ -1489,6 +1490,7 @@
+@@ -1490,6 +1491,7 @@
  		"Model name": "Название модели",
  		"Model not found: the code uses a custom .tgs model that isn't loaded on this device.": "Модель не найдена: код использует свою модель .tgs, которая не загружена на этом устройстве.",
  		"Model size": "Размер модели",
@@ -54,7 +54,7 @@ index f8e5f151f4e99816f599e33d37d50fd4486dddeb..e1cc8180a7f07f149096865be1243fe9
  		"Money is locked": "Раздел «Деньги» заблокирован",
  		"Money is off": "Раздел «Деньги» выключен",
  		"Money is turned off in tele settings.": "Раздел «Деньги» выключен в настройках tele.",
-@@ -1624,8 +1626,10 @@
+@@ -1625,8 +1627,10 @@
  		"Only you see them, set in a user's menu.": "Видны только вам, задаются в меню пользователя.",
  		"Open": "Открыть",
  		"Open %1": "Открыть %1",
@@ -65,7 +65,7 @@ index f8e5f151f4e99816f599e33d37d50fd4486dddeb..e1cc8180a7f07f149096865be1243fe9
  		"Open in MTProto inspector": "Открыть в инспекторе MTProto",
  		"Open in gift grid": "Открыть в сетке подарков",
  		"Open in gift studio": "Открыть в студии подарков",
-@@ -1648,6 +1652,7 @@
+@@ -1649,6 +1653,7 @@
  		"Open the real @username": "Открыть настоящий @username",
  		"Open the scripts folder": "Открыть папку скриптов",
  		"Open the tele folder": "Открыть папку tele",
@@ -73,7 +73,7 @@ index f8e5f151f4e99816f599e33d37d50fd4486dddeb..e1cc8180a7f07f149096865be1243fe9
  		"Open without cleaning": "Открыть без очистки ссылки",
  		"OpenStreetMap": "OpenStreetMap",
  		"Opening the photo still plays it.": "Если открыть фото профиля, видео в нём всё равно воспроизводится.",
-@@ -2422,6 +2427,8 @@
+@@ -2423,6 +2428,8 @@
  		"To, one domain per line": "Куда (по одному домену на строку)",
  		"To: %1": "Кому: %1",
  		"Toasts and notifications from scripts, their faults and grant requests.": "Всплывающие и обычные уведомления скриптов, их ошибки и запросы разрешений.",
@@ -82,7 +82,7 @@ index f8e5f151f4e99816f599e33d37d50fd4486dddeb..e1cc8180a7f07f149096865be1243fe9
  		"Too many tries, try again later.": "Слишком много попыток, попробуйте позже.",
  		"Too tall for one picture: only the first %1 of %2 messages fit.": {
  			"one": "Не помещается в одно изображение: вошли только первые %1 из %2 сообщения.",
-@@ -2786,6 +2793,7 @@
+@@ -2787,6 +2794,7 @@
  		"geo:%1,%2": "geo:%1,%2",
  		"gift grid": "сетка подарков",
  		"google sans": "google sans",
@@ -91,10 +91,10 @@ index f8e5f151f4e99816f599e33d37d50fd4486dddeb..e1cc8180a7f07f149096865be1243fe9
  		"grant '%1' is missing ')'": "в разрешении «%1» не хватает ')'",
  		"grant '%1' takes no scopes": "разрешение «%1» не принимает области",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 7d2dede5777511d162713721ebd4629f330312c0..b6f7751cec28f1fca441caf72ceaf775651472e3 100644
+index fd1ea2d566e69de61f84fc28534d23dd178367ce..2d660b886c4774b24ed1510f6b5e2ed310949df2 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -1296,6 +1296,7 @@
+@@ -1297,6 +1297,7 @@
  		"In profiles": "У профілях",
  		"In the chat": "У чаті",
  		"In the media viewer, when it differs from the message date.": "У перегляді медіа, якщо відрізняється від дати повідомлення.",
@@ -102,7 +102,7 @@ index 7d2dede5777511d162713721ebd4629f330312c0..b6f7751cec28f1fca441caf72ceaf775
  		"In your sets and the panel's search.": "У ваших наборах і в пошуку на панелі.",
  		"Include": "Додати",
  		"Include emoji.json": "Додати emoji.json",
-@@ -1489,6 +1490,7 @@
+@@ -1490,6 +1491,7 @@
  		"Model name": "Назва моделі",
  		"Model not found: the code uses a custom .tgs model that isn't loaded on this device.": "Модель не знайдено: код використовує власну модель .tgs, яку не завантажено на цьому пристрої.",
  		"Model size": "Розмір моделі",
@@ -110,7 +110,7 @@ index 7d2dede5777511d162713721ebd4629f330312c0..b6f7751cec28f1fca441caf72ceaf775
  		"Money is locked": "Money заблоковано",
  		"Money is off": "Money вимкнено",
  		"Money is turned off in tele settings.": "Money вимкнено в налаштуваннях tele.",
-@@ -1624,8 +1626,10 @@
+@@ -1625,8 +1627,10 @@
  		"Only you see them, set in a user's menu.": "Їх бачите лише ви; задаються в меню користувача.",
  		"Open": "Відкрити",
  		"Open %1": "Відкрити %1",
@@ -121,7 +121,7 @@ index 7d2dede5777511d162713721ebd4629f330312c0..b6f7751cec28f1fca441caf72ceaf775
  		"Open in MTProto inspector": "Відкрити в інспекторі MTProto",
  		"Open in gift grid": "Відкрити в сітці подарунків",
  		"Open in gift studio": "Відкрити в студії подарунків",
-@@ -1648,6 +1652,7 @@
+@@ -1649,6 +1653,7 @@
  		"Open the real @username": "Відкрити справжній @username",
  		"Open the scripts folder": "Відкрити папку скриптів",
  		"Open the tele folder": "Відкрити папку tele",
@@ -129,7 +129,7 @@ index 7d2dede5777511d162713721ebd4629f330312c0..b6f7751cec28f1fca441caf72ceaf775
  		"Open without cleaning": "Відкрити без очищення",
  		"OpenStreetMap": "OpenStreetMap",
  		"Opening the photo still plays it.": "Якщо відкрити фото, воно все одно відтворюється.",
-@@ -2422,6 +2427,8 @@
+@@ -2423,6 +2428,8 @@
  		"To, one domain per line": "Куди, по домену на рядок",
  		"To: %1": "Кому: %1",
  		"Toasts and notifications from scripts, their faults and grant requests.": "Спливні повідомлення та сповіщення скриптів, їхні помилки й запити дозволів.",
@@ -138,7 +138,7 @@ index 7d2dede5777511d162713721ebd4629f330312c0..b6f7751cec28f1fca441caf72ceaf775
  		"Too many tries, try again later.": "Забагато спроб, спробуйте пізніше.",
  		"Too tall for one picture: only the first %1 of %2 messages fit.": {
  			"one": "Забагато для одного зображення: вмістилися лише перші %1 з %2 повідомлення.",
-@@ -2786,6 +2793,7 @@
+@@ -2787,6 +2794,7 @@
  		"geo:%1,%2": "geo:%1,%2",
  		"gift grid": "сітка подарунків",
  		"google sans": "google sans",

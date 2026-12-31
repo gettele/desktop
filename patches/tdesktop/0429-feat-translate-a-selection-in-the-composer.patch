@@ -10,10 +10,10 @@ Subject: [PATCH] feat: translate a selection in the composer
  3 files changed, 81 insertions(+), 14 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index e1cc8180a7f07f149096865be1243fe953bb9280..d70f2619a120346076724a7b225bae1ab915c01e 100644
+index 0241ff806869c1a14a2360a3904e7a8b7ac6372c..bbeb33203da4ca58a06cc7f988afcfffca218fee 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -2456,6 +2456,7 @@
+@@ -2457,6 +2457,7 @@
  		},
  		"Transferring gifts": "Передача подарков",
  		"Translate before sending": "Перевод перед отправкой",
@@ -22,10 +22,10 @@ index e1cc8180a7f07f149096865be1243fe953bb9280..d70f2619a120346076724a7b225bae1a
  		"Translate…": "Перевести…",
  		"Transparent": "Прозрачный",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index b6f7751cec28f1fca441caf72ceaf775651472e3..ecd83b750fb783861f49343e69830b394f858821 100644
+index 2d660b886c4774b24ed1510f6b5e2ed310949df2..d2e3772d30ccaa57b09250c223d105e257cf4059 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -2456,6 +2456,7 @@
+@@ -2457,6 +2457,7 @@
  		},
  		"Transferring gifts": "Передача подарунків",
  		"Translate before sending": "Переклад перед надсиланням",

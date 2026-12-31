@@ -128,7 +128,7 @@ index ebef62dba8a78a75f1ef06664622ca37f07af479..9c3239714821cf0c794905d2007e0d48
  
  bool PasteAsPlainTextRequested() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index dc760d8d2ff556a6fa1e94e1ef703333652a1f8d..d072c676a17457741f60e357236ff64a408e322a 100644
+index d28d98ace05c7dc57351eafc05a3b3b354cbeeb3..8d8ed41e165d1c4b8ac8f199cc9055294b189ff5 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -23,6 +23,8 @@
@@ -140,7 +140,7 @@ index dc760d8d2ff556a6fa1e94e1ef703333652a1f8d..d072c676a17457741f60e357236ff64a
  #include "tele/tele_lowercase.h"
  #include "tele/tele_menu_order.h"
  #include "tele/tele_options.h"
-@@ -1242,6 +1244,36 @@ void AddUsernameAliases(SectionBuilder &builder) {
+@@ -1248,6 +1250,36 @@ void AddUsernameAliases(SectionBuilder &builder) {
  	AddAbout(builder, description);
  }
  
@@ -177,7 +177,7 @@ index dc760d8d2ff556a6fa1e94e1ef703333652a1f8d..d072c676a17457741f60e357236ff64a
  void FillInterface(SectionBuilder &builder) {
  	builder.addSkip();
  	AddGroupTitle(builder, u"Title bar"_q);
-@@ -1315,6 +1347,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -1321,6 +1353,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionCleanOpenedLinks);
  	AddOptionToggle(builder, ::Tele::kOptionCleanSentLinks);
  	AddOptionToggle(builder, ::Tele::kOptionOpenLinksInApps);

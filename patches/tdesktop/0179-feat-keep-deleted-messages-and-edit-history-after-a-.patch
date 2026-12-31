@@ -52,7 +52,7 @@ index a190adcb315eb0afcd6cb1fb451c33815345963f..b04d74a49dae8e4d97fdea36ae6b3c96
  
  void Session::appConfigRefreshed() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 2f81a306bcdee61f96468d116fc09b4f11673a94..061e7ee2030e97df5d7364551ef7ada6693409f4 100644
+index e34436aa75cfaafb8d79b2d12674b8c110f3049e..29ac8156c0acd2a1fcde8e0503ddea039491aac1 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -32,6 +32,7 @@
@@ -71,7 +71,7 @@ index 2f81a306bcdee61f96468d116fc09b4f11673a94..061e7ee2030e97df5d7364551ef7ada6
  #include "ui/text/text_entity.h"
  #include "ui/toast/toast.h"
  #include "ui/vertical_list.h"
-@@ -2613,11 +2615,76 @@ void FillChats(SectionBuilder &builder) {
+@@ -2619,11 +2621,76 @@ void FillChats(SectionBuilder &builder) {
  	AddSkip(builder);
  }
  
@@ -148,7 +148,7 @@ index 2f81a306bcdee61f96468d116fc09b4f11673a94..061e7ee2030e97df5d7364551ef7ada6
  	AddOptionToggle(
  		builder,
  		::Tele::kOptionReadLog,
-@@ -2643,6 +2710,11 @@ void FillMessages(SectionBuilder &builder) {
+@@ -2649,6 +2716,11 @@ void FillMessages(SectionBuilder &builder) {
  				::Tele::kOptionKeepDeletedOwn,
  				{ u"own"_q, u"yourself"_q },
  				::Tele::kOptionKeepDeleted);
@@ -160,7 +160,7 @@ index 2f81a306bcdee61f96468d116fc09b4f11673a94..061e7ee2030e97df5d7364551ef7ada6
  			AddOptionToggle(
  				builder,
  				::Tele::kOptionDeletedIcon,
-@@ -2674,6 +2746,7 @@ void FillMessages(SectionBuilder &builder) {
+@@ -2680,6 +2752,7 @@ void FillMessages(SectionBuilder &builder) {
  				{ u"username"_q, u"author"_q, u"deleted"_q },
  				{ ::Tele::kOptionKeepDeleted, ::Tele::kOptionDeletedReply });
  		});

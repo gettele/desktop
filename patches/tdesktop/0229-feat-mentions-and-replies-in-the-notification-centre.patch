@@ -32,10 +32,10 @@ index 0d6c761e79a48e7a9f91bff6b694338388a8d35b..f063d6372d6fe89caab29bec6d1ed565
      tele/tele_notices_section.h
      tele/tele_online_notify.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 5085039693c51141f8f174ff848d0b881c31ca0b..b559aca69fb78cb953e873e69165b7bc6b55a863 100644
+index ec13cd6c0c2a8055a0fe227f6167d6bd52a6f1a7..a4ed84a205c0068cb7a25675cc43db396443e2a0 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3112,6 +3112,11 @@ void FillNotifications(SectionBuilder &builder) {
+@@ -3118,6 +3118,11 @@ void FillNotifications(SectionBuilder &builder) {
  				::Tele::kOptionNoticesTeleToasts,
  				{ u"notices"_q, u"history"_q },
  				::Tele::kOptionNotices);

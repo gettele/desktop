@@ -55,10 +55,10 @@ index f2ba6f83f68de4fbe11ed53427858c7fb3308bf4..ced0175e222d6f6bf383272d5df62f41
  			_seekPressPoint = QPoint();
  			return;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 26d6ac8458866e9fd1d50423c79bc5e410dc5e2c..27e325f25b3ed7e947cfc81c72d5bba34def844a 100644
+index 4543fd870cb71be39b352677b52a5d55495a290c..230cf9f1c0c7165c10f23cccc249980096e37137 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3170,6 +3170,12 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3176,6 +3176,12 @@ void FillMessages(SectionBuilder &builder) {
  		::Tele::kOptionNoEmojiOutline,
  		{ u"emoji"_q, u"stroke"_q, u"border"_q, u"white"_q });
  	AddGroupDivider(builder);

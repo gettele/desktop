@@ -73,10 +73,10 @@ index bf859b50ec889ef9e77c42df81d1ba7ba87d661e..8c3f0fb81de7a7f71880a0eaceae0831
  		not_null<HistoryItem*> item,
  		int blockIndex,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index d1bcc0d0d1d5ad663bf2de1e4300f73febde84ee..32fea520f63ed3beb1d6416de56352cce24cdb78 100644
+index 288e2a460bb8c825d2b198ae424fa451ae467a83..7650167e07d5cef02aff3a8960216439fc481cd8 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -960,6 +960,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -966,6 +966,7 @@ void FillChats(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Sending"_q);
  	AddOptionToggle(builder, ::Tele::kOptionParallelUploads);
  	AddOptionToggle(builder, ::Tele::kOptionCalcmula);

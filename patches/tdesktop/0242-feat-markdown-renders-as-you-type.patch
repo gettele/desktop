@@ -254,10 +254,10 @@ index 0bcfa54921ca4b8cae868651be12954be65abb93..ddfc7bce4fb4ea31bd27894cd97bda35
  	_field->setEditLinkCallback(
  		DefaultEditLinkCallback(_show, _field, &_st.boxField));
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 1a146f5fdee2d1d414087b4682663831902961b9..360a456b5ebcac3854cf3c26cf8922d4fb19e02e 100644
+index 076c3226a8c34784b64129f2a987095e826992a5..00b8a3c0f42732a7a02ba9869949b7f27b3f58ff 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3179,6 +3179,10 @@ void FillSending(SectionBuilder &builder) {
+@@ -3185,6 +3185,10 @@ void FillSending(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionNoRichPastePrompt,
  		{ u"formatted"_q });

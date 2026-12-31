@@ -66,7 +66,7 @@ index dc703c0305adb93dc35ad99dd22ca0f9b71aa3d9..ca4849bddd66b28c8a751daa2fbee49d
      tele/tele_gift_list.h
      tele/tele_gift_search.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index a253582787bb2d71090bdc9218aa0651a34c2454..9eb03f714ffe1763018c52a00872ce9311b5c1c4 100644
+index 76c0fc2f2d4d245e193bd5639cc78131119769e6..e8f9030cb947c99adc6c115c906e14d114319365 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -30,6 +30,7 @@
@@ -77,7 +77,7 @@ index a253582787bb2d71090bdc9218aa0651a34c2454..9eb03f714ffe1763018c52a00872ce93
  #include "tele/tele_gift_studio.h"
  #include "tele/tele_hidden_words.h"
  #include "tele/tele_ignored.h"
-@@ -2398,6 +2399,46 @@ void AddGiftStudio(SectionBuilder &builder) {
+@@ -2404,6 +2405,46 @@ void AddGiftStudio(SectionBuilder &builder) {
  	AddAbout(builder, id, description);
  }
  
@@ -124,7 +124,7 @@ index a253582787bb2d71090bdc9218aa0651a34c2454..9eb03f714ffe1763018c52a00872ce93
  void ChooseIconFile(
  		not_null<Window::SessionController*> controller,
  		::Tele::IconSlot slot) {
-@@ -3302,6 +3343,7 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3308,6 +3349,7 @@ void FillProfiles(SectionBuilder &builder) {
  		::Tele::kOptionGiftSelect,
  		{ u"bulk"_q, u"hide"_q, u"transfer"_q, u"pin"_q });
  	AddGiftStudio(builder);

@@ -3415,10 +3415,10 @@ index 0033de1a64bec735673c07683e6b37f384970a3e..b3cd32726ab06f2d55f9349e3a8b3ebb
  }
  
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 912d5123e0b01d80981c4d74c4c318cb46c312ce..575a308321412fcd02c50c3fc3319cd9a133bb68 100644
+index 4ca7e0f8cf040e9651f3ecadbf294a7cc489e3ef..574e8c8057924b5d8a1e2a0da5e64b9d1c86cab2 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3278,6 +3278,19 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3284,6 +3284,19 @@ void FillMessages(SectionBuilder &builder) {
  		::Tele::kOptionCodeLineNumbers,
  		{ u"pre"_q, u"monospace"_q });
  	AddGroupDivider(builder);

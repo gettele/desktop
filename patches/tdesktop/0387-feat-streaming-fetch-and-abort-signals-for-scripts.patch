@@ -2558,7 +2558,7 @@ index ef4240bcedc045aa9a219273ad4d1dc65eb53f6f..d217658237e4e0183479140e34c5b8f2
  			}
  			const target = new EventTarget();
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd91cd43e3 100644
+index 90021f559380c86536507e7c90b9e5c3c44733bf..177e8426ef1a4fc93d8e2120eae00e4a72b46ab8 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -262,11 +262,13 @@
@@ -2605,7 +2605,7 @@ index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd
  		"Can't write %1.": "Не удалось записать %1.",
  		"Cancel": "Отмена",
  		"Cancel Updating Secret Phrase?": "Отменить обновление секретной фразы?",
-@@ -1894,7 +1900,7 @@
+@@ -1895,7 +1901,7 @@
  		"Script items": "Пункты скриптов",
  		"Script permissions": "Разрешения скрипта",
  		"Scripts": "Скрипты",
@@ -2614,7 +2614,7 @@ index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd
  		"Scripts aren't available.": "Скрипты недоступны.",
  		"Scripts folder": "Папка скриптов",
  		"Scripts live in %1 and run separately for each account. A new one stays off until you turn it on here; saving a script restarts it. Files and folders starting with _ are skipped, keep shared helpers there.": "Скрипты хранятся в %1 и работают отдельно для каждого аккаунта. Новый скрипт выключен, пока вы не включите его здесь; при сохранении скрипт перезапускается. Файлы и папки, начинающиеся с _, пропускаются — храните в них общие вспомогательные файлы.",
-@@ -2067,6 +2073,11 @@
+@@ -2068,6 +2074,11 @@
  		"Skipped messages": "Пропущенные сообщения",
  		"Skipped:": "Пропущено:",
  		"Slack": "Slack",
@@ -2626,7 +2626,7 @@ index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd
  		"Smaller minimum window size": "Меньший минимальный размер окна",
  		"Smooth wheel scrolling": "Плавная прокрутка колесом",
  		"Software\\RegisteredApplications": "Software\\RegisteredApplications",
-@@ -2182,6 +2193,10 @@
+@@ -2183,6 +2194,10 @@
  			"few": "%1 используемых файла останутся до ротации или перезапуска приложения.",
  			"many": "%1 используемых файлов останутся до ротации или перезапуска приложения."
  		},
@@ -2637,7 +2637,7 @@ index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd
  		"The MTProto console needs a webview, which isn't available right now.": "Встроенный браузер недоступен, поэтому консоль MTProto не может открыться.",
  		"The MTProto inspector needs a webview, which isn't available right now.": "Встроенный браузер недоступен, поэтому инспектор MTProto не может открыться.",
  		"The TGS failed the self-check.": "TGS не прошёл самопроверку.",
-@@ -2238,6 +2253,7 @@
+@@ -2239,6 +2254,7 @@
  		"The tele build whose changes each account was shown.": "Сборка tele, изменения которой показаны каждому аккаунту.",
  		"The tele build whose changes were shown last, before they were tracked per account.": "Сборка tele, изменения которой были показаны последними, до учёта по аккаунтам.",
  		"The tele settings this device has seen, to show the new ones after an update.": "Настройки tele, которые видело это устройство, чтобы показать новые после обновления.",
@@ -2645,7 +2645,7 @@ index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd
  		"The video chat ended before joining.": "Видеочат завершился до присоединения.",
  		"The video chat ended right after joining.": "Видеочат завершился сразу после присоединения.",
  		"The wallet's history is still being searched.": "Поиск по истории кошелька ещё идёт.",
-@@ -2300,6 +2316,7 @@
+@@ -2301,6 +2317,7 @@
  		"Tile": "Плитка",
  		"Time": "Время",
  		"Time and read checks": "Время и отметки о прочтении",
@@ -2653,7 +2653,7 @@ index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd
  		"Title": "Заголовок",
  		"Title bar": "Строка заголовка",
  		"Title bar label": "Надпись в строке заголовка",
-@@ -2382,7 +2399,9 @@
+@@ -2383,7 +2400,9 @@
  		"Up to 10000; deleting and forwarding go out in parts of 100.": "До 10000; удаление и пересылка идут частями по 100.",
  		"Update": "Обновить",
  		"Update %1 from %2 to %3? Its file is replaced and the old one goes to the recycle bin.": "Обновить %1 с %2 до %3? Файл будет заменён, а старый попадёт в корзину.",
@@ -2663,7 +2663,7 @@ index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd
  		"Update automatically": "Обновлять автоматически",
  		"Update available: %1": "Доступно обновление: %1",
  		"Update failed: %1": "Не удалось обновить: %1",
-@@ -2871,6 +2890,7 @@
+@@ -2872,6 +2891,7 @@
  		"tele dev.lnk": "tele dev.lnk",
  		"tele has no equivalent": "в tele нет замены",
  		"tele has no such chat loaded": "в tele не загружен такой чат",
@@ -2671,7 +2671,7 @@ index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd
  		"tele language": "Язык tele",
  		"tele on GitHub": "tele на GitHub",
  		"tele server": "сервер tele",
-@@ -2886,6 +2906,7 @@
+@@ -2887,6 +2907,7 @@
  		"the TypeScript stripper failed to start": "не удалось запустить инструмент удаления типов TypeScript",
  		"the TypeScript stripper is broken": "инструмент удаления типов TypeScript повреждён",
  		"the TypeScript stripper is missing": "инструмент удаления типов TypeScript не найден",
@@ -2680,7 +2680,7 @@ index 715d231228969591896b15ec8ea31d001fabbd7f..df9863dedabd622637447cf1f72312dd
  		"the bot must be a member": "бот должен быть участником",
  		"the changed updates are wrong, the originals went through: ": "изменённые обновления некорректны, переданы исходные: ",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index b2841178bfa5eea73360558ad509f5a3a13d99ec..75f7a8b5bf27ecd57f25acf8992355ab5cba6a9d 100644
+index 7ad409610771f756f0c7477aa7b65725fbb0066e..c18672ce1cd3a9275f0dee2e22b9afeeead4dc16 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -262,11 +262,13 @@
@@ -2727,7 +2727,7 @@ index b2841178bfa5eea73360558ad509f5a3a13d99ec..75f7a8b5bf27ecd57f25acf8992355ab
  		"Can't write %1.": "Не вдалося записати %1.",
  		"Cancel": "Скасувати",
  		"Cancel Updating Secret Phrase?": "Скасувати оновлення секретної фрази?",
-@@ -1894,7 +1900,7 @@
+@@ -1895,7 +1901,7 @@
  		"Script items": "Пункти скриптів",
  		"Script permissions": "Дозволи скрипта",
  		"Scripts": "Скрипти",
@@ -2736,7 +2736,7 @@ index b2841178bfa5eea73360558ad509f5a3a13d99ec..75f7a8b5bf27ecd57f25acf8992355ab
  		"Scripts aren't available.": "Скрипти недоступні.",
  		"Scripts folder": "Папка скриптів",
  		"Scripts live in %1 and run separately for each account. A new one stays off until you turn it on here; saving a script restarts it. Files and folders starting with _ are skipped, keep shared helpers there.": "Скрипти зберігаються в %1 і працюють окремо для кожного акаунта. Новий скрипт вимкнений, доки ви не увімкнете його тут; після збереження скрипт перезапускається. Файли й папки, що починаються з _, пропускаються — тримайте в них спільний допоміжний код.",
-@@ -2067,6 +2073,11 @@
+@@ -2068,6 +2074,11 @@
  		"Skipped messages": "Пропущені повідомлення",
  		"Skipped:": "Пропущено:",
  		"Slack": "Slack",
@@ -2748,7 +2748,7 @@ index b2841178bfa5eea73360558ad509f5a3a13d99ec..75f7a8b5bf27ecd57f25acf8992355ab
  		"Smaller minimum window size": "Менший мінімальний розмір вікна",
  		"Smooth wheel scrolling": "Плавне прокручування коліщатком",
  		"Software\\RegisteredApplications": "Software\\RegisteredApplications",
-@@ -2182,6 +2193,10 @@
+@@ -2183,6 +2194,10 @@
  			"few": "%1 файли, що використовуються, залишаться до ротації або перезапуску застосунку.",
  			"many": "%1 файлів, що використовуються, залишаться до ротації або перезапуску застосунку."
  		},
@@ -2759,7 +2759,7 @@ index b2841178bfa5eea73360558ad509f5a3a13d99ec..75f7a8b5bf27ecd57f25acf8992355ab
  		"The MTProto console needs a webview, which isn't available right now.": "Консолі MTProto потрібен webview, який зараз недоступний.",
  		"The MTProto inspector needs a webview, which isn't available right now.": "Інспектору MTProto потрібен webview, який зараз недоступний.",
  		"The TGS failed the self-check.": "TGS не пройшов самоперевірку.",
-@@ -2238,6 +2253,7 @@
+@@ -2239,6 +2254,7 @@
  		"The tele build whose changes each account was shown.": "Збірка tele, зміни якої показано кожному акаунту.",
  		"The tele build whose changes were shown last, before they were tracked per account.": "Збірка tele, зміни якої було показано останніми, ще до того, як їх почали відстежувати для кожного акаунта.",
  		"The tele settings this device has seen, to show the new ones after an update.": "Налаштування tele, які бачив цей пристрій, щоб показати нові після оновлення.",
@@ -2767,7 +2767,7 @@ index b2841178bfa5eea73360558ad509f5a3a13d99ec..75f7a8b5bf27ecd57f25acf8992355ab
  		"The video chat ended before joining.": "Відеочат завершився до приєднання.",
  		"The video chat ended right after joining.": "Відеочат завершився одразу після приєднання.",
  		"The wallet's history is still being searched.": "Пошук в історії гаманця ще триває.",
-@@ -2300,6 +2316,7 @@
+@@ -2301,6 +2317,7 @@
  		"Tile": "Плитка",
  		"Time": "Час",
  		"Time and read checks": "Час і позначки про прочитання",
@@ -2775,7 +2775,7 @@ index b2841178bfa5eea73360558ad509f5a3a13d99ec..75f7a8b5bf27ecd57f25acf8992355ab
  		"Title": "Заголовок",
  		"Title bar": "Заголовок вікна",
  		"Title bar label": "Підпис у заголовку вікна",
-@@ -2382,7 +2399,9 @@
+@@ -2383,7 +2400,9 @@
  		"Up to 10000; deleting and forwarding go out in parts of 100.": "До 10000; видалення й пересилання виконуються частинами по 100.",
  		"Update": "Оновити",
  		"Update %1 from %2 to %3? Its file is replaced and the old one goes to the recycle bin.": "Оновити %1 з %2 до %3? Файл буде замінено, а старий потрапить до кошика.",
@@ -2785,7 +2785,7 @@ index b2841178bfa5eea73360558ad509f5a3a13d99ec..75f7a8b5bf27ecd57f25acf8992355ab
  		"Update automatically": "Оновлювати автоматично",
  		"Update available: %1": "Доступне оновлення: %1",
  		"Update failed: %1": "Не вдалося оновити: %1",
-@@ -2871,6 +2890,7 @@
+@@ -2872,6 +2891,7 @@
  		"tele dev.lnk": "tele dev.lnk",
  		"tele has no equivalent": "у tele немає відповідника",
  		"tele has no such chat loaded": "у tele не завантажено такого чату",
@@ -2793,7 +2793,7 @@ index b2841178bfa5eea73360558ad509f5a3a13d99ec..75f7a8b5bf27ecd57f25acf8992355ab
  		"tele language": "Мова tele",
  		"tele on GitHub": "tele на GitHub",
  		"tele server": "сервер tele",
-@@ -2886,6 +2906,7 @@
+@@ -2887,6 +2907,7 @@
  		"the TypeScript stripper failed to start": "не вдалося запустити засіб видалення типів TypeScript",
  		"the TypeScript stripper is broken": "засіб видалення типів TypeScript пошкоджено",
  		"the TypeScript stripper is missing": "засіб видалення типів TypeScript відсутній",

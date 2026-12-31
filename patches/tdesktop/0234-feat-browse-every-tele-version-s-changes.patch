@@ -2736,7 +2736,7 @@ index 0000000000000000000000000000000000000000..7cbe9aaee3e19f5692031f766928b87e
 +	]
 +}
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 7bfd79db567cba90b95497a668e39593c69cf4fe..068dffc13dd46b821d36cb1bff279a0765a81db4 100644
+index 4e646cd98e45f2265eeb5dc9456d037db8030b44..ea0da960c06c03676abf830006c9bfbcf97b2394 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -25,6 +25,7 @@
@@ -2755,7 +2755,7 @@ index 7bfd79db567cba90b95497a668e39593c69cf4fe..068dffc13dd46b821d36cb1bff279a07
  
  [[nodiscard]] const std::vector<Category> &Categories();
  
-@@ -3827,8 +3829,31 @@ void AddNewBadge(not_null<Button*> button, const QString &title) {
+@@ -3833,8 +3835,31 @@ void AddNewBadge(not_null<Button*> button, const QString &title) {
  	}, badge->lifetime());
  }
  
@@ -2787,7 +2787,7 @@ index 7bfd79db567cba90b95497a668e39593c69cf4fe..068dffc13dd46b821d36cb1bff279a07
  		return;
  	}
  	const auto showOther = builder.showOther();
-@@ -3842,9 +3867,7 @@ void AddNewEntry(SectionBuilder &builder) {
+@@ -3848,9 +3873,7 @@ void AddNewEntry(SectionBuilder &builder) {
  		},
  		.keywords = {
  			u"new"_q,

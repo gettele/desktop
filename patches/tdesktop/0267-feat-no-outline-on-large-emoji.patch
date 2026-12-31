@@ -92,10 +92,10 @@ index 7a5d69d251a36571297c1c3a9d5f844446387cfa..c958da1806a06b0f9f615f987a4c5fb2
  		_images.clear();
  		refreshAll();
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index e0fe171835d6a04266b1740a3a523737d727045c..9c60f7bd20e3ed32abde04cd4a654d3ed9f43203 100644
+index 00a852e061af32584bd9ac5ee1ae61b7be93dfff..51870f885e23a79db9ae721c70abe700f949e1c6 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3101,6 +3101,10 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3107,6 +3107,10 @@ void FillMessages(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionHideBubbleTails,
  		{ u"tail"_q, u"corner"_q });

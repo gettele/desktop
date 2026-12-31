@@ -52,10 +52,10 @@ index 28814d336261b70c172c2511332fc5aad6aaa4a8..5c419de3b5e7da845b631dcaa109e20c
  	} else if (const auto edited = displayedEditBadge()) {
  		return edited->date;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index b559aca69fb78cb953e873e69165b7bc6b55a863..e81cfbe505aa13a97c672fd2176f78f53715fd5d 100644
+index a4ed84a205c0068cb7a25675cc43db396443e2a0..7a8ad1bf0437ae37821801e7b0b8b69a2910aee5 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3517,6 +3517,10 @@ void FillBots(SectionBuilder &builder) {
+@@ -3523,6 +3523,10 @@ void FillBots(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionStartParam,
  		{ u"deep link"_q, u"payload"_q, u"referral"_q });

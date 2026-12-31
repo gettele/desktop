@@ -76,10 +76,10 @@ index c90452f78fbd4eb07bfa827315a089893bc6e768..a53831034b008920cda903eff55b84dc
  	}
  	Ui::AddSkip(result.data(), skip);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index e26ddf2961e684868db3c6d60bc01cefe8429602..f3e3a8cad75389ec255e316992df7b02fd67d670 100644
+index 42145c30be3240b31f8413b061a15da0cc8bb93e..ef7e857df9665fe6f32524c221f44c8fb8d10e45 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3895,6 +3895,10 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -3901,6 +3901,10 @@ void FillPrivacy(SectionBuilder &builder) {
  		::Tele::kOptionInvisibleStories,
  		{},
  		{ Off(::Tele::kOptionHideStories) });

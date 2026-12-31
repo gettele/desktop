@@ -117,10 +117,10 @@ index abac196f7aa54a6a57a19707a4e17ac133c2f8fc..fdb92935e61e381045aa5e3ac7696af2
  	Tele::SetupBookmarks(this);
  	Tele::SetupNoAi(this);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 11d49465a38de98284f924ff9e4063028110df1f..9c979cf92a28b26a385e740da8658efbb2d61ce1 100644
+index 6826913fdd4897d6ca4b00bcd0f63d7e028b99ca..f9efc364eb1c8ee8053a36b059a609cb184c2059 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -4089,6 +4089,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -4095,6 +4095,10 @@ void FillProfiles(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionGiftSelect,
  		{ u"bulk"_q, u"hide"_q, u"transfer"_q, u"pin"_q });

@@ -2,104 +2,101 @@
 
 every tele patch, grouped by the release that brought it, newest first. [features](features.md) has the same rows grouped by settings page. release notes and the in-app what's new are made from these rows, so their format is strict: see [the patch row](development.md#the-patch-row).
 
-all 497 patches, newest release first.
+all 493 patches, newest release first.
 
 ### [tele 34](https://github.com/gettele/desktop/releases/tag/v7.6.0-tele.34)
 
 | # | what it does | where to toggle |
 |---|---|---|
-| [440](../patches/tdesktop/0440-feat-post-what-s-new-from-the-debug-page-of-dev-buil.patch) | development builds can post what's new again from tele's debug page | build option |
-| [441](../patches/tdesktop/0441-fix-the-stickers-bot-shows-.tgs-files-and-takes-seve.patch) | the stickers bot's mini app takes .tgs files and several files at once, dropped files too | always on |
-| [442](../patches/tdesktop/0442-feat-demo-mode-records-without-a-window-and-plays-ri.patch) | demo mode can record without a window on screen, delay server replies, play photos, gradients and triggers, and report what is painted | with 413 |
-| [443](../patches/tdesktop/0443-fix-use-the-app-icon-for-windows-shortcuts.patch) | the windows start menu and pinned taskbar shortcuts follow your app icon unless you set a different icon on the shortcut yourself | with 82 |
-| [444](../patches/tdesktop/0444-fix-voice-chat-badges-stay-inside-their-circle-with-.patch) | voice chat badges stay inside their circle with square and rounded avatars | with 389 |
-| [445](../patches/tdesktop/0445-fix-.ton-names-resolve-in-money-again.patch) | .ton names find their address again when you send from money | always on |
-| [446](../patches/tdesktop/0446-fix-calcmula-sends-formulas-in-backticks-the-way-it-.patch) | formulas in backticks are sent the way their preview shows them | with 43 |
-| [447](../patches/tdesktop/0447-feat-copy-a-link-to-the-tl-embed.patch) | copy a link that opens a message in tl embed | tele → menus, off |
-| [448](../patches/tdesktop/0448-fix-closing-a-media-viewer-without-a-window-no-longe.patch) | opening the same photo or video again no longer crashes when windows couldn't create the media viewer's window | always on |
-| [449](../patches/tdesktop/0449-fix-tele-keeps-its-language-after-a-crash.patch) | tele no longer switches to english after a crash | with 325 |
-| [450](../patches/tdesktop/0450-fix-kept-auto-delete-messages-no-longer-use-up-windo.patch) | many kept messages with an auto-delete timer no longer eat up windows' resources, which froze stickers, killed the tray icon and crashed tele after a while | with 179 |
-| [451](../patches/tdesktop/0451-feat-use-svg-files-as-app-and-tray-icons.patch) | svg files work as app and tray icons, and a one-colour svg in the tray follows the light or dark taskbar on windows | with 82 |
-| [452](../patches/tdesktop/0452-fix-kept-deleted-messages-come-back-in-the-new-chat-.patch) | kept deleted messages come back after a restart in telegram's new chat view too, and older messages above them load again | with 179 |
-| [453](../patches/tdesktop/0453-feat-show-notifications-right-away.patch) | notifications come right away instead of waiting while you're online on another device | tele → notifications, off |
-| [454](../patches/tdesktop/0454-fix-ghost-mode-no-longer-delays-notifications-after-.patch) | reading or sending something in ghost mode no longer delays the next notifications | with 62 |
-| [455](../patches/tdesktop/0455-fix-chat-previews-show-usernames-for-invisible-names.patch) | chat previews show the username or phrase of an invisible name in italics | with 205 |
-| [456](../patches/tdesktop/0456-fix-a-video-that-loses-its-sound-to-another-one-no-l.patch) | a video that loses its sound to another one no longer freezes at the end | always on |
-| [457](../patches/tdesktop/0457-feat-play-sound-in-the-video-editor.patch) | the video editor plays sound, with a volume button next to gif | tele → chats, on |
-| [458](../patches/tdesktop/0458-fix-dragging-a-chat-no-longer-crashes-after-an-inter.patch) | dragging a chat no longer crashes after an interrupted drag | always on |
-| [459](../patches/tdesktop/0459-fix-replies-and-forwards-show-usernames-for-invisibl.patch) | replies and forwards show the username or phrase of an invisible name in italics | with 205 |
-| [460](../patches/tdesktop/0460-build-development-builds-don-t-register-link-schemes.patch) | development builds don't take over telegram links | build option |
-| [461](../patches/tdesktop/0461-fix-guest-bot-messages-draw-emoji-in-the-name-they-r.patch) | messages guest bots send for someone show the emoji in that person's name | always on |
-| [462](../patches/tdesktop/0462-fix-more-places-show-usernames-for-invisible-names-i.patch) | calls, member lists, the share box, tasks and more show the username or phrase of an invisible name in italics | with 205 |
-| [463](../patches/tdesktop/0463-feat-choose-the-format-of-copied-messages.patch) | copied messages follow a template you write, with names, dates, ids and links | tele → messages |
-| [464](../patches/tdesktop/0464-fix-picking-a-hotkey-on-a-script-page-no-longer-cras.patch) | picking a hotkey, colour or text on a script's page no longer crashes | with 299 |
-| [465](../patches/tdesktop/0465-fix-restarting-on-macos-waits-for-the-old-tele-to-cl.patch) | restarting or updating on macos no longer leaves a second dock icon. works from the update after this one | always on |
-| [466](../patches/tdesktop/0466-feat-turn-off-undo.patch) | deleting, archiving and similar actions can happen right away, without telegram's undo bar | tele → chats, off |
-| [467](../patches/tdesktop/0467-fix-keep-deleted-messages-works-with-telegram-s-undo.patch) | kept deleted messages and chats get their mark only after telegram's undo runs out, and a message someone else deletes meanwhile stays kept | with 19 |
-| [468](../patches/tdesktop/0468-feat-the-local-password-guards-crafting-gifts-and-li.patch) | the local password is asked before crafting gifts and linking collectible usernames | with 184 |
-| [469](../patches/tdesktop/0469-feat-turn-off-ai-also-hides-agent-keys-and-models.patch) | turn off ai also hides ai bots' provider keys and the model button | with 134 |
-| [470](../patches/tdesktop/0470-feat-turn-off-money-also-covers-the-gift-market.patch) | turn off money also hides the ton balance, my money and the stars only filter in the gift market | with 285 |
-| [471](../patches/tdesktop/0471-fix-turn-off-news-also-skips-a-saved-news-window.patch) | a news window left open no longer comes back after a restart with news turned off | with 362 |
-| [472](../patches/tdesktop/0472-fix-copy-text-works-on-big-custom-emoji-again.patch) | copy text is back in the menu of messages made only of custom emoji | always on |
-| [473](../patches/tdesktop/0473-feat-move-or-hide-telegram-s-ai-items-in-the-send-me.patch) | telegram's rewrite with ai and send as written items can be moved and hidden in the menu editor | with 168 |
-| [474](../patches/tdesktop/0474-fix-short-settings-values-and-menu-groups-are-transl.patch) | short values like on, off and none and the names of menu groups are in russian and ukrainian too | with 325 |
-| [475](../patches/tdesktop/0475-feat-tele-s-message-details-show-in-the-plain-style.patch) | telegram's new plain chat style shows tele's marks, badges, dates and script buttons too, and message shots and previews follow it | always on |
-| [476](../patches/tdesktop/0476-feat-scripting-follows-telegram-7.6.patch) | scripts can open telegram's new settings pages, can't reach ai provider keys or sim checks, and get calcmula's result instead of the formula | with 299 |
-| [1021](../patches/Telegram/lib_ui/0018-fix-windows-without-the-native-platform-skip-native-.patch) | the part of windowless recording that lives in the ui library | with 413 |
+| [436](../patches/tdesktop/0436-feat-post-what-s-new-from-the-debug-page-of-dev-buil.patch) | development builds can post what's new again from tele's debug page | build option |
+| [437](../patches/tdesktop/0437-fix-the-stickers-bot-shows-.tgs-files-and-takes-seve.patch) | the stickers bot's mini app takes .tgs files and several files at once, dropped files too | always on |
+| [438](../patches/tdesktop/0438-feat-demo-mode-records-without-a-window-and-plays-ri.patch) | demo mode can record without a window on screen, delay server replies, play photos, gradients and triggers, and report what is painted | with 411 |
+| [439](../patches/tdesktop/0439-fix-use-the-app-icon-for-windows-shortcuts.patch) | the windows start menu and pinned taskbar shortcuts follow your app icon unless you set a different icon on the shortcut yourself | with 82 |
+| [440](../patches/tdesktop/0440-fix-voice-chat-badges-stay-inside-their-circle-with-.patch) | voice chat badges stay inside their circle with square and rounded avatars | with 388 |
+| [441](../patches/tdesktop/0441-fix-.ton-names-resolve-in-money-again.patch) | .ton names find their address again when you send from money | always on |
+| [442](../patches/tdesktop/0442-fix-calcmula-sends-formulas-in-backticks-the-way-it-.patch) | formulas in backticks are sent the way their preview shows them | with 43 |
+| [443](../patches/tdesktop/0443-feat-copy-a-link-to-the-tl-embed.patch) | copy a link that opens a message in tl embed | tele → menus, off |
+| [444](../patches/tdesktop/0444-fix-closing-a-media-viewer-without-a-window-no-longe.patch) | opening the same photo or video again no longer crashes when windows couldn't create the media viewer's window | always on |
+| [445](../patches/tdesktop/0445-fix-tele-keeps-its-language-after-a-crash.patch) | tele no longer switches to english after a crash | with 325 |
+| [446](../patches/tdesktop/0446-fix-kept-auto-delete-messages-no-longer-use-up-windo.patch) | many kept messages with an auto-delete timer no longer eat up windows' resources, which froze stickers, killed the tray icon and crashed tele after a while | with 179 |
+| [447](../patches/tdesktop/0447-feat-use-svg-files-as-app-and-tray-icons.patch) | svg files work as app and tray icons, and a one-colour svg in the tray follows the light or dark taskbar on windows | with 82 |
+| [448](../patches/tdesktop/0448-fix-kept-deleted-messages-come-back-in-the-new-chat-.patch) | kept deleted messages come back after a restart in telegram's new chat view too, and older messages above them load again | with 179 |
+| [449](../patches/tdesktop/0449-feat-show-notifications-right-away.patch) | notifications come right away instead of waiting while you're online on another device | tele → notifications, off |
+| [450](../patches/tdesktop/0450-fix-ghost-mode-no-longer-delays-notifications-after-.patch) | reading or sending something in ghost mode no longer delays the next notifications | with 62 |
+| [451](../patches/tdesktop/0451-fix-chat-previews-show-usernames-for-invisible-names.patch) | chat previews show the username or phrase of an invisible name in italics | with 205 |
+| [452](../patches/tdesktop/0452-fix-a-video-that-loses-its-sound-to-another-one-no-l.patch) | a video that loses its sound to another one no longer freezes at the end | always on |
+| [453](../patches/tdesktop/0453-feat-play-sound-in-the-video-editor.patch) | the video editor plays sound, with a volume button next to gif | tele → chats, on |
+| [454](../patches/tdesktop/0454-fix-dragging-a-chat-no-longer-crashes-after-an-inter.patch) | dragging a chat no longer crashes after an interrupted drag | always on |
+| [455](../patches/tdesktop/0455-fix-replies-and-forwards-show-usernames-for-invisibl.patch) | replies and forwards show the username or phrase of an invisible name in italics | with 205 |
+| [456](../patches/tdesktop/0456-build-development-builds-don-t-register-link-schemes.patch) | development builds don't take over telegram links | build option |
+| [457](../patches/tdesktop/0457-fix-guest-bot-messages-draw-emoji-in-the-name-they-r.patch) | messages guest bots send for someone show the emoji in that person's name | always on |
+| [458](../patches/tdesktop/0458-fix-more-places-show-usernames-for-invisible-names-i.patch) | calls, member lists, the share box, tasks and more show the username or phrase of an invisible name in italics | with 205 |
+| [459](../patches/tdesktop/0459-feat-choose-the-format-of-copied-messages.patch) | copied messages follow a template you write, with names, dates, ids and links | tele → messages |
+| [460](../patches/tdesktop/0460-fix-picking-a-hotkey-on-a-script-page-no-longer-cras.patch) | picking a hotkey, colour or text on a script's page no longer crashes | with 299 |
+| [461](../patches/tdesktop/0461-fix-restarting-on-macos-waits-for-the-old-tele-to-cl.patch) | restarting or updating on macos no longer leaves a second dock icon. works from the update after this one | always on |
+| [462](../patches/tdesktop/0462-feat-turn-off-undo.patch) | deleting, archiving and similar actions can happen right away, without telegram's undo bar | tele → chats, off |
+| [463](../patches/tdesktop/0463-fix-keep-deleted-messages-works-with-telegram-s-undo.patch) | kept deleted messages and chats get their mark only after telegram's undo runs out, and a message someone else deletes meanwhile stays kept | with 19 |
+| [464](../patches/tdesktop/0464-feat-the-local-password-guards-crafting-gifts-and-li.patch) | the local password is asked before crafting gifts and linking collectible usernames | with 184 |
+| [465](../patches/tdesktop/0465-feat-turn-off-ai-also-hides-agent-keys-and-models.patch) | turn off ai also hides ai bots' provider keys and the model button | with 134 |
+| [466](../patches/tdesktop/0466-feat-turn-off-money-also-covers-the-gift-market.patch) | turn off money also hides the ton balance, my money and the stars only filter in the gift market | with 285 |
+| [467](../patches/tdesktop/0467-fix-turn-off-news-also-skips-a-saved-news-window.patch) | a news window left open no longer comes back after a restart with news turned off | with 362 |
+| [468](../patches/tdesktop/0468-fix-copy-text-works-on-big-custom-emoji-again.patch) | copy text is back in the menu of messages made only of custom emoji | always on |
+| [469](../patches/tdesktop/0469-feat-move-or-hide-telegram-s-ai-items-in-the-send-me.patch) | telegram's rewrite with ai and send as written items can be moved and hidden in the menu editor | with 168 |
+| [470](../patches/tdesktop/0470-fix-short-settings-values-and-menu-groups-are-transl.patch) | short values like on, off and none and the names of menu groups are in russian and ukrainian too | with 325 |
+| [471](../patches/tdesktop/0471-feat-tele-s-message-details-show-in-the-plain-style.patch) | telegram's new plain chat style shows tele's marks, badges, dates and script buttons too, and message shots and previews follow it | always on |
+| [472](../patches/tdesktop/0472-feat-scripting-follows-telegram-7.6.patch) | scripts can open telegram's new settings pages, can't reach ai provider keys or sim checks, and get calcmula's result instead of the formula | with 299 |
+| [1021](../patches/Telegram/lib_ui/0018-fix-windows-without-the-native-platform-skip-native-.patch) | the part of windowless recording that lives in the ui library | with 411 |
 
 ### [tele 33](https://github.com/gettele/desktop/releases/tag/v7.5.3-tele.33)
 
 | # | what it does | where to toggle |
 |---|---|---|
-| [391](../patches/tdesktop/0391-fix-kept-one-time-video-messages-show-their-video.patch) | kept view-once video messages show their video instead of a black circle | with 25 |
-| [392](../patches/tdesktop/0392-feat-back-up-telegram-s-own-settings-too.patch) | tele's settings backup can include telegram's own settings too, without device-bound things like download paths, devices and window positions | tele → backup, on, needs a restart to import |
-| [393](../patches/tdesktop/0393-feat-what-s-new-links-each-change-to-its-setting.patch) | each change in what's new links to its setting, or to its settings page | with 72 |
-| [394](../patches/tdesktop/0394-feat-the-update-button-in-tele-settings-checks-and-i.patch) | the update button in tele's updates settings checks for updates, shows the download and restarts into the new version | tele → updates |
-| [395](../patches/tdesktop/0395-feat-check-for-updates-from-tele-s-channel-posts.patch) | tele's own posts in @teleAppUpdates get a check for updates button | always on |
-| [396](../patches/tdesktop/0396-fix-files-saved-as-a-draft-in-a-topic-stay-in-that-t.patch) | files saved as a draft in a topic stay in that topic instead of going to the general one | with 97 |
-| [397](../patches/tdesktop/0397-fix-editing-a-message-shows-its-link-preview-right-a.patch) | editing a message shows its link preview right away instead of loading the first link again | always on |
-| [398](../patches/tdesktop/0398-fix-clearer-update-progress-and-a-sharp-icon-on-the-.patch) | the channel post's update button shows clearer progress and a sharp icon | with 395 |
-| [399](../patches/tdesktop/0399-fix-kept-deleted-messages-survive-busy-groups-reload.patch) | kept deleted messages survive busy groups and channels reloading their history | with 19 |
-| [400](../patches/tdesktop/0400-fix-topics-comments-and-saved-chats-show-kept-delete.patch) | topics, comments and saved chats show kept deleted messages too | with 19 |
-| [401](../patches/tdesktop/0401-fix-deleted-messages-are-kept-in-auto-delete-chats.patch) | messages deleted in auto-delete chats are kept unless they were about to expire anyway | with 19 |
-| [402](../patches/tdesktop/0402-fix-server-history-cleanup-keeps-deleted-messages.patch) | history cleaned up by the server keeps deleted messages, while clearing it yourself still removes them | with 19 |
-| [403](../patches/tdesktop/0403-fix-chat-names-can-t-make-kept-deleted-messages-expi.patch) | kept deleted messages can't expire when you look at chat names or profile info | with 19 |
-| [404](../patches/tdesktop/0404-fix-messages-that-only-looked-deleted-come-back-on-t.patch) | messages that only looked deleted while history reloaded come back once the server shows them again | with 19 |
-| [405](../patches/tdesktop/0405-fix-clearing-history-also-clears-kept-deleted-messag.patch) | clearing history, on this device or another, also clears its kept deleted messages | with 19 |
-| [406](../patches/tdesktop/0406-fix-open-threads-show-newly-kept-deleted-messages-ri.patch) | open topics, comments and saved chats show newly kept deleted messages right away | with 19 |
-| [407](../patches/tdesktop/0407-feat-tele-tells-its-support-app-its-version-and-os.patch) | the tele support mini app knows your tele version and system, so reports come with them | always on |
-| [408](../patches/tdesktop/0408-feat-open-tele-support-from-settings.patch) | tele's settings page has a support row that opens the tele support mini app | always on |
-| [409](../patches/tdesktop/0409-feat-what-s-new-shows-each-setting-as-an-inline-butt.patch) | what's new shows each setting as a button under its change | with 72 |
-| [410](../patches/tdesktop/0410-feat-what-s-new-appears-only-in-the-first-account-op.patch) | what's new shows up only in the first account you open after an update | with 72 |
-| [411](../patches/tdesktop/0411-feat-tele-s-mascot-in-settings-and-empty-pages.patch) | tele's mascot shows on tele's settings row and on empty pages and searches | always on |
-| [412](../patches/tdesktop/0412-feat-animated-mascot-in-what-s-new-and-about-tele.patch) | an animated mascot greets you in what's new and follows your cursor in about tele | always on |
-| [413](../patches/tdesktop/0413-feat-offline-demo-mode-for-recording-tips.patch) | an offline demo mode for recording tips, only in builds made with TELE_DEMO | build option |
-| [414](../patches/tdesktop/0414-feat-let-it-snow-in-chats.patch) | snow falls over chats | tele → interface, off |
-| [415](../patches/tdesktop/0415-feat-find-people-across-cyrillic-and-latin-spellings.patch) | search finds people across cyrillic and latin spellings: "шард" finds shard, "ksenia" and "xenia" find ксения, and the like, in chats, contacts, boxes and @ suggestions. global search can ask telegram for the latin spelling too | always on, global search: tele → chats, off |
-| [416](../patches/tdesktop/0416-feat-turn-off-loading-placeholders-one-by-one.patch) | telegram's loading placeholders can be turned off one by one: chat list and folders at startup, sticker and emoji packs, link preview shine, people lists, and search, ai and translation | tele → interface, on |
-| [417](../patches/tdesktop/0417-feat-settings-links-can-open-settings-instead-of-a-c.patch) | links to a setting can open settings and highlight it, like before telegram 7.5.2, instead of showing it in a card. tele's own setting links get the card too | tele → messages, on |
-| [432](../patches/tdesktop/0432-feat-add-eight-new-app-icons.patch) | sunny, sleepy, sticker, plush, origami, sakura, lcd and blueprint join the app icon picker | with 364 |
-| [418](../patches/tdesktop/0418-feat-choose-how-much-of-a-rich-message-shows-before-.patch) | choose how much of a rich message shows before show more, from a few blocks to the whole message, and let show more open it in the chat instead of a window | tele → messages → rich messages |
-| [419](../patches/tdesktop/0419-feat-show-hidden-characters-inside-messages.patch) | messages show the invisible characters hidden inside their text too, while ordinary spaces, line breaks and tabs stay as they are | with 206 |
-| [420](../patches/tdesktop/0420-fix-channels-no-longer-leave-empty-space-below-new-p.patch) | channels no longer leave an empty gap below new posts | always on |
-| [421](../patches/tdesktop/0421-feat-remember-where-shorter-media-stopped.patch) | videos, music and voice messages over 10 seconds resume where you left off | tele → interface, off |
-| [422](../patches/tdesktop/0422-feat-show-the-edit-time-on-edited-messages.patch) | edited messages show when they were edited | tele → messages, off |
-| [423](../patches/tdesktop/0423-feat-show-when-forwarded-messages-were-first-sent.patch) | forwarded messages show when the original was first sent | tele → messages, off |
-| [424](../patches/tdesktop/0424-feat-edit-history-shows-what-changed.patch) | edit history shows what changed between versions word by word, with each version's time, and can copy a version or edit the message back to it | with 59 |
-| [425](../patches/tdesktop/0425-feat-return-after-jumping-to-pinned-messages-search-.patch) | the down button also takes you back after jumping to a pinned message, a search result or a date | tele → messages, off |
-| [426](../patches/tdesktop/0426-feat-go-to-the-first-message-from-the-calendar.patch) | the chat calendar can go straight to the first message | tele → chats, off |
-| [427](../patches/tdesktop/0427-feat-show-mutual-contacts-in-profiles.patch) | profiles show a mutual contact row when you're in each other's contacts | tele → profiles and ids, off |
-| [428](../patches/tdesktop/0428-feat-name-saved-files-with-a-template.patch) | downloaded files are named and sorted into folders by a template you write | tele → chats → file name template |
-| [429](../patches/tdesktop/0429-feat-download-sticker-and-emoji-sets-as-zip.patch) | download sticker and emoji sets as a zip, in the formats and size you pick, with a list of their emoji | tele → chats, off |
-| [430](../patches/tdesktop/0430-feat-open-ton-sites-and-wallet-addresses-outside-tel.patch) | .ton sites can open in your browser through ton.run, and wallet addresses in tonviewer or tonscan instead of money | tele → messages, off |
-| [431](../patches/tdesktop/0431-feat-translate-a-selection-in-the-composer.patch) | translate just the selected part of your message from the field's menu | always on |
-| [433](../patches/tdesktop/0433-fix-unread-count-changes-no-longer-flicker-rounded-w.patch) | rounded windows no longer flicker when the unread count changes | with 376 |
-| [434](../patches/tdesktop/0434-feat-edit-side-menu-items-with-right-click.patch) | right-click a side menu item to rename it, change its icon, hide it or open the menu editor | tele → menus, on |
-| [435](../patches/tdesktop/0435-feat-save-single-stickers-as-png-or-gif.patch) | single stickers and emoji get one save as… that saves the original file, a png, a gif or the lottie json | with 429 |
-| [436](../patches/tdesktop/0436-feat-hide-the-staking-offer-in-money.patch) | the earn per year staking card in money can be hidden while you have nothing staked | tele → chats, off |
-| [437](../patches/tdesktop/0437-fix-bot-commands-picked-with-docked-media-keep-the-m.patch) | bot commands picked from the list keep the media attached above the field | with 105 |
-| [438](../patches/tdesktop/0438-feat-pick-the-download-folder-and-delete-old-downloa.patch) | pick the download folder in tele's settings and let tele delete its old downloads by age or total size, only files it saved there itself that haven't changed since | tele → chats, off |
-| [439](../patches/tdesktop/0439-feat-save-selected-media-to-a-folder-or-a-zip.patch) | a save button for selected messages and profile media puts all their files into a folder or one zip | tele → chats, on |
+| [390](../patches/tdesktop/0390-fix-kept-one-time-video-messages-show-their-video.patch) | kept view-once video messages show their video instead of a black circle | with 25 |
+| [391](../patches/tdesktop/0391-feat-back-up-telegram-s-own-settings-too.patch) | tele's settings backup can include telegram's own settings too, without device-bound things like download paths, devices and window positions | tele → backup, on, needs a restart to import |
+| [392](../patches/tdesktop/0392-feat-what-s-new-links-each-change-to-its-setting.patch) | each change in what's new links to its setting, or to its settings page | with 72 |
+| [393](../patches/tdesktop/0393-feat-the-update-button-in-tele-settings-checks-and-i.patch) | the update button in tele's updates settings checks for updates, shows the download and restarts into the new version | tele → updates |
+| [394](../patches/tdesktop/0394-feat-check-for-updates-from-tele-s-channel-posts.patch) | tele's own posts in @teleAppUpdates get a check for updates button that shows the progress | always on |
+| [395](../patches/tdesktop/0395-fix-files-saved-as-a-draft-in-a-topic-stay-in-that-t.patch) | files saved as a draft in a topic stay in that topic instead of going to the general one | with 97 |
+| [396](../patches/tdesktop/0396-fix-editing-a-message-shows-its-link-preview-right-a.patch) | editing a message shows its link preview right away instead of loading the first link again | always on |
+| [397](../patches/tdesktop/0397-fix-kept-deleted-messages-survive-busy-groups-reload.patch) | kept deleted messages survive busy groups and channels reloading their history | with 19 |
+| [398](../patches/tdesktop/0398-fix-topics-comments-and-saved-chats-show-kept-delete.patch) | topics, comments and saved chats show kept deleted messages too | with 19 |
+| [399](../patches/tdesktop/0399-fix-deleted-messages-are-kept-in-auto-delete-chats.patch) | messages deleted in auto-delete chats are kept unless they were about to expire anyway | with 19 |
+| [400](../patches/tdesktop/0400-fix-server-history-cleanup-keeps-deleted-messages.patch) | history cleaned up by the server keeps deleted messages, while clearing it yourself still removes them | with 19 |
+| [401](../patches/tdesktop/0401-fix-chat-names-can-t-make-kept-deleted-messages-expi.patch) | kept deleted messages can't expire when you look at chat names or profile info | with 19 |
+| [402](../patches/tdesktop/0402-fix-messages-that-only-looked-deleted-come-back-on-t.patch) | messages that only looked deleted while history reloaded come back once the server shows them again | with 19 |
+| [403](../patches/tdesktop/0403-fix-clearing-history-also-clears-kept-deleted-messag.patch) | clearing history, on this device or another, also clears its kept deleted messages | with 19 |
+| [404](../patches/tdesktop/0404-fix-open-threads-show-newly-kept-deleted-messages-ri.patch) | open topics, comments and saved chats show newly kept deleted messages right away | with 19 |
+| [405](../patches/tdesktop/0405-feat-tele-tells-its-support-app-its-version-and-os.patch) | the tele support mini app knows your tele version and system, so reports come with them | always on |
+| [406](../patches/tdesktop/0406-feat-open-tele-support-from-settings.patch) | tele's settings page has a support row that opens the tele support mini app | always on |
+| [407](../patches/tdesktop/0407-feat-what-s-new-shows-each-setting-as-an-inline-butt.patch) | what's new shows each setting as a button under its change | with 72 |
+| [408](../patches/tdesktop/0408-feat-what-s-new-appears-only-in-the-first-account-op.patch) | what's new shows up only in the first account you open after an update | with 72 |
+| [409](../patches/tdesktop/0409-feat-tele-s-mascot-in-settings-and-empty-pages.patch) | tele's mascot shows on tele's settings row and on empty pages and searches | always on |
+| [410](../patches/tdesktop/0410-feat-animated-mascot-in-what-s-new-and-about-tele.patch) | an animated mascot greets you in what's new and follows your cursor in about tele | always on |
+| [411](../patches/tdesktop/0411-feat-offline-demo-mode-for-recording-tips.patch) | an offline demo mode for recording tips, only in builds made with TELE_DEMO | build option |
+| [412](../patches/tdesktop/0412-feat-let-it-snow-in-chats.patch) | snow falls over chats | tele → interface, off |
+| [413](../patches/tdesktop/0413-feat-find-people-across-cyrillic-and-latin-spellings.patch) | search finds people across cyrillic and latin spellings: "шард" finds shard, "ksenia" and "xenia" find ксения, and the like, in chats, contacts, boxes and @ suggestions. global search can ask telegram for the latin spelling too | always on, global search: tele → chats, off |
+| [414](../patches/tdesktop/0414-feat-turn-off-loading-placeholders-one-by-one.patch) | telegram's loading placeholders can be turned off one by one: chat list and folders at startup, sticker and emoji packs, link preview shine, people lists, and search, ai and translation | tele → interface, on |
+| [415](../patches/tdesktop/0415-feat-settings-links-can-open-settings-instead-of-a-c.patch) | links to a setting can open settings and highlight it, like before telegram 7.5.2, instead of showing it in a card. tele's own setting links get the card too | tele → messages, on |
+| [416](../patches/tdesktop/0416-feat-choose-how-much-of-a-rich-message-shows-before-.patch) | choose how much of a rich message shows before show more, from a few blocks to the whole message, and let show more open it in the chat instead of a window | tele → messages → rich messages |
+| [417](../patches/tdesktop/0417-feat-show-hidden-characters-inside-messages.patch) | messages show the invisible characters hidden inside their text too, while ordinary spaces, line breaks and tabs stay as they are | with 206 |
+| [418](../patches/tdesktop/0418-fix-channels-no-longer-leave-empty-space-below-new-p.patch) | channels no longer leave an empty gap below new posts | always on |
+| [419](../patches/tdesktop/0419-feat-remember-where-shorter-media-stopped.patch) | videos, music and voice messages over 10 seconds resume where you left off | tele → interface, off |
+| [420](../patches/tdesktop/0420-feat-show-the-edit-time-on-edited-messages.patch) | edited messages show when they were edited | tele → messages, off |
+| [421](../patches/tdesktop/0421-feat-show-when-forwarded-messages-were-first-sent.patch) | forwarded messages show when the original was first sent | tele → messages, off |
+| [422](../patches/tdesktop/0422-feat-edit-history-shows-what-changed.patch) | edit history shows what changed between versions word by word, with each version's time, and can copy a version or edit the message back to it | with 59 |
+| [423](../patches/tdesktop/0423-feat-return-after-jumping-to-pinned-messages-search-.patch) | the down button also takes you back after jumping to a pinned message, a search result or a date | tele → messages, off |
+| [424](../patches/tdesktop/0424-feat-go-to-the-first-message-from-the-calendar.patch) | the chat calendar can go straight to the first message | tele → chats, off |
+| [425](../patches/tdesktop/0425-feat-show-mutual-contacts-in-profiles.patch) | profiles show a mutual contact row when you're in each other's contacts | tele → profiles and ids, off |
+| [426](../patches/tdesktop/0426-feat-name-saved-files-with-a-template.patch) | downloaded files are named and sorted into folders by a template you write | tele → chats → file name template |
+| [427](../patches/tdesktop/0427-feat-download-sticker-and-emoji-sets-as-zip.patch) | download sticker and emoji sets as a zip, in the formats and size you pick, with a list of their emoji | tele → chats, off |
+| [428](../patches/tdesktop/0428-feat-open-ton-sites-and-wallet-addresses-outside-tel.patch) | .ton sites can open in your browser through ton.run, and wallet addresses in tonviewer or tonscan instead of money | tele → messages, off |
+| [429](../patches/tdesktop/0429-feat-translate-a-selection-in-the-composer.patch) | translate just the selected part of your message from the field's menu | always on |
+| [430](../patches/tdesktop/0430-feat-edit-side-menu-items-with-right-click.patch) | right-click a side menu item to rename it, change its icon, hide it or open the menu editor | tele → menus, on |
+| [431](../patches/tdesktop/0431-feat-save-single-stickers-as-png-or-gif.patch) | single stickers and emoji get one save as… that saves the original file, a png, a gif or the lottie json | with 427 |
+| [432](../patches/tdesktop/0432-feat-hide-the-staking-offer-in-money.patch) | the earn per year staking card in money can be hidden while you have nothing staked | tele → chats, off |
+| [433](../patches/tdesktop/0433-fix-bot-commands-picked-with-docked-media-keep-the-m.patch) | bot commands picked from the list keep the media attached above the field | with 105 |
+| [434](../patches/tdesktop/0434-feat-pick-the-download-folder-and-delete-old-downloa.patch) | pick the download folder in tele's settings and let tele delete its old downloads by age or total size, only files it saved there itself that haven't changed since | tele → chats, off |
+| [435](../patches/tdesktop/0435-feat-save-selected-media-to-a-folder-or-a-zip.patch) | a save button for selected messages and profile media puts all their files into a folder or one zip | tele → chats, on |
 | [1019](../patches/Telegram/lib_ui/0016-fix-checkboxes-and-radios-keep-their-hover-state.patch) | checkboxes and radio buttons with formatted labels highlight on hover again | always on |
 | [1020](../patches/Telegram/lib_ui/0017-fix-rounded-window-corners-no-longer-flicker.patch) | the part of the rounded corners flicker fix that lives in the ui library | with 376 |
 
@@ -119,19 +116,18 @@ all 497 patches, newest release first.
 | [375](../patches/tdesktop/0375-fix-settings-that-need-a-restart-apply-on-the-first-.patch) | settings that need a restart, like tele's language or turning off widgets, take effect on the first restart instead of the second | always on |
 | [376](../patches/tdesktop/0376-feat-round-window-corners-on-windows-10.patch) | rounded corners for the main window and its shadow on windows 10, in beta | tele → interface, off |
 | [377](../patches/tdesktop/0377-fix-picking-a-custom-tray-icon-turns-off-the-monochr.patch) | picking your own tray icon turns off telegram's monochrome tray icon, which used to win over it | with 82 |
-| [378](../patches/tdesktop/0378-fix-tele-settings-search-results-no-longer-overlap-l.patch) | long titles in tele's settings search, like in russian, no longer overlap their descriptions | with 40 |
-| [379](../patches/tdesktop/0379-chore-say-that-selecting-several-chats-takes-alt-cli.patch) | select several chats says it takes over alt+click from chat previews | with 162 |
-| [380](../patches/tdesktop/0380-feat-edit-the-caption-of-an-uploading-message-in-the.patch) | with media attached above the field, editing the caption of a message that is still uploading happens in the field instead of a box | with 105 |
-| [381](../patches/tdesktop/0381-feat-ask-a-question-opens-the-tele-support-bot-tele-.patch) | ask a question opens the tele support bot @teleAppSupportBot, and telegram features becomes tele updates and opens @teleAppUpdates | always on |
-| [382](../patches/tdesktop/0382-feat-accept-updates-from-gettele-desktop-too.patch) | updates also come from github.com/gettele/desktop, ready for this repository's move | with 6 |
-| [383](../patches/tdesktop/0383-feat-scripting-follows-telegram-7.5.patch) | scripting catches up with telegram 7.5: rich messages go through the send hook, new draft fields stay behind the drafts grant, silent sending per chat survives scripts, checklists, video streams and widgets get their own media types, 230 menu icons with a fallback for unknown names, and script menu items show only in their own account's window | with 299 |
-| [384](../patches/tdesktop/0384-fix-tighten-script-permissions-and-file-access.patch) | scripts ask for stronger grants: tiers follow what a grant can do and the consent box sorts by them, it warns when a script can read your data and send it out, file access can't reach tele's folders, other clients' data, shortcuts or network shares, money, passwords and login stay hidden from scripts, and install links must use https | with 299 |
-| [385](../patches/tdesktop/0385-feat-scripts-can-provide-ai-read-money-and-use-topic.patch) | scripts can answer telegram's translate, summarize, rewrite and transcribe buttons without premium, read the money balance and incoming transfers, know the open topic, vote in polls, tick checklists, post video stories and open more settings pages | with 299 |
-| [386](../patches/tdesktop/0386-feat-app-wide-scripts-version-checks-and-localized-s.patch) | app-wide scripts run once for the whole app and reach every account, tg.version and a minimum tele version, and script names and descriptions in several languages | with 299 |
-| [387](../patches/tdesktop/0387-feat-zip-script-packages-and-hook-timing.patch) | scripts install and update from zip packages with their assets, and the scripts manager shows how much time each script spends in its hooks | with 299 |
-| [388](../patches/tdesktop/0388-feat-streaming-fetch-and-abort-signals-for-scripts.patch) | scripts get streaming fetch with the web's Response, Headers, Blob and FormData, abort signals for calls, downloads, uploads, files and websockets, and fetch in workers | with 299 |
-| [389](../patches/tdesktop/0389-feat-choose-the-avatar-shape.patch) | avatars can be circles, rounded squares or squares everywhere, story rings and the online dot included | tele → interface, circle, needs a restart |
-| [390](../patches/tdesktop/0390-fix-ghost-reading-counts-read-messages-locally-and-t.patch) | with read receipts hidden, the unread counter drops as you scroll and the jump down button goes to the newest message | with 31 |
+| [378](../patches/tdesktop/0378-chore-say-that-selecting-several-chats-takes-alt-cli.patch) | select several chats says it takes over alt+click from chat previews | with 162 |
+| [379](../patches/tdesktop/0379-feat-edit-the-caption-of-an-uploading-message-in-the.patch) | with media attached above the field, editing the caption of a message that is still uploading happens in the field instead of a box | with 105 |
+| [380](../patches/tdesktop/0380-feat-ask-a-question-opens-the-tele-support-bot-tele-.patch) | ask a question opens the tele support bot @teleAppSupportBot, and telegram features becomes tele updates and opens @teleAppUpdates | always on |
+| [381](../patches/tdesktop/0381-feat-accept-updates-from-gettele-desktop-too.patch) | updates also come from github.com/gettele/desktop, ready for this repository's move | with 6 |
+| [382](../patches/tdesktop/0382-feat-scripting-follows-telegram-7.5.patch) | scripting catches up with telegram 7.5: rich messages go through the send hook, new draft fields stay behind the drafts grant, silent sending per chat survives scripts, checklists, video streams and widgets get their own media types, 230 menu icons with a fallback for unknown names, and script menu items show only in their own account's window | with 299 |
+| [383](../patches/tdesktop/0383-fix-tighten-script-permissions-and-file-access.patch) | scripts ask for stronger grants: tiers follow what a grant can do and the consent box sorts by them, it warns when a script can read your data and send it out, file access can't reach tele's folders, other clients' data, shortcuts or network shares, money, passwords and login stay hidden from scripts, and install links must use https | with 299 |
+| [384](../patches/tdesktop/0384-feat-scripts-can-provide-ai-read-money-and-use-topic.patch) | scripts can answer telegram's translate, summarize, rewrite and transcribe buttons without premium, read the money balance and incoming transfers, know the open topic, vote in polls, tick checklists, post video stories and open more settings pages | with 299 |
+| [385](../patches/tdesktop/0385-feat-app-wide-scripts-version-checks-and-localized-s.patch) | app-wide scripts run once for the whole app and reach every account, tg.version and a minimum tele version, and script names and descriptions in several languages | with 299 |
+| [386](../patches/tdesktop/0386-feat-zip-script-packages-and-hook-timing.patch) | scripts install and update from zip packages with their assets, and the scripts manager shows how much time each script spends in its hooks | with 299 |
+| [387](../patches/tdesktop/0387-feat-streaming-fetch-and-abort-signals-for-scripts.patch) | scripts get streaming fetch with the web's Response, Headers, Blob and FormData, abort signals for calls, downloads, uploads, files and websockets, and fetch in workers | with 299 |
+| [388](../patches/tdesktop/0388-feat-choose-the-avatar-shape.patch) | avatars can be circles, rounded squares or squares everywhere, story rings and the online dot included | tele → interface, circle, needs a restart |
+| [389](../patches/tdesktop/0389-fix-ghost-reading-counts-read-messages-locally-and-t.patch) | with read receipts hidden, the unread counter drops as you scroll and the jump down button goes to the newest message | with 31 |
 | [1015](../patches/Telegram/lib_ui/0013-feat-let-settings-buttons-override-their-text.patch) | the part of renaming side menu items that lives in the ui library | with 371 |
 | [1016](../patches/Telegram/lib_ui/0014-fix-window-shadows-no-longer-stack-up-when-the-windo.patch) | window shadows on windows 10 no longer pile up into several outlines when a window gets a new native handle | always on |
 | [1017](../patches/Telegram/lib_ui/0015-feat-let-windows-round-their-corners-on-windows-10.patch) | the part of rounded window corners that lives in the ui library | with 376 |
@@ -146,7 +142,7 @@ all 497 patches, newest release first.
 | [361](../patches/tdesktop/0361-feat-choosing-silent-sending-per-chat-builds-on-tele.patch) | sending silently per chat builds on telegram's own silent default from chat settings, and a saved send silently by default moves there once | with 126 |
 | [362](../patches/tdesktop/0362-feat-turn-off-news.patch) | turn off telegram's news feed of channel and recommended posts. channels already moved to news stay out of the chat list | tele → chats, off, needs a restart |
 | [363](../patches/tdesktop/0363-feat-the-local-password-guards-gram-staking.patch) | the local password can guard staking grams | with 184 |
-| [364](../patches/tdesktop/0364-feat-pick-the-app-icon-from-tele-s-icon-set.patch) | pick the app icon from tele's own set: 22 designs, round or squircle, with or without liquid glass, and a different one for the dark theme | with 82 |
+| [364](../patches/tdesktop/0364-feat-pick-the-app-icon-from-tele-s-icon-set.patch) | pick the app icon from tele's own set: 30 designs, round or squircle, with or without liquid glass, and a different one for the dark theme | with 82 |
 | [365](../patches/tdesktop/0365-feat-the-local-password-guards-sending-grams.patch) | the local password can guard sending grams from the wallet | with 184 |
 
 ### [tele 30](https://github.com/gettele/desktop/releases/tag/v7.4.6-tele.30)

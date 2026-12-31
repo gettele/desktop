@@ -31,10 +31,10 @@ index 3d367cf462f03c1259e570ed88098153f9e937d9..cc8fed273c0fc2c3462fc9f73db63401
  		return std::nullopt;
  	}
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index d8ebbe826d3f5620e5210a7b95d99ed86137ca82..0be5532022359fbd252d01f5c9f1bd4beb0b6417 100644
+index 35cdb629a462f2a1394af609d5baa41491419e69..9fe73e64e4bf4b8998c6a7cb6c9cc5f75f12f803 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1077,6 +1077,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -1083,6 +1083,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionCalcmula);
  	AddOptionToggle(builder, ::Tele::kOptionSentToBottom);
  	AddOptionToggle(builder, ::Tele::kOptionQueueBehindMedia);

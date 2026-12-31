@@ -9454,10 +9454,10 @@ index 99808042ef75eafe4c7d522f591d3b79b553f748..24e7c8999f438576b622765cc313d59e
  
  	if (!Test::ApplyStartupOverrides()) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 2f70f16945db5a5678e743f68e139506908d4ca4..16324f61ea379885dc5502d643cf3d3454314143 100644
+index eb65dbbaf0beb1d4d893f4dabcdaa717d2a43b51..b390e8d89edaa6ff0e62ed847260492e310108d2 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -4473,6 +4473,10 @@ void FillDebug(SectionBuilder &builder) {
+@@ -4479,6 +4479,10 @@ void FillDebug(SectionBuilder &builder) {
  	AddMtpConsole(builder);
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Fonts"_q);

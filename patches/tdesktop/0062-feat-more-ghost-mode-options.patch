@@ -69,10 +69,10 @@ index 35aee2cbedaa5b09f22e49f831c148c581b47e66..8e5e33835313418d5b041c125bca6358
  		_recent = std::move(parsed);
  		changed = true;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 982a3518080be5ed8aa6f5394d91061663d3ac2a..1ad81f81d5e34588a87207326d0547c3f6a16195 100644
+index c9ca0dfdfd1cfc5e3037b4efe86d3e451da60cff..0098842b4685f2e8571c0e5ca79966f1fe7ce95c 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1106,6 +1106,7 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -1112,6 +1112,7 @@ void FillPrivacy(SectionBuilder &builder) {
  	builder.addSkip();
  	AddGroupTitle(builder, u"Ghost mode"_q);
  	AddOptionToggle(builder, ::Tele::kOptionGhost);

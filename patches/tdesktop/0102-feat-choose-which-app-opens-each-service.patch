@@ -30,7 +30,7 @@ index 088f59deb50a94d5297bc9685a229bb334e20ffc..a03b0d58de9c20e056180f144f141d6a
      tele/tele_app_name.h
      tele/tele_badges.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ee64219dedb5fee7c60a42035f5edbc001b765e4..8fc79f81e2518a1570593b9890389363be8e5389 100644
+index 2959939416ab513a3691822610a7f3e94b456b4d..41255a84404ef0da9ca777d4a94f0d1484960e90 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -20,6 +20,8 @@
@@ -42,7 +42,7 @@ index ee64219dedb5fee7c60a42035f5edbc001b765e4..8fc79f81e2518a1570593b9890389363
  #include "tele/tele_badges.h"
  #include "tele/tele_build.h"
  #include "tele/tele_chat_backgrounds.h"
-@@ -1266,6 +1268,37 @@ void AddSavedDrafts(SectionBuilder &builder) {
+@@ -1272,6 +1274,37 @@ void AddSavedDrafts(SectionBuilder &builder) {
  	AddAbout(builder, description);
  }
  
@@ -80,7 +80,7 @@ index ee64219dedb5fee7c60a42035f5edbc001b765e4..8fc79f81e2518a1570593b9890389363
  void AddLinkRewrites(SectionBuilder &builder) {
  	const auto &option = base::options::lookup<QString>(
  		::Tele::kOptionLinkRewrites);
-@@ -1642,7 +1675,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -1648,7 +1681,7 @@ void FillChats(SectionBuilder &builder) {
  			{ u"added"_q, u"Only ones you add"_q },
  		},
  		{ u"preview"_q, u"paste"_q, u"webpage"_q });

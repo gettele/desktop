@@ -78,7 +78,7 @@ index 8588b53f852c1397e0b2ee33ddb0dc53e27de246..0d1f327b8ba9360fb8305853716b96c0
  				? peer->forum()
  				: nullptr;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index cff9951c29e79e33da7611a277e120a3f8084e8c..b05e1141e345eed9303b71444307076e88577d11 100644
+index e5245bf2435a40ff5af85924996f46803586bbfc..1403920ce7b302dd317b6eb6483567a75b6326ea 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -30,6 +30,7 @@
@@ -89,7 +89,7 @@ index cff9951c29e79e33da7611a277e120a3f8084e8c..b05e1141e345eed9303b71444307076e
  #include "tele/tele_ignored.h"
  #include "tele/tele_online_notify.h"
  #include "tele/tele_link_rewrites.h"
-@@ -1121,6 +1122,26 @@ void AddIgnoredUsers(SectionBuilder &builder) {
+@@ -1127,6 +1128,26 @@ void AddIgnoredUsers(SectionBuilder &builder) {
  	AddAbout(builder, u"tele-ignored-users"_q, description);
  }
  
@@ -116,7 +116,7 @@ index cff9951c29e79e33da7611a277e120a3f8084e8c..b05e1141e345eed9303b71444307076e
  void ShowOnlineNotifyBox(not_null<Window::SessionController*> window) {
  	const auto session = &window->session();
  	auto selected = std::vector<not_null<PeerData*>>();
-@@ -2276,6 +2297,7 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -2282,6 +2303,7 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Ignoring"_q);
  	AddIgnoredUsers(builder);

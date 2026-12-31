@@ -3378,10 +3378,10 @@ index bf29ab1ddac8305e1e78df1d17560cea8aedc41a..0f9feb66921ae3622efa75c2bc9f4521
  				&_controller->session(),
  				queryId,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 296af8c3fe93e68eff33939fc4e3fc198a77f90d..64860319acbb2e21ab4ada1334c7c87e6fc8283e 100644
+index 4bd8521debcdc0cad85650c4ed288a8c835c58a1..e752b71ff6c292a726b7036a323e63a86d9b2aa1 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3024,6 +3024,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -3030,6 +3030,10 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionMoneyHideBalances,
  		{ u"wallet"_q, u"balance"_q, u"earnings"_q, u"walt"_q },
  		{ Off(::Tele::kOptionNoMoney) });

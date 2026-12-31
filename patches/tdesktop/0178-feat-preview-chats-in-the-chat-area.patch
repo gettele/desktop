@@ -53,10 +53,10 @@ index 302c2caec2607aace12290c687f1f90590cbb26b..01b3e29c47554eb350c54d0960f5d360
  	const auto link = highlighted ? nullptr : ClickHandler::getActive();
  	if (controller()->showFrozenError()) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 021505d32bad4c3e8be34e9f7327b96cfd2df134..2f81a306bcdee61f96468d116fc09b4f11673a94 100644
+index b6d36fb94134fd27c6754686cc7ea3a51ee50e01..e34436aa75cfaafb8d79b2d12674b8c110f3049e 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2497,6 +2497,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2503,6 +2503,10 @@ void FillInterface(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionSelectChats,
  		{ u"multiple"_q, u"bulk"_q, u"archive"_q, u"mute"_q });

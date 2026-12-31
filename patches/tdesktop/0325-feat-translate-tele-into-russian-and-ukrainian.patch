@@ -5869,7 +5869,7 @@ index 340b3bdc175070221307ed8f8829fbb428908f74..a6fe796a6763e8400e90111bbee6ee11
  
  rpl::producer<QString> Value(ushort key) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc198a77f90d 100644
+index 230cf9f1c0c7165c10f23cccc249980096e37137..4bd8521debcdc0cad85650c4ed288a8c835c58a1 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -59,6 +59,7 @@
@@ -5910,7 +5910,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		return SearchEntry{
  			.id = option.id(),
  			.title = name,
-@@ -1162,9 +1167,10 @@ void AddGroupDivider(SectionBuilder &builder) {
+@@ -1168,9 +1173,10 @@ void AddGroupDivider(SectionBuilder &builder) {
  }
  
  [[nodiscard]] QString BuildText() {
@@ -5924,7 +5924,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  }
  
  [[nodiscard]] QString UpdateStatusText(const ::Tele::UpdateStatus &status) {
-@@ -1186,7 +1192,8 @@ void AddGroupDivider(SectionBuilder &builder) {
+@@ -1192,7 +1198,8 @@ void AddGroupDivider(SectionBuilder &builder) {
  				status.ready * 100 / status.total)
  			: ::Tele::Lower(u"Downloading %1..."_q).arg(status.tag);
  	case State::Ready:
@@ -5934,7 +5934,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	case State::Failed:
  		return ::Tele::Lower(u"Update failed: %1"_q).arg(status.error);
  	}
-@@ -1213,7 +1220,11 @@ void AddUpdates(SectionBuilder &builder) {
+@@ -1219,7 +1226,11 @@ void AddUpdates(SectionBuilder &builder) {
  				::Tele::CheckForUpdates();
  			}
  		},
@@ -5947,7 +5947,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (button) {
  		SetupLink(button, u"tele-check-updates"_q);
-@@ -1229,7 +1240,7 @@ void AddUpdates(SectionBuilder &builder) {
+@@ -1235,7 +1246,7 @@ void AddUpdates(SectionBuilder &builder) {
  }
  
  void ServerBox(not_null<Ui::GenericBox*> box) {
@@ -5956,7 +5956,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	const auto field = box->addRow(object_ptr<Ui::InputField>(
  		box,
  		st::defaultInputField,
-@@ -1273,15 +1284,20 @@ void AddServer(SectionBuilder &builder) {
+@@ -1279,15 +1290,20 @@ void AddServer(SectionBuilder &builder) {
  		.st = &st::settingsButtonNoIcon,
  		.label = ::Tele::ServerUrlValue() | rpl::map([](const QString &url) {
  			return ::Tele::ServerOffForLaunch()
@@ -5980,7 +5980,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (server) {
  		SetupLink(server, option.id());
-@@ -1301,7 +1317,12 @@ void AddServer(SectionBuilder &builder) {
+@@ -1307,7 +1323,12 @@ void AddServer(SectionBuilder &builder) {
  					}
  				}));
  			},
@@ -5994,7 +5994,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		}, option.id());
  		if (refresh) {
  			SetupLink(refresh, refreshId);
-@@ -1316,7 +1337,12 @@ void AddServer(SectionBuilder &builder) {
+@@ -1322,7 +1343,12 @@ void AddServer(SectionBuilder &builder) {
  				controller->showToast(text);
  			}));
  		},
@@ -6008,7 +6008,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	}, option.id());
  	if (clear) {
  		SetupLink(clear, u"tele-clear-badges"_q);
-@@ -1335,7 +1361,7 @@ void AddTitle(SectionBuilder &builder) {
+@@ -1341,7 +1367,7 @@ void AddTitle(SectionBuilder &builder) {
  		.st = &st::settingsButtonNoIcon,
  		.label = ::Tele::TitleTemplateValue(
  		) | rpl::map([](const QString &text) {
@@ -6017,7 +6017,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		}),
  		.onClick = [=] {
  			controller->show(Box(
-@@ -1343,7 +1369,7 @@ void AddTitle(SectionBuilder &builder) {
+@@ -1349,7 +1375,7 @@ void AddTitle(SectionBuilder &builder) {
  				&controller->window(),
  				false));
  		},
@@ -6026,7 +6026,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (button) {
  		SetupLink(button, option.id());
-@@ -1366,7 +1392,7 @@ void AddTitle(SectionBuilder &builder) {
+@@ -1372,7 +1398,7 @@ void AddTitle(SectionBuilder &builder) {
  				&controller->window(),
  				true));
  		},
@@ -6035,7 +6035,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (windowButton) {
  		SetupLink(windowButton, windowOption.id());
-@@ -1447,6 +1473,7 @@ void AddButtonChoice(
+@@ -1453,6 +1479,7 @@ void AddButtonChoice(
  	const auto controller = builder.controller();
  	const auto name = ::Tele::Lower(option.name());
  	const auto description = ::Tele::Lower(option.description());
@@ -6043,7 +6043,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	keywords.push_front(description);
  	auto values = std::vector<QString>();
  	auto labels = std::vector<QString>();
-@@ -1516,6 +1543,7 @@ void AddReactionsMenu(SectionBuilder &builder) {
+@@ -1522,6 +1549,7 @@ void AddReactionsMenu(SectionBuilder &builder) {
  			u"context menu"_q,
  			u"stories"_q,
  			u"media viewer"_q,
@@ -6051,7 +6051,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		},
  	});
  	if (button) {
-@@ -1723,12 +1751,14 @@ void AddIgnoredUsers(SectionBuilder &builder) {
+@@ -1729,12 +1757,14 @@ void AddIgnoredUsers(SectionBuilder &builder) {
  		.label = ::Tele::IgnoredCountValue(
  			builder.session()
  		) | rpl::map([](int count) {
@@ -6068,7 +6068,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (button) {
  		SetupLink(button, u"tele-ignored-users"_q);
-@@ -1744,12 +1774,19 @@ void AddHiddenWords(SectionBuilder &builder) {
+@@ -1750,12 +1780,19 @@ void AddHiddenWords(SectionBuilder &builder) {
  		.st = &st::settingsButtonNoIcon,
  		.label = ::Tele::HiddenWordsCountValue(
  		) | rpl::map([](int count) {
@@ -6090,7 +6090,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (button) {
  		SetupLink(button, u"tele-hidden-words"_q);
-@@ -1791,12 +1828,19 @@ void AddOnlineNotify(SectionBuilder &builder) {
+@@ -1797,12 +1834,19 @@ void AddOnlineNotify(SectionBuilder &builder) {
  			.label = ::Tele::OnlineWatchedCountValue(
  				builder.session()
  			) | rpl::map([](int count) {
@@ -6112,7 +6112,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		});
  		if (button) {
  			SetupLink(button, id);
-@@ -1868,12 +1912,14 @@ void AddGhostChats(SectionBuilder &builder) {
+@@ -1874,12 +1918,14 @@ void AddGhostChats(SectionBuilder &builder) {
  					builder.session(),
  					mode
  				) | rpl::map([](int count) {
@@ -6129,7 +6129,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  			}, option.id());
  			if (button) {
  				SetupLink(button, id);
-@@ -1925,7 +1971,12 @@ void AddLocalDrafts(SectionBuilder &builder) {
+@@ -1931,7 +1977,12 @@ void AddLocalDrafts(SectionBuilder &builder) {
  					.confirmStyle = &st::attentionBoxButton,
  				}));
  			},
@@ -6143,7 +6143,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		}, owner);
  		if (button) {
  			SetupLink(button, id);
-@@ -2049,12 +2100,14 @@ void AddChatBackgrounds(SectionBuilder &builder) {
+@@ -2055,12 +2106,14 @@ void AddChatBackgrounds(SectionBuilder &builder) {
  		.label = ::Tele::ChatBackgroundsCountValue(
  			builder.session()
  		) | rpl::map([](int count) {
@@ -6160,7 +6160,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (button) {
  		SetupLink(button, option.id());
-@@ -2205,12 +2258,14 @@ void AddUsernameAliases(SectionBuilder &builder) {
+@@ -2211,12 +2264,14 @@ void AddUsernameAliases(SectionBuilder &builder) {
  		.label = ::Tele::UsernameAliasesCountValue(
  			builder.session()
  		) | rpl::map([](int count) {
@@ -6177,7 +6177,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (button) {
  		SetupLink(button, option.id());
-@@ -2233,12 +2288,20 @@ void AddSavedDrafts(SectionBuilder &builder) {
+@@ -2239,12 +2294,20 @@ void AddSavedDrafts(SectionBuilder &builder) {
  			::Tele::Drafts(session).changes()
  		) | rpl::map([=] {
  			const auto count = ::Tele::Drafts(session).savedCount();
@@ -6200,7 +6200,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	AddAbout(builder, u"tele-saved-drafts"_q, description);
  }
-@@ -2253,7 +2316,9 @@ void AddAppLinks(SectionBuilder &builder) {
+@@ -2259,7 +2322,9 @@ void AddAppLinks(SectionBuilder &builder) {
  		.st = &st::settingsButtonNoIcon,
  		.label = ::Tele::AppLinksCountValue(
  		) | rpl::map([](int count) {
@@ -6211,7 +6211,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		}),
  		.onClick = [=] {
  			controller->show(Box(::Tele::AppLinksBox));
-@@ -2267,6 +2332,7 @@ void AddAppLinks(SectionBuilder &builder) {
+@@ -2273,6 +2338,7 @@ void AddAppLinks(SectionBuilder &builder) {
  			u"maps"_q,
  			u"location"_q,
  			u"desktop app"_q,
@@ -6219,7 +6219,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		},
  	});
  	if (button) {
-@@ -2285,7 +2351,9 @@ void AddLinkRewrites(SectionBuilder &builder) {
+@@ -2291,7 +2357,9 @@ void AddLinkRewrites(SectionBuilder &builder) {
  		.st = &st::settingsButtonNoIcon,
  		.label = ::Tele::LinkRewritesEnabledCountValue(
  		) | rpl::map([](int count) {
@@ -6230,7 +6230,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		}),
  		.onClick = [=] {
  			controller->show(Box(::Tele::LinkRewritesBox));
-@@ -2296,6 +2364,7 @@ void AddLinkRewrites(SectionBuilder &builder) {
+@@ -2302,6 +2370,7 @@ void AddLinkRewrites(SectionBuilder &builder) {
  			u"twitter"_q,
  			u"fixupx"_q,
  			u"embed"_q,
@@ -6238,7 +6238,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		},
  	});
  	if (button) {
-@@ -2446,12 +2515,14 @@ void AddLocalNames(SectionBuilder &builder) {
+@@ -2452,12 +2521,14 @@ void AddLocalNames(SectionBuilder &builder) {
  		.label = ::Tele::LocalNamesCountValue(
  			builder.session()
  		) | rpl::map([](int count) {
@@ -6255,7 +6255,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (button) {
  		SetupLink(button, option.id());
-@@ -2536,7 +2607,11 @@ void AddInvisibleNamesPhrase(SectionBuilder &builder) {
+@@ -2542,7 +2613,11 @@ void AddInvisibleNamesPhrase(SectionBuilder &builder) {
  					InvisibleNamesPhraseBox,
  					&controller->session()));
  			},
@@ -6268,7 +6268,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		});
  		if (button) {
  			SetupLink(button, option.id());
-@@ -2600,6 +2675,7 @@ void AddGiftStudio(SectionBuilder &builder) {
+@@ -2606,6 +2681,7 @@ void AddGiftStudio(SectionBuilder &builder) {
  			u"symbol"_q,
  			u"render"_q,
  			description,
@@ -6276,7 +6276,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		},
  	});
  	if (button) {
-@@ -2634,6 +2710,7 @@ void AddGiftGrid(SectionBuilder &builder) {
+@@ -2640,6 +2716,7 @@ void AddGiftGrid(SectionBuilder &builder) {
  			u"profile"_q,
  			u"gifts"_q,
  			u"studio"_q,
@@ -6284,7 +6284,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		},
  	});
  	if (button) {
-@@ -2689,7 +2766,7 @@ void AddIconButton(
+@@ -2695,7 +2772,7 @@ void AddIconButton(
  		.title = rpl::single(::Tele::Lower(option.name())),
  		.st = &st::settingsButtonNoIcon,
  		.label = std::move(label),
@@ -6293,7 +6293,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (button) {
  		const auto menu = button->lifetime().make_state<
-@@ -3047,7 +3124,12 @@ void AddSavedHistory(SectionBuilder &builder) {
+@@ -3053,7 +3130,12 @@ void AddSavedHistory(SectionBuilder &builder) {
  					.confirmStyle = &st::attentionBoxButton,
  				}));
  			},
@@ -6307,7 +6307,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		});
  		if (button) {
  			SetupLink(button, id);
-@@ -3554,7 +3636,7 @@ void AddLocalPasswordAction(SectionBuilder &builder, const char id[]) {
+@@ -3560,7 +3642,7 @@ void AddLocalPasswordAction(SectionBuilder &builder, const char id[]) {
  			return SearchEntry{
  				.id = option.id(),
  				.title = name,
@@ -6316,7 +6316,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  			};
  		});
  	});
-@@ -3571,7 +3653,7 @@ void AddLocalPassword(SectionBuilder &builder) {
+@@ -3577,7 +3659,7 @@ void AddLocalPassword(SectionBuilder &builder) {
  		.st = &st::settingsButtonNoIcon,
  		.label = ::Tele::LocalPasswordSetValue(
  		) | rpl::map([](bool set) {
@@ -6325,7 +6325,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		}),
  		.onClick = [=] {
  			controller->show(
-@@ -3583,6 +3665,7 @@ void AddLocalPassword(SectionBuilder &builder) {
+@@ -3589,6 +3671,7 @@ void AddLocalPassword(SectionBuilder &builder) {
  			u"passcode"_q,
  			u"2fa"_q,
  			u"lock"_q,
@@ -6333,7 +6333,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		},
  	});
  	if (button) {
-@@ -3959,6 +4042,7 @@ void AddDebugLogs(SectionBuilder &builder) {
+@@ -3965,6 +4048,7 @@ void AddDebugLogs(SectionBuilder &builder) {
  				u"debugmode"_q,
  				u"network"_q,
  				u"debuglogs"_q,
@@ -6341,7 +6341,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  			},
  		};
  	});
-@@ -3973,7 +4057,12 @@ void AddLogFolders(SectionBuilder &builder) {
+@@ -3979,7 +4063,12 @@ void AddLogFolders(SectionBuilder &builder) {
  		.onClick = [=] {
  			OpenFolder(controller, ::Tele::DebugLogsFolder());
  		},
@@ -6355,7 +6355,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (logs) {
  		SetupLink(logs, u"tele-open-logs"_q);
-@@ -3985,7 +4074,12 @@ void AddLogFolders(SectionBuilder &builder) {
+@@ -3991,7 +4080,12 @@ void AddLogFolders(SectionBuilder &builder) {
  		.onClick = [=] {
  			OpenFolder(controller, cWorkingDir());
  		},
@@ -6369,7 +6369,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (folder) {
  		SetupLink(folder, u"tele-open-folder"_q);
-@@ -4022,7 +4116,12 @@ void AddClearLogs(SectionBuilder &builder) {
+@@ -4028,7 +4122,12 @@ void AddClearLogs(SectionBuilder &builder) {
  				.confirmStyle = &st::attentionBoxButton,
  			}));
  		},
@@ -6383,7 +6383,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	});
  	if (button) {
  		SetupLink(button, u"tele-clear-logs"_q);
-@@ -4031,10 +4130,12 @@ void AddClearLogs(SectionBuilder &builder) {
+@@ -4037,10 +4136,12 @@ void AddClearLogs(SectionBuilder &builder) {
  
  void AddMtpInspector(SectionBuilder &builder) {
  	const auto controller = builder.controller();
@@ -6400,7 +6400,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	const auto button = AddButton(builder, {
  		.id = u"tele-mtp-inspector"_q,
  		.title = rpl::single(::Tele::Lower(u"MTProto inspector"_q)),
-@@ -4043,9 +4144,12 @@ void AddMtpInspector(SectionBuilder &builder) {
+@@ -4049,9 +4150,12 @@ void AddMtpInspector(SectionBuilder &builder) {
  			::Tele::DebugLogsCleared()
  		) | rpl::map([] {
  			const auto count = ::Tele::CountMtpLogFiles();
@@ -6416,7 +6416,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		}),
  		.onClick = [=] {
  			if (::Tele::CountMtpLogFiles()) {
-@@ -4061,6 +4165,7 @@ void AddMtpInspector(SectionBuilder &builder) {
+@@ -4067,6 +4171,7 @@ void AddMtpInspector(SectionBuilder &builder) {
  			u"tl"_q,
  			u"schema"_q,
  			u"requests"_q,
@@ -6424,7 +6424,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		},
  	});
  	if (button) {
-@@ -4088,6 +4193,7 @@ void AddMtpConsole(SectionBuilder &builder) {
+@@ -4094,6 +4199,7 @@ void AddMtpConsole(SectionBuilder &builder) {
  			u"invoke"_q,
  			u"methods"_q,
  			u"requests"_q,
@@ -6432,7 +6432,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		},
  	});
  	if (button) {
-@@ -4176,6 +4282,7 @@ void AddBackup(SectionBuilder &builder) {
+@@ -4182,6 +4288,7 @@ void AddBackup(SectionBuilder &builder) {
  			const QString &title,
  			void (*box)(not_null<Ui::GenericBox*>),
  			QStringList keywords) {
@@ -6440,7 +6440,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		const auto button = AddButton(builder, {
  			.id = id,
  			.title = rpl::single(::Tele::Lower(title)),
-@@ -4356,6 +4463,7 @@ void FillRoot(SectionBuilder &builder) {
+@@ -4362,6 +4469,7 @@ void FillRoot(SectionBuilder &builder) {
  			.icon = &icon,
  			.titleText = [=] { return ::Tele::Lower(title); },
  		};
@@ -6448,7 +6448,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  		result.push_back({
  			.path = std::move(path),
  			.title = std::move(title),
-@@ -4709,9 +4817,10 @@ void AddNewRelease(
+@@ -4715,9 +4823,10 @@ void AddNewRelease(
  	}
  	const auto addTitle = [&](const QString &text) {
  		AddNewGroupDivider(builder, first);
@@ -6462,7 +6462,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  	};
  	if (!blocks.empty()) {
  		addTitle(u"Settings"_q);
-@@ -4821,14 +4930,14 @@ void AddFreshSettings(
+@@ -4827,14 +4936,14 @@ void AddFreshSettings(
  		}
  		AddNewGroupDivider(builder, first);
  		builder.addSubsectionTitle(rpl::single(
@@ -6479,7 +6479,7 @@ index 27e325f25b3ed7e947cfc81c72d5bba34def844a..296af8c3fe93e68eff33939fc4e3fc19
  			.st = &st::settingsButtonLightNoIcon,
  			.onClick = [=] {
  				controller->setHighlightControlId(highlight);
-@@ -5017,7 +5126,7 @@ void NewSection::refreshTabs() {
+@@ -5023,7 +5132,7 @@ void NewSection::refreshTabs() {
  	for (const auto &release : ::Tele::ChangelogHistory()) {
  		tabs.push_back({
  			.id = QString::number(release.version),

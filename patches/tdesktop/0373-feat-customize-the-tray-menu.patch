@@ -46,7 +46,7 @@ index 5edbe9d2d303a1ccdfb4a393dd15427579a15d04..e1248db580722ee846e5112bd66c0d10
      tele/tele_silent.h
      tele/tele_smooth_scroll.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index fb1bccc068db888632ba9f3b716f40cc5ac6c8a0..e252e001353090c7109d52a06c29dd58c8466fe5 100644
+index aa83736eee613550fcb8745e9866f7366b1477eb..e991d1ed5c9e058dc2616eb99c65f871e4f0bae8 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -506,6 +506,7 @@
@@ -57,7 +57,7 @@ index fb1bccc068db888632ba9f3b716f40cc5ac6c8a0..e252e001353090c7109d52a06c29dd58
  		"Accounts left out of the app's unread count.": "Непрочитанные сообщения этих аккаунтов не учитываются на значке приложения.",
  		"Accounts, sessions, drafts and cached tele server data are never exported.": "Аккаунты, сеансы, черновики и кэш данных сервера tele никогда не экспортируются.",
  		"Act as you: %1.": "Действовать от вашего имени: %1.",
-@@ -2325,6 +2326,7 @@
+@@ -2326,6 +2327,7 @@
  		"Translate…": "Перевести…",
  		"Transparent": "Прозрачный",
  		"Tray icon": "Значок в трее",
@@ -65,7 +65,7 @@ index fb1bccc068db888632ba9f3b716f40cc5ac6c8a0..e252e001353090c7109d52a06c29dd58
  		"Turn off \"%1\" to see \"%2\".": "Выключите «%1», чтобы увидеть «%2».",
  		"Turn off AI features": "Отключить функции ИИ",
  		"Turn off Money": "Отключить кошелёк «Деньги»",
-@@ -2840,6 +2842,7 @@
+@@ -2841,6 +2843,7 @@
  		"suggested name: ": "предложенное имя: ",
  		"suggested username: @": "предложенное имя пользователя: @",
  		"switch now": "переключить сейчас",
@@ -74,7 +74,7 @@ index fb1bccc068db888632ba9f3b716f40cc5ac6c8a0..e252e001353090c7109d52a06c29dd58
  		"tele #{build}": "tele #{build}",
  		"tele #{build} · {time:HH:mm}": "tele #{build} · {time:HH:mm}",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 5c2ff4ddf6d3870861951322bacf16fbeb612d6f..ea6930fdcf788118b673da4e9231644a39dfb909 100644
+index 56eaf86413dfaac2d4529e9512a72fbf268dddb2..a728d61f41e8a9432e6055fc1d2318d8490198bf 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -506,6 +506,7 @@
@@ -85,7 +85,7 @@ index 5c2ff4ddf6d3870861951322bacf16fbeb612d6f..ea6930fdcf788118b673da4e9231644a
  		"Accounts left out of the app's unread count.": "Акаунти, що не враховуються в лічильнику непрочитаних.",
  		"Accounts, sessions, drafts and cached tele server data are never exported.": "Акаунти, сеанси, чернетки й кеш даних сервера tele ніколи не експортуються.",
  		"Act as you: %1.": "Діяти від вашого імені: %1.",
-@@ -2325,6 +2326,7 @@
+@@ -2326,6 +2327,7 @@
  		"Translate…": "Перекласти…",
  		"Transparent": "Прозорий",
  		"Tray icon": "Значок у треї",
@@ -93,7 +93,7 @@ index 5c2ff4ddf6d3870861951322bacf16fbeb612d6f..ea6930fdcf788118b673da4e9231644a
  		"Turn off \"%1\" to see \"%2\".": "Вимкніть «%1», щоб побачити «%2».",
  		"Turn off AI features": "Вимкнути функції ШІ",
  		"Turn off Money": "Вимкнути Money",
-@@ -2840,6 +2842,7 @@
+@@ -2841,6 +2843,7 @@
  		"suggested name: ": "запропоноване ім'я: ",
  		"suggested username: @": "запропоноване ім'я користувача: @",
  		"switch now": "перемкнути зараз",
@@ -336,10 +336,10 @@ index 2618c73452e8cd4247d7bbde6bcdf17041846876..6a4b5fa6d7689a6040cbc53553da50ec
  	base::unique_qptr<Ui::PopupMenu> _menu;
  
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index e5ffd05e9198cef681729a35fb2b9f0815f280a8..c9387921c1ec8aea167e84e2c2107115d7f4d17f 100644
+index 6604c4d116e4fd1fdca92a22767305cb5da28d4f..d6b1a3a431b98f436d7f5165b6f8ebaa6850eb1f 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1478,6 +1478,12 @@ void AddMessageMenu(SectionBuilder &builder) {
+@@ -1484,6 +1484,12 @@ void AddMessageMenu(SectionBuilder &builder) {
  					u"reorder"_q,
  					u"badge"_q,
  				}

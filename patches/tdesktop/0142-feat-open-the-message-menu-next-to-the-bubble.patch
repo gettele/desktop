@@ -111,10 +111,10 @@ index cdbc72ecbaefd79a4c6f9dea16b0a991e4d98542..1212d7b7d412bc1dee28e4625677d8ee
  		: nullptr;
  	auto reactionTop = std::optional<int>();
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ae3e20a270c1d1e1546e9fda708d5535d7309a69..73fafbbf3633f53b0f4cd054c627c368fbe4fc7a 100644
+index 3b7660ac6c46652f7571721a4fa4d9ff23f2d0f9..c04d69f68bc6371d7ee41c71e6b379fb5df5babf 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2090,6 +2090,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2096,6 +2096,10 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionViewAsTl);
  	AddOptionToggle(builder, ::Tele::kOptionCopyEmojiId);
  	AddOptionToggle(builder, ::Tele::kOptionCopyMarkdown);

@@ -13,7 +13,7 @@ Subject: [PATCH] feat: the update button in tele settings checks and installs
  5 files changed, 139 insertions(+), 56 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 1da7682519e8e17dc9582487fb309f3dcf65c012..b4e67f99548c2bdef10fe6643a57e7c8cb16aae3 100644
+index ad6031dd20dc142ab6a7fe0639cb31e6b03a7afd..128fa6fc98dcebdc2f17bb99ecf6d51343372c1d 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -1016,6 +1016,7 @@
@@ -24,7 +24,7 @@ index 1da7682519e8e17dc9582487fb309f3dcf65c012..b4e67f99548c2bdef10fe6643a57e7c8
  		"Downloads": "Загрузки",
  		"Downloads the parts from api.changes.tg.": "Загружает элементы с api.changes.tg.",
  		"Draft name": "Название черновика",
-@@ -1657,7 +1658,6 @@
+@@ -1658,7 +1659,6 @@
  		"Presets": "Шаблоны",
  		"Press a key combination. Backspace clears it, Escape cancels.": "Нажмите сочетание клавиш. Backspace очищает, Escape отменяет.",
  		"Press any button in tele for you.": "Нажимать любые кнопки в tele от вашего имени.",
@@ -32,7 +32,7 @@ index 1da7682519e8e17dc9582487fb309f3dcf65c012..b4e67f99548c2bdef10fe6643a57e7c8
  		"Preview calcmula results while typing": "Показывать результаты calcmula при наборе",
  		"Preview chats in the chat area": "Предпросмотр чатов в области чата",
  		"Preview · messages stay unread": "Предпросмотр · сообщения останутся непрочитанными",
-@@ -2903,6 +2903,7 @@
+@@ -2904,6 +2904,7 @@
  		"tele has no equivalent": "в tele нет замены",
  		"tele has no such chat loaded": "в tele не загружен такой чат",
  		"tele is locked": "tele заблокирован",
@@ -41,7 +41,7 @@ index 1da7682519e8e17dc9582487fb309f3dcf65c012..b4e67f99548c2bdef10fe6643a57e7c8
  		"tele on GitHub": "tele на GitHub",
  		"tele server": "сервер tele",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 50e7cd8c1e696e596e9e6c83c2906c93bee01f11..014808a4ec3a9efdb6a0c61d560f4fef77695682 100644
+index 85eb7876878b84a1ee9356449f279a06014f3ba8..863bed7a5706ade90da724a5c0f7d18f38a02ffd 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -1016,6 +1016,7 @@
@@ -52,7 +52,7 @@ index 50e7cd8c1e696e596e9e6c83c2906c93bee01f11..014808a4ec3a9efdb6a0c61d560f4fef
  		"Downloads": "Завантаження",
  		"Downloads the parts from api.changes.tg.": "Завантажує частини з api.changes.tg.",
  		"Draft name": "Назва чернетки",
-@@ -1657,7 +1658,6 @@
+@@ -1658,7 +1659,6 @@
  		"Presets": "Шаблони",
  		"Press a key combination. Backspace clears it, Escape cancels.": "Натисніть комбінацію клавіш. Backspace очищує, Escape скасовує.",
  		"Press any button in tele for you.": "Натискати будь-які кнопки в tele замість вас.",
@@ -60,7 +60,7 @@ index 50e7cd8c1e696e596e9e6c83c2906c93bee01f11..014808a4ec3a9efdb6a0c61d560f4fef
  		"Preview calcmula results while typing": "Показувати результати calcmula під час набору",
  		"Preview chats in the chat area": "Попередній перегляд чатів в області чату",
  		"Preview · messages stay unread": "Попередній перегляд · повідомлення залишаться непрочитаними",
-@@ -2903,6 +2903,7 @@
+@@ -2904,6 +2904,7 @@
  		"tele has no equivalent": "у tele немає відповідника",
  		"tele has no such chat loaded": "у tele не завантажено такого чату",
  		"tele is locked": "tele заблоковано",

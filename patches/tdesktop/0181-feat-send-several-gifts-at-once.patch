@@ -84,10 +84,10 @@ index bf8dd65b19f03229bc248a4dc740beda64cde66b..23bf8e0da9cd23019b378a25e3331a33
  			st::creditsBoxButtonLabel,
  			&st::giftBox.button.textFg);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 061e7ee2030e97df5d7364551ef7ada6693409f4..a24afba9669be1e305ea62c105fb56e623bd73f0 100644
+index 29ac8156c0acd2a1fcde8e0503ddea039491aac1..af978f354168616518ef90cc610a295af81c3c7a 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3118,6 +3118,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3124,6 +3124,10 @@ void FillProfiles(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Gifts"_q);
  	AddOptionToggle(builder, ::Tele::kOptionShowGiftIds);
  	AddOptionToggle(builder, ::Tele::kOptionShowRegularGiftIds);

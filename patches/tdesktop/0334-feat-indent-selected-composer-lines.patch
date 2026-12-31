@@ -78,10 +78,10 @@ index 9e791f6566c7986af062d523de2c271ac229f19d..4a7031f657b75f0f920adc2106004740
  		"Tag digit ": "Tag digit ",
  		"Tag latin capital letter ": "Tag latin capital letter ",
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index a9f5c2093a05c67fb78a863586ee67673f6c8eb6..c7adb70999ee7432b7153c6e73eacb15668ae7b0 100644
+index 6b411f0200e3e972177388c852a662c4ac883561..682705c243b3eb5b0de17f7830fbd149a741a9eb 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3355,6 +3355,26 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3361,6 +3361,26 @@ void FillMessages(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionKeepIndentation,
  		{ u"newline"_q, u"spaces"_q, u"tabs"_q });

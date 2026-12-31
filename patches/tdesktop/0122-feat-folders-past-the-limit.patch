@@ -510,10 +510,10 @@ index 3b83dc83ba8c3f5e916b20c3a36c186816f29f5a..80974b506a424dd5ca24691ddf4138af
  				const auto request = MTPmessages_UpdateDialogFilter(
  					MTP_flags(removed
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index d224a1ddc4938fbd3160494e67f070fae309217b..29ea26a63e6f3b4f5d3f1781ea2e739b55d1e93d 100644
+index b59e2ee3864b12f2696fd84b10d95b5b80545245..0abcaab694e0bcab20d9411bcd65da51385b239c 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1871,6 +1871,7 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1877,6 +1877,7 @@ void FillInterface(SectionBuilder &builder) {
  		{ u"pinned"_q, u"limit"_q });
  	AddOptionToggle(builder, ::Tele::kOptionStaticUserpicsList);
  	AddOptionToggle(builder, ::Tele::kOptionChatListNoReorderAnimation);

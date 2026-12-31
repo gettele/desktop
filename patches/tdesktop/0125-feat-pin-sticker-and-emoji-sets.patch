@@ -128,10 +128,10 @@ index b56199dd3c9ac1409370c60e9c474e2e99b686cb..09edc5f9cdcdec152daf1101dedc281e
  
  bool TabbedSelector::hasMenu() const {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 8e2d38cdfb490dc838e62ea83671f217cfc44c93..41134ea96b21ef893784db5297a4bec19c572aae 100644
+index 97db3707259c6a2f8312c77ee70f6bebde78659f..a797e41e2296018f6c3974fb51002e5a76919584 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1888,6 +1888,7 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1894,6 +1894,7 @@ void FillInterface(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionEmojiPanelClick,
  		{ u"hover"_q, u"stickers"_q, u"gifs"_q });

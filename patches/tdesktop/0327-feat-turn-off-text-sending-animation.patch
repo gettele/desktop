@@ -3298,10 +3298,10 @@ index 9b577feedb1719dea5590699683f1d50517afe4f..1d7757bbbe55253dd731997be08515b1
  		"Turn off widgets": "Вимкнути віджети",
  		"Turn on \"%1\" to see \"%2\".": "Увімкніть «%1», щоб побачити «%2».",
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 64860319acbb2e21ab4ada1334c7c87e6fc8283e..5b8fa81ad83da864e2114e6955727b8550a8a822 100644
+index e752b71ff6c292a726b7036a323e63a86d9b2aa1..4f282703d9876feb32d2dd5f5c29c0ff85245e04 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3330,6 +3330,7 @@ void FillSending(SectionBuilder &builder) {
+@@ -3336,6 +3336,7 @@ void FillSending(SectionBuilder &builder) {
  				::Tele::kOptionQueueBehindMedia);
  		});
  	AddOptionToggle(builder, ::Tele::kOptionSentToBottom);

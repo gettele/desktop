@@ -182,10 +182,10 @@ index d28a7b45ad01c91361d8c4e5bfc332931b774925..a190adcb315eb0afcd6cb1fb451c3381
  
  void Session::appConfigRefreshed() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 3c550a8d5cb5325ad806b3b7fc23fe5c4c8dfe72..e77b709e5731c7a07a4507817e2f2278b460f78e 100644
+index c5bab3a8ba901cc4d130e2baeb67d26dae32a7d5..1c699cd315357257aa0c22224bb2833652c5c430 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1976,6 +1976,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1982,6 +1982,10 @@ void FillInterface(SectionBuilder &builder) {
  		::Tele::kOptionEmojiPanelClick,
  		{ u"hover"_q, u"stickers"_q, u"gifs"_q });
  	AddOptionToggle(builder, ::Tele::kOptionPinSets, { u"sticker"_q });

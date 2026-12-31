@@ -18,10 +18,10 @@ Subject: [PATCH] fix: trim settings descriptions
  11 files changed, 120 insertions(+), 144 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2ee98a5c1 100644
+index 3f67dd097a1c495c2257f4e4d44d87fb2befa4fa..66487fdb6d78a4b80c821f32da329cfe6092168b 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -626,7 +626,7 @@ void AddMessageMenu(SectionBuilder &builder) {
+@@ -632,7 +632,7 @@ void AddMessageMenu(SectionBuilder &builder) {
  		.onClick = [=] {
  			controller->show(Box(::Tele::MessageMenuBox));
  		},
@@ -30,7 +30,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	});
  	if (button) {
  		SetupLink(button, option.id());
-@@ -1293,7 +1293,7 @@ void AddUsernameAliases(SectionBuilder &builder) {
+@@ -1299,7 +1299,7 @@ void AddUsernameAliases(SectionBuilder &builder) {
  		.onClick = [=] {
  			ShowUsernameAliasesBox(controller);
  		},
@@ -39,7 +39,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	});
  	if (button) {
  		SetupLink(button, option.id());
-@@ -1304,9 +1304,8 @@ void AddUsernameAliases(SectionBuilder &builder) {
+@@ -1310,9 +1310,8 @@ void AddUsernameAliases(SectionBuilder &builder) {
  void AddSavedDrafts(SectionBuilder &builder) {
  	const auto controller = builder.controller();
  	const auto session = builder.session();
@@ -51,7 +51,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	AddButton(builder, {
  		.id = u"tele-saved-drafts"_q,
  		.title = rpl::single(::Tele::Lower(u"Saved drafts"_q)),
-@@ -1322,7 +1321,7 @@ void AddSavedDrafts(SectionBuilder &builder) {
+@@ -1328,7 +1327,7 @@ void AddSavedDrafts(SectionBuilder &builder) {
  		.onClick = [=] {
  			::Tele::ShowAllDraftsBox(controller);
  		},
@@ -60,7 +60,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	});
  	AddAbout(builder, u"tele-saved-drafts"_q, description);
  }
-@@ -1331,7 +1330,6 @@ void AddAppLinks(SectionBuilder &builder) {
+@@ -1337,7 +1336,6 @@ void AddAppLinks(SectionBuilder &builder) {
  	const auto &option = base::options::lookup<QString>(
  		::Tele::kOptionAppLinks);
  	const auto controller = builder.controller();
@@ -68,7 +68,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	const auto button = AddButton(builder, {
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(option.name())),
-@@ -1344,7 +1342,7 @@ void AddAppLinks(SectionBuilder &builder) {
+@@ -1350,7 +1348,7 @@ void AddAppLinks(SectionBuilder &builder) {
  			controller->show(Box(::Tele::AppLinksBox));
  		},
  		.keywords = {
@@ -77,7 +77,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  			u"spotify"_q,
  			u"discord"_q,
  			u"steam"_q,
-@@ -1355,7 +1353,6 @@ void AddAppLinks(SectionBuilder &builder) {
+@@ -1361,7 +1359,6 @@ void AddAppLinks(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, option.id());
  	}
@@ -85,7 +85,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  }
  
  void AddLinkRewrites(SectionBuilder &builder) {
-@@ -1655,10 +1652,22 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1661,10 +1658,22 @@ void FillInterface(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Chats and profiles"_q);
  	AddOptionToggle(builder, ::Tele::kOptionBubbleBadges);
  	AddOptionToggle(builder, ::Tele::kOptionStaticUserpicsChats);
@@ -112,7 +112,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	AddCallButtons(builder);
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Text"_q);
-@@ -1691,10 +1700,16 @@ void FillChats(SectionBuilder &builder) {
+@@ -1697,10 +1706,16 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionCalcmula);
  	AddOptionToggle(builder, ::Tele::kOptionCalcmulaPreview);
  	AddOptionToggle(builder, ::Tele::kOptionSentToBottom);
@@ -131,7 +131,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	AddOptionToggle(builder, ::Tele::kOptionDockedAttachments);
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Drafts"_q);
-@@ -1754,7 +1769,10 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -1760,7 +1775,10 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddGhostChats(builder);
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Stories"_q);
@@ -143,7 +143,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	AddOptionToggle(builder, ::Tele::kOptionInvisibleStories);
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Drafts"_q);
-@@ -1765,7 +1783,10 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -1771,7 +1789,10 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionHideIgnored);
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Screen capture"_q);
@@ -155,7 +155,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	AddSkip(builder);
  }
  
-@@ -1777,7 +1798,7 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -1783,7 +1804,7 @@ void FillProfiles(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionBotApiPeerIds);
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Profiles"_q);
@@ -164,7 +164,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	AddOptionToggle(builder, ::Tele::kOptionMergeIdDc);
  	AddOptionToggle(builder, ::Tele::kOptionNoPhoneInHeader);
  	AddOptionToggle(builder, ::Tele::kOptionNftPurchasePrice);
-@@ -1814,8 +1835,7 @@ void AddDebugLogs(SectionBuilder &builder) {
+@@ -1820,8 +1841,7 @@ void AddDebugLogs(SectionBuilder &builder) {
  	}
  	const auto name = ::Tele::Lower(u"Debug logs"_q);
  	const auto description = ::Tele::Lower(
@@ -174,7 +174,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	builder.add([&](const WidgetContext &ctx) {
  		const auto controller = ctx.controller;
  		auto row = CreateOptionRow(ctx.container, name, description);
-@@ -1855,7 +1875,12 @@ void AddDebugLogs(SectionBuilder &builder) {
+@@ -1861,7 +1881,12 @@ void AddDebugLogs(SectionBuilder &builder) {
  		return SearchEntry{
  			.id = u"tele-debug-logs"_q,
  			.title = name,
@@ -188,7 +188,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  		};
  	});
  }
-@@ -1927,9 +1952,8 @@ void AddClearLogs(SectionBuilder &builder) {
+@@ -1933,9 +1958,8 @@ void AddClearLogs(SectionBuilder &builder) {
  
  void AddMtpInspector(SectionBuilder &builder) {
  	const auto controller = builder.controller();
@@ -200,7 +200,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  			.arg(::Tele::MtpLog::kMaxBytes / (1024 * 1024))
  			.arg(::Tele::MtpLog::kMaxEntries));
  	const auto button = AddButton(builder, {
-@@ -1952,7 +1976,13 @@ void AddMtpInspector(SectionBuilder &builder) {
+@@ -1958,7 +1982,13 @@ void AddMtpInspector(SectionBuilder &builder) {
  					"logs yet, turn on debug logs and use the app for a bit."_q));
  			}
  		},
@@ -215,7 +215,7 @@ index 0ac2e8d279d7c38d5ee553de3921d1669dbf948b..3375c1a9255c742f93e12226ac3819c2
  	});
  	if (button) {
  		SetupLink(button, u"tele-mtp-inspector"_q);
-@@ -2002,9 +2032,6 @@ void AddBackup(SectionBuilder &builder) {
+@@ -2008,9 +2038,6 @@ void AddBackup(SectionBuilder &builder) {
  		u"Import settings..."_q,
  		::Tele::ImportSettingsBox,
  		{ u"backup"_q, u"restore"_q, u"load"_q, u"file"_q });

@@ -357,10 +357,10 @@ index a8703ac6ba5312c8da2d7f07fe000a5f73b2e91f..5e5ad4db25f63a93ed6b7ff7f3b755c6
  
  void Session::appConfigRefreshed() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 27a6f57de65d56b8302249a1e8de2bc750993e40..40bfd00c292ce85e9f40061092b28d4b1b88a7a4 100644
+index 982cfbb6dfc9a743de315b11ed0fb5f36f759a26..b6eb5343e4020137a2dd7023adb802f271948105 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1864,6 +1864,7 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1870,6 +1870,7 @@ void FillInterface(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Chat list"_q);
  	AddOptionToggle(builder, ::Tele::kOptionHideAllChats);

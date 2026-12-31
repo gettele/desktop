@@ -8,7 +8,7 @@ Subject: [PATCH] feat: regroup tele settings pages
  1 file changed, 214 insertions(+), 117 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440bc961505 100644
+index c40cca57d4122570e8dd4823f706965286312f43..ec9e2523a9d2e95e0120822e148e24f2f5071280 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -156,9 +156,11 @@ public:
@@ -23,7 +23,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  
  };
  
-@@ -1940,6 +1942,21 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1946,6 +1948,21 @@ void FillInterface(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"App icon"_q);
  	AddAppIcons(builder);
  	AddGroupDivider(builder);
@@ -45,7 +45,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddGroupTitle(builder, u"Chat list"_q);
  	AddOptionToggle(builder, ::Tele::kOptionHideAllChats);
  	AddOptionToggle(builder, ::Tele::kOptionHideCommunities);
-@@ -1959,32 +1976,11 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1965,32 +1982,11 @@ void FillInterface(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionSelectChats,
  		{ u"multiple"_q, u"bulk"_q, u"archive"_q, u"mute"_q });
@@ -83,7 +83,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddGroupTitle(builder, u"Chats and profiles"_q);
  	AddOptionToggle(builder, ::Tele::kOptionBubbleBadges);
  	AddOptionToggle(builder, ::Tele::kOptionStaticUserpicsChats);
-@@ -1996,23 +1992,23 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2002,23 +1998,23 @@ void FillInterface(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionHideReactionsButton,
  		{ u"unread"_q });
@@ -115,7 +115,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddOptionToggle(
  		builder,
  		::Tele::kOptionNoGestures,
-@@ -2027,7 +2023,11 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2033,7 +2029,11 @@ void FillInterface(SectionBuilder &builder) {
  		::Tele::kOptionNoSwipeBack,
  		{ u"gesture"_q, u"navigation"_q },
  		::Tele::kOptionNoGestures);
@@ -127,7 +127,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddOptionToggle(
  		builder,
  		::Tele::kOptionHideSimilar,
-@@ -2043,24 +2043,42 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2049,24 +2049,42 @@ void FillInterface(SectionBuilder &builder) {
  		{},
  		::Tele::kOptionHideSimilar);
  	AddGroupDivider(builder);
@@ -179,7 +179,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddSkip(builder);
  	AddGroupTitle(builder, u"Messages"_q);
  	AddOptionToggle(builder, ::Tele::kOptionMessageSeconds);
-@@ -2102,11 +2120,6 @@ void FillChats(SectionBuilder &builder) {
+@@ -2108,11 +2126,6 @@ void FillChats(SectionBuilder &builder) {
  		},
  		{ u"reply"_q, u"quote"_q, u"deleted"_q },
  		::Tele::kOptionKeepDeleted);
@@ -191,7 +191,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddOptionToggle(builder, ::Tele::kOptionCopyProtected);
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Bookmarks"_q);
-@@ -2119,6 +2132,45 @@ void FillChats(SectionBuilder &builder) {
+@@ -2125,6 +2138,45 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionReturnPoint,
  		{ u"jump"_q, u"scroll"_q });
  	AddGroupDivider(builder);
@@ -237,7 +237,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddGroupTitle(builder, u"Sending order"_q);
  	AddOptionToggle(
  		builder,
-@@ -2148,12 +2200,6 @@ void FillChats(SectionBuilder &builder) {
+@@ -2154,12 +2206,6 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionAudioVoice,
  		{ u"voice message"_q, u"music"_q, u"mp3"_q });
  	AddGroupDivider(builder);
@@ -250,7 +250,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddGroupTitle(builder, u"Message field"_q);
  	AddOptionToggle(
  		builder,
-@@ -2171,14 +2217,6 @@ void FillChats(SectionBuilder &builder) {
+@@ -2177,14 +2223,6 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionHideGiftButton,
  		{ u"gift"_q, u"premium"_q });
@@ -265,7 +265,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddOptionToggle(builder, ::Tele::kOptionCalcmula);
  	AddOptionToggle(
  		builder,
-@@ -2221,8 +2259,45 @@ void FillChats(SectionBuilder &builder) {
+@@ -2227,8 +2265,45 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionDraftsMenu,
  		{ u"save"_q, u"discarded"_q });
  	AddGroupDivider(builder);
@@ -312,7 +312,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddOptionToggle(
  		builder,
  		::Tele::kOptionSilenceChats,
-@@ -2232,11 +2307,24 @@ void FillChats(SectionBuilder &builder) {
+@@ -2238,11 +2313,24 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionMuteFolders,
  		{ u"filters"_q, u"notifications"_q });
  	AddGroupDivider(builder);
@@ -340,7 +340,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddOptionToggle(builder, ::Tele::kOptionJumpToFirst);
  	AddOptionToggle(builder, ::Tele::kOptionMessageIdMenu);
  	AddOptionToggle(builder, ::Tele::kOptionViewAsTl);
-@@ -2247,52 +2335,6 @@ void FillChats(SectionBuilder &builder) {
+@@ -2253,52 +2341,6 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionRmbBesideBubble,
  		{ u"right click"_q, u"context"_q });
  	AddOptionToggle(builder, ::Tele::kOptionShot);
@@ -393,7 +393,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	AddSkip(builder);
  }
  
-@@ -2766,14 +2808,38 @@ void FillRoot(SectionBuilder &builder) {
+@@ -2772,14 +2814,38 @@ void FillRoot(SectionBuilder &builder) {
  		u"interface"_q,
  		u"Interface"_q,
  		st::menuIconPalette,
@@ -436,7 +436,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	add(
  		u"privacy"_q,
  		u"Privacy"_q,
-@@ -2864,6 +2930,22 @@ void FillNew(SectionBuilder &builder) {
+@@ -2870,6 +2936,22 @@ void FillNew(SectionBuilder &builder) {
  		return;
  	}
  	auto first = true;
@@ -459,7 +459,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	auto pages = std::vector<not_null<const Category*>>();
  	for (const auto &category : Categories()) {
  		if (ids.contains(CategoryId(category))) {
-@@ -2982,7 +3064,13 @@ CategorySection::CategorySection(
+@@ -2988,7 +3070,13 @@ CategorySection::CategorySection(
  	not_null<Window::SessionController*> controller,
  	int index)
  : AbstractSection(parent, controller)
@@ -474,7 +474,7 @@ index 15d6aa45f04e49864a4e071bfad0278efb96f78f..d246ff0f770ac9c6a017fbca66053440
  	const auto content = Ui::CreateChild<Ui::VerticalLayout>(this);
  	build(content, Categories()[_index].helper->build);
  	Ui::ResizeFitChild(this, content);
-@@ -2996,6 +3084,15 @@ rpl::producer<QString> CategorySection::title() {
+@@ -3002,6 +3090,15 @@ rpl::producer<QString> CategorySection::title() {
  	return rpl::single(::Tele::Lower(Categories()[_index].title));
  }
  

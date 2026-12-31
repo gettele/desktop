@@ -60,10 +60,10 @@ index 375611654214c983f00d387e44ca9e525db6b25a..473309021beba6333968f4fc8be813f4
  		// clears the field, so checking emptiness later would see an
  		// empty field and send once more (marking as read).
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 3a720274fc9946d07faddbde912a6d7b3eafdb21..8e747a31e4968abf6ff4c866b514afb974ae8eb9 100644
+index 59a19cdf936a5f79e265eb80402cf4970656558f..71475ac8184a84de1214ef3a684df6bbeb0100ab 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1934,6 +1934,11 @@ void FillChats(SectionBuilder &builder) {
+@@ -1940,6 +1940,11 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionSendOlderReplies,
  		{ u"reply"_q, u"queue"_q },
  		::Tele::kOptionQueueBehindMedia);

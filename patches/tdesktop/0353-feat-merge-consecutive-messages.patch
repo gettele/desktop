@@ -398,7 +398,7 @@ index 26f1a8b0fc5f98cc92324c80dbfc5fc3e0f3bb10..7786d389616aeec1e46a80639ad46f36
  
  } // namespace SendMenu
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ed00ef33940a2a9194199f7eaf46b21b9f39a886..2f70f16945db5a5678e743f68e139506908d4ca4 100644
+index fb6984a8af1da90e0bd06a2bc56a5d309502e3e2..eb65dbbaf0beb1d4d893f4dabcdaa717d2a43b51 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -50,6 +50,7 @@
@@ -409,7 +409,7 @@ index ed00ef33940a2a9194199f7eaf46b21b9f39a886..2f70f16945db5a5678e743f68e139506
  #include "tele/tele_mtp_console.h"
  #include "tele/tele_mtp_inspector.h"
  #include "tele/tele_mtp_log.h"
-@@ -3253,6 +3254,38 @@ void AddSavedHistory(SectionBuilder &builder) {
+@@ -3259,6 +3260,38 @@ void AddSavedHistory(SectionBuilder &builder) {
  	});
  }
  
@@ -448,7 +448,7 @@ index ed00ef33940a2a9194199f7eaf46b21b9f39a886..2f70f16945db5a5678e743f68e139506
  void FillMessages(SectionBuilder &builder) {
  	AddSkip(builder);
  	AddGroupTitle(builder, u"Messages"_q);
-@@ -3431,6 +3464,29 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3437,6 +3470,29 @@ void FillMessages(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionCycleCodeFormatting,
  		{ u"monospace"_q, u"pre"_q, u"ctrl+shift+m"_q });

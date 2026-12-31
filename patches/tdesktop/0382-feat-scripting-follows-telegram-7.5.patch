@@ -106,7 +106,7 @@ index 2dc22439248cacde6a31ddfb28b90a6de6064255..515a9868d8e328ee2f6e341b31a612d2
  				return given.listenSend((context) => (sendMatches(filter, context.message) ? middleware(context) : 'send'), kinds);
  			},
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f4eeda081 100644
+index 5046f17e32561033434eb5092bdfda6c001f744e..a0c86072b2589332609df72065e2b7ab7fd4c90c 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -6,8 +6,10 @@
@@ -159,7 +159,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"Dark theme": "Тёмная тема",
  		"Date badges": "Плашки с датами",
  		"Date filter in long lists": "Фильтр по дате в длинных списках",
-@@ -1837,7 +1843,6 @@
+@@ -1838,7 +1844,6 @@
  		"Save as new draft": "Сохранить как новый черновик",
  		"Save downloads into a folder per chat": "Сохранять загрузки в отдельную папку для каждого чата",
  		"Save draft": "Сохранить черновик",
@@ -167,7 +167,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"Save grid": "Сохранить сетку",
  		"Save grid…": "Сохранить сетку…",
  		"Save one with Ctrl+S or a right-click on the send button.": "Сохраните черновик через Ctrl+S или правым кликом по кнопке отправки.",
-@@ -2192,6 +2197,7 @@
+@@ -2193,6 +2198,7 @@
  		"The grid is full.": "Сетка заполнена.",
  		"The image is missing or broken.": "Изображение отсутствует или повреждено.",
  		"The interface font as it was before Telegram 7.4.6.": "Шрифт интерфейса, каким он был до Telegram 7.4.6.",
@@ -175,7 +175,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"The log cut %1 bytes values short, the missing parts were filled with zeros.": {
  			"one": "В журнале обрезано %1 значение bytes, недостающие части заполнены нулями.",
  			"few": "В журнале обрезано %1 значения bytes, недостающие части заполнены нулями.",
-@@ -2278,6 +2284,7 @@
+@@ -2279,6 +2285,7 @@
  		"This result is gone, search again.": "Этого результата больше нет, повторите поиск.",
  		"This rich message can't be saved as a draft yet, wait until its media is uploaded.": "Это расширенное сообщение пока нельзя сохранить как черновик: дождитесь загрузки медиа.",
  		"This rich message draft can't be read.": "Не удаётся прочитать этот черновик расширенного сообщения.",
@@ -183,7 +183,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"This script is already gone.": "Этого скрипта уже нет.",
  		"This set is full": "Этот набор заполнен",
  		"This sticker can't be sent in secret chats.": "Этот стикер нельзя отправить в секретный чат.",
-@@ -2600,7 +2607,6 @@
+@@ -2601,7 +2608,6 @@
  		"copies: ": "копирует: ",
  		"couldn't load this quick reply": "не удалось загрузить этот быстрый ответ",
  		"couldn't refresh the server data: %1": "не удалось обновить данные сервера: %1",
@@ -191,7 +191,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"creates a bot": "создаёт бота",
  		"ctx.setText was called after the command finished": "ctx.setText вызван после завершения команды",
  		"custom linear %1°": "свой линейный градиент %1°",
-@@ -2664,7 +2670,6 @@
+@@ -2665,7 +2671,6 @@
  		"hex, %1 bytes: %2": "hex, %1 байт: %2",
  		"hidden is a boolean": "hidden должен быть boolean",
  		"hidden words": "скрытые слова",
@@ -199,7 +199,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"icon can't be empty": "значок не может быть пустым",
  		"icon must be a custom emoji document id": "значок должен быть ID документа пользовательского эмодзи",
  		"icon must be a string, a bigint or a Uint8Array": "значок должен быть строкой, bigint или Uint8Array",
-@@ -2676,7 +2681,6 @@
+@@ -2677,7 +2682,6 @@
  		"inputPeerChat(chat_id:%1)": "inputPeerChat(chat_id:%1)",
  		"inputPeerUser(user_id:%1, access_hash:%2)": "inputPeerUser(user_id:%1, access_hash:%2)",
  		"inputUser(user_id:%1, access_hash:%2)": "inputUser(user_id:%1, access_hash:%2)",
@@ -207,7 +207,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"interceptRpc %1": "interceptRpc %1",
  		"interceptUpdate: can't read updates: ": "interceptUpdate: не удалось прочитать обновления: ",
  		"interval min %1 / avg %2 / max %3 ms": "interval min %1 / avg %2 / max %3 ms",
-@@ -2774,13 +2778,11 @@
+@@ -2775,13 +2779,11 @@
  		"pinned messages": "закреплённые сообщения",
  		"polls with media": "опросы с медиа",
  		"post, edit and delete stories": "публиковать, изменять и удалять истории",
@@ -221,7 +221,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"read error": "ошибка чтения",
  		"read receipt": "отметка о прочтении",
  		"recovery phrase": "фраза восстановления",
-@@ -2805,7 +2807,6 @@
+@@ -2806,7 +2808,6 @@
  			"few": "числа округлены до %1 знаков после запятой",
  			"many": "числа округлены до %1 знаков после запятой"
  		},
@@ -229,7 +229,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"search provider": "поставщик поиска",
  		"secret chat": "секретный чат",
  		"secret words": "секретные слова",
-@@ -2815,7 +2816,6 @@
+@@ -2816,7 +2817,6 @@
  		"self-check found %1 streams": "self-check found %1 streams",
  		"self-check found no alpha": "self-check found no alpha",
  		"self-check found no frames": "self-check found no frames",
@@ -238,7 +238,7 @@ index d43fcf9c401b89914d2028f25e2b786f56ad5c1f..ebef667f363d51e4b66bbb8e5914d49f
  		"send messages": "отправлять сообщения",
  		"send now": "отправить сейчас",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966 100644
+index ced4f8091c9d7d0ae6be7e161dc54003c8f4d47e..2f23f00dd7c2b2813a0ac2eac704b0efa2b46fbf 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -6,8 +6,10 @@
@@ -291,7 +291,7 @@ index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a
  		"Dark theme": "Темна тема",
  		"Date badges": "Плашки з датами",
  		"Date filter in long lists": "Фільтр за датою в довгих списках",
-@@ -1837,7 +1843,6 @@
+@@ -1838,7 +1844,6 @@
  		"Save as new draft": "Зберегти як нову чернетку",
  		"Save downloads into a folder per chat": "Зберігати завантаження в окрему папку для кожного чату",
  		"Save draft": "Зберегти чернетку",
@@ -299,7 +299,7 @@ index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a
  		"Save grid": "Зберегти сітку",
  		"Save grid…": "Зберегти сітку…",
  		"Save one with Ctrl+S or a right-click on the send button.": "Збережіть чернетку клавішами Ctrl+S або правим кліком на кнопці надсилання.",
-@@ -2192,6 +2197,7 @@
+@@ -2193,6 +2198,7 @@
  		"The grid is full.": "Сітка заповнена.",
  		"The image is missing or broken.": "Зображення відсутнє або пошкоджене.",
  		"The interface font as it was before Telegram 7.4.6.": "Шрифт інтерфейсу, яким він був до Telegram 7.4.6.",
@@ -307,7 +307,7 @@ index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a
  		"The log cut %1 bytes values short, the missing parts were filled with zeros.": {
  			"one": "У журналі обрізано %1 значення bytes, відсутні частини заповнено нулями.",
  			"few": "У журналі обрізано %1 значення bytes, відсутні частини заповнено нулями.",
-@@ -2278,6 +2284,7 @@
+@@ -2279,6 +2285,7 @@
  		"This result is gone, search again.": "Цього результату більше немає, повторіть пошук.",
  		"This rich message can't be saved as a draft yet, wait until its media is uploaded.": "Це розширене повідомлення поки не можна зберегти як чернетку: дочекайтеся завантаження медіа.",
  		"This rich message draft can't be read.": "Не вдається прочитати цю чернетку розширеного повідомлення.",
@@ -315,7 +315,7 @@ index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a
  		"This script is already gone.": "Цього скрипта вже немає.",
  		"This set is full": "Цей набір заповнений",
  		"This sticker can't be sent in secret chats.": "Цей стікер не можна надіслати в секретний чат.",
-@@ -2600,7 +2607,6 @@
+@@ -2601,7 +2608,6 @@
  		"copies: ": "копіює: ",
  		"couldn't load this quick reply": "не вдалося завантажити цю швидку відповідь",
  		"couldn't refresh the server data: %1": "не вдалося оновити дані сервера: %1",
@@ -323,7 +323,7 @@ index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a
  		"creates a bot": "створює бота",
  		"ctx.setText was called after the command finished": "ctx.setText викликано після завершення команди",
  		"custom linear %1°": "власний лінійний %1°",
-@@ -2664,7 +2670,6 @@
+@@ -2665,7 +2671,6 @@
  		"hex, %1 bytes: %2": "hex, %1 байт: %2",
  		"hidden is a boolean": "hidden — це boolean",
  		"hidden words": "приховані слова",
@@ -331,7 +331,7 @@ index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a
  		"icon can't be empty": "значок не може бути порожнім",
  		"icon must be a custom emoji document id": "значок має бути ID документа власного емодзі",
  		"icon must be a string, a bigint or a Uint8Array": "значок має бути рядком, bigint або Uint8Array",
-@@ -2676,7 +2681,6 @@
+@@ -2677,7 +2682,6 @@
  		"inputPeerChat(chat_id:%1)": "inputPeerChat(chat_id:%1)",
  		"inputPeerUser(user_id:%1, access_hash:%2)": "inputPeerUser(user_id:%1, access_hash:%2)",
  		"inputUser(user_id:%1, access_hash:%2)": "inputUser(user_id:%1, access_hash:%2)",
@@ -339,7 +339,7 @@ index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a
  		"interceptRpc %1": "interceptRpc %1",
  		"interceptUpdate: can't read updates: ": "interceptUpdate: не вдалося прочитати оновлення: ",
  		"interval min %1 / avg %2 / max %3 ms": "interval min %1 / avg %2 / max %3 ms",
-@@ -2774,13 +2778,11 @@
+@@ -2775,13 +2779,11 @@
  		"pinned messages": "закріплені повідомлення",
  		"polls with media": "опитування з медіа",
  		"post, edit and delete stories": "публікувати, змінювати й видаляти історії",
@@ -353,7 +353,7 @@ index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a
  		"read error": "помилка читання",
  		"read receipt": "позначка про прочитання",
  		"recovery phrase": "фраза відновлення",
-@@ -2805,7 +2807,6 @@
+@@ -2806,7 +2808,6 @@
  			"few": "числа округлено до %1 знаків після коми",
  			"many": "числа округлено до %1 знаків після коми"
  		},
@@ -361,7 +361,7 @@ index 30190a72e50713fd734b611b219cecbba7be202d..b9fb3ec1217d3cea0f2d5dcd2e7f558a
  		"search provider": "постачальник пошуку",
  		"secret chat": "секретний чат",
  		"secret words": "секретні слова",
-@@ -2815,7 +2816,6 @@
+@@ -2816,7 +2817,6 @@
  		"self-check found %1 streams": "self-check found %1 streams",
  		"self-check found no alpha": "self-check found no alpha",
  		"self-check found no frames": "self-check found no frames",

@@ -34,10 +34,10 @@ index bcda92b51a92b297c5baba6f06530b95ef412904..1c26c7b4b8bb58d52c9d791b48e1f3d9
  				if (fillSetCreatorMenu) {
  					fillSetCreatorMenu(raw);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ccc2eea92910fae855ed7a84274c52d4d8d83cd4..696a08db3f4cfe1b70a3d76beec793ffb6678720 100644
+index d8b83748e5c173880212a8bcc9f4d08fac47734c..e504e796d14f4e7e816966d6e2dbcc7cf5e2d887 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3641,6 +3641,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3647,6 +3647,10 @@ void FillProfiles(SectionBuilder &builder) {
  				{},
  				::Info::Profile::kOptionShowPeerIdBelowAbout);
  		});

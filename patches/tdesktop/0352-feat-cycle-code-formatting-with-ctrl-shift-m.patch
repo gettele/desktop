@@ -3579,10 +3579,10 @@ index d82f69c449e63746f64e7a051c3a5536deee8f07..3a51a05a934612d80fccd2ce45dcf20e
  	const Ui::Emoji::One *defaultEmojiVariant(
  		const Ui::Emoji::One *emoji) override;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index b1dde94778724a89734946fd15d9caf843057657..ed00ef33940a2a9194199f7eaf46b21b9f39a886 100644
+index dcfdcfef7bdaffc2043a8445b454756633de0df0..fb6984a8af1da90e0bd06a2bc56a5d309502e3e2 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3427,6 +3427,10 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3433,6 +3433,10 @@ void FillMessages(SectionBuilder &builder) {
  				{ u"tab"_q, u"spaces"_q },
  				::Tele::kOptionIndentSelectedLines);
  		});

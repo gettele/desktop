@@ -238,10 +238,10 @@ index 29396bbe023a4ce6ebb7756458d48e3451e8269c..24967233008cba56aae7be49663b53a3
  
  	using namespace InlineBots::Layout;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 70682f584ca0a95f3b5fa992da57d693458f44aa..5c7466a7bfdec4666e11ce751c86ce9764fbccc6 100644
+index 6245737b7b90ddecbc40a821d3c25ead02fdb17b..84efce53e021680cdbfc3fac77a62e69024b11e4 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1989,6 +1989,27 @@ void FillChats(SectionBuilder &builder) {
+@@ -1995,6 +1995,27 @@ void FillChats(SectionBuilder &builder) {
  		{},
  		::Tele::kOptionCalcmula);
  	AddGroupDivider(builder);

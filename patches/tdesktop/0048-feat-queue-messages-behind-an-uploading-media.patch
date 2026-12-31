@@ -37,10 +37,10 @@ index 171443e310117deec04549fa9237d9554410737c..0a3ba8f43cc9fefad187c58b8d7400d6
  	const auto topicReplyToId = [&](const auto &id) {
  		return convertTopicReplyToId(history, id);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 32fea520f63ed3beb1d6416de56352cce24cdb78..3bb9c2d26070573afe3f7a7a079650a3fc4d2d3b 100644
+index 7650167e07d5cef02aff3a8960216439fc481cd8..ab88a214bc52c93fecc5a1c30bbcdde28677013b 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -961,6 +961,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -967,6 +967,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionParallelUploads);
  	AddOptionToggle(builder, ::Tele::kOptionCalcmula);
  	AddOptionToggle(builder, ::Tele::kOptionSentToBottom);

@@ -17,10 +17,10 @@ Subject: [PATCH] feat: show when forwarded messages were first sent
  10 files changed, 65 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 22cc676cbbc5b21c6a7211caadf5be6fa00859e4..0b9733f7fbb08a30c720a4da0a14e683713fee20 100644
+index 7717ec550a2413cf3c340ad3a6f13b131d2adfa8..014e53f97b3dc493e3fca4e6031f1debe1da2070 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -2085,6 +2085,7 @@
+@@ -2086,6 +2086,7 @@
  		"Show usernames for invisible names": "Показывать имя пользователя вместо невидимых имён",
  		"Show waiting messages in the chat": "Показывать ожидающие сообщения в чате",
  		"Show what's new after updates": "Показывать «Что нового» после обновлений",
@@ -29,10 +29,10 @@ index 22cc676cbbc5b21c6a7211caadf5be6fa00859e4..0b9733f7fbb08a30c720a4da0a14e683
  		"Showing %1 and %2.": "Показаны %1 и %2.",
  		"Shown in the strip": "Показывать в ряду",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 52718bfd30384453d1ec2340eaf9d328aae4a45e..7bd9f583a8a1b1cb415dfbd3c9c1a6878e647454 100644
+index 8e4c78f26cfd6ccf9de541943c67a8fc704fb739..e2209fe166d1e1c24f3925cec6806f926146cd92 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -2085,6 +2085,7 @@
+@@ -2086,6 +2086,7 @@
  		"Show usernames for invisible names": "Показувати ім'я користувача замість невидимих імен",
  		"Show waiting messages in the chat": "Показувати в чаті повідомлення, що очікують",
  		"Show what's new after updates": "Показувати «Що нового» після оновлень",

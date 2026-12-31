@@ -8,7 +8,7 @@ Subject: [PATCH] feat: show server and updates on the tele settings page
  1 file changed, 36 insertions(+), 39 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index fd7e962f106c14705663f8e9fdb663f599c5d187..2cd1c46d9320e60d83dedb7b2ee31b00f5ee8481 100644
+index 3c7914592a15625e4f63a55f6c0fc93981483ea6..3fca9ecb93587690c8ad6066ba9e94eb8aca005d 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -83,7 +83,8 @@ private:
@@ -21,7 +21,7 @@ index fd7e962f106c14705663f8e9fdb663f599c5d187..2cd1c46d9320e60d83dedb7b2ee31b00
  	};
  
  	void setupContent();
-@@ -1054,17 +1055,6 @@ void FillBots(SectionBuilder &builder) {
+@@ -1060,17 +1061,6 @@ void FillBots(SectionBuilder &builder) {
  	builder.addSkip();
  }
  
@@ -39,7 +39,7 @@ index fd7e962f106c14705663f8e9fdb663f599c5d187..2cd1c46d9320e60d83dedb7b2ee31b00
  void FillRoot(SectionBuilder &builder) {
  	builder.addSkip();
  	for (const auto &category : Categories()) {
-@@ -1078,8 +1068,12 @@ void FillRoot(SectionBuilder &builder) {
+@@ -1084,8 +1074,12 @@ void FillRoot(SectionBuilder &builder) {
  			SetupCopyLink(button, category.id, QString());
  		}
  	}
@@ -54,7 +54,7 @@ index fd7e962f106c14705663f8e9fdb663f599c5d187..2cd1c46d9320e60d83dedb7b2ee31b00
  }
  
  [[nodiscard]] std::vector<Category> MakeCategories() {
-@@ -1137,18 +1131,6 @@ void FillRoot(SectionBuilder &builder) {
+@@ -1143,18 +1137,6 @@ void FillRoot(SectionBuilder &builder) {
  		st::menuIconBot,
  		{ u"buttons"_q, u"callback"_q },
  		FillBots);
@@ -73,7 +73,7 @@ index fd7e962f106c14705663f8e9fdb663f599c5d187..2cd1c46d9320e60d83dedb7b2ee31b00
  	return result;
  }
  
-@@ -1286,17 +1268,27 @@ void TeleSection::setupContent() {
+@@ -1292,17 +1274,27 @@ void TeleSection::setupContent() {
  
  void TeleSection::buildIndex() {
  	const auto session = &controller()->session();
@@ -110,7 +110,7 @@ index fd7e962f106c14705663f8e9fdb663f599c5d187..2cd1c46d9320e60d83dedb7b2ee31b00
  		};
  		add({
  			.title = ::Tele::Lower(category.title),
-@@ -1307,6 +1299,11 @@ void TeleSection::buildIndex() {
+@@ -1313,6 +1305,11 @@ void TeleSection::buildIndex() {
  			add(std::move(entry));
  		}
  	}
@@ -122,7 +122,7 @@ index fd7e962f106c14705663f8e9fdb663f599c5d187..2cd1c46d9320e60d83dedb7b2ee31b00
  }
  
  void TeleSection::applyQuery(const QString &query) {
-@@ -1330,10 +1327,8 @@ void TeleSection::applyQuery(const QString &query) {
+@@ -1336,10 +1333,8 @@ void TeleSection::applyQuery(const QString &query) {
  		const auto button = AddResultButton(
  			list,
  			entry.title,
@@ -135,7 +135,7 @@ index fd7e962f106c14705663f8e9fdb663f599c5d187..2cd1c46d9320e60d83dedb7b2ee31b00
  		const auto id = entry.id;
  		const auto section = entry.section;
  		const auto open = [=] {
-@@ -1368,6 +1363,8 @@ std::vector<std::pair<QString, Type>> TeleSettingsPaths() {
+@@ -1374,6 +1369,8 @@ std::vector<std::pair<QString, Type>> TeleSettingsPaths() {
  	for (const auto &category : Categories()) {
  		result.emplace_back(u"tele/"_q + category.path, category.id);
  	}

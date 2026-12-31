@@ -26,10 +26,10 @@ index a004392b53e6053edf7dca40ecfdd313e0f270f8..b33ca2b909746aceb71884e9233742f8
      tele/tele_view_tl.h
  )
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 46b917be98d627067c1cbec9cc41c47b5a4a3d7e..b78a3d6ad94c720d920058ab93ab9a8c8c9fe970 100644
+index 4830a4925042c891beea85a6eb4674f5d6765cfa..1ba97cccc923279f55807f813a69e918a2b733cb 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -956,6 +956,9 @@ void FillChats(SectionBuilder &builder) {
+@@ -962,6 +962,9 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionKeepDeleted);
  	AddOptionToggle(builder, ::Tele::kOptionDeletedIcon);
  	AddGroupDivider(builder);

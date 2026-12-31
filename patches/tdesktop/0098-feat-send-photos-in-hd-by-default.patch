@@ -57,10 +57,10 @@ index 7f4a2b4182e4dc3fb2b0f90288f54240e7920fcd..082bb581664fa0bf73f8d75587e4f5f3
  		if (_list.overrideGroupFiles) {
  			result.setGroupFiles(*_list.overrideGroupFiles);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 683522616e82fd7d27815b02bfddc4b0d0202905..ee64219dedb5fee7c60a42035f5edbc001b765e4 100644
+index 333f113f8b2d78ce76bdac40cc32f7960a1bba59..2959939416ab513a3691822610a7f3e94b456b4d 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1601,6 +1601,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -1607,6 +1607,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionSentToBottom);
  	AddOptionToggle(builder, ::Tele::kOptionQueueBehindMedia);
  	AddOptionToggle(builder, ::Tele::kOptionPunctualScheduled);

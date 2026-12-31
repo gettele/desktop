@@ -270,10 +270,10 @@ index ce7368ab675fd1c616c7e82c21689309bf744725..f74811a25fffb6abfc49a49a3a1376d1
  
  not_null<Ui::SlideWrap<Ui::SettingsButton>*> AddShowMoreButton(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index b3e1f684937520fd627da8447ad6925078c6d314..0c5301fa441250da99b670ff3d1cb87d5682fe24 100644
+index 16efb5b47d9501c9748b0cd933994e067b1b0020..48e7fac6f71568e0e92943e9597a1a1bfd1175c2 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2512,6 +2512,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2518,6 +2518,10 @@ void FillInterface(SectionBuilder &builder) {
  		{ u"peek"_q, u"read-only"_q, u"hold"_q, u"userpic"_q });
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Lists"_q);

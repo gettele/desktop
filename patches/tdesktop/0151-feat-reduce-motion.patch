@@ -96,10 +96,10 @@ index cca3007f969f1f239610d58086f0a2211f99e1d5..89bd738a9f73973c3955acbdbeedc88b
  	if (i == end(_buttons)) {
  		return;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 54149ecbb6904a5b8f9bf0ac1ae0f9534b2579e8..6a5e2788192d5e84d1639c0a5b1dd84471cbf5c7 100644
+index e5a9afbea2e03b273be6d2c3d46793a3b53bdf75..eb30197c6d0cbf698194da9dce17ccd13853d1d0 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1965,6 +1965,12 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1971,6 +1971,12 @@ void FillInterface(SectionBuilder &builder) {
  		::Tele::kOptionScaleOnePercent,
  		{ u"zoom"_q, u"size"_q, u"interface"_q });
  	AddGroupDivider(builder);

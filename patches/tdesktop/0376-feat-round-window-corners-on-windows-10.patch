@@ -8,13 +8,14 @@ Subject: [PATCH] feat: round window corners on windows 10
  Telegram/Resources/tele/translations/ru.json  |  1 +
  Telegram/Resources/tele/translations/uk.json  |  1 +
  Telegram/SourceFiles/core/application.cpp     |  2 ++
+ .../platform/win/main_window_win.cpp          |  5 +++-
  .../SourceFiles/settings/settings_tele.cpp    |  7 +++++
  Telegram/SourceFiles/tele/tele_options.cpp    | 17 +++++++++++
  Telegram/SourceFiles/tele/tele_options.h      |  2 ++
  .../SourceFiles/tele/tele_settings_io.cpp     |  1 +
  .../SourceFiles/tele/tele_window_corners.cpp  | 29 +++++++++++++++++++
  .../SourceFiles/tele/tele_window_corners.h    |  8 +++++
- 10 files changed, 70 insertions(+)
+ 11 files changed, 74 insertions(+), 1 deletion(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_window_corners.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_window_corners.h
 
@@ -32,10 +33,10 @@ index e1248db580722ee846e5112bd66c0d10577b951c..accd43b8e5624042a8f4526ee6bc87bf
      tele/tele_window_size.h
  )
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index e252e001353090c7109d52a06c29dd58c8466fe5..6066dd95544b3f36b1e871c385b9d2a279f265ee 100644
+index e991d1ed5c9e058dc2616eb99c65f871e4f0bae8..13d544ede02936af87a46aacfeb29df0569c2aee 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -1811,6 +1811,7 @@
+@@ -1812,6 +1812,7 @@
  		"Round": "Круглый",
  		"Round videos": "Видеосообщения",
  		"Rounded corners": "Скруглённые углы",
@@ -44,10 +45,10 @@ index e252e001353090c7109d52a06c29dd58c8466fe5..6066dd95544b3f36b1e871c385b9d2a2
  		"Rows to export, up to %1": "Число рядов для экспорта, не более %1",
  		"Run any program on your computer, with your rights.": "Запускать любые программы на вашем компьютере с вашими правами.",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index ea6930fdcf788118b673da4e9231644a39dfb909..e75eb42be0845223753aaa22e781f55aaa5cf25b 100644
+index a728d61f41e8a9432e6055fc1d2318d8490198bf..95f472815034dd82f7b5baac3525609b65495fef 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -1811,6 +1811,7 @@
+@@ -1812,6 +1812,7 @@
  		"Round": "Круглий",
  		"Round videos": "Відеоповідомлення",
  		"Rounded corners": "Заокруглені кути",
@@ -75,8 +76,24 @@ index 571664af25ad2c96b03114be0d103e23bfbd91ab..39702c617450ef9c6a81ddadb8a34ee6
  
  	if (MediaControlsManager::Supported()) {
  		_mediaControlsManager = std::make_unique<MediaControlsManager>();
+diff --git a/Telegram/SourceFiles/platform/win/main_window_win.cpp b/Telegram/SourceFiles/platform/win/main_window_win.cpp
+index 2c949b18289dc67dc84f10d04424f3b9e8958ecc..75a1715830517d7d5012cd1df52b53ce06cda57c 100644
+--- a/Telegram/SourceFiles/platform/win/main_window_win.cpp
++++ b/Telegram/SourceFiles/platform/win/main_window_win.cpp
+@@ -651,7 +651,10 @@ void MainWindow::updateTaskbarAndIconCounters() {
+ 			: std::wstring();
+ 		taskbarList->SetOverlayIcon(_hWnd, _iconOverlay, description.c_str());
+ 	}
+-	SetWindowPos(_hWnd, 0, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
++	auto regionBox = RECT();
++	if (GetWindowRgnBox(_hWnd, &regionBox) == ERROR) {
++		SetWindowPos(_hWnd, 0, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
++	}
+ }
+ 
+ void MainWindow::initHook() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index c9387921c1ec8aea167e84e2c2107115d7f4d17f..10b3aea1ce32ae1699f3d1e4c139e2c19b89890c 100644
+index d6b1a3a431b98f436d7f5165b6f8ebaa6850eb1f..879b727c63f0e467dae63defe1626309f3bf1107 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -66,6 +66,7 @@
@@ -87,7 +104,7 @@ index c9387921c1ec8aea167e84e2c2107115d7f4d17f..10b3aea1ce32ae1699f3d1e4c139e2c1
  #include "ui/boxes/confirm_box.h"
  #include "ui/boxes/single_choice_box.h"
  #include "ui/controls/sub_tabs.h"
-@@ -2954,6 +2955,12 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2960,6 +2961,12 @@ void FillInterface(SectionBuilder &builder) {
  	AddSkip(builder);
  	AddGroupTitle(builder, u"Title bar"_q);
  	AddTitle(builder);

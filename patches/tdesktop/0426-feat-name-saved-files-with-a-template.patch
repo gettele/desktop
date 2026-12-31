@@ -44,7 +44,7 @@ index a4e4eccd018c1b1b40e47c0d82b125262dd356d9..101278da8462bb12b106f8ac634fcec8
      tele/tele_folders.cpp
      tele/tele_folders.h
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 9547f13bf52db33096cb1417d9875a03ec32cade..062d800d789f41821e1a2b83a9abdcb7fe66206f 100644
+index 8d9533023c74838c101e3d0bace5862feabae89c..12359abdf78fa647455e4fefa739d40b720488d2 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -502,6 +502,7 @@
@@ -96,7 +96,7 @@ index 9547f13bf52db33096cb1417d9875a03ec32cade..062d800d789f41821e1a2b83a9abdcb7
  		"Files": "Файлы",
  		"Files in one chat still go one after another.": "Файлы в одном чате по-прежнему загружаются по очереди.",
  		"Files moved to recently discarded drafts.": "Файлы перемещены в удалённые черновики.",
-@@ -1148,6 +1155,7 @@
+@@ -1149,6 +1156,7 @@
  		"Freeze report #%1 sent": "Отчёт о зависании #%1 отправлен",
  		"Freeze report sent": "Отчёт о зависании отправлен",
  		"Friend": "Друг",
@@ -104,7 +104,7 @@ index 9547f13bf52db33096cb1417d9875a03ec32cade..062d800d789f41821e1a2b83a9abdcb7
  		"From": "От",
  		"From %1": "От %1",
  		"From a chat's menu, in chats where you can't unpin.": "Через меню чата там, где вы не можете открепить сообщения.",
-@@ -1193,6 +1201,7 @@
+@@ -1194,6 +1202,7 @@
  		"Grid saved.": "Сетка сохранена.",
  		"Group": "Группа",
  		"Group items": "Группировать",
@@ -112,7 +112,7 @@ index 9547f13bf52db33096cb1417d9875a03ec32cade..062d800d789f41821e1a2b83a9abdcb7
  		"HH:mm": "HH:mm",
  		"HH:mm:ss": "HH:mm:ss",
  		"HH:mm:ss.zzz": "HH:mm:ss.zzz",
-@@ -1488,6 +1497,7 @@
+@@ -1489,6 +1498,7 @@
  		"Name item in chat menus": "Пункт «Переименовать для себя» в меню чатов",
  		"Name only you see": "Имя, которое видите только вы",
  		"Names and badges": "Имена и значки",
@@ -120,7 +120,7 @@ index 9547f13bf52db33096cb1417d9875a03ec32cade..062d800d789f41821e1a2b83a9abdcb7
  		"Names instead of phone numbers in chats": "Имена вместо номеров телефонов в чатах",
  		"Need attention": "Требуют внимания",
  		"Needs tele %1 or newer.": "Нужен tele %1 или новее.",
-@@ -1664,6 +1674,7 @@
+@@ -1665,6 +1675,7 @@
  		"People": "Люди",
  		"People lists": "Списки людей",
  		"Permissions": "Разрешения",
@@ -128,7 +128,7 @@ index 9547f13bf52db33096cb1417d9875a03ec32cade..062d800d789f41821e1a2b83a9abdcb7
  		"Phrase": "Фраза",
  		"Pick a collection first.": "Сначала выберите коллекцию.",
  		"Pick a collection on the left and press upgrade.": "Выберите коллекцию слева и нажмите «Улучшить».",
-@@ -2231,6 +2242,8 @@
+@@ -2232,6 +2243,8 @@
  		"Telegram settings are skipped, they can't be read.": "Настройки Telegram пропущены: их не удалось прочитать.",
  		"Telegram settings are skipped, they're from a newer Telegram.": "Настройки Telegram пропущены: они из более новой версии Telegram.",
  		"Telegram settings will change after a restart.": "Настройки Telegram изменятся после перезапуска.",
@@ -137,7 +137,7 @@ index 9547f13bf52db33096cb1417d9875a03ec32cade..062d800d789f41821e1a2b83a9abdcb7
  		"Telegram.lnk": "Telegram.lnk",
  		"Template": "Шаблон",
  		"Test a link": "Проверить ссылку",
-@@ -2591,6 +2604,7 @@
+@@ -2592,6 +2605,7 @@
  		"[This file couldn't be verified]": "[Не удалось проверить этот файл]",
  		"[This media isn't supported in tele yet]": "[Этот медиафайл пока не поддерживается в tele]",
  		"[worker ": "[worker ",
@@ -145,7 +145,7 @@ index 9547f13bf52db33096cb1417d9875a03ec32cade..062d800d789f41821e1a2b83a9abdcb7
  		"[{status} · ]{chat|max:30}": "[{status} · ]{chat|max:30}",
  		"\\b(class|struct) ": "\\b(class|struct) ",
  		"a decoration is an object": "оформление должно быть объектом",
-@@ -3080,6 +3094,7 @@
+@@ -3081,6 +3095,7 @@
  		"zip error %1": "ошибка zip %1",
  		"{app} is the chosen program, {url} the original link, {uri} the app link, quote paths with spaces.": "{app} — выбранная программа, {url} — исходная ссылка, {uri} — ссылка для приложения; пути с пробелами берите в кавычки.",
  		"{chat|max:40}[ ({chat_unread|k})] – tele": "{chat|max:40}[ ({chat_unread|k})] – tele",
@@ -154,7 +154,7 @@ index 9547f13bf52db33096cb1417d9875a03ec32cade..062d800d789f41821e1a2b83a9abdcb7
  		"{time:HH:mm} · {weekday|short}": "{time:HH:mm} · {weekday|short}",
  		"{weekday|short|lower} {day} {month|short|lower} · {time}": "{weekday|short|lower} {day} {month|short|lower} · {time}"
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index d6d6389fc4d4b4f7fd93672aad46a3d33d6c5950..840c737275efc74a3a646add685a4415ca075ea5 100644
+index 9e79d2d945ffc930f9ac724588e283a016e34021..7f47b514a4a596889ef0579c4998b2be5ecfc51e 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -502,6 +502,7 @@
@@ -206,7 +206,7 @@ index d6d6389fc4d4b4f7fd93672aad46a3d33d6c5950..840c737275efc74a3a646add685a4415
  		"Files": "Файли",
  		"Files in one chat still go one after another.": "Файли в одному чаті все одно надсилаються по черзі.",
  		"Files moved to recently discarded drafts.": "Файли переміщено до нещодавно відкинутих чернеток.",
-@@ -1148,6 +1155,7 @@
+@@ -1149,6 +1156,7 @@
  		"Freeze report #%1 sent": "Звіт про зависання #%1 надіслано",
  		"Freeze report sent": "Звіт про зависання надіслано",
  		"Friend": "Друг",
@@ -214,7 +214,7 @@ index d6d6389fc4d4b4f7fd93672aad46a3d33d6c5950..840c737275efc74a3a646add685a4415
  		"From": "Від",
  		"From %1": "Від %1",
  		"From a chat's menu, in chats where you can't unpin.": "З меню чату, в чатах, де ви не можете відкріпити.",
-@@ -1193,6 +1201,7 @@
+@@ -1194,6 +1202,7 @@
  		"Grid saved.": "Сітку збережено.",
  		"Group": "Група",
  		"Group items": "Згрупувати",
@@ -222,7 +222,7 @@ index d6d6389fc4d4b4f7fd93672aad46a3d33d6c5950..840c737275efc74a3a646add685a4415
  		"HH:mm": "HH:mm",
  		"HH:mm:ss": "HH:mm:ss",
  		"HH:mm:ss.zzz": "HH:mm:ss.zzz",
-@@ -1488,6 +1497,7 @@
+@@ -1489,6 +1498,7 @@
  		"Name item in chat menus": "Пункт імені в меню чатів",
  		"Name only you see": "Ім'я, яке бачите лише ви",
  		"Names and badges": "Імена та значки",
@@ -230,7 +230,7 @@ index d6d6389fc4d4b4f7fd93672aad46a3d33d6c5950..840c737275efc74a3a646add685a4415
  		"Names instead of phone numbers in chats": "Імена замість номерів телефонів у чатах",
  		"Need attention": "Потребують уваги",
  		"Needs tele %1 or newer.": "Потрібен tele %1 або новіший.",
-@@ -1664,6 +1674,7 @@
+@@ -1665,6 +1675,7 @@
  		"People": "Люди",
  		"People lists": "Списки людей",
  		"Permissions": "Дозволи",
@@ -238,7 +238,7 @@ index d6d6389fc4d4b4f7fd93672aad46a3d33d6c5950..840c737275efc74a3a646add685a4415
  		"Phrase": "Фраза",
  		"Pick a collection first.": "Спершу виберіть колекцію.",
  		"Pick a collection on the left and press upgrade.": "Виберіть колекцію ліворуч і натисніть «Покращити».",
-@@ -2231,6 +2242,8 @@
+@@ -2232,6 +2243,8 @@
  		"Telegram settings are skipped, they can't be read.": "Налаштування Telegram пропущено: їх не вдалося прочитати.",
  		"Telegram settings are skipped, they're from a newer Telegram.": "Налаштування Telegram пропущено: вони з новішої версії Telegram.",
  		"Telegram settings will change after a restart.": "Налаштування Telegram зміняться після перезапуску.",
@@ -247,7 +247,7 @@ index d6d6389fc4d4b4f7fd93672aad46a3d33d6c5950..840c737275efc74a3a646add685a4415
  		"Telegram.lnk": "Telegram.lnk",
  		"Template": "Шаблон",
  		"Test a link": "Перевірити посилання",
-@@ -2591,6 +2604,7 @@
+@@ -2592,6 +2605,7 @@
  		"[This file couldn't be verified]": "[Не вдалося перевірити цей файл]",
  		"[This media isn't supported in tele yet]": "[Цей медіафайл поки не підтримується в tele]",
  		"[worker ": "[worker ",
@@ -255,7 +255,7 @@ index d6d6389fc4d4b4f7fd93672aad46a3d33d6c5950..840c737275efc74a3a646add685a4415
  		"[{status} · ]{chat|max:30}": "[{status} · ]{chat|max:30}",
  		"\\b(class|struct) ": "\\b(class|struct) ",
  		"a decoration is an object": "оформлення — це об'єкт",
-@@ -3080,6 +3094,7 @@
+@@ -3081,6 +3095,7 @@
  		"zip error %1": "помилка zip %1",
  		"{app} is the chosen program, {url} the original link, {uri} the app link, quote paths with spaces.": "{app} — вибрана програма, {url} — початкове посилання, {uri} — посилання для застосунку; шляхи з пробілами беріть у лапки.",
  		"{chat|max:40}[ ({chat_unread|k})] – tele": "{chat|max:40}[ ({chat_unread|k})] – tele",

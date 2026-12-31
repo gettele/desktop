@@ -198,10 +198,10 @@ index 40803cbb02e092510aa5e66bed85365621effc42..aa57ca6b1bc45ca5209d986dcb0ac646
  	void confirm(Operation operation);
  	void animate(History *history, bool checked);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index e77b709e5731c7a07a4507817e2f2278b460f78e..cff9951c29e79e33da7611a277e120a3f8084e8c 100644
+index 1c699cd315357257aa0c22224bb2833652c5c430..e5245bf2435a40ff5af85924996f46803586bbfc 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1934,6 +1934,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1940,6 +1940,10 @@ void FillInterface(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionChatListNoReorderAnimation);
  	AddOptionToggle(builder, ::Tele::kOptionLocalFolders);
  	AddOptionToggle(builder, ::Tele::kOptionUnsortedFolder, { u"tab"_q });

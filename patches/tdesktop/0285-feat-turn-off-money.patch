@@ -151,10 +151,10 @@ index 0f0756b9a0b48db1cb81d9d497dd246e5caeb6e5..aff9ba4c1548d6b9fc24822450f86995
  
  QString AppConfig::speechToText() const {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index f36ec1f4f68bebc07da7bcddaa0864a7cba12836..55cacc12f7351a09d557fb63ca88be68ed76fc2c 100644
+index 7cf05b15494f084880d69e48cffa24488c723712..3629feec018c63ce8d97bc92f1372d1d2d782c74 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2919,6 +2919,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2925,6 +2925,10 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionNoAi,
  		{ u"cocoon"_q, u"summary"_q, u"compose"_q, u"style"_q });

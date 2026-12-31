@@ -33,7 +33,7 @@ index 101278da8462bb12b106f8ac634fcec8fed94d0c..663ac02ac7dda99beb1d8ae041eabf3d
      tele/tele_support_app.h
      tele/tele_table_selection.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4486dddeb 100644
+index 12359abdf78fa647455e4fefa739d40b720488d2..ed4b37bc06b75185bf5a8729e604d91e747a5f65 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -34,6 +34,7 @@
@@ -124,7 +124,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Files": "Файлы",
  		"Files in one chat still go one after another.": "Файлы в одном чате по-прежнему загружаются по очереди.",
  		"Files moved to recently discarded drafts.": "Файлы перемещены в удалённые черновики.",
-@@ -1280,6 +1297,8 @@
+@@ -1281,6 +1298,8 @@
  		"In the chat": "В чате",
  		"In the media viewer, when it differs from the message date.": "В просмотре медиа, если дата загрузки отличается от даты сообщения.",
  		"In your sets and the panel's search.": "В ваших наборах и в поиске на панели.",
@@ -133,7 +133,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Include row in export": "Включить ряд в экспорт",
  		"Include text in TGS": "Включать текст в TGS",
  		"Includes the gift button the message field shows on birthdays.": "Также скрывает кнопку подарка, которая появляется в поле ввода в дни рождения.",
-@@ -1411,6 +1430,7 @@
+@@ -1412,6 +1431,7 @@
  		"Logs": "Журналы",
  		"Loop": "Повтор",
  		"Loop videos": "Зацикливать видео",
@@ -141,7 +141,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Lowercase everything": "Всё строчными буквами",
  		"MP4 Video (*.mp4)": "Видео MP4 (*.mp4)",
  		"MP4 can't be transparent, so it gets the profile background.": "MP4 не может быть прозрачным, поэтому получит фон профиля.",
-@@ -1637,6 +1657,7 @@
+@@ -1638,6 +1658,7 @@
  		"Ordinary spaces, line breaks and tabs stay as they are.": "Обычные пробелы, переносы строк и табуляции остаются как есть.",
  		"Original": "Оригинал",
  		"Original date of a forward": "Дата исходного сообщения при пересылке",
@@ -149,7 +149,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Original key, not needed to restore": "Исходный ключ, для восстановления не нужен",
  		"Original, sent %1": "Оригинал, отправлен %1",
  		"Others' text": "Чужой текст",
-@@ -1647,6 +1668,7 @@
+@@ -1648,6 +1669,7 @@
  		"PNG Image (*.png)": "Изображение PNG (*.png)",
  		"PNG Image (*.png);;": "Изображение PNG (*.png);;",
  		"PNG and GIF: %1 × %2 px, MP4: %3 × %4 px.": "PNG и GIF: %1 × %2 px, MP4: %3 × %4 px.",
@@ -157,7 +157,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Pad images to send as photos": "Добавлять поля для отправки фото",
  		"Page Up, Page Down, Home and End scroll boxes and sections, and a click just outside a box doesn't close it.": "Page Up, Page Down, Home и End прокручивают окна и разделы, а нажатие рядом с окном не закрывает его.",
  		"Paid media": "Платные медиа",
-@@ -1911,6 +1933,7 @@
+@@ -1912,6 +1934,7 @@
  		"Save shot": "Сохранить снимок",
  		"Save to favorites": "Сохранить в избранное",
  		"Save...": "Сохранить...",
@@ -165,7 +165,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Saved %1 of %2 renders.": {
  			"one": "Сохранено %1 из %2 изображения.",
  			"few": "Сохранено %1 из %2 изображений.",
-@@ -2073,6 +2096,7 @@
+@@ -2074,6 +2097,7 @@
  		"Server URL": "Адрес сервера",
  		"Service": "Служебное",
  		"Service messages show their time too.": "Время отображается и у служебных сообщений.",
@@ -173,7 +173,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Set a gift": "Выбрать подарок",
  		"Set a name for me": "Переименовать для себя",
  		"Set update link": "Задать ссылку обновления",
-@@ -2124,6 +2148,7 @@
+@@ -2125,6 +2149,7 @@
  		"Silent messages": "Сообщения без звука",
  		"Similar channels": "Похожие каналы",
  		"Singapore": "Сингапур",
@@ -181,7 +181,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Skip row in export": "Пропустить ряд при экспорте",
  		"Skip them": "Пропускать",
  		"Skipped messages": "Пропущенные сообщения",
-@@ -2170,6 +2195,7 @@
+@@ -2171,6 +2196,7 @@
  		"Stays in the main menu": "Остаётся в главном меню",
  		"Steam": "Steam",
  		"Sticker": "Стикер",
@@ -189,7 +189,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Sticker added to %1": "Стикер добавлен в %1",
  		"Sticker and emoji packs": "Наборы стикеров и эмодзи",
  		"Sticker count": "Число стикеров",
-@@ -2185,6 +2211,7 @@
+@@ -2186,6 +2212,7 @@
  			"many": "Остановить %1 ботов?"
  		},
  		"Stop bots": "Остановить ботов",
@@ -197,7 +197,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Stop ignoring this user": "Не игнорировать этого пользователя",
  		"Stop removing my messages": "Остановить удаление моих сообщений",
  		"Stopped after %1 of %2: %3": "Остановлено после %1 из %2: %3",
-@@ -2375,6 +2402,7 @@
+@@ -2376,6 +2403,7 @@
  		"This rich message draft can't be read.": "Не удаётся прочитать этот черновик расширенного сообщения.",
  		"This script can read your data and send it to the internet.": "Этот скрипт может читать ваши данные и отправлять их в интернет.",
  		"This script is already gone.": "Этого скрипта уже нет.",
@@ -205,7 +205,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"This set is full": "Этот набор заполнен",
  		"This sticker can't be sent in secret chats.": "Этот стикер нельзя отправить в секретный чат.",
  		"This sticker set wasn't found": "Набор стикеров не найден",
-@@ -2599,6 +2627,7 @@
+@@ -2600,6 +2628,7 @@
  		"Your privacy doesn't hide their last seen": "Ваши настройки конфиденциальности не скрывают время захода этого пользователя",
  		"Your secret phrase was updated.": "Ваша секретная фраза обновлена.",
  		"Your wallet address and these 12 words restore the wallet.": "Восстановить кошелёк можно по адресу кошелька и этим 12 словам.",
@@ -213,7 +213,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  		"Zoom": "Zoom",
  		"[({unread|k}) ]{name|short} – tele": "[({unread|k}) ]{name|short} – tele",
  		"[This file couldn't be verified]": "[Не удалось проверить этот файл]",
-@@ -3095,8 +3124,12 @@
+@@ -3096,8 +3125,12 @@
  		"{app} is the chosen program, {url} the original link, {uri} the app link, quote paths with spaces.": "{app} — выбранная программа, {url} — исходная ссылка, {uri} — ссылка для приложения; пути с пробелами берите в кавычки.",
  		"{chat|max:40}[ ({chat_unread|k})] – tele": "{chat|max:40}[ ({chat_unread|k})] – tele",
  		"{date} {time} {name}": "{date} {time} {name}",
@@ -227,7 +227,7 @@ index 062d800d789f41821e1a2b83a9abdcb7fe66206f..f8e5f151f4e99816f599e33d37d50fd4
  	}
  }
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f330312c0 100644
+index 7f47b514a4a596889ef0579c4998b2be5ecfc51e..fd1ea2d566e69de61f84fc28534d23dd178367ce 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -34,6 +34,7 @@
@@ -318,7 +318,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Files": "Файли",
  		"Files in one chat still go one after another.": "Файли в одному чаті все одно надсилаються по черзі.",
  		"Files moved to recently discarded drafts.": "Файли переміщено до нещодавно відкинутих чернеток.",
-@@ -1280,6 +1297,8 @@
+@@ -1281,6 +1298,8 @@
  		"In the chat": "У чаті",
  		"In the media viewer, when it differs from the message date.": "У перегляді медіа, якщо відрізняється від дати повідомлення.",
  		"In your sets and the panel's search.": "У ваших наборах і в пошуку на панелі.",
@@ -327,7 +327,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Include row in export": "Додати ряд до експорту",
  		"Include text in TGS": "Додавати текст у TGS",
  		"Includes the gift button the message field shows on birthdays.": "Включно з кнопкою подарунка в полі введення в дні народження.",
-@@ -1411,6 +1430,7 @@
+@@ -1412,6 +1431,7 @@
  		"Logs": "Журнали",
  		"Loop": "Повтор",
  		"Loop videos": "Зациклювати відео",
@@ -335,7 +335,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Lowercase everything": "Усе малими літерами",
  		"MP4 Video (*.mp4)": "Відео MP4 (*.mp4)",
  		"MP4 can't be transparent, so it gets the profile background.": "MP4 не може бути прозорим, тому матиме фон профілю.",
-@@ -1637,6 +1657,7 @@
+@@ -1638,6 +1658,7 @@
  		"Ordinary spaces, line breaks and tabs stay as they are.": "Звичайні пробіли, переноси рядків і табуляції лишаються як є.",
  		"Original": "Оригінал",
  		"Original date of a forward": "Початкова дата пересланого повідомлення",
@@ -343,7 +343,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Original key, not needed to restore": "Початковий ключ, для відновлення не потрібен",
  		"Original, sent %1": "Оригінал, надіслано %1",
  		"Others' text": "Чужий текст",
-@@ -1647,6 +1668,7 @@
+@@ -1648,6 +1669,7 @@
  		"PNG Image (*.png)": "Зображення PNG (*.png)",
  		"PNG Image (*.png);;": "Зображення PNG (*.png);;",
  		"PNG and GIF: %1 × %2 px, MP4: %3 × %4 px.": "PNG і GIF: %1 × %2 px, MP4: %3 × %4 px.",
@@ -351,7 +351,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Pad images to send as photos": "Додавати поля для надсилання фото",
  		"Page Up, Page Down, Home and End scroll boxes and sections, and a click just outside a box doesn't close it.": "Page Up, Page Down, Home і End прокручують вікна й розділи, а натискання одразу за межами вікна не закриває його.",
  		"Paid media": "Платні медіа",
-@@ -1911,6 +1933,7 @@
+@@ -1912,6 +1934,7 @@
  		"Save shot": "Зберегти знімок",
  		"Save to favorites": "Зберегти в обране",
  		"Save...": "Зберегти...",
@@ -359,7 +359,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Saved %1 of %2 renders.": {
  			"one": "Збережено %1 з %2 рендера.",
  			"few": "Збережено %1 з %2 рендерів.",
-@@ -2073,6 +2096,7 @@
+@@ -2074,6 +2097,7 @@
  		"Server URL": "URL сервера",
  		"Service": "Службове",
  		"Service messages show their time too.": "Службові повідомлення теж показують час.",
@@ -367,7 +367,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Set a gift": "Вибрати подарунок",
  		"Set a name for me": "Задати ім'я для мене",
  		"Set update link": "Задати посилання для оновлення",
-@@ -2124,6 +2148,7 @@
+@@ -2125,6 +2149,7 @@
  		"Silent messages": "Беззвучні повідомлення",
  		"Similar channels": "Схожі канали",
  		"Singapore": "Сінгапур",
@@ -375,7 +375,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Skip row in export": "Виключити ряд з експорту",
  		"Skip them": "Пропускати",
  		"Skipped messages": "Пропущені повідомлення",
-@@ -2170,6 +2195,7 @@
+@@ -2171,6 +2196,7 @@
  		"Stays in the main menu": "Лишається в головному меню",
  		"Steam": "Steam",
  		"Sticker": "Стікер",
@@ -383,7 +383,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Sticker added to %1": "Стікер додано до %1",
  		"Sticker and emoji packs": "Набори стікерів та емодзі",
  		"Sticker count": "Кількість стікерів",
-@@ -2185,6 +2211,7 @@
+@@ -2186,6 +2212,7 @@
  			"many": "Зупинити %1 ботів?"
  		},
  		"Stop bots": "Зупинити ботів",
@@ -391,7 +391,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Stop ignoring this user": "Не ігнорувати цього користувача",
  		"Stop removing my messages": "Зупинити видалення моїх повідомлень",
  		"Stopped after %1 of %2: %3": "Зупинено після %1 з %2: %3",
-@@ -2375,6 +2402,7 @@
+@@ -2376,6 +2403,7 @@
  		"This rich message draft can't be read.": "Не вдається прочитати цю чернетку розширеного повідомлення.",
  		"This script can read your data and send it to the internet.": "Цей скрипт може читати ваші дані й надсилати їх в інтернет.",
  		"This script is already gone.": "Цього скрипта вже немає.",
@@ -399,7 +399,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"This set is full": "Цей набір заповнений",
  		"This sticker can't be sent in secret chats.": "Цей стікер не можна надіслати в секретний чат.",
  		"This sticker set wasn't found": "Набір стікерів не знайдено",
-@@ -2599,6 +2627,7 @@
+@@ -2600,6 +2628,7 @@
  		"Your privacy doesn't hide their last seen": "Ваші налаштування конфіденційності не приховують їхній час активності",
  		"Your secret phrase was updated.": "Вашу секретну фразу оновлено.",
  		"Your wallet address and these 12 words restore the wallet.": "Ваша адреса гаманця та ці 12 слів відновлюють гаманець.",
@@ -407,7 +407,7 @@ index 840c737275efc74a3a646add685a4415ca075ea5..7d2dede5777511d162713721ebd4629f
  		"Zoom": "Zoom",
  		"[({unread|k}) ]{name|short} – tele": "[({unread|k}) ]{name|short} – tele",
  		"[This file couldn't be verified]": "[Не вдалося перевірити цей файл]",
-@@ -3095,8 +3124,12 @@
+@@ -3096,8 +3125,12 @@
  		"{app} is the chosen program, {url} the original link, {uri} the app link, quote paths with spaces.": "{app} — вибрана програма, {url} — початкове посилання, {uri} — посилання для застосунку; шляхи з пробілами беріть у лапки.",
  		"{chat|max:40}[ ({chat_unread|k})] – tele": "{chat|max:40}[ ({chat_unread|k})] – tele",
  		"{date} {time} {name}": "{date} {time} {name}",

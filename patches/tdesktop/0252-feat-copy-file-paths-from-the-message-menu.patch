@@ -30,10 +30,10 @@ index 69fdd7a60e280be65f8cc19404f497a816db071d..d0671083b57754502b1e66ad3431566e
  
  void ShowWhoReactedMenu(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index fb31d179f640cb12f1a5757150b790c368dafa33..a6769076719df3d43e6be7d4bb92236b24ea4c0b 100644
+index 29837707d94bb9dbccaca8e4e41db0bb6fb6092b..0ce104507726e258c30450b0f73020935dc767a7 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3359,6 +3359,10 @@ void FillMenus(SectionBuilder &builder) {
+@@ -3365,6 +3365,10 @@ void FillMenus(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionMessageIdMenu);
  	AddOptionToggle(builder, ::Tele::kOptionViewAsTl);
  	AddOptionToggle(builder, ::Tele::kOptionCopyEmojiId);

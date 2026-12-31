@@ -33,10 +33,10 @@ index 824979c706f00bd7646c3395ba8511322206930e..bd7b629ceb47b21ebb357c676ca45431
  	auto values = std::vector<int>();
  	for (auto i = scaleMin; i != scaleMax; i += step) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index c144864d9f21e56afb75a06d110d978c889e8d77..54149ecbb6904a5b8f9bf0ac1ae0f9534b2579e8 100644
+index 599d338cf6499b0f23f646a2a50d9e95ee52b37a..e5a9afbea2e03b273be6d2c3d46793a3b53bdf75 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1959,6 +1959,12 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1965,6 +1965,12 @@ void FillInterface(SectionBuilder &builder) {
  		{},
  		::Tele::kOptionHideSimilar);
  	AddGroupDivider(builder);

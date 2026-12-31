@@ -70,10 +70,10 @@ index 5a057000ff07a7a195c9c5a141f389e59727cf37..e41767fa65d561a5534a67059264af08
  		if (const auto channel = history->peer->asChannel()) {
  			return session().api().request(MTPchannels_DeleteMessages(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index be96bd58801d1208ce72347450ead862180380b6..4d58c4134c4e6965465a8f97be83bd2473cd35c5 100644
+index bb45abffe7e60a8900b0a2311c7eaf92bd0f7680..81b759c4b71234410d8b892e50e6c62b4c509688 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3441,6 +3441,10 @@ void FillMenus(SectionBuilder &builder) {
+@@ -3447,6 +3447,10 @@ void FillMenus(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Menu items"_q);
  	AddOptionToggle(builder, ::Tele::kOptionJumpToFirst);

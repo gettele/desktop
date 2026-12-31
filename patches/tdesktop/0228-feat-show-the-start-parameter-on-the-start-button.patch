@@ -86,10 +86,10 @@ index 48aa353c2a306515588a4f78e0e84c6b8c39b509..4f8508e1f1f13e4f6736b91a9af5b359
  		} else {
  			toggle(nullptr);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index a2ee5db11cace6e35eeae46940fcbe05de59ae55..5085039693c51141f8f174ff848d0b881c31ca0b 100644
+index ad82f90d8f4d49ed2702bb23a7940615704ae140..ec13cd6c0c2a8055a0fe227f6167d6bd52a6f1a7 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3508,6 +3508,10 @@ void FillBots(SectionBuilder &builder) {
+@@ -3514,6 +3514,10 @@ void FillBots(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionInlineAsText,
  		{ u"inline bot"_q });

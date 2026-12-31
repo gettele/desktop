@@ -121,7 +121,7 @@ index 4f118cfde1188e4d7b6855c361c210aa1ef7bf81..0d528edeb06d3ae0535ea720487f4617
  	if (canToggle && type == SavedStarGiftMenuType::List) {
  		if (e.savedToProfile) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index a773bcea0e58eb20415e8896160915cdef35f82a..7fca42567ca64529d39f3c8d5ed1c913642bb514 100644
+index 6475eebb63b28c0bce182f93124ad89396a1d5c6..57c0cae188adc976948f63c7a376d9061ce37074 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -30,6 +30,7 @@
@@ -132,7 +132,7 @@ index a773bcea0e58eb20415e8896160915cdef35f82a..7fca42567ca64529d39f3c8d5ed1c913
  #include "tele/tele_hidden_words.h"
  #include "tele/tele_ignored.h"
  #include "tele/tele_kept_store.h"
-@@ -2358,6 +2359,45 @@ void AddLocalNames(SectionBuilder &builder) {
+@@ -2364,6 +2365,45 @@ void AddLocalNames(SectionBuilder &builder) {
  	AddAbout(builder, option.id(), description);
  }
  
@@ -178,7 +178,7 @@ index a773bcea0e58eb20415e8896160915cdef35f82a..7fca42567ca64529d39f3c8d5ed1c913
  void ChooseIconFile(
  		not_null<Window::SessionController*> controller,
  		::Tele::IconSlot slot) {
-@@ -3257,6 +3297,15 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3263,6 +3303,15 @@ void FillProfiles(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionGiftSelect,
  		{ u"bulk"_q, u"hide"_q, u"transfer"_q, u"pin"_q });

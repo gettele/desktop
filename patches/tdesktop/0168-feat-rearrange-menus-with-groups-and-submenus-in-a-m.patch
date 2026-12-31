@@ -203,7 +203,7 @@ index 898eabf9d0eac49c70fa426ec3114065d7476591..724977f8ceeae450c1719c2cba0576b0
  	if (maybeShow) {
  		return AttachSendMenuEffect(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 7073f397f6894a9a1f0bc6c0fa520eece4b81e17..981487e8f2a810ad332f83fb6e1c6611e14c27aa 100644
+index e3cb03cb1f3a73d9ade3c35f6b747a0aadb33507..e2f5a7b115ba8ae45757371c876dc6313da01bf3 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -39,7 +39,8 @@
@@ -216,7 +216,7 @@ index 7073f397f6894a9a1f0bc6c0fa520eece4b81e17..981487e8f2a810ad332f83fb6e1c6611
  #include "tele/tele_mtp_inspector.h"
  #include "tele/tele_mtp_log.h"
  #include "tele/tele_new_settings.h"
-@@ -1313,30 +1314,50 @@ void AddTitle(SectionBuilder &builder) {
+@@ -1319,30 +1320,50 @@ void AddTitle(SectionBuilder &builder) {
  	AddAbout(builder, windowOption.id(), windowDescription);
  }
  
@@ -288,7 +288,7 @@ index 7073f397f6894a9a1f0bc6c0fa520eece4b81e17..981487e8f2a810ad332f83fb6e1c6611
  }
  
  struct ButtonChoice {
-@@ -3413,9 +3434,10 @@ const std::vector<Category> &Categories() {
+@@ -3419,9 +3440,10 @@ const std::vector<Category> &Categories() {
  	if (id.isEmpty()) {
  		return nullptr;
  	}

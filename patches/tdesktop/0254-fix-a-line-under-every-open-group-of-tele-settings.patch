@@ -8,7 +8,7 @@ Subject: [PATCH] fix: a line under every open group of tele settings
  1 file changed, 5 insertions(+)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 262cd766298e41569442795ccd034aefe30f6ea9..1168a5f2b360b68c88c1bfb3f72c53a11b40d508 100644
+index 6ac9eeaaf959492f66e6d99147b0e3d5d3c62d33..59d12b448b56aef78fc888a7420b10ac7a71fe35 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -77,6 +77,7 @@

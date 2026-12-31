@@ -36,10 +36,10 @@ index 9a47c17aa220e6a3ef6c37509b75827a4d075344..62b30d19abe8dbeed7295ab0c4813f00
  				state->preparing = false;
  				if (!file.canEditVideo()) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 0110102789a7562c4b61076bbbaaf14ca16ff5ca..e005667226ffefe5419e89a3dc53e952fa8a7ad8 100644
+index c5706ab656851978650ae36ef337aee67931b754..e4418a79aae47717f30c33d3d87b3fcf46365d46 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3077,7 +3077,22 @@ void FillSending(SectionBuilder &builder) {
+@@ -3083,7 +3083,22 @@ void FillSending(SectionBuilder &builder) {
  	AddOptionToggle(
  		builder,
  		::Tele::kOptionGifVideo,

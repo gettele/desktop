@@ -54,10 +54,10 @@ index 64ef087b3feecd1a66625e8f97e93be4b95a5c57..548a7e058dbecc24aa2e2ae081e95e60
  	} else {
  		return rpl::single(std::vector<TextWithEntities>());
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index fd3534130c3467ddaa81448ce7dd62fd1678045c..beec743960b7c2c4ce3a421c8f71aa7106446bd0 100644
+index 96ed962887e14e71e250bf3bed4c340aca8c5dc1..8c699dce4baf9c142c4ceb166688c0d4f18d6b0b 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1890,6 +1890,7 @@ void FillRoot(SectionBuilder &builder) {
+@@ -1896,6 +1896,7 @@ void FillRoot(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Server"_q);
  	AddServer(builder);

@@ -104,10 +104,10 @@ index 49244d408de3f478fa36b9a48e2f57463fca79ed..aaeb40e773d360cc311a5aa40edb7b8c
  	if (!handle) {
  		return;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 431922c600270497093e60f96b7146d5ab852a4f..0ac2e8d279d7c38d5ee553de3921d1669dbf948b 100644
+index 2b3e0375222cd05613e06f801c7ee79ff609b3c7..3f67dd097a1c495c2257f4e4d44d87fb2befa4fa 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1763,6 +1763,9 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -1769,6 +1769,9 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Ignoring"_q);
  	AddIgnoredUsers(builder);
  	AddOptionToggle(builder, ::Tele::kOptionHideIgnored);

@@ -347,10 +347,10 @@ index da52e6d681e90e94ba6a13fab80f3280b143ae72..7ffe5b8e25876b6e398bf96f5d97d612
  
  void Session::appConfigRefreshed() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 9b2ab3efbc11284c697e6845694ac843af33bdbe..ac90be425333efe23ea5270d0ce86be6fedc5c5f 100644
+index 702e503e6524a327a7448c6f93625e13aeb97c3e..750be0ad149ed8fdf198007436b1391713d934f9 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1909,6 +1909,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1915,6 +1915,10 @@ void FillInterface(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionHideReactionsButton,
  		{ u"unread"_q });

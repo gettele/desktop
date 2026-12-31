@@ -75,10 +75,10 @@ index 10184cd17a59290eaa1c1de8062024aaa4520319..69fdd7a60e280be65f8cc19404f497a8
  		result.get(),
  		list->controller()->uiShow(),
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 03155840b43d2a92cf03e4277fc5ddf9e2dfc783..2613203acc9758ef03719dc5387fd2addbd66398 100644
+index c6e9fe74fd68bd55401c25b1a2dc0ff49dc2699c..b214c94722b8b4658ab64b1cb8799e5a822e7d73 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3321,7 +3321,14 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -3327,7 +3327,14 @@ void FillPrivacy(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionGhostSchedule,
  		{},

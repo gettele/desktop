@@ -10,7 +10,7 @@ Subject: [PATCH] chore: say that selecting several chats takes alt+click
  3 files changed, 3 insertions(+)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index f3478ee2e565fb499047a1805dbe85d325094051..3fe742f047f06c3a3abfe08df83b15aab24e4f8a 100644
+index 350430b5bda2def825e73b506139ce231ce49552..994e0c9c2eadc621866bf73b5a1c0682d1a4f10f 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -554,6 +554,7 @@
@@ -22,7 +22,7 @@ index f3478ee2e565fb499047a1805dbe85d325094051..3fe742f047f06c3a3abfe08df83b15aa
  		"Always ghost here": "Всегда быть призраком здесь",
  		"Always ghost in": "Всегда в режиме призрака",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index e0cbd9cc47befc9dd70533067f17aeb3fdb6ad5b..6a0968bd2017d6ad189ed553ffb34578a1d81d83 100644
+index 61d0b7d0e9be2be5e96cd3443dc9e5f06bdf19e7..dba36ce48dc6f0efc622d9a8baddbf36e643b01b 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -554,6 +554,7 @@

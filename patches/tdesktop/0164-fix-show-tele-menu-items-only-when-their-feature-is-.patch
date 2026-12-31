@@ -28,10 +28,10 @@ Subject: [PATCH] fix: show tele menu items only when their feature is on
  21 files changed, 388 insertions(+), 31 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e148da4a2dc 100644
+index 1403920ce7b302dd317b6eb6483567a75b6326ea..891e2f96a838c0c7fb43e674b1168751c7911b0d 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1980,6 +1980,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1986,6 +1986,10 @@ void FillInterface(SectionBuilder &builder) {
  		::Tele::kOptionCounterSkipArchive,
  		{ u"archived"_q },
  		::Tele::kOptionHideCounters);
@@ -42,7 +42,7 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Chats and profiles"_q);
  	AddOptionToggle(builder, ::Tele::kOptionBubbleBadges);
-@@ -2061,6 +2065,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2067,6 +2071,10 @@ void FillChats(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Messages"_q);
  	AddOptionToggle(builder, ::Tele::kOptionMessageSeconds);
  	AddOptionToggle(builder, ::Tele::kOptionEditHistory);
@@ -53,7 +53,7 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  	AddOptionToggle(builder, ::Tele::kOptionKeepDeleted);
  	AddOptionToggle(
  		builder,
-@@ -2131,6 +2139,14 @@ void FillChats(SectionBuilder &builder) {
+@@ -2137,6 +2145,14 @@ void FillChats(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Uploads"_q);
  	AddOptionToggle(builder, ::Tele::kOptionParallelUploads);
  	AddOptionToggle(builder, ::Tele::kOptionHdPhotos);
@@ -68,7 +68,7 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Downloads"_q);
  	AddOptionToggle(
-@@ -2169,6 +2185,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2175,6 +2191,10 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionCalcmulaPreview,
  		{},
  		::Tele::kOptionCalcmula);
@@ -79,7 +79,7 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Confirmations"_q);
  	AddOptionToggle(
-@@ -2196,9 +2216,21 @@ void FillChats(SectionBuilder &builder) {
+@@ -2202,9 +2222,21 @@ void FillChats(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Drafts"_q);
  	AddSavedDrafts(builder);
@@ -101,7 +101,7 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Disappearing media"_q);
  	AddOptionToggle(builder, ::Tele::kOptionKeepSecretMedia);
-@@ -2220,8 +2252,20 @@ void FillChats(SectionBuilder &builder) {
+@@ -2226,8 +2258,20 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionGroupQuickReplies);
  	AddOptionToggle(builder, ::Tele::kOptionHideSponsored);
  	AddOptionToggle(builder, ::Tele::kOptionHideProxySponsor);
@@ -122,7 +122,7 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Links"_q);
  	AddOptionToggle(builder, ::Tele::kOptionNoLinkWarning);
-@@ -2239,6 +2283,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2245,6 +2289,10 @@ void FillChats(SectionBuilder &builder) {
  			{ u"added"_q, u"Only ones you add"_q },
  		},
  		{ u"preview"_q, u"paste"_q, u"webpage"_q });
@@ -133,7 +133,7 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  	AddAppLinks(builder);
  	AddLinkRewrites(builder);
  	AddSkip(builder);
-@@ -2299,6 +2347,10 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -2305,6 +2353,10 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddIgnoredUsers(builder);
  	AddHiddenWords(builder);
  	AddOptionToggle(builder, ::Tele::kOptionHideIgnored);
@@ -144,7 +144,7 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Screen capture"_q);
  	AddOptionToggle(
-@@ -2349,6 +2401,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -2355,6 +2407,10 @@ void FillProfiles(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionNoPhoneInHeader);
  	AddOptionToggle(builder, ::Tele::kOptionNftPurchasePrice);
  	AddLocalNames(builder);
@@ -155,7 +155,7 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Gifts"_q);
  	AddOptionToggle(builder, ::Tele::kOptionShowGiftIds);
-@@ -2364,7 +2420,15 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -2370,7 +2426,15 @@ void FillProfiles(SectionBuilder &builder) {
  void FillBots(SectionBuilder &builder) {
  	AddSkip(builder);
  	AddOptionToggle(builder, ::Tele::kOptionButtonPayloads);

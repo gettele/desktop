@@ -81,10 +81,10 @@ index 026279399b5bc28cd52306bbac3eab61edbdc594..f2d095f9ddddda1d28b37671aaf92856
  		_field,
  		[=] { return _isInlineBot; },
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index fd3c6b7f0b8df86dd63c91df13b2df2da1667373..021505d32bad4c3e8be34e9f7327b96cfd2df134 100644
+index 945d54d848353d6417771f97c8bf55ff7e38aa08..b6d36fb94134fd27c6754686cc7ea3a51ee50e01 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2781,6 +2781,11 @@ void FillSending(SectionBuilder &builder) {
+@@ -2787,6 +2787,11 @@ void FillSending(SectionBuilder &builder) {
  				::Tele::kOptionCalcmulaPreview,
  				{},
  				::Tele::kOptionCalcmula);

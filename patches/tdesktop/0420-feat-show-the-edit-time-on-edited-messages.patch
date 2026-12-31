@@ -15,10 +15,10 @@ Subject: [PATCH] feat: show the edit time on edited messages
  8 files changed, 33 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 693574cfc7d46ae375969475cc046f825af5187c..22cc676cbbc5b21c6a7211caadf5be6fa00859e4 100644
+index 040911c1d76fa0e8b9dc9db5b1e9d114948e41ae..7717ec550a2413cf3c340ad3a6f13b131d2adfa8 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -2078,6 +2078,7 @@
+@@ -2079,6 +2079,7 @@
  		"Show pinned messages": "Показать закреплённые сообщения",
  		"Show seconds in message times": "Показывать секунды во времени сообщений",
  		"Show sticker captions": "Показывать подписи стикеров",
@@ -27,10 +27,10 @@ index 693574cfc7d46ae375969475cc046f825af5187c..22cc676cbbc5b21c6a7211caadf5be6f
  		"Show the start parameter": "Показывать параметр запуска",
  		"Show these days": "Показать эти дни",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index b7c9b1acfbf338b4836cea91ee274559f926074f..52718bfd30384453d1ec2340eaf9d328aae4a45e 100644
+index acba0ea0dc13bb742a66a5751e8938b6705d1567..8e4c78f26cfd6ccf9de541943c67a8fc704fb739 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -2078,6 +2078,7 @@
+@@ -2079,6 +2079,7 @@
  		"Show pinned messages": "Показати закріплені повідомлення",
  		"Show seconds in message times": "Показувати секунди в часі повідомлень",
  		"Show sticker captions": "Показувати підписи стікерів",

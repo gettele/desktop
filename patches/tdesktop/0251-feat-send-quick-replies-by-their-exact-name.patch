@@ -66,10 +66,10 @@ index 72b44d48baa219ba6bb8ab5ed81409e644c02b86..43b70c7a88915abcafddc69acf95096d
  	if (!options.scheduled) {
  		auto message = Api::MessageToSend(prepareSendAction(options));
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 3db65b10e2f1760da4bfead5719b7da9e6afad68..fb31d179f640cb12f1a5757150b790c368dafa33 100644
+index 53db87eb388d25827ccc71ec9c5fa00385f8fbc9..29837707d94bb9dbccaca8e4e41db0bb6fb6092b 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2899,6 +2899,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2905,6 +2905,10 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionNoAi,
  		{ u"cocoon"_q, u"summary"_q, u"compose"_q, u"style"_q });
  	AddOptionToggle(builder, ::Tele::kOptionGroupQuickReplies);

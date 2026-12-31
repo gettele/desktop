@@ -49,7 +49,7 @@ index 124ef3f920fae80140c3074125c5712ade914e40..5edbe9d2d303a1ccdfb4a393dd154275
      tele/tele_silent.h
      tele/tele_smooth_scroll.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc5ac6c8a0 100644
+index 49e1a8f562fadf95213bd25ccb72dcf795a4741a..aa83736eee613550fcb8745e9866f7366b1477eb 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -600,7 +600,10 @@
@@ -80,7 +80,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Emoji ID copied to clipboard.": "ID эмодзи скопирован в буфер обмена.",
  		"Emoji count": "Число эмодзи",
  		"Emoji packs used": "Использованные наборы эмодзи",
-@@ -1149,6 +1155,7 @@
+@@ -1150,6 +1156,7 @@
  		"HH:mm:ss": "HH:mm:ss",
  		"HH:mm:ss.zzz": "HH:mm:ss.zzz",
  		"Height": "Высота",
@@ -88,7 +88,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Hidden from the profile": "Скрыт из профиля",
  		"Hidden words": "Скрытые слова",
  		"Hide": "Скрыть",
-@@ -1186,6 +1193,7 @@
+@@ -1187,6 +1194,7 @@
  		"IDs on collectible gifts": "ID на коллекционных подарках",
  		"IDs on regular gifts": "ID на обычных подарках",
  		"IDs without spaces": "ID без пробелов",
@@ -96,7 +96,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"If this image and text look the same on %1's phone, the chat is end-to-end encrypted.": "Если это изображение и текст выглядят так же на телефоне %1, чат защищён сквозным шифрованием.",
  		"Ignore from the userpic menu": "Игнорировать через меню аватара",
  		"Ignore messages from this user": "Игнорировать сообщения этого пользователя",
-@@ -1294,6 +1302,7 @@
+@@ -1295,6 +1303,7 @@
  		"Line numbers in code blocks": "Номера строк в блоках кода",
  		"Linear": "Линейный",
  		"Link": "Ссылка",
@@ -104,7 +104,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Link preview item in the field menu": "Пункт предпросмотра ссылки в меню поля ввода",
  		"Link preview: %1": "Предпросмотр ссылки: %1",
  		"Link preview: off": "Предпросмотр ссылки: выключен",
-@@ -1370,6 +1379,7 @@
+@@ -1371,6 +1380,7 @@
  		"Mention several people in a row": "Упоминать несколько человек подряд",
  		"Mentions": "Упоминания",
  		"Mentions of it open this profile, only you see it.": "Упоминания этого псевдонима открывают профиль; виден он только вам.",
@@ -112,7 +112,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Menu items": "Пункты меню",
  		"Menus": "Меню",
  		"Merge consecutive messages": "Объединять сообщения подряд",
-@@ -1498,6 +1508,7 @@
+@@ -1499,6 +1509,7 @@
  		"Nothing will change.": "Ничего не изменится.",
  		"Notices from the tele server in the notification centre.": "Сообщения от сервера tele в центре уведомлений.",
  		"Notification centre": "Центр уведомлений",
@@ -120,7 +120,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Notifications": "Уведомления",
  		"Notifications from the server": "Уведомления от сервера",
  		"Notify when online": "Уведомить, когда появится в сети",
-@@ -1866,6 +1877,7 @@
+@@ -1867,6 +1878,7 @@
  		"Script %1 asks for more grants, review them in Settings > tele > Scripts.": "Скрипт %1 запрашивает новые разрешения, проверьте их в разделе Настройки > tele > Скрипты.",
  		"Script %1 kept failing and was turned off.": "Скрипт %1 отключён из-за повторяющихся ошибок.",
  		"Script %1: %2": "Скрипт %1: %2",
@@ -128,7 +128,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Script permissions": "Разрешения скрипта",
  		"Scripts": "Скрипты",
  		"Scripts (*.ts *.js)": "Скрипты (*.ts *.js)",
-@@ -1993,6 +2005,7 @@
+@@ -1994,6 +2006,7 @@
  		"Set a name for me": "Переименовать для себя",
  		"Set update link": "Задать ссылку обновления",
  		"Settings": "Настройки",
@@ -136,7 +136,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Shot": "Снимок",
  		"Shot copied to clipboard.": "Снимок скопирован в буфер обмена.",
  		"Shot in the message menu": "Снимок в меню сообщения",
-@@ -2027,6 +2040,7 @@
+@@ -2028,6 +2041,7 @@
  		"Showing %1 and %2.": "Показаны %1 и %2.",
  		"Shown in the strip": "Показывать в ряду",
  		"Shown in the taskbar and Alt+Tab, empty keeps the default title.": "Виден на панели задач и в Alt+Tab; если оставить пустым, заголовок будет обычным.",
@@ -144,7 +144,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Silence chats completely": "Полностью отключать уведомления в чатах",
  		"Silence completely": "Полностью отключить уведомления",
  		"Silent message...": "Сообщение без звука...",
-@@ -2125,6 +2139,8 @@
+@@ -2126,6 +2140,8 @@
  		"Talk to your other scripts: send them messages and call what they offer.": "Обмениваться сообщениями с другими вашими скриптами и вызывать их функции.",
  		"Taskbar and tray": "Панель задач и трей",
  		"Tele": "Tele",
@@ -153,7 +153,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Tele sends them itself while it's running.": "tele отправляет их сам, пока работает.",
  		"Telegram": "Telegram",
  		"Telegram Desktop": "Telegram Desktop",
-@@ -2134,6 +2150,7 @@
+@@ -2135,6 +2151,7 @@
  		"Telegram backup keeps only secret words; save your key yourself.": "Резервная копия Telegram хранит только секретные слова; сохраните ключ сами.",
  		"Telegram didn't accept this TGS file": "Telegram не принял этот файл TGS",
  		"Telegram didn't accept this WebM file": "Telegram не принял этот файл WebM",
@@ -161,7 +161,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"Telegram records how long you look at each channel post, forwarded ones included.": "Telegram записывает, сколько вы смотрите на каждый пост канала, включая пересланные.",
  		"Telegram.lnk": "Telegram.lnk",
  		"Template": "Шаблон",
-@@ -2705,6 +2722,7 @@
+@@ -2706,6 +2723,7 @@
  		"live stream": "трансляция",
  		"local password": "локальный пароль",
  		"login url: ": "ссылка для входа: ",
@@ -170,7 +170,7 @@ index 01ae5c19078fb3f9a2550d110f105f67f9d968f7..fb1bccc068db888632ba9f3b716f40cc
  		"malformed feed": "повреждённый фид",
  		"malformed response": "некорректный ответ",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fbeb612d6f 100644
+index aed6042c5580b2badb14610f1162b8631f0bee66..56eaf86413dfaac2d4529e9512a72fbf268dddb2 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -600,7 +600,10 @@
@@ -201,7 +201,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Emoji ID copied to clipboard.": "ID емодзі скопійовано в буфер обміну.",
  		"Emoji count": "Кількість емодзі",
  		"Emoji packs used": "Використані набори емодзі",
-@@ -1149,6 +1155,7 @@
+@@ -1150,6 +1156,7 @@
  		"HH:mm:ss": "HH:mm:ss",
  		"HH:mm:ss.zzz": "HH:mm:ss.zzz",
  		"Height": "Висота",
@@ -209,7 +209,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Hidden from the profile": "Приховано в профілі",
  		"Hidden words": "Приховані слова",
  		"Hide": "Приховувати",
-@@ -1186,6 +1193,7 @@
+@@ -1187,6 +1194,7 @@
  		"IDs on collectible gifts": "ID на колекційних подарунках",
  		"IDs on regular gifts": "ID на звичайних подарунках",
  		"IDs without spaces": "ID без пробілів",
@@ -217,7 +217,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"If this image and text look the same on %1's phone, the chat is end-to-end encrypted.": "Якщо це зображення й текст виглядають так само на телефоні %1, чат захищено наскрізним шифруванням.",
  		"Ignore from the userpic menu": "Пункт «Ігнорувати» в меню аватара",
  		"Ignore messages from this user": "Ігнорувати повідомлення цього користувача",
-@@ -1294,6 +1302,7 @@
+@@ -1295,6 +1303,7 @@
  		"Line numbers in code blocks": "Номери рядків у блоках коду",
  		"Linear": "Лінійний",
  		"Link": "Посилання",
@@ -225,7 +225,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Link preview item in the field menu": "Пункт попереднього перегляду посилання в меню поля",
  		"Link preview: %1": "Попередній перегляд посилання: %1",
  		"Link preview: off": "Попередній перегляд посилання: вимкнено",
-@@ -1370,6 +1379,7 @@
+@@ -1371,6 +1380,7 @@
  		"Mention several people in a row": "Згадувати кількох людей поспіль",
  		"Mentions": "Згадки",
  		"Mentions of it open this profile, only you see it.": "Згадки з ним відкривають цей профіль; бачите його лише ви.",
@@ -233,7 +233,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Menu items": "Пункти меню",
  		"Menus": "Меню",
  		"Merge consecutive messages": "Об'єднувати повідомлення поспіль",
-@@ -1498,6 +1508,7 @@
+@@ -1499,6 +1509,7 @@
  		"Nothing will change.": "Нічого не зміниться.",
  		"Notices from the tele server in the notification centre.": "Повідомлення від сервера tele в центрі сповіщень.",
  		"Notification centre": "Центр сповіщень",
@@ -241,7 +241,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Notifications": "Сповіщення",
  		"Notifications from the server": "Сповіщення від сервера",
  		"Notify when online": "Сповістити, коли з'явиться в мережі",
-@@ -1866,6 +1877,7 @@
+@@ -1867,6 +1878,7 @@
  		"Script %1 asks for more grants, review them in Settings > tele > Scripts.": "Скрипт %1 просить нові дозволи, перегляньте їх у розділі Налаштування > tele > Скрипти.",
  		"Script %1 kept failing and was turned off.": "Скрипт %1 раз у раз завершувався з помилкою, тому його вимкнено.",
  		"Script %1: %2": "Скрипт %1: %2",
@@ -249,7 +249,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Script permissions": "Дозволи скрипта",
  		"Scripts": "Скрипти",
  		"Scripts (*.ts *.js)": "Скрипти (*.ts *.js)",
-@@ -1993,6 +2005,7 @@
+@@ -1994,6 +2006,7 @@
  		"Set a name for me": "Задати ім'я для мене",
  		"Set update link": "Задати посилання для оновлення",
  		"Settings": "Налаштування",
@@ -257,7 +257,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Shot": "Знімок",
  		"Shot copied to clipboard.": "Знімок скопійовано в буфер обміну.",
  		"Shot in the message menu": "Знімок у меню повідомлення",
-@@ -2027,6 +2040,7 @@
+@@ -2028,6 +2041,7 @@
  		"Showing %1 and %2.": "Показано %1 і %2.",
  		"Shown in the strip": "Видно в стрічці",
  		"Shown in the taskbar and Alt+Tab, empty keeps the default title.": "Показується на панелі завдань і в Alt+Tab; якщо поле порожнє, буде заголовок за замовчуванням.",
@@ -265,7 +265,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Silence chats completely": "Повністю вимикати звук чатів",
  		"Silence completely": "Повна тиша",
  		"Silent message...": "Тихе повідомлення...",
-@@ -2125,6 +2139,8 @@
+@@ -2126,6 +2140,8 @@
  		"Talk to your other scripts: send them messages and call what they offer.": "Спілкуватися з іншими вашими скриптами: надсилати їм повідомлення й викликати те, що вони пропонують.",
  		"Taskbar and tray": "Панель завдань і трей",
  		"Tele": "Tele",
@@ -274,7 +274,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Tele sends them itself while it's running.": "tele надсилає їх сам, поки працює.",
  		"Telegram": "Telegram",
  		"Telegram Desktop": "Telegram Desktop",
-@@ -2134,6 +2150,7 @@
+@@ -2135,6 +2151,7 @@
  		"Telegram backup keeps only secret words; save your key yourself.": "Резервна копія Telegram зберігає лише секретні слова; збережіть ключ самі.",
  		"Telegram didn't accept this TGS file": "Telegram не прийняв цей файл TGS",
  		"Telegram didn't accept this WebM file": "Telegram не прийняв цей файл WebM",
@@ -282,7 +282,7 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"Telegram records how long you look at each channel post, forwarded ones included.": "Telegram записує, скільки ви дивитеся на кожен пост каналу, зокрема пересланий.",
  		"Telegram.lnk": "Telegram.lnk",
  		"Template": "Шаблон",
-@@ -2705,6 +2722,7 @@
+@@ -2706,6 +2723,7 @@
  		"live stream": "трансляція",
  		"local password": "локальний пароль",
  		"login url: ": "посилання для входу: ",
@@ -291,10 +291,10 @@ index 7aa2e1535941f0e59035b1372efedfdcc4340fc3..5c2ff4ddf6d3870861951322bacf16fb
  		"malformed feed": "пошкоджений фід",
  		"malformed response": "некоректна відповідь",
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 12fccb711568f040c6af86eab54bbf52d4096724..e5ffd05e9198cef681729a35fb2b9f0815f280a8 100644
+index 2551bc0382ca95d3e17d736b1248ca0ba50a4e43..6604c4d116e4fd1fdca92a22767305cb5da28d4f 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1471,12 +1471,19 @@ void AddMessageMenu(SectionBuilder &builder) {
+@@ -1477,12 +1477,19 @@ void AddMessageMenu(SectionBuilder &builder) {
  			.onClick = [=] {
  				controller->show(Box(::Tele::MenuEditorBox, kind, -1));
  			},
@@ -320,7 +320,7 @@ index 12fccb711568f040c6af86eab54bbf52d4096724..e5ffd05e9198cef681729a35fb2b9f08
  		}, ::Tele::kOptionMenuLayouts);
  		if (button) {
  			SetupLink(button, id);
-@@ -5652,6 +5659,21 @@ std::vector<std::pair<QString, Type>> TeleSettingsPaths() {
+@@ -5658,6 +5665,21 @@ std::vector<std::pair<QString, Type>> TeleSettingsPaths() {
  	return result;
  }
  

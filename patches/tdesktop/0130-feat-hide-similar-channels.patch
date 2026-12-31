@@ -98,10 +98,10 @@ index b2c985459f818433c5ae457fcdcae49be18f70cc..0b585077c163cf2b5d2eb0a9d9cd2eb8
  		addCommonGroupsButton(user, st::infoIconMediaGroup);
  	}
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index edb51e57313a354cb03d25194e581085c94042d2..20afc0abdef7033c2a231a877ba3d96a3d77aa1b 100644
+index ce389feb9b7e09646f8fe79330b7c5d6ed323158..0cf13c27e0c97864ebe509a593847c8aa5d293c8 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1912,6 +1912,20 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1918,6 +1918,20 @@ void FillInterface(SectionBuilder &builder) {
  		{ u"gesture"_q, u"navigation"_q },
  		::Tele::kOptionNoGestures);
  	AddCallButtons(builder);

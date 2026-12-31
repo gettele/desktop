@@ -72902,7 +72902,7 @@ index ab02728f25a7e80d6766c886366a0614cb2d8524..d6afb6d3de4f0b7fd4fed1a214e0dfe7
  
  void BuildInterfaceScale(SectionBuilder &builder) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 4d58c4134c4e6965465a8f97be83bd2473cd35c5..2fa14acde989ac4926690903ca9e16a57bb27617 100644
+index 81b759c4b71234410d8b892e50e6c62b4c509688..dc3c83fddffdd8f3b038717aaf1a5436c60c6226 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -20,6 +20,7 @@
@@ -72913,7 +72913,7 @@ index 4d58c4134c4e6965465a8f97be83bd2473cd35c5..2fa14acde989ac4926690903ca9e16a5
  #include "tele/tele_app_icons.h"
  #include "tele/tele_app_links.h"
  #include "tele/tele_app_links_box.h"
-@@ -3373,6 +3374,11 @@ void FillNotifications(SectionBuilder &builder) {
+@@ -3379,6 +3380,11 @@ void FillNotifications(SectionBuilder &builder) {
  				::Tele::kOptionNoticesMentions,
  				{ u"mention"_q, u"reply"_q, u"notices"_q, u"history"_q },
  				::Tele::kOptionNotices);
@@ -72925,7 +72925,7 @@ index 4d58c4134c4e6965465a8f97be83bd2473cd35c5..2fa14acde989ac4926690903ca9e16a5
  		});
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Rate limits"_q);
-@@ -4034,6 +4040,30 @@ void AddMtpConsole(SectionBuilder &builder) {
+@@ -4040,6 +4046,30 @@ void AddMtpConsole(SectionBuilder &builder) {
  	AddAbout(builder, u"tele-mtp-console"_q, description);
  }
  
@@ -72956,7 +72956,7 @@ index 4d58c4134c4e6965465a8f97be83bd2473cd35c5..2fa14acde989ac4926690903ca9e16a5
  void FillDebug(SectionBuilder &builder) {
  	AddSkip(builder);
  	AddGroupTitle(builder, u"Logs"_q);
-@@ -4215,6 +4245,7 @@ void FillRoot(SectionBuilder &builder) {
+@@ -4221,6 +4251,7 @@ void FillRoot(SectionBuilder &builder) {
  				SetupCopyLink(button, category.id, QString());
  			}
  		}

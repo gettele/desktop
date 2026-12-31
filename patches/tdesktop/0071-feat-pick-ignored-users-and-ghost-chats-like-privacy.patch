@@ -14,7 +14,7 @@ Subject: [PATCH] feat: pick ignored users and ghost chats like privacy
  6 files changed, 230 insertions(+), 247 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 8d4f41fb66e3cbb31a0bb868f156211065296335..ddddecbeac4dff41803c3fa31354fa435127789c 100644
+index 4c39fb6574031431fb19f92c911a5c1cee6dbecb..e0368139f6e2f6e673d8765725d5c75ee7580e78 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -7,6 +7,8 @@
@@ -26,7 +26,7 @@ index 8d4f41fb66e3cbb31a0bb868f156211065296335..ddddecbeac4dff41803c3fa31354fa43
  #include "data/data_session.h"
  #include "data/data_user.h"
  #include "history/history.h"
-@@ -702,173 +704,146 @@ void AddCallButtons(SectionBuilder &builder) {
+@@ -708,173 +710,146 @@ void AddCallButtons(SectionBuilder &builder) {
  		{ u"hide"_q, u"confirm"_q, u"group call"_q, u"live stream"_q });
  }
  
@@ -294,7 +294,7 @@ index 8d4f41fb66e3cbb31a0bb868f156211065296335..ddddecbeac4dff41803c3fa31354fa43
  			box->closeBox();
  		});
  		box->addButton(tr::lng_cancel(), [=] {
-@@ -880,17 +855,21 @@ void ShowIgnoreUserBox(not_null<Window::SessionController*> window) {
+@@ -886,17 +861,21 @@ void ShowIgnoreUserBox(not_null<Window::SessionController*> window) {
  }
  
  void ShowIgnoredBox(not_null<Window::SessionController*> window) {
@@ -326,7 +326,7 @@ index 8d4f41fb66e3cbb31a0bb868f156211065296335..ddddecbeac4dff41803c3fa31354fa43
  }
  
  void AddIgnoredUsers(SectionBuilder &builder) {
-@@ -932,102 +911,20 @@ public:
+@@ -938,102 +917,20 @@ public:
  
  };
  
@@ -442,7 +442,7 @@ index 8d4f41fb66e3cbb31a0bb868f156211065296335..ddddecbeac4dff41803c3fa31354fa43
  }
  
  void AddGhostChats(SectionBuilder &builder) {
-@@ -1035,23 +932,34 @@ void AddGhostChats(SectionBuilder &builder) {
+@@ -1041,23 +938,34 @@ void AddGhostChats(SectionBuilder &builder) {
  		::Tele::kOptionGhostChats);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());

@@ -160,10 +160,10 @@ index 23dc94f387592825b49b40330ca9d1abb745bb0a..6fdea88acb2b7a535776888afd064268
  };
  
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 55cacc12f7351a09d557fb63ca88be68ed76fc2c..f3d7f87358b81bda6186fae454decdec4157b8ed 100644
+index 3629feec018c63ce8d97bc92f1372d1d2d782c74..57a2bc017515c88d38f8ea4c6dfa7652a6064a52 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3749,6 +3749,12 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3755,6 +3755,12 @@ void FillProfiles(SectionBuilder &builder) {
  		{ u"invisible"_q, u"unicode"_q, u"zero width"_q, u"blank"_q });
  	AddHiddenCharsPreview(builder);
  	AddGroupDivider(builder);

@@ -115,10 +115,10 @@ index 085accb2997c355c57ca696f8a16cd5276201376..3978f77dd59f91bd0599c31793bfb16a
  		&& !user->isSelf()
  		&& !user->isBot()
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 29ea26a63e6f3b4f5d3f1781ea2e739b55d1e93d..ebf63ecc076289639bfd361bce3f6ffd4e3aec32 100644
+index 0abcaab694e0bcab20d9411bcd65da51385b239c..e4dda99170f505cc4f65ac0b5efdfa8db4018ede 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1955,6 +1955,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -1961,6 +1961,10 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionNoRichPastePrompt,
  		{ u"formatted"_q });

@@ -166,10 +166,10 @@ index bcd7ac976f303a0962b662e98d999629f362edce..714c432ea1113f015714767e0c4d1b66
  	}
  	TextUtilities::Trim(block);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 9cb978e673874efa32358d6cbbbd0e58dde6961f..a253582787bb2d71090bdc9218aa0651a34c2454 100644
+index 75f4bf7701f5e3910aa5156fe3eede17c5e02690..76c0fc2f2d4d245e193bd5639cc78131119769e6 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2806,6 +2806,10 @@ void FillMessages(SectionBuilder &builder) {
+@@ -2812,6 +2812,10 @@ void FillMessages(SectionBuilder &builder) {
  		});
  	AddSavedHistory(builder);
  	AddOptionToggle(builder, ::Tele::kOptionCopyProtected);

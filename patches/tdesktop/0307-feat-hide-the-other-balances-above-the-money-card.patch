@@ -12,10 +12,10 @@ Subject: [PATCH] feat: hide the other balances above the money card
  5 files changed, 53 insertions(+), 10 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 85cedfe834fc1b8be1928f717396f03e1b3a3633..699dd4a0f3f4740d75618bf0a0cb7d5059929b71 100644
+index 380edfbdce6daafef294007c69443dfa2d1fd41e..91cbe22558f8c16942d7cc379c7033400fef59bc 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2932,6 +2932,11 @@ void FillChats(SectionBuilder &builder) {
+@@ -2938,6 +2938,11 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionNoMoney,
  		{ u"wallet"_q, u"ton"_q, u"gram"_q, u"crypto"_q });

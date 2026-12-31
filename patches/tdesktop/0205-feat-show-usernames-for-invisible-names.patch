@@ -177,7 +177,7 @@ index 57b58cef89233f59fd2ce3e9da7a864408779618..ab8e1156bbbd328d175440697f44c726
  				TopBarNameText(namePeer, _activeChat),
  				Ui::NameTextOptions());
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 8b099cf20d53cfbfe5a84cc0865704949816e361..8dadc4bc72887eb082f6f533de0a8e8406e39ddf 100644
+index 84fb4a5e69edf50c5d6c64a0f30bf98cd55109c3..7d7cbc8ab14a70b03e00d9186ab205d976ff8271 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -34,6 +34,7 @@
@@ -188,7 +188,7 @@ index 8b099cf20d53cfbfe5a84cc0865704949816e361..8dadc4bc72887eb082f6f533de0a8e84
  #include "tele/tele_kept_store.h"
  #include "tele/tele_online_notify.h"
  #include "tele/tele_link_rewrites.h"
-@@ -2363,6 +2364,73 @@ void AddLocalNames(SectionBuilder &builder) {
+@@ -2369,6 +2370,73 @@ void AddLocalNames(SectionBuilder &builder) {
  	AddAbout(builder, option.id(), description);
  }
  
@@ -262,7 +262,7 @@ index 8b099cf20d53cfbfe5a84cc0865704949816e361..8dadc4bc72887eb082f6f533de0a8e84
  void AddGiftStudio(SectionBuilder &builder) {
  	const auto id = u"tele-gift-studio"_q;
  	const auto controller = builder.controller();
-@@ -3339,6 +3407,26 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3345,6 +3413,26 @@ void FillProfiles(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionLocalNameMenu,
  		{ u"custom name"_q, u"nickname"_q });

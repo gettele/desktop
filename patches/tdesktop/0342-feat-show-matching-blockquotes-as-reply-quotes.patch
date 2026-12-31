@@ -1398,10 +1398,10 @@ index 93d29b09f6b6339278da03e1230a3bb3f7203386..21f3727b38a0343d3be395524b3a9fb9
  		p,
  		block,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ed90aef99057d3d8c187f4a0d3dedf4eb49aa0f4..e26ddf2961e684868db3c6d60bc01cefe8429602 100644
+index 1ffda139706d0ca68d6a1187790d8f3236ce485f..42145c30be3240b31f8413b061a15da0cc8bb93e 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3335,6 +3335,10 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3341,6 +3341,10 @@ void FillMessages(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionMultiQuote,
  		{ u"reply"_q, u"blockquote"_q, u"several"_q });

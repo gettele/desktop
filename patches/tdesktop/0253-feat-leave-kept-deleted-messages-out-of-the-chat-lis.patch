@@ -67,10 +67,10 @@ index e64bf66efe5bc4a6ed5fd04d7b437a7d14629edd..68a5e51df8e0ed4500ace66d0d7c287b
  }
  
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index a6769076719df3d43e6be7d4bb92236b24ea4c0b..262cd766298e41569442795ccd034aefe30f6ea9 100644
+index 0ce104507726e258c30450b0f73020935dc767a7..6ac9eeaaf959492f66e6d99147b0e3d5d3c62d33 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3037,6 +3037,11 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3043,6 +3043,11 @@ void FillMessages(SectionBuilder &builder) {
  				::Tele::kOptionDeletedIcon,
  				{},
  				::Tele::kOptionKeepDeleted);

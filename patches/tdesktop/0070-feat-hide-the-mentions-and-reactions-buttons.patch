@@ -63,10 +63,10 @@ index b747f3ca2dbd5e0eb454862c0907343b887d19a2..a8b73a8dc3951b1b6c7799061faf3fc1
  	if (_delegate->cornerButtonsHas(Type::Mentions)
  		&& unreadThings.trackMentions(thread)) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 6f1254df1b8665544f208719b49d1bc978f43ef2..8d4f41fb66e3cbb31a0bb868f156211065296335 100644
+index 01ab3fcfc4231b640e25c520a472f0cfaf8b9816..4c39fb6574031431fb19f92c911a5c1cee6dbecb 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1346,6 +1346,8 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1352,6 +1352,8 @@ void FillInterface(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Chats and profiles"_q);
  	AddOptionToggle(builder, ::Tele::kOptionBubbleBadges);
  	AddOptionToggle(builder, ::Tele::kOptionStaticUserpicsChats);

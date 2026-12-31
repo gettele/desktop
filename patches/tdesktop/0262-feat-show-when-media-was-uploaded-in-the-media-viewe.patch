@@ -31,10 +31,10 @@ index 3a00ec78d5f49273df15c978633f5d6ff8d2d306..1bbbdc244f94111f01b1fbacf46352d7
  	if (destroyAt > 0) {
  		const auto left = std::max(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 776837a73b29c626d4bb29ad7578381dc9ec0a4b..ccc2eea92910fae855ed7a84274c52d4d8d83cd4 100644
+index 8ade5fd25e8b7ea732ed2b1aa459c1b216e24abe..d8b83748e5c173880212a8bcc9f4d08fac47734c 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3648,6 +3648,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3654,6 +3654,10 @@ void FillProfiles(SectionBuilder &builder) {
  		::Tele::kOptionShowDc,
  		::Info::Profile::kOptionShowPeerIdBelowAbout,
  	});

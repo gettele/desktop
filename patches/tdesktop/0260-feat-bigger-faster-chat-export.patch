@@ -120,10 +120,10 @@ index f9c08f4a8f3e7bd0941f2f9b03c4b59ddd60bcb4..dc53f6815ac323e18b0d266b2e5b2a67
  	int _dateMessageId = 0;
  	std::unique_ptr<Wrap> _chats;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 4e68ca19dff7f48d2e1fb01f0627385dda7fa1d4..7538ac20e1da4202828d973699251548474ba9b7 100644
+index 876fefda9ff8e8ffe8eec08c0bead9c604b30cc3..cb81e12cf76edd300cabe80e7e65c3561a42c824 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -4127,6 +4127,10 @@ void FillRoot(SectionBuilder &builder) {
+@@ -4133,6 +4133,10 @@ void FillRoot(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Backup"_q);
  	AddBackup(builder);

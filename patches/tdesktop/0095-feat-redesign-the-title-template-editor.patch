@@ -26,7 +26,7 @@ index 7d50d1c974f350f49c4b21b463d26ae455621b4f..b53a9fc8a04b1c3841ead245ad4592bf
      tele/tele_title_template.h
      tele/tele_updater.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 2f6c4322213225a76dc9819fd0ea9f85ce2790ee..bf752e63cf4e6482efdc2b39ace0675b4d6e30c2 100644
+index d24ef10a216337d86609c5a8656963567b9dd9c4..ea85064cefa9cd75bc8282d5941655d36e2a971f 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -36,7 +36,7 @@
@@ -38,7 +38,7 @@ index 2f6c4322213225a76dc9819fd0ea9f85ce2790ee..bf752e63cf4e6482efdc2b39ace0675b
  #include "tele/tele_updater.h"
  #include "tele/tele_username_aliases.h"
  #include "ui/boxes/confirm_box.h"
-@@ -495,93 +495,6 @@ void AddServer(SectionBuilder &builder) {
+@@ -501,93 +501,6 @@ void AddServer(SectionBuilder &builder) {
  	AddAbout(builder, description);
  }
  
@@ -132,7 +132,7 @@ index 2f6c4322213225a76dc9819fd0ea9f85ce2790ee..bf752e63cf4e6482efdc2b39ace0675b
  void AddTitle(SectionBuilder &builder) {
  	const auto &option = base::options::lookup<QString>(
  		::Tele::kOptionTitleTemplate);
-@@ -596,7 +509,10 @@ void AddTitle(SectionBuilder &builder) {
+@@ -602,7 +515,10 @@ void AddTitle(SectionBuilder &builder) {
  			return text.isEmpty() ? u"off"_q : text;
  		}),
  		.onClick = [=] {
@@ -144,7 +144,7 @@ index 2f6c4322213225a76dc9819fd0ea9f85ce2790ee..bf752e63cf4e6482efdc2b39ace0675b
  		},
  		.keywords = { description },
  	});
-@@ -616,7 +532,10 @@ void AddTitle(SectionBuilder &builder) {
+@@ -622,7 +538,10 @@ void AddTitle(SectionBuilder &builder) {
  			return text.isEmpty() ? ::Tele::Lower(u"Default"_q) : text;
  		}),
  		.onClick = [=] {

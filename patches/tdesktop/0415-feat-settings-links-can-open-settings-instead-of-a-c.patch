@@ -14,7 +14,7 @@ Subject: [PATCH] feat: settings links can open settings instead of a card
  7 files changed, 32 insertions(+), 5 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 480ce205f7146b45d208b0d9640ec8314d115c90..3724af5cd7f95ef3eafc35ee92d8c40b1de50aff 100644
+index 2f9b4e3079281cdc970610dc3d87114a29af95cd..ac396876116b0db5c774fbfbd7a7dad541098367 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -500,6 +500,7 @@
@@ -25,7 +25,7 @@ index 480ce205f7146b45d208b0d9640ec8314d115c90..3724af5cd7f95ef3eafc35ee92d8c40b
  		"A list of tele toasts, rate limits and server notices, opened from the main menu.": "Список всплывающих уведомлений tele, лимитов запросов и уведомлений сервера, открывается из главного меню.",
  		"A live template, empty hides the label.": "Шаблон обновляется на лету, пустой скрывает надпись.",
  		"A message that is exactly /name sends that quick reply.": "Если сообщение — ровно /name, отправится этот быстрый ответ.",
-@@ -2038,6 +2039,7 @@
+@@ -2039,6 +2040,7 @@
  		"Set a name for me": "Переименовать для себя",
  		"Set update link": "Задать ссылку обновления",
  		"Settings": "Настройки",
@@ -34,7 +34,7 @@ index 480ce205f7146b45d208b0d9640ec8314d115c90..3724af5cd7f95ef3eafc35ee92d8c40b
  		"Shot": "Снимок",
  		"Shot copied to clipboard.": "Снимок скопирован в буфер обмена.",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index efb808452fe96a25263129ee8946386d5ac28e95..8bee2a5084408d69d6f5a3b305d4f19735712e39 100644
+index 73de93d3ef2432f82698b2b29c3b1c323add4ce8..a14ab98dc1e185e958c361b8a0402618d76dd30e 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -500,6 +500,7 @@
@@ -45,7 +45,7 @@ index efb808452fe96a25263129ee8946386d5ac28e95..8bee2a5084408d69d6f5a3b305d4f197
  		"A list of tele toasts, rate limits and server notices, opened from the main menu.": "Список спливних повідомлень tele, лімітів запитів і повідомлень сервера, відкривається з головного меню.",
  		"A live template, empty hides the label.": "Живий шаблон; якщо він порожній, напис приховано.",
  		"A message that is exactly /name sends that quick reply.": "Повідомлення, що складається лише з /name, надсилає цю швидку відповідь.",
-@@ -2038,6 +2039,7 @@
+@@ -2039,6 +2040,7 @@
  		"Set a name for me": "Задати ім'я для мене",
  		"Set update link": "Задати посилання для оновлення",
  		"Settings": "Налаштування",

@@ -208,10 +208,10 @@ index aa40edc8fb0c3ba15c2d732397ef53b7b4ccf79b..1f81efa675aee8694ed74f83529e17e8
  
  void Message::layoutPlainLines(int newWidth, int contentWidth) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 699dd4a0f3f4740d75618bf0a0cb7d5059929b71..647914fa1d978878f23483fbe6c0bce8ea165014 100644
+index 91cbe22558f8c16942d7cc379c7033400fef59bc..e9c0366c9b79801b54b8b761a01f2c66610d9081 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3079,6 +3079,11 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3085,6 +3085,11 @@ void FillMessages(SectionBuilder &builder) {
  				::Tele::kOptionKeepDeletedChats,
  				{ u"chat"_q, u"topic"_q, u"removed"_q, u"banned"_q },
  				::Tele::kOptionKeepDeleted);

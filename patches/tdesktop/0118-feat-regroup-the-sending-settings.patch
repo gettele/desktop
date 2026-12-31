@@ -9,10 +9,10 @@ Subject: [PATCH] feat: regroup the sending settings
  2 files changed, 21 insertions(+), 9 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 8e747a31e4968abf6ff4c866b514afb974ae8eb9..061ff6b474cd19c70157a9a72f7e6d4b3b571716 100644
+index 71475ac8184a84de1214ef3a684df6bbeb0100ab..b36ec4206281594b58652e39695a3095c28a571b 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1920,11 +1920,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -1926,11 +1926,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionRevealSpoilers);
  	AddOptionToggle(builder, ::Tele::kOptionCopyProtected);
  	AddGroupDivider(builder);
@@ -25,7 +25,7 @@ index 8e747a31e4968abf6ff4c866b514afb974ae8eb9..061ff6b474cd19c70157a9a72f7e6d4b
  	AddOptionToggle(
  		builder,
  		::Tele::kOptionQueueBehindMedia,
-@@ -1939,13 +1935,30 @@ void FillChats(SectionBuilder &builder) {
+@@ -1945,13 +1941,30 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionDoubleEnterSend,
  		{ u"queue"_q },
  		::Tele::kOptionQueueBehindMedia);

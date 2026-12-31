@@ -537,10 +537,10 @@ index 232a8fffaac2c1a0b1c753df626233a7c1e58f73..8dfc4aa97e5eda54e2cb18b19e10203c
  	} else if (const auto media = item->media()) {
  		if (const auto photo = media->photo()) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 3375c1a9255c742f93e12226ac3819c2ee98a5c1..c25c28967a5a43a880e754a504a7bf6a6690180d 100644
+index 66487fdb6d78a4b80c821f32da329cfe6092168b..92fa8403dea242c69254bc9d4e1c205861fbab8b 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1694,6 +1694,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -1700,6 +1700,7 @@ void FillChats(SectionBuilder &builder) {
  		},
  		{ u"reply"_q, u"quote"_q, u"deleted"_q });
  	AddOptionToggle(builder, ::Tele::kOptionRevealSpoilers);

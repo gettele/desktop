@@ -192,7 +192,7 @@ index ebbb0ef43665280f225efb692c0af9a4d30c5931..0df3857ebbca36ed26c13838ab35d3cd
  		} else if (!user->username().isEmpty()) {
  			return '@' + user->username();
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index acc46ada8f21648efb58adc94d32c4c0d75c619c..57dad816eec6fc7dd69314359abe741d24ad2582 100644
+index 76da101067a85dc62447eed5582a12b6b07bb970..778c9ac6ae33fc1a5f728896424f80c37e8b8ae9 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -16,6 +16,7 @@
@@ -203,7 +203,7 @@ index acc46ada8f21648efb58adc94d32c4c0d75c619c..57dad816eec6fc7dd69314359abe741d
  #include "settings/sections/settings_main.h"
  #include "settings/settings_builder.h"
  #include "settings/settings_common_session.h"
-@@ -2278,6 +2279,18 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -2284,6 +2285,18 @@ void FillPrivacy(SectionBuilder &builder) {
  		::Tele::kOptionScreenshotSecretMedia,
  		{},
  		{ Off(::Tele::kOptionAllowScreenCapture) });

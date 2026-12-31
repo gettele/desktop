@@ -57,7 +57,7 @@ index 3f860d39f465de0634143e812406b7d01b927ffa..aac73cac1acde91a870482a329bca24a
      tele/tele_badges.h
      tele/tele_birthdays.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index df9863dedabd622637447cf1f72312dd91cd43e3..c3647007a910a25edbe0f70e9bd46c9eee43fc79 100644
+index 177e8426ef1a4fc93d8e2120eae00e4a72b46ab8..9559ff59ef1e7635c076c23b579f434d7d7d9c39 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -607,6 +607,8 @@
@@ -77,7 +77,7 @@ index df9863dedabd622637447cf1f72312dd91cd43e3..c3647007a910a25edbe0f70e9bd46c9e
  		"Classic Open Sans": "Классический Open Sans",
  		"Classic text padding": "Классические отступы текста",
  		"Classic update button": "Классическая кнопка обновления",
-@@ -1830,6 +1833,7 @@
+@@ -1831,6 +1834,7 @@
  		"Round": "Круглый",
  		"Round videos": "Видеосообщения",
  		"Rounded corners": "Скруглённые углы",
@@ -85,7 +85,7 @@ index df9863dedabd622637447cf1f72312dd91cd43e3..c3647007a910a25edbe0f70e9bd46c9e
  		"Rounded window corners β": "Скруглённые углы окна β",
  		"Rows shrink to a single line.": "Каждый чат занимает одну строку.",
  		"Rows to export, up to %1": "Число рядов для экспорта, не более %1",
-@@ -2097,6 +2101,7 @@
+@@ -2098,6 +2102,7 @@
  		"Spotify": "Spotify",
  		"Spotify, Steam, Discord, Zoom and more, when the app is installed.": "Spotify, Steam, Discord, Zoom и другие, если приложение установлено.",
  		"Spotify.exe": "Spotify.exe",
@@ -93,7 +93,7 @@ index df9863dedabd622637447cf1f72312dd91cd43e3..c3647007a910a25edbe0f70e9bd46c9e
  		"Squircle": "Скруглённый квадрат",
  		"Staking Grams": "Стейкинг Gram",
  		"Star and TON transactions, shared media and profile gifts.": "Транзакции звёзд и TON, общие медиа и подарки в профиле.",
-@@ -2807,6 +2812,7 @@
+@@ -2808,6 +2813,7 @@
  		"polls with media": "опросы с медиа",
  		"post, edit and delete stories": "публиковать, изменять и удалять истории",
  		"private key": "приватный ключ",
@@ -102,7 +102,7 @@ index df9863dedabd622637447cf1f72312dd91cd43e3..c3647007a910a25edbe0f70e9bd46c9e
  		"promise jobs took too long": "задачи промисов выполнялись слишком долго",
  		"quick action": "быстрое действие",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 75f7a8b5bf27ecd57f25acf8992355ab5cba6a9d..4be3a635860a49a91c493904f245350d906aa231 100644
+index c18672ce1cd3a9275f0dee2e22b9afeeead4dc16..b0a7b69f0b1ad132561a984f4e9602052d683ea8 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -607,6 +607,8 @@
@@ -122,7 +122,7 @@ index 75f7a8b5bf27ecd57f25acf8992355ab5cba6a9d..4be3a635860a49a91c493904f245350d
  		"Classic Open Sans": "Класичний Open Sans",
  		"Classic text padding": "Класичні відступи тексту",
  		"Classic update button": "Класична кнопка оновлення",
-@@ -1830,6 +1833,7 @@
+@@ -1831,6 +1834,7 @@
  		"Round": "Круглий",
  		"Round videos": "Відеоповідомлення",
  		"Rounded corners": "Заокруглені кути",
@@ -130,7 +130,7 @@ index 75f7a8b5bf27ecd57f25acf8992355ab5cba6a9d..4be3a635860a49a91c493904f245350d
  		"Rounded window corners β": "Заокруглені кути вікна β",
  		"Rows shrink to a single line.": "Рядки стискаються до одного рядка.",
  		"Rows to export, up to %1": "Ряди для експорту, до %1",
-@@ -2097,6 +2101,7 @@
+@@ -2098,6 +2102,7 @@
  		"Spotify": "Spotify",
  		"Spotify, Steam, Discord, Zoom and more, when the app is installed.": "Spotify, Steam, Discord, Zoom та інші, якщо застосунок встановлено.",
  		"Spotify.exe": "Spotify.exe",
@@ -138,7 +138,7 @@ index 75f7a8b5bf27ecd57f25acf8992355ab5cba6a9d..4be3a635860a49a91c493904f245350d
  		"Squircle": "Заокруглений квадрат",
  		"Staking Grams": "Стейкінг Gram",
  		"Star and TON transactions, shared media and profile gifts.": "Транзакції зірок і TON, спільні медіа й подарунки в профілі.",
-@@ -2807,6 +2812,7 @@
+@@ -2808,6 +2813,7 @@
  		"polls with media": "опитування з медіа",
  		"post, edit and delete stories": "публікувати, змінювати й видаляти історії",
  		"private key": "приватний ключ",

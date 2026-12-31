@@ -32,7 +32,7 @@ index 709ae6a122a1fd69f2a97e745b21f4fb29c08363..a4e4eccd018c1b1b40e47c0d82b12526
      tele/tele_name_badges.h
      tele/tele_options.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index ee8d0eb593c0d780dad30a7c0d8c9a79db04d3b9..9547f13bf52db33096cb1417d9875a03ec32cade 100644
+index 94fb8e2eb05815c084c3d500aae89b2513c83eca..8d9533023c74838c101e3d0bace5862feabae89c 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -789,6 +789,7 @@
@@ -43,7 +43,7 @@ index ee8d0eb593c0d780dad30a7c0d8c9a79db04d3b9..9547f13bf52db33096cb1417d9875a03
  		"Content Too Long": "Content Too Long",
  		"Continue": "Продолжить",
  		"Control tele: the theme and colors, the window title and badge, the music player.": "Управлять tele: темой и цветами, заголовком и значком окна, музыкальным плеером.",
-@@ -1477,6 +1478,7 @@
+@@ -1478,6 +1479,7 @@
  		"Mute folders": "Выключать уведомления папок",
  		"Mute ignored messages": "Выключать уведомления об игнорируемых сообщениях",
  		"Muting": "Выключение уведомлений",
@@ -51,7 +51,7 @@ index ee8d0eb593c0d780dad30a7c0d8c9a79db04d3b9..9547f13bf52db33096cb1417d9875a03
  		"My default background": "Мой фон по умолчанию",
  		"My grid": "Моя сетка",
  		"My messages as incoming": "Мои сообщения как входящие",
-@@ -2084,6 +2086,7 @@
+@@ -2085,6 +2087,7 @@
  		"Show message ID in the message menu": "Показывать ID в меню сообщения",
  		"Show more": "Показать больше",
  		"Show more opens": "«Показать больше» открывает",
@@ -60,7 +60,7 @@ index ee8d0eb593c0d780dad30a7c0d8c9a79db04d3b9..9547f13bf52db33096cb1417d9875a03
  		"Show online members in big groups": "Показывать участников в сети в больших группах",
  		"Show or hide pinned messages": "Показать или скрыть закреплённые сообщения",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 011b00bcdd4dbc848437e2f6e727cb4f3d4571ef..d6d6389fc4d4b4f7fd93672aad46a3d33d6c5950 100644
+index 2abdee422bf883059ea5f6b7bb74d79ccaed83b4..9e79d2d945ffc930f9ac724588e283a016e34021 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -789,6 +789,7 @@
@@ -71,7 +71,7 @@ index 011b00bcdd4dbc848437e2f6e727cb4f3d4571ef..d6d6389fc4d4b4f7fd93672aad46a3d3
  		"Content Too Long": "Content Too Long",
  		"Continue": "Продовжити",
  		"Control tele: the theme and colors, the window title and badge, the music player.": "Керувати tele: тема й кольори, заголовок і значок вікна, музичний плеєр.",
-@@ -1477,6 +1478,7 @@
+@@ -1478,6 +1479,7 @@
  		"Mute folders": "Вимикати звук папок",
  		"Mute ignored messages": "Вимкнути звук ігнорованих повідомлень",
  		"Muting": "Вимкнення звуку",
@@ -79,7 +79,7 @@ index 011b00bcdd4dbc848437e2f6e727cb4f3d4571ef..d6d6389fc4d4b4f7fd93672aad46a3d3
  		"My default background": "Мій фон за замовчуванням",
  		"My grid": "Моя сітка",
  		"My messages as incoming": "Мої повідомлення як вхідні",
-@@ -2084,6 +2086,7 @@
+@@ -2085,6 +2087,7 @@
  		"Show message ID in the message menu": "Показувати ID у меню повідомлення",
  		"Show more": "Показати більше",
  		"Show more opens": "«Показати більше» відкриває",

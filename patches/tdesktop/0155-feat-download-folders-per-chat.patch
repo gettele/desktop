@@ -156,10 +156,10 @@ index 8dfc4aa97e5eda54e2cb18b19e10203c6d515026..8d32d920a43703868cd62a6af9eaacba
  			return;
  		}
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 0c085528d524060168dfe826f00c579d6decebb1..c5792c7673b2c4cfe118da1214c2df037e3c1aba 100644
+index 3add2ba7e6467619ff5dc393bd803eaf56494591..b9db06eb07ccc2f3082bae0cb8a8cc22f0fbdc46 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2101,6 +2101,12 @@ void FillChats(SectionBuilder &builder) {
+@@ -2107,6 +2107,12 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionParallelUploads);
  	AddOptionToggle(builder, ::Tele::kOptionHdPhotos);
  	AddGroupDivider(builder);

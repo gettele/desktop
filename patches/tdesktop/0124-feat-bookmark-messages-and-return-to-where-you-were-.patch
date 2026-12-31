@@ -266,10 +266,10 @@ index e275ac9397057acabe47454b76dab7dd97c82ec2..da52e6d681e90e94ba6a13fab80f3280
  
  void Session::appConfigRefreshed() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ebf63ecc076289639bfd361bce3f6ffd4e3aec32..8e2d38cdfb490dc838e62ea83671f217cfc44c93 100644
+index e4dda99170f505cc4f65ac0b5efdfa8db4018ede..97db3707259c6a2f8312c77ee70f6bebde78659f 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1925,6 +1925,16 @@ void FillChats(SectionBuilder &builder) {
+@@ -1931,6 +1931,16 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionRevealSpoilers);
  	AddOptionToggle(builder, ::Tele::kOptionCopyProtected);
  	AddGroupDivider(builder);

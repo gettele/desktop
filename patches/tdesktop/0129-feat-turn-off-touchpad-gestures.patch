@@ -50,10 +50,10 @@ index 21bf66e5cdeced0e3fd5cb841f1811655779acbc..e6d1904d599a8b6dad8ddea200c098ba
  		if (!view
  			|| (!view->data()->isRegular()
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 5c7466a7bfdec4666e11ce751c86ce9764fbccc6..edb51e57313a354cb03d25194e581085c94042d2 100644
+index 84efce53e021680cdbfc3fac77a62e69024b11e4..ce389feb9b7e09646f8fe79330b7c5d6ed323158 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1897,6 +1897,20 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1903,6 +1903,20 @@ void FillInterface(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionAttachMenuClick,
  		{ u"hover"_q, u"paperclip"_q });

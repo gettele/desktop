@@ -22,10 +22,10 @@ Subject: [PATCH] feat: copied values in the notification centre
  15 files changed, 189 insertions(+), 45 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 068dffc13dd46b821d36cb1bff279a0765a81db4..c470b2f161a7db0aceec9cfdc489958aabb2719b 100644
+index ea0da960c06c03676abf830006c9bfbcf97b2394..e4c3d595a1ae6fea892e85472ec4941f77b47a94 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3149,6 +3149,11 @@ void FillNotifications(SectionBuilder &builder) {
+@@ -3155,6 +3155,11 @@ void FillNotifications(SectionBuilder &builder) {
  				::Tele::kOptionNoticesTeleToasts,
  				{ u"notices"_q, u"history"_q },
  				::Tele::kOptionNotices);

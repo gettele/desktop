@@ -182,10 +182,10 @@ index e5a0b251421c6a7efb4a7f65adcff289ffd49caf..a613421dd4e6627ed294209b66f073e9
  		p,
  		block,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 4caea13bb9bac4fa35ddc8f8a2825ba357537839..ea527d1c02e968305340eff848d055485fd868c9 100644
+index cb8ea66ff4a4673c7d34a5d610212f1c5247e68c..67a183664d6ec833ce36996b55fffce74c0ef081 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1983,6 +1983,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -1989,6 +1989,10 @@ void FillChats(SectionBuilder &builder) {
  		{ u"reply"_q, u"quote"_q, u"deleted"_q },
  		::Tele::kOptionKeepDeleted);
  	AddOptionToggle(builder, ::Tele::kOptionRevealSpoilers);

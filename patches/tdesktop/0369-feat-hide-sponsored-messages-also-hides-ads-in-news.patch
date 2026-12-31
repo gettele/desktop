@@ -12,7 +12,7 @@ Subject: [PATCH] feat: hide sponsored messages also hides ads in news
  5 files changed, 14 insertions(+), 7 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 7ab5d02d4f996840f656dcafc3acd321c94f140c..01ae5c19078fb3f9a2550d110f105f67f9d968f7 100644
+index 25bad0b2bdeac0ffd6aeabb23de1692414158740..49e1a8f562fadf95213bd25ccb72dcf795a4741a 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -527,6 +527,7 @@
@@ -32,7 +32,7 @@ index 7ab5d02d4f996840f656dcafc3acd321c94f140c..01ae5c19078fb3f9a2550d110f105f67
  		"Also covers swiping between tabs, folders and photos.": "Также влияет на свайпы между вкладками, папками и фото.",
  		"Also delete the files %1 kept in its file area? They are in %2.": "Удалить также файлы, которые сохранил %1? Они находятся в %2.",
  		"Also for protected chats and disappearing media.": "Также в защищённых чатах и для исчезающих медиа.",
-@@ -2053,7 +2054,6 @@
+@@ -2054,7 +2055,6 @@
  		"Space or Enter opens it again. Nothing is bought: rarity decides the result.": "Пробел или Enter — открыть ещё раз. Ничего не покупается: результат зависит от редкости.",
  		"Speed": "Скорость",
  		"Spoilers": "Спойлеры",
@@ -41,7 +41,7 @@ index 7ab5d02d4f996840f656dcafc3acd321c94f140c..01ae5c19078fb3f9a2550d110f105f67
  		"Spotify, Steam, Discord, Zoom and more, when the app is installed.": "Spotify, Steam, Discord, Zoom и другие, если приложение установлено.",
  		"Spotify.exe": "Spotify.exe",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index d478237d9c5d1f146670b97142e20e4a3840cb87..7aa2e1535941f0e59035b1372efedfdcc4340fc3 100644
+index 38bba92fca982d2b30b10cea75d80fe36cfd09a4..aed6042c5580b2badb14610f1162b8631f0bee66 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -527,6 +527,7 @@
@@ -61,7 +61,7 @@ index d478237d9c5d1f146670b97142e20e4a3840cb87..7aa2e1535941f0e59035b1372efedfdc
  		"Also covers swiping between tabs, folders and photos.": "А також свайпи між вкладками, папками й фото.",
  		"Also delete the files %1 kept in its file area? They are in %2.": "Видалити також файли, які %1 зберігав у своїй файловій області? Вони лежать у %2.",
  		"Also for protected chats and disappearing media.": "Також у захищених чатах і для зникаючих медіа.",
-@@ -2053,7 +2054,6 @@
+@@ -2054,7 +2055,6 @@
  		"Space or Enter opens it again. Nothing is bought: rarity decides the result.": "Space або Enter — відкрити знову. Нічого не купується: результат вирішує рідкість.",
  		"Speed": "Швидкість",
  		"Spoilers": "Спойлери",
@@ -84,10 +84,10 @@ index f09a67adbdd89b2023d96158cf05f0c274086773..330e77719c4b0855e9d78a12b8b41dc7
  	using Flag = MTPfeed_getSponsoredMessages::Flag;
  	_adsRequestId = _api.request(MTPfeed_GetSponsoredMessages(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index dd0ec199ab299eb10a1d5c16968ed35a0dac0f1c..12fccb711568f040c6af86eab54bbf52d4096724 100644
+index c679297b492145e0f3e1ab725a7650f257225acb..2551bc0382ca95d3e17d736b1248ca0ba50a4e43 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3180,8 +3180,11 @@ void FillChats(SectionBuilder &builder) {
+@@ -3186,8 +3186,11 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionQuickView,
  		{ u"json"_q, u"csv"_q, u"log"_q, u"code"_q, u"preview"_q, u"markdown"_q });
  	AddGroupDivider(builder);

@@ -205,10 +205,10 @@ index 2d06b00dadc403fe8d1ac9613788d957af70d82c..aa3f93f2919dba6549fcdc02672f3648
  
  void ComposeSearch::Inner::setCalendarChat(const Dialogs::Key &chat) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 5f2ff1ff25aecbd6a0ee46842cdf1e148da4a2dc..15d6aa45f04e49864a4e071bfad0278efb96f78f 100644
+index 891e2f96a838c0c7fb43e674b1168751c7911b0d..c40cca57d4122570e8dd4823f706965286312f43 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2250,6 +2250,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2256,6 +2256,10 @@ void FillChats(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Chats"_q);
  	AddOptionToggle(builder, ::Tele::kOptionGroupQuickReplies);

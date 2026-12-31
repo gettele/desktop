@@ -61,10 +61,10 @@ index 4260714226ce9b4d7cd310d7904cedbd490c3c15..c3a4863b5023aa907b5fd3c6d04b134c
  		1.0);
  	return std::clamp(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index a9d543d5163829decaf94e6bc2a72468ebdf1ebd..4e68ca19dff7f48d2e1fb01f0627385dda7fa1d4 100644
+index 82553267c6fde2ff48772062f098979c44d9fb82..876fefda9ff8e8ffe8eec08c0bead9c604b30cc3 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3164,6 +3164,10 @@ void FillSending(SectionBuilder &builder) {
+@@ -3170,6 +3170,10 @@ void FillSending(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionPhotoQuality,
  		{ u"jpeg"_q, u"compression"_q, u"quality"_q });

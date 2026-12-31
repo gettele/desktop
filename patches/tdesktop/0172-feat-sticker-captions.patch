@@ -398,10 +398,10 @@ index 7011b9557cd9a1cce7578ca76d68f26a4958a9a9..320fd77eaf5770a9ec64fba6cbd82217
  	QSize _contentSize;
  	int _topAdded = 0;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index c99181998cba48a2202b11449001889501ffd9d3..fd3c6b7f0b8df86dd63c91df13b2df2da1667373 100644
+index c9c407c04d308abb8abea1087d3df4cd81436cff..945d54d848353d6417771f97c8bf55ff7e38aa08 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2513,6 +2513,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2519,6 +2519,10 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionHideReactionsButton,
  		{ u"unread"_q });
@@ -412,7 +412,7 @@ index c99181998cba48a2202b11449001889501ffd9d3..fd3c6b7f0b8df86dd63c91df13b2df2d
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Panels"_q);
  	AddOptionToggle(
-@@ -2782,6 +2786,10 @@ void FillSending(SectionBuilder &builder) {
+@@ -2788,6 +2792,10 @@ void FillSending(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionTranslateOut,
  		{ u"language"_q, u"translation"_q });

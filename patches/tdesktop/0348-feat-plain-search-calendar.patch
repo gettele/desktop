@@ -54,10 +54,10 @@ index ab219d7a989c5b6d1a5eebdfe2179cfcb991575a..64f95d8d50cce21467289916a651b360
  		"Wrap selected text": "Обрамляти виділений текст",
  		"Write a draft, Enter saves it": "Напишіть чернетку, Enter збереже її",
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index f3e3a8cad75389ec255e316992df7b02fd67d670..11d49465a38de98284f924ff9e4063028110df1f 100644
+index ef7e857df9665fe6f32524c221f44c8fb8d10e45..6826913fdd4897d6ca4b00bcd0f63d7e028b99ca 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3139,6 +3139,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -3145,6 +3145,10 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionSearchTypes,
  		{ u"photos"_q, u"videos"_q, u"files"_q, u"media"_q, u"links"_q });

@@ -116,10 +116,10 @@ index a0d454f3ec604353cbacf0c2bc426407d4099bb7..8bc2a338f483d6042cd9d926928f9c79
  
  void TopBar::setupStatusWithRating() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 80ee874f21f99740b3b3d18edc1c88520bfd43e2..ba636a2f5d99ce557903498de25f3450033296e2 100644
+index 6551edac9cc052202e8ae42e1d9e30484610be6c..9217e78ff2c399e74935d230307d5f3d81e9d45f 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2829,6 +2829,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2835,6 +2835,10 @@ void FillChats(SectionBuilder &builder) {
  	AddSkip(builder);
  	AddGroupTitle(builder, u"Chats and profiles"_q);
  	AddOptionToggle(builder, ::Tele::kOptionBubbleBadges);

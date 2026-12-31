@@ -59,10 +59,10 @@ index 88c3f363db26a6c24bc452a19fcd552b7a44cbce..3cf1ac8401391d82ad0041bc0b23aa3e
  		const auto guard = QPointer<Instance>(_instance);
  		if (onFail && onFail(error, response)) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 9a2da83000d996129d292553a695fb18a4f00046..d9e85da0460c684b7da8f73ab5d3a7ade4c288b4 100644
+index af6aca707f299a03b7d9b88dc447e5e576088860..9d23a1788c21633196a6266aad3800daf91747d2 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3104,8 +3104,8 @@ void FillNotifications(SectionBuilder &builder) {
+@@ -3110,8 +3110,8 @@ void FillNotifications(SectionBuilder &builder) {
  		[&] {
  			AddOptionToggle(
  				builder,
@@ -73,7 +73,7 @@ index 9a2da83000d996129d292553a695fb18a4f00046..d9e85da0460c684b7da8f73ab5d3a7ad
  				::Tele::kOptionNotices);
  			AddOptionToggle(
  				builder,
-@@ -3114,6 +3114,12 @@ void FillNotifications(SectionBuilder &builder) {
+@@ -3120,6 +3120,12 @@ void FillNotifications(SectionBuilder &builder) {
  				::Tele::kOptionNotices);
  		});
  	AddGroupDivider(builder);

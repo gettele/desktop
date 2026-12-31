@@ -208,10 +208,10 @@ index 80974b506a424dd5ca24691ddf4138af5eeb9fb2..0c1e5146a258b4800a0e3f82e38de7a9
  		}
  	}
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 57dad816eec6fc7dd69314359abe741d24ad2582..3c550a8d5cb5325ad806b3b7fc23fe5c4c8dfe72 100644
+index 778c9ac6ae33fc1a5f728896424f80c37e8b8ae9..c5bab3a8ba901cc4d130e2baeb67d26dae32a7d5 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1933,6 +1933,7 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1939,6 +1939,7 @@ void FillInterface(SectionBuilder &builder) {
  		{ u"compact"_q, u"dense"_q });
  	AddOptionToggle(builder, ::Tele::kOptionChatListNoReorderAnimation);
  	AddOptionToggle(builder, ::Tele::kOptionLocalFolders);

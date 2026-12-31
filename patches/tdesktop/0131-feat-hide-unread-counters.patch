@@ -142,10 +142,10 @@ index 8698a4bb1e3de9961308076fd5179931a76d58fb..d084f741f371372cfe42fcea478a5b69
  		if (!isActive) {
  			auto logoutCallback = crl::guard(session, [=] {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 20afc0abdef7033c2a231a877ba3d96a3d77aa1b..9b2ab3efbc11284c697e6845694ac843af33bdbe 100644
+index 0cf13c27e0c97864ebe509a593847c8aa5d293c8..702e503e6524a327a7448c6f93625e13aeb97c3e 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1877,6 +1877,27 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1883,6 +1883,27 @@ void FillInterface(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionChatListNoReorderAnimation);
  	AddOptionToggle(builder, ::Tele::kOptionLocalFolders);
  	AddGroupDivider(builder);

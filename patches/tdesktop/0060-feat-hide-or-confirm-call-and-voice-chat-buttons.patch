@@ -296,7 +296,7 @@ index 1643ab0093334182fcbbe64985726d7fac7efb57..a2cb0d4d433d0bb2287cf7cb758ce4cf
  		liveStream->setAccessibleName(text);
  		buttons.push_back(liveStream);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 2cd1c46d9320e60d83dedb7b2ee31b00f5ee8481..9fb5b0a79d10b863d4df68248debe42bae98c7da 100644
+index 3fca9ecb93587690c8ad6066ba9e94eb8aca005d..e86de3cdeca2c8c03a9a2b41331e214c3dfeb6e1 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -26,6 +26,7 @@
@@ -307,7 +307,7 @@ index 2cd1c46d9320e60d83dedb7b2ee31b00f5ee8481..9fb5b0a79d10b863d4df68248debe42b
  #include "ui/layers/generic_box.h"
  #include "ui/text/text_entity.h"
  #include "ui/toast/toast.h"
-@@ -612,6 +613,84 @@ void AddMessageMenu(SectionBuilder &builder) {
+@@ -618,6 +619,84 @@ void AddMessageMenu(SectionBuilder &builder) {
  	AddAbout(builder, description);
  }
  
@@ -392,7 +392,7 @@ index 2cd1c46d9320e60d83dedb7b2ee31b00f5ee8481..9fb5b0a79d10b863d4df68248debe42b
  class IgnoredRow final : public PeerListRowWithLink {
  public:
  	explicit IgnoredRow(not_null<UserData*> user)
-@@ -970,7 +1049,7 @@ void FillInterface(SectionBuilder &builder) {
+@@ -976,7 +1055,7 @@ void FillInterface(SectionBuilder &builder) {
  	AddTitle(builder);
  	AddOptionToggle(builder, ::Tele::kOptionLowercase);
  	AddOptionToggle(builder, ::Tele::kOptionBubbleBadges);

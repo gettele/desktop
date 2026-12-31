@@ -449,7 +449,7 @@ index a2cb0d4d433d0bb2287cf7cb758ce4cfffd9311a..b99ea6ed6c85516fd35d28c541d4047a
  		const auto phrase = (type == ChosenType::Suggest)
  			? &tr::lng_profile_suggest_sure
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index d072c676a17457741f60e357236ff64a408e322a..7f2223974cd0c97e15b1e984679ead094c0fa5e7 100644
+index 8d8ed41e165d1c4b8ac8f199cc9055294b189ff5..ce984058a7525881da9189d4b4497e6d88f44e81 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -25,6 +25,7 @@
@@ -460,7 +460,7 @@ index d072c676a17457741f60e357236ff64a408e322a..7f2223974cd0c97e15b1e984679ead09
  #include "tele/tele_lowercase.h"
  #include "tele/tele_menu_order.h"
  #include "tele/tele_options.h"
-@@ -1274,6 +1275,156 @@ void AddLinkRewrites(SectionBuilder &builder) {
+@@ -1280,6 +1281,156 @@ void AddLinkRewrites(SectionBuilder &builder) {
  	AddAbout(builder, description);
  }
  
@@ -617,7 +617,7 @@ index d072c676a17457741f60e357236ff64a408e322a..7f2223974cd0c97e15b1e984679ead09
  void FillInterface(SectionBuilder &builder) {
  	builder.addSkip();
  	AddGroupTitle(builder, u"Title bar"_q);
-@@ -1384,6 +1535,7 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -1390,6 +1541,7 @@ void FillProfiles(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Profiles"_q);
  	AddOptionToggle(builder, ::Tele::kOptionShowDc);
  	AddOptionToggle(builder, ::Tele::kOptionNoPhoneInHeader);

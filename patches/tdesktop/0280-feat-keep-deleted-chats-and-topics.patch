@@ -440,10 +440,10 @@ index 3a2edaeef334a4727d3d66927435661a360ed74d..0924e5dc5aa71cebaaad8d0d1f95bf47
  
  void Session::appConfigRefreshed() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index f975b66b378190a06b3316a5d48d98f7b09a1e38..37737b512b09eabd0ec4b9e72ec8524a4b003d23 100644
+index 07e8b54e3f29d05b72db72b3afb73e28aab0854f..91db3b356913eb5dbb06a5687751aad7cfb0d8f1 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3056,6 +3056,11 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3062,6 +3062,11 @@ void FillMessages(SectionBuilder &builder) {
  				::Tele::kOptionKeepDeletedOwn,
  				{ u"own"_q, u"yourself"_q },
  				::Tele::kOptionKeepDeleted);

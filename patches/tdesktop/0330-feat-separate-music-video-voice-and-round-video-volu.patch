@@ -1055,7 +1055,7 @@ index e37f7b94f95d2b6c762ca281ea833f47c0dd8715..1dce8c6cb1279e8a9fc2e1f364ba549a
  
  void VideoStream::setupMessages() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 575a308321412fcd02c50c3fc3319cd9a133bb68..a9f5c2093a05c67fb78a863586ee67673f6c8eb6 100644
+index 574e8c8057924b5d8a1e2a0da5e64b9d1c86cab2..6b411f0200e3e972177388c852a662c4ac883561 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -62,6 +62,7 @@
@@ -1074,7 +1074,7 @@ index 575a308321412fcd02c50c3fc3319cd9a133bb68..a9f5c2093a05c67fb78a863586ee6767
  #include "ui/widgets/fields/input_field.h"
  #include "ui/widgets/labels.h"
  #include "ui/search_field_controller.h"
-@@ -2834,6 +2836,65 @@ void AddAppIcons(SectionBuilder &builder) {
+@@ -2840,6 +2842,65 @@ void AddAppIcons(SectionBuilder &builder) {
  		});
  }
  
@@ -1140,7 +1140,7 @@ index 575a308321412fcd02c50c3fc3319cd9a133bb68..a9f5c2093a05c67fb78a863586ee6767
  void FillInterface(SectionBuilder &builder) {
  	AddSkip(builder);
  	AddGroupTitle(builder, u"Title bar"_q);
-@@ -2881,6 +2942,9 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2887,6 +2948,9 @@ void FillInterface(SectionBuilder &builder) {
  		::Tele::kOptionViewerMouseBack,
  		{ u"mouse 4"_q, u"side button"_q, u"photo"_q, u"video"_q });
  	AddGroupDivider(builder);
@@ -1150,7 +1150,7 @@ index 575a308321412fcd02c50c3fc3319cd9a133bb68..a9f5c2093a05c67fb78a863586ee6767
  	AddGroupTitle(builder, u"Chat list"_q);
  	AddOptionToggle(builder, ::Tele::kOptionHideAllChats);
  	AddOptionToggle(builder, ::Tele::kOptionHideCommunities);
-@@ -3291,6 +3355,7 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3297,6 +3361,7 @@ void FillMessages(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionKeepIndentation,
  		{ u"newline"_q, u"spaces"_q, u"tabs"_q });

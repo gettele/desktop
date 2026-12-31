@@ -185,10 +185,10 @@ index bfb703eaee8fb7358639687bbb5c4d783bc783f7..f39e4ff0857e3fcd7fb912317378bc53
  }
  
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 0f80a4946fce3371ea5fa359fbae50f7c4a8885d..2109cc0b54ebaf63394f0a2dc73346cb62347f47 100644
+index a5b019f775263fa60bbd4c855b64b735361bc87b..acf50abb39a921694d3e55a27aefa5c26a4d1977 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2969,6 +2969,12 @@ void FillChats(SectionBuilder &builder) {
+@@ -2975,6 +2975,12 @@ void FillChats(SectionBuilder &builder) {
  		::Tele::kOptionSelectMany,
  		{ u"selection"_q, u"limit"_q, u"bulk"_q });
  	AddGroupDivider(builder);

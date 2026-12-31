@@ -238,10 +238,10 @@ index 82224326e2445306af16ef2bbac3a91dfd963512..8588b53f852c1397e0b2ee33ddb0dc53
  			p,
  			context,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 41792a611bdcbac7bd7a158c53dea08f277a2f22..70682f584ca0a95f3b5fa992da57d693458f44aa 100644
+index 598edcf7c16bb83f4257f6d1357873d5c9c0f46c..6245737b7b90ddecbc40a821d3c25ead02fdb17b 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1870,6 +1870,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1876,6 +1876,10 @@ void FillInterface(SectionBuilder &builder) {
  		::Tele::kOptionLocalPins,
  		{ u"pinned"_q, u"limit"_q });
  	AddOptionToggle(builder, ::Tele::kOptionStaticUserpicsList);

@@ -175,10 +175,10 @@ index 1b42ef6b2b2f11a8d6489a5eaf277f1fc8f639ce..fcc9ca7748c2ddf5ef2041d47e159138
  	} else if (_links == _parsedLinks) {
  		return;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 3ad54ab2b46173dc56b0cce423c1fd94efc0883b..b8f60ecaec92d026e9d5cbc413a7d727510117b9 100644
+index 93b384c25b73719e27ec58ecfc1534e43a5b4a0b..4503995f6bdc067aa043bb6481944654e0531ca2 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1628,6 +1628,18 @@ void FillChats(SectionBuilder &builder) {
+@@ -1634,6 +1634,18 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionNoLinkWarning);
  	AddOptionToggle(builder, ::Tele::kOptionCleanOpenedLinks);
  	AddOptionToggle(builder, ::Tele::kOptionCleanSentLinks);

@@ -76,10 +76,10 @@ index 1d7757bbbe55253dd731997be08515b1985586a6..564b4033923059362fd7345201514938
  		"Paid media": "Платні медіа",
  		"Paid messages and suggested posts": "Платні повідомлення та запропоновані дописи",
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 5b8fa81ad83da864e2114e6955727b8550a8a822..912d5123e0b01d80981c4d74c4c318cb46c312ce 100644
+index 4f282703d9876feb32d2dd5f5c29c0ff85245e04..4ca7e0f8cf040e9651f3ecadbf294a7cc489e3ef 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3339,6 +3339,10 @@ void FillSending(SectionBuilder &builder) {
+@@ -3345,6 +3345,10 @@ void FillSending(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Uploads"_q);
  	AddOptionToggle(builder, ::Tele::kOptionParallelUploads);
  	AddOptionToggle(builder, ::Tele::kOptionHdPhotos);

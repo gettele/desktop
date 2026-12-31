@@ -96,10 +96,10 @@ index 6fdea88acb2b7a535776888afd064268562296b4..23982390966d035b65496ff371b74cbc
  };
  
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 2fa14acde989ac4926690903ca9e16a57bb27617..09b4f619afafb3bca0c7c039c2fc644571611bd7 100644
+index dc3c83fddffdd8f3b038717aaf1a5436c60c6226..f82ead03f99647e1ca8bc0a164492fedbf21bcf5 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3767,7 +3767,15 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3773,7 +3773,15 @@ void FillProfiles(SectionBuilder &builder) {
  	AddOptionToggle(
  		builder,
  		::Tele::kOptionProfilePhotoBg,

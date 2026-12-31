@@ -51,10 +51,10 @@ index a906bec901e2ee6b518a8179c310ea06edffdf36..bba312fd10d6b0fef97f70bc2970b6bd
  	const auto domain = DomainForAutoLogin(parsed);
  	const auto skip = context.value<ClickHandlerContext>().skipBotAutoLogin;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 3bb9c2d26070573afe3f7a7a079650a3fc4d2d3b..ae1acb075b7a82a5dc16bbff4c336067ca31ebba 100644
+index ab88a214bc52c93fecc5a1c30bbcdde28677013b..46ebe2f8bd1552f2b9d6cc735f2fbc58501575b7 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -974,6 +974,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -980,6 +980,7 @@ void FillChats(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Chats"_q);
  	AddOptionToggle(builder, ::Tele::kOptionNoLinkWarning);

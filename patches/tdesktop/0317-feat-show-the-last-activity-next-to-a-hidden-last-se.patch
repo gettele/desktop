@@ -176,10 +176,10 @@ index 1bcc125f0bf17017ec7d5a94554b441f1b849150..abac196f7aa54a6a57a19707a4e17ac1
  	Tele::SetupMute(this);
  	Tele::SetupMediaPastLimit(this);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 2109cc0b54ebaf63394f0a2dc73346cb62347f47..e84396b6377ce50d4ecaf8eb7d3aa055cfb51365 100644
+index acf50abb39a921694d3e55a27aefa5c26a4d1977..fe7972ad7836ae99ab736ca60aed0c81df03a074 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3764,6 +3764,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3770,6 +3770,10 @@ void FillProfiles(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionPeekLastSeen,
  		{ u"last seen"_q, u"online"_q, u"status"_q, u"privacy"_q });

@@ -180,10 +180,10 @@ index 754d9ac3f4fdd9da2af0d48c8d397728d6d75355..c3ff3f5599e7d1985ebd9fe73fe40f6d
  		&& _list->size() > 1
  		&& (collectionId
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index a24afba9669be1e305ea62c105fb56e623bd73f0..a9752f48429a292cc0beb99ab39e2099de48db22 100644
+index af978f354168616518ef90cc610a295af81c3c7a..32554b53f5fa84f284c00a759fc6df4c0ec3dd27 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3127,6 +3127,14 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3133,6 +3133,14 @@ void FillProfiles(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionNoCollectibleTooltip,
  		{ u"gift"_q, u"emoji status"_q });

@@ -52,10 +52,10 @@ index c92b05d3e1d7148758dc3d107d505d9510f20e38..83e8ea0df02fd2bfa1f6b56875e4effc
  		}
  		result.back().items.push_back(item);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 1168a5f2b360b68c88c1bfb3f72c53a11b40d508..20c5c900a744868b4e76d2d1cded222797f2e319 100644
+index 59d12b448b56aef78fc888a7420b10ac7a71fe35..aa1bc19cb98b15923136df8c60494731e44882ec 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3152,6 +3152,10 @@ void FillSending(SectionBuilder &builder) {
+@@ -3158,6 +3158,10 @@ void FillSending(SectionBuilder &builder) {
  				::Tele::kOptionQueueBehindMedia);
  		});
  	AddOptionToggle(builder, ::Tele::kOptionSentToBottom);

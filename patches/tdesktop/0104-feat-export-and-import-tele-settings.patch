@@ -48,7 +48,7 @@ index fb9ddadc9a6d3657a2920914d639b0a9065087f6..3a5c530ebebd693baa0df07d1306e0c4
      tele/tele_shortcuts.h
      tele/tele_shot.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 8fc79f81e2518a1570593b9890389363be8e5389..3e4f50b6a3793df8eb09a607d716df0289a2e970 100644
+index 41255a84404ef0da9ca777d4a94f0d1484960e90..7f4d979e7b60ed4663ce6fead7cb911b85384a53 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -40,6 +40,7 @@
@@ -59,7 +59,7 @@ index 8fc79f81e2518a1570593b9890389363be8e5389..3e4f50b6a3793df8eb09a607d716df02
  #include "tele/tele_title_box.h"
  #include "tele/tele_updater.h"
  #include "tele/tele_username_aliases.h"
-@@ -1906,6 +1907,40 @@ void FillDebug(SectionBuilder &builder) {
+@@ -1912,6 +1913,40 @@ void FillDebug(SectionBuilder &builder) {
  	builder.addSkip();
  }
  
@@ -100,7 +100,7 @@ index 8fc79f81e2518a1570593b9890389363be8e5389..3e4f50b6a3793df8eb09a607d716df02
  void FillRoot(SectionBuilder &builder) {
  	builder.addSkip();
  	for (const auto &category : Categories()) {
-@@ -1924,6 +1959,9 @@ void FillRoot(SectionBuilder &builder) {
+@@ -1930,6 +1965,9 @@ void FillRoot(SectionBuilder &builder) {
  	AddServer(builder);
  	AddOptionToggle(builder, ::Tele::kOptionServerUsernames);
  	AddGroupDivider(builder);
@@ -110,7 +110,7 @@ index 8fc79f81e2518a1570593b9890389363be8e5389..3e4f50b6a3793df8eb09a607d716df02
  	AddGroupTitle(builder, u"Updates"_q);
  	AddUpdates(builder);
  }
-@@ -2222,6 +2260,7 @@ std::vector<std::pair<QString, Type>> TeleSettingsPaths() {
+@@ -2228,6 +2266,7 @@ std::vector<std::pair<QString, Type>> TeleSettingsPaths() {
  		result.emplace_back(u"tele/"_q + category.path, category.id);
  	}
  	result.emplace_back(u"tele/server"_q, TeleSection::Id());

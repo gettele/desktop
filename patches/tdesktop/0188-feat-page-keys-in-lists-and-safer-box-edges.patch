@@ -50,10 +50,10 @@ index 5fb69cc477600248622daea1acd71ecb5e8b2cc1..568a831c59cac9cd857b913cc60cc673
  	if (MediaControlsManager::Supported()) {
  		_mediaControlsManager = std::make_unique<MediaControlsManager>();
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 653bbd9d09cc6d4324401e6b529fa6e472500292..004154dea513dbb9546d27ba60bc02b7534a951d 100644
+index 38eb41ebf974bde815be917a7e81305e7f89969b..c83fe6ca381e665e3a90511fba67f7f55195104c 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2481,6 +2481,12 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2487,6 +2487,12 @@ void FillInterface(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Text"_q);
  	AddOptionToggle(builder, ::Tele::kOptionLowercase);
  	AddGroupDivider(builder);

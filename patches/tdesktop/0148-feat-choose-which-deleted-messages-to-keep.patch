@@ -12,10 +12,10 @@ Subject: [PATCH] feat: choose which deleted messages to keep
  5 files changed, 73 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 73fafbbf3633f53b0f4cd054c627c368fbe4fc7a..c144864d9f21e56afb75a06d110d978c889e8d77 100644
+index c04d69f68bc6371d7ee41c71e6b379fb5df5babf..599d338cf6499b0f23f646a2a50d9e95ee52b37a 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1970,6 +1970,21 @@ void FillChats(SectionBuilder &builder) {
+@@ -1976,6 +1976,21 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionMessageSeconds);
  	AddOptionToggle(builder, ::Tele::kOptionEditHistory);
  	AddOptionToggle(builder, ::Tele::kOptionKeepDeleted);

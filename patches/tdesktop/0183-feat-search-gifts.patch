@@ -197,10 +197,10 @@ index c3ff3f5599e7d1985ebd9fe73fe40f6d2e69d851..91234e7e3bd0d203207285285f9c5cd5
  	const auto skipw = st::giftBoxGiftSkip.x();
  	const auto skiph = st::giftBoxGiftSkip.y();
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index a9752f48429a292cc0beb99ab39e2099de48db22..ada2a75200158df0d8332c5594dd2f3a76bd2ab6 100644
+index 32554b53f5fa84f284c00a759fc6df4c0ec3dd27..7d15c75cdca7b083da47455ebcd285b57b4ee601 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3123,6 +3123,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3129,6 +3129,10 @@ void FillProfiles(SectionBuilder &builder) {
  		::Tele::kOptionGiftQuantity,
  		{ u"quantity"_q, u"multiple"_q, u"bulk"_q });
  	AddOptionToggle(builder, ::Tele::kOptionSeeTgButton);

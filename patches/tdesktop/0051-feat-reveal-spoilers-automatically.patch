@@ -239,10 +239,10 @@ index 5b63c8ed7f092123f2697817cc4a36e620383cbd..f3e0f8ab1a148350deed2ee096a7b3d5
  		_caption.setBlockquoteExpandCallback(crl::guard(_widget, [=](
  				int index,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 25e3b9447da6ed1e0f40e3930920d463dfbf5863..1da08b725841e34f7a6ab87f4a4a0de0e5ee4848 100644
+index 64bf97a7aba0e257fa29c57e9d88e5a817940601..770ec609cf1eb48a287d1aa79998f128d62cc746 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -956,6 +956,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -962,6 +962,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionEditHistory);
  	AddOptionToggle(builder, ::Tele::kOptionKeepDeleted);
  	AddOptionToggle(builder, ::Tele::kOptionDeletedIcon);

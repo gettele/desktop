@@ -74,10 +74,10 @@ index cf3e33fe351c1b271f419c7af3c74ff3ab9a85f4..7ce7073a86c2ff52f84eb03745806b8c
  		_title.setText(
  			st::webPageTitleStyle,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ac90be425333efe23ea5270d0ce86be6fedc5c5f..7019815c423936ae7273cbe494961164f112f5e4 100644
+index 750be0ad149ed8fdf198007436b1391713d934f9..27978f88ecfc06c33de7a0fcf134f248b4bdd4bd 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1565,6 +1565,8 @@ void AddAppLinks(SectionBuilder &builder) {
+@@ -1571,6 +1571,8 @@ void AddAppLinks(SectionBuilder &builder) {
  			u"discord"_q,
  			u"steam"_q,
  			u"zoom"_q,

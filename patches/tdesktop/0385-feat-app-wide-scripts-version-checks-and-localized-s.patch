@@ -305,7 +305,7 @@ index 515a9868d8e328ee2f6e341b31a612d2bfc15855..d42c02d8de95297d3e8bf33ee610bd2f
  			async openProfile(peer) {
  				given.openProfile(await resolvePeer(peer));
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d001fabbd7f 100644
+index a0c86072b2589332609df72065e2b7ab7fd4c90c..90021f559380c86536507e7c90b9e5c3c44733bf 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -517,7 +517,7 @@
@@ -317,7 +317,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"Add": "Добавить",
  		"Add a link preview…": "Добавить предпросмотр ссылки…",
  		"Add alias": "Добавить псевдоним",
-@@ -1162,6 +1162,7 @@
+@@ -1163,6 +1163,7 @@
  		"HH:mm": "HH:mm",
  		"HH:mm:ss": "HH:mm:ss",
  		"HH:mm:ss.zzz": "HH:mm:ss.zzz",
@@ -325,7 +325,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"Height": "Высота",
  		"Hex color": "Цвет в hex",
  		"Hidden from the profile": "Скрыт из профиля",
-@@ -1261,6 +1262,7 @@
+@@ -1262,6 +1263,7 @@
  		"It asks for nothing.": "Разрешения не запрашиваются.",
  		"It asks for the same grants.": "Он запрашивает те же разрешения.",
  		"It can't be a sticker: %1.": "Не подходит для стикера: %1.",
@@ -333,7 +333,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"It waits for your approval of them before it runs again.": "Он не запустится снова, пока вы их не подтвердите.",
  		"It's bigger than %1 MB.": "Файл больше %1 МБ.",
  		"It's up to date.": "Обновлений нет.",
-@@ -1420,6 +1422,8 @@
+@@ -1421,6 +1423,8 @@
  		"Model name": "Название модели",
  		"Model not found: the code uses a custom .tgs model that isn't loaded on this device.": "Модель не найдена: код использует свою модель .tgs, которая не загружена на этом устройстве.",
  		"Model size": "Размер модели",
@@ -342,7 +342,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"Money is turned off in tele settings.": "Раздел «Деньги» выключен в настройках tele.",
  		"More": "Ещё",
  		"Move chats instantly in the list": "Мгновенно перемещать чаты в списке",
-@@ -1447,6 +1451,7 @@
+@@ -1448,6 +1452,7 @@
  		"Names and badges": "Имена и значки",
  		"Names instead of phone numbers in chats": "Имена вместо номеров телефонов в чатах",
  		"Need attention": "Требуют внимания",
@@ -350,7 +350,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"Needs the passcode lock at startup, turning it off deletes the chats.": "Нужен код-пароль при запуске; если его отключить, секретные чаты удалятся.",
  		"Never block screen capture": "Никогда не блокировать захват экрана",
  		"Never ghost": "Всегда выключен",
-@@ -1917,6 +1922,7 @@
+@@ -1918,6 +1923,7 @@
  		"See the files and text you drop or paste into chats and handle them instead of tele.": "Видеть файлы и текст, которые вы перетаскиваете или вставляете в чаты, и обрабатывать их вместо tele.",
  		"See these updates: %1.": "Получать события: %1.",
  		"See you tomorrow?": "Увидимся завтра?",
@@ -358,7 +358,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"See your calls, answer, decline or start them, mute you.": "Видеть ваши звонки, отвечать на них, отклонять или начинать их, выключать ваш микрофон.",
  		"See your other accounts in tele and switch between them.": "Видеть другие ваши аккаунты в tele и переключаться между ними.",
  		"See, change or block every link you open.": "Видеть, изменять или блокировать каждую ссылку, которую вы открываете.",
-@@ -2537,6 +2543,8 @@
+@@ -2538,6 +2544,8 @@
  		"an earlier message": "более раннее сообщение",
  		"an update": "обновлением",
  		"an update or new_message, edit_message, delete_message": "обновлением или new_message, edit_message, delete_message",
@@ -367,7 +367,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"application/x-qt-windows-mime;value=\"%1\"": "application/x-qt-windows-mime;value=\"%1\"",
  		"asks for your password": "запрашивает ваш пароль",
  		"async code": "асинхронный код",
-@@ -2646,6 +2654,7 @@
+@@ -2647,6 +2655,7 @@
  		"flags is an object of booleans": "flags — объект с логическими значениями",
  		"flags.%1 is a boolean": "flags.%1 — логическое значение",
  		"font family": "семейство шрифтов",
@@ -375,7 +375,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"form-data; name=\"dump\"; filename=\"%1\"": "form-data; name=\"dump\"; filename=\"%1\"",
  		"forward messages": "пересылать сообщения",
  		"forward text: ": "текст при пересылке: ",
-@@ -2796,6 +2805,7 @@
+@@ -2797,6 +2806,7 @@
  		"requests your location": "запрашивает вашу геопозицию",
  		"requests your phone number": "запрашивает ваш номер телефона",
  		"requests: %1, up to %2": "запрашивает: %1, до %2",
@@ -383,7 +383,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"response is too large": "ответ слишком большой",
  		"returned nothing without calling next()": "ничего не вернул и не вызвал next()",
  		"returned null": "вернул null",
-@@ -2807,6 +2817,8 @@
+@@ -2808,6 +2818,8 @@
  			"few": "числа округлены до %1 знаков после запятой",
  			"many": "числа округлены до %1 знаков после запятой"
  		},
@@ -392,7 +392,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"search provider": "поставщик поиска",
  		"secret chat": "секретный чат",
  		"secret words": "секретные слова",
-@@ -2920,6 +2932,7 @@
+@@ -2921,6 +2933,7 @@
  		"this bot": "этот бот",
  		"this chat doesn't offer sending as that peer": "этот чат не позволяет отправлять от имени этого профиля",
  		"this happened in another version": "это произошло в другой версии",
@@ -400,7 +400,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"this local message was removed": "это локальное сообщение удалено",
  		"this page was disposed": "эта страница уже закрыта",
  		"timed out": "время ожидания истекло",
-@@ -2962,6 +2975,7 @@
+@@ -2963,6 +2976,7 @@
  		"version %1": "версия %1",
  		"video message": "видеосообщение",
  		"voice message": "голосовое сообщение",
@@ -408,7 +408,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"waiting for approval of %1": "ожидает подтверждения разрешений: %1",
  		"web app": "веб-приложение",
  		"web app: ": "мини-приложение: ",
-@@ -2969,6 +2983,7 @@
+@@ -2970,6 +2984,7 @@
  		"widget menu item": "пункт меню виджета",
  		"widget row": "строка виджета",
  		"window paint and present %1 ms avg / %2 max over %3 updates": "window paint and present %1 ms avg / %2 max over %3 updates",
@@ -417,7 +417,7 @@ index ebef667f363d51e4b66bbb8e5914d49f4eeda081..715d231228969591896b15ec8ea31d00
  		"yyyy-MM-dd HH:mm": "yyyy-MM-dd HH:mm",
  		"zero width": "нулевая ширина",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3a13d99ec 100644
+index 2f23f00dd7c2b2813a0ac2eac704b0efa2b46fbf..7ad409610771f756f0c7477aa7b65725fbb0066e 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -517,7 +517,7 @@
@@ -429,7 +429,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"Add": "Додати",
  		"Add a link preview…": "Додати попередній перегляд посилання…",
  		"Add alias": "Додати псевдонім",
-@@ -1162,6 +1162,7 @@
+@@ -1163,6 +1163,7 @@
  		"HH:mm": "HH:mm",
  		"HH:mm:ss": "HH:mm:ss",
  		"HH:mm:ss.zzz": "HH:mm:ss.zzz",
@@ -437,7 +437,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"Height": "Висота",
  		"Hex color": "Колір у hex",
  		"Hidden from the profile": "Приховано в профілі",
-@@ -1261,6 +1262,7 @@
+@@ -1262,6 +1263,7 @@
  		"It asks for nothing.": "Він нічого не просить.",
  		"It asks for the same grants.": "Він просить ті самі дозволи.",
  		"It can't be a sticker: %1.": "Не підходить для стікера: %1.",
@@ -445,7 +445,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"It waits for your approval of them before it runs again.": "Він не запуститься знову, доки ви їх не підтвердите.",
  		"It's bigger than %1 MB.": "Він більший за %1 МБ.",
  		"It's up to date.": "Оновлень немає.",
-@@ -1420,6 +1422,8 @@
+@@ -1421,6 +1423,8 @@
  		"Model name": "Назва моделі",
  		"Model not found: the code uses a custom .tgs model that isn't loaded on this device.": "Модель не знайдено: код використовує власну модель .tgs, яку не завантажено на цьому пристрої.",
  		"Model size": "Розмір моделі",
@@ -454,7 +454,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"Money is turned off in tele settings.": "Money вимкнено в налаштуваннях tele.",
  		"More": "Більше",
  		"Move chats instantly in the list": "Миттєво переміщувати чати в списку",
-@@ -1447,6 +1451,7 @@
+@@ -1448,6 +1452,7 @@
  		"Names and badges": "Імена та значки",
  		"Names instead of phone numbers in chats": "Імена замість номерів телефонів у чатах",
  		"Need attention": "Потребують уваги",
@@ -462,7 +462,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"Needs the passcode lock at startup, turning it off deletes the chats.": "Потрібне блокування кодом доступу під час запуску; якщо вимкнути, чати буде видалено.",
  		"Never block screen capture": "Ніколи не блокувати захоплення екрана",
  		"Never ghost": "Завжди вимкнено",
-@@ -1917,6 +1922,7 @@
+@@ -1918,6 +1923,7 @@
  		"See the files and text you drop or paste into chats and handle them instead of tele.": "Бачити файли й текст, які ви перетягуєте або вставляєте в чати, і обробляти їх замість tele.",
  		"See these updates: %1.": "Бачити ці оновлення: %1.",
  		"See you tomorrow?": "Побачимося завтра?",
@@ -470,7 +470,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"See your calls, answer, decline or start them, mute you.": "Бачити ваші дзвінки, відповідати на них, відхиляти або починати їх, вимикати ваш мікрофон.",
  		"See your other accounts in tele and switch between them.": "Бачити ваші інші акаунти в tele й перемикатися між ними.",
  		"See, change or block every link you open.": "Бачити, змінювати або блокувати кожне посилання, яке ви відкриваєте.",
-@@ -2537,6 +2543,8 @@
+@@ -2538,6 +2544,8 @@
  		"an earlier message": "давніше повідомлення",
  		"an update": "оновленням",
  		"an update or new_message, edit_message, delete_message": "оновленням або new_message, edit_message, delete_message",
@@ -479,7 +479,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"application/x-qt-windows-mime;value=\"%1\"": "application/x-qt-windows-mime;value=\"%1\"",
  		"asks for your password": "запитує ваш пароль",
  		"async code": "асинхронний код",
-@@ -2646,6 +2654,7 @@
+@@ -2647,6 +2655,7 @@
  		"flags is an object of booleans": "flags — об'єкт із логічними значеннями",
  		"flags.%1 is a boolean": "flags.%1 — логічне значення",
  		"font family": "сімейство шрифтів",
@@ -487,7 +487,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"form-data; name=\"dump\"; filename=\"%1\"": "form-data; name=\"dump\"; filename=\"%1\"",
  		"forward messages": "пересилати повідомлення",
  		"forward text: ": "текст під час пересилання: ",
-@@ -2796,6 +2805,7 @@
+@@ -2797,6 +2806,7 @@
  		"requests your location": "запитує вашу геопозицію",
  		"requests your phone number": "запитує ваш номер телефону",
  		"requests: %1, up to %2": "запитує: %1, до %2",
@@ -495,7 +495,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"response is too large": "відповідь завелика",
  		"returned nothing without calling next()": "нічого не повернув і не викликав next()",
  		"returned null": "повернув null",
-@@ -2807,6 +2817,8 @@
+@@ -2808,6 +2818,8 @@
  			"few": "числа округлено до %1 знаків після коми",
  			"many": "числа округлено до %1 знаків після коми"
  		},
@@ -504,7 +504,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"search provider": "постачальник пошуку",
  		"secret chat": "секретний чат",
  		"secret words": "секретні слова",
-@@ -2920,6 +2932,7 @@
+@@ -2921,6 +2933,7 @@
  		"this bot": "цей бот",
  		"this chat doesn't offer sending as that peer": "цей чат не дозволяє надсилати від імені цього профілю",
  		"this happened in another version": "це сталося в іншій версії",
@@ -512,7 +512,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"this local message was removed": "це локальне повідомлення видалено",
  		"this page was disposed": "ця сторінка вже закрита",
  		"timed out": "час очікування вичерпано",
-@@ -2962,6 +2975,7 @@
+@@ -2963,6 +2976,7 @@
  		"version %1": "версія %1",
  		"video message": "відеоповідомлення",
  		"voice message": "голосове повідомлення",
@@ -520,7 +520,7 @@ index b9fb3ec1217d3cea0f2d5dcd2e7f558a4bf78966..b2841178bfa5eea73360558ad509f5a3
  		"waiting for approval of %1": "очікує підтвердження дозволів: %1",
  		"web app": "міні-застосунок",
  		"web app: ": "міні-застосунок: ",
-@@ -2969,6 +2983,7 @@
+@@ -2970,6 +2984,7 @@
  		"widget menu item": "пункт меню віджета",
  		"widget row": "рядок віджета",
  		"window paint and present %1 ms avg / %2 max over %3 updates": "window paint and present %1 ms avg / %2 max over %3 updates",

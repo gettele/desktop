@@ -14,10 +14,10 @@ Subject: [PATCH] feat: compress photos less
  7 files changed, 25 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 5511d57a7b5446b8f88a959924aa6b33352797a2..a9d543d5163829decaf94e6bc2a72468ebdf1ebd 100644
+index a7af948e59b110c13b0f8a6d377f8db847abd4d1..82553267c6fde2ff48772062f098979c44d9fb82 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3160,6 +3160,10 @@ void FillSending(SectionBuilder &builder) {
+@@ -3166,6 +3166,10 @@ void FillSending(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Uploads"_q);
  	AddOptionToggle(builder, ::Tele::kOptionParallelUploads);
  	AddOptionToggle(builder, ::Tele::kOptionHdPhotos);

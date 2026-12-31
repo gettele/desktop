@@ -40,7 +40,7 @@ index 1e142ebf84805ba022bd1a7ca28c0b7db2b6c402..37528ff1e7c82f3630a4bc827f84f210
      tele/tele_ghost_preview.h
      tele/tele_ghost_pending.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 8d9fababcdb23a87a876674e1657e47a7f633848..66731916b4d6fb59b5800550af02a220ed0a47a8 100644
+index 41e7b602176af882801c4d0d3fd8ebe691e2bb46..0da101953175b50d078aa6323a9ceb4665c56261 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -920,6 +920,7 @@
@@ -51,7 +51,7 @@ index 8d9fababcdb23a87a876674e1657e47a7f633848..66731916b4d6fb59b5800550af02a220
  		"DC %1": "DC %1",
  		"DC copied to clipboard.": "Номер дата-центра скопирован.",
  		"Dark theme": "Тёмная тема",
-@@ -1164,6 +1165,7 @@
+@@ -1165,6 +1166,7 @@
  		"Gift studio item in gift menus": "Студия подарков в меню подарков",
  		"Gifts": "Подарки",
  		"Gifts and stars stop asking for a password.": "Пароль больше не будет запрашиваться при операциях с подарками и звёздами.",
@@ -60,7 +60,7 @@ index 8d9fababcdb23a87a876674e1657e47a7f633848..66731916b4d6fb59b5800550af02a220
  		"Grid": "Сетка",
  		"Grid saved.": "Сетка сохранена.",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 5d7bdd1190705ca4618765447d8c61ea4271ecc9..b30b8215a601a650e779e77479b9483fb2cdd753 100644
+index fe1cf7a457e17f0f063efb00ee6689d02eeb27d5..ddb06ce1992b1c0d9982fd7b5c2faac1812615bb 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -920,6 +920,7 @@
@@ -71,7 +71,7 @@ index 5d7bdd1190705ca4618765447d8c61ea4271ecc9..b30b8215a601a650e779e77479b9483f
  		"DC %1": "DC %1",
  		"DC copied to clipboard.": "DC скопійовано в буфер обміну.",
  		"Dark theme": "Темна тема",
-@@ -1164,6 +1165,7 @@
+@@ -1165,6 +1166,7 @@
  		"Gift studio item in gift menus": "Студія подарунків у меню подарунків",
  		"Gifts": "Подарунки",
  		"Gifts and stars stop asking for a password.": "Подарунки та зірки більше не запитуватимуть пароль.",

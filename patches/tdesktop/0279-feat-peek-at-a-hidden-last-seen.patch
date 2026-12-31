@@ -110,10 +110,10 @@ index 7ed6b1172849a65cfb35605ea3ee5e20e4c463bd..3a2edaeef334a4727d3d66927435661a
  	Tele::SetupMute(this);
  	Tele::SetupMediaPastLimit(this);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index e34acd184c6aeef434da54c8bce870f84c3d50e8..f975b66b378190a06b3316a5d48d98f7b09a1e38 100644
+index a20e8e914b32a015f1f68bc99c695557360b724b..07e8b54e3f29d05b72db72b3afb73e28aab0854f 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3703,6 +3703,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3709,6 +3709,10 @@ void FillProfiles(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionHidePhoneInProfile,
  		{ u"mobile"_q });

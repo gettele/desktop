@@ -134,10 +134,10 @@ index 91b6dabeef5a72b86eca17cceac07e0a59234bfe..653a9d6fe4d2bead18408683f992c26c
  		labeled->resizeToWidth(layout->widthNoMargins());
  	}, labeled->lifetime());
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 8dadc4bc72887eb082f6f533de0a8e8406e39ddf..c128cdef754ba36355e68a33c0be48c090ee1c2f 100644
+index 7d7cbc8ab14a70b03e00d9186ab205d976ff8271..ef450cbcda54c808ce7c7ece87859ac3277729fd 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3427,6 +3427,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3433,6 +3433,10 @@ void FillProfiles(SectionBuilder &builder) {
  				::Tele::kOptionInvisibleNames);
  			AddInvisibleNamesPhrase(builder);
  		});

@@ -41,7 +41,7 @@ index 5f73f2adf1a69d5e0db3582ffd77224ad40d41ba..585b3ddcfbb2d52941d6f184238a067b
      tele/tele_protected.h
      tele/tele_punctual_scheduled.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 0cc4602994a5752d99f855f4a0715b4e8cfa2edc..1a146f5fdee2d1d414087b4682663831902961b9 100644
+index 8548c0dbf9015eaffc4be7d1e5683e4d7af133ee..076c3226a8c34784b64129f2a987095e826992a5 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -31,6 +31,7 @@
@@ -68,7 +68,7 @@ index 0cc4602994a5752d99f855f4a0715b4e8cfa2edc..1a146f5fdee2d1d414087b4682663831
  #include "styles/style_edit_peer_members.h"
  #include "styles/style_info.h"
  #include "styles/style_menu_icons.h"
-@@ -1825,6 +1828,20 @@ void ShowGhostChatsBox(
+@@ -1831,6 +1834,20 @@ void ShowGhostChatsBox(
  		});
  }
  
@@ -89,7 +89,7 @@ index 0cc4602994a5752d99f855f4a0715b4e8cfa2edc..1a146f5fdee2d1d414087b4682663831
  void AddGhostChats(SectionBuilder &builder) {
  	const auto &option = base::options::lookup<QString>(
  		::Tele::kOptionGhostChats);
-@@ -2436,7 +2453,9 @@ void AddLocalNames(SectionBuilder &builder) {
+@@ -2442,7 +2459,9 @@ void AddLocalNames(SectionBuilder &builder) {
  	AddAbout(builder, option.id(), description);
  }
  
@@ -100,7 +100,7 @@ index 0cc4602994a5752d99f855f4a0715b4e8cfa2edc..1a146f5fdee2d1d414087b4682663831
  	const auto &option = base::options::lookup<QString>(
  		::Tele::kOptionInvisibleNamesPhrase);
  	box->setTitle(rpl::single(::Tele::Lower(option.name())));
-@@ -2445,6 +2464,20 @@ void InvisibleNamesPhraseBox(not_null<Ui::GenericBox*> box) {
+@@ -2451,6 +2470,20 @@ void InvisibleNamesPhraseBox(not_null<Ui::GenericBox*> box) {
  		st::defaultInputField,
  		rpl::single(::Tele::DefaultInvisibleNamesPhrase()),
  		::Tele::InvisibleNamesPhrase()));
@@ -121,7 +121,7 @@ index 0cc4602994a5752d99f855f4a0715b4e8cfa2edc..1a146f5fdee2d1d414087b4682663831
  	const auto save = [=] {
  		const auto phrase = ::Tele::NormalizeInvisibleNamesPhrase(
  			field->getLastText());
-@@ -2493,7 +2526,9 @@ void AddInvisibleNamesPhrase(SectionBuilder &builder) {
+@@ -2499,7 +2532,9 @@ void AddInvisibleNamesPhrase(SectionBuilder &builder) {
  					: phrase;
  			}),
  			.onClick = [=] {
@@ -132,7 +132,7 @@ index 0cc4602994a5752d99f855f4a0715b4e8cfa2edc..1a146f5fdee2d1d414087b4682663831
  			},
  			.keywords = { u"unknown name"_q, u"placeholder"_q },
  		});
-@@ -2503,6 +2538,39 @@ void AddInvisibleNamesPhrase(SectionBuilder &builder) {
+@@ -2509,6 +2544,39 @@ void AddInvisibleNamesPhrase(SectionBuilder &builder) {
  	});
  }
  
@@ -172,7 +172,7 @@ index 0cc4602994a5752d99f855f4a0715b4e8cfa2edc..1a146f5fdee2d1d414087b4682663831
  void AddGiftStudio(SectionBuilder &builder) {
  	const auto id = u"tele-gift-studio"_q;
  	const auto controller = builder.controller();
-@@ -3394,6 +3462,7 @@ void AddLocalPassword(SectionBuilder &builder) {
+@@ -3400,6 +3468,7 @@ void AddLocalPassword(SectionBuilder &builder) {
  void FillPrivacy(SectionBuilder &builder) {
  	AddSkip(builder);
  	AddGroupTitle(builder, u"Ghost mode"_q);
@@ -180,7 +180,7 @@ index 0cc4602994a5752d99f855f4a0715b4e8cfa2edc..1a146f5fdee2d1d414087b4682663831
  	AddOptionToggle(builder, ::Tele::kOptionGhost);
  	AddOptionToggle(
  		builder,
-@@ -3492,9 +3561,27 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -3498,9 +3567,27 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddSkip(builder);
  }
  
@@ -208,7 +208,7 @@ index 0cc4602994a5752d99f855f4a0715b4e8cfa2edc..1a146f5fdee2d1d414087b4682663831
  	AddOptionToggle(
  		builder,
  		::Info::Profile::kOptionShowPeerIdBelowAbout,
-@@ -3549,11 +3636,13 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3555,11 +3642,13 @@ void FillProfiles(SectionBuilder &builder) {
  				{ u"no username"_q, u"unknown name"_q },
  				::Tele::kOptionInvisibleNames);
  			AddInvisibleNamesPhrase(builder);

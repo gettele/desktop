@@ -8,10 +8,10 @@ Subject: [PATCH] feat: group the tele interface and profile settings
  1 file changed, 15 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 9fb5b0a79d10b863d4df68248debe42bae98c7da..982a3518080be5ed8aa6f5394d91061663d3ac2a 100644
+index e86de3cdeca2c8c03a9a2b41331e214c3dfeb6e1..c9ca0dfdfd1cfc5e3037b4efe86d3e451da60cff 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1046,13 +1046,20 @@ void AddGhostChats(SectionBuilder &builder) {
+@@ -1052,13 +1052,20 @@ void AddGhostChats(SectionBuilder &builder) {
  
  void FillInterface(SectionBuilder &builder) {
  	builder.addSkip();
@@ -35,7 +35,7 @@ index 9fb5b0a79d10b863d4df68248debe42bae98c7da..982a3518080be5ed8aa6f5394d910616
  	builder.addSkip();
  }
  
-@@ -1119,10 +1126,15 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -1125,10 +1132,15 @@ void FillPrivacy(SectionBuilder &builder) {
  
  void FillProfiles(SectionBuilder &builder) {
  	builder.addSkip();

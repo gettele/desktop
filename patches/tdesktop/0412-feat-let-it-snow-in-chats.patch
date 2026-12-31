@@ -33,10 +33,10 @@ index 011ffe00a1b682dcaedb2c92023c3e29fcc0d327..1e142ebf84805ba022bd1a7ca28c0b7d
      tele/tele_spoilers.h
      tele/tele_stars_tools.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 93363561880305c76ad73d78750426df2ff274f4..8d9fababcdb23a87a876674e1657e47a7f633848 100644
+index 910567a82cff88aa7923af635cd32160280ea806..41e7b602176af882801c4d0d3fd8ebe691e2bb46 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -2084,6 +2084,7 @@
+@@ -2085,6 +2085,7 @@
  		},
  		"Smaller minimum window size": "Меньший минимальный размер окна",
  		"Smooth wheel scrolling": "Плавная прокрутка колесом",
@@ -45,10 +45,10 @@ index 93363561880305c76ad73d78750426df2ff274f4..8d9fababcdb23a87a876674e1657e47a
  		"Software\\WOW6432Node\\RegisteredApplications": "Software\\WOW6432Node\\RegisteredApplications",
  		"Sold out": "Распродано",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index f8851c1e9c8428c9742ceb6326088fdd47e405c8..5d7bdd1190705ca4618765447d8c61ea4271ecc9 100644
+index c9f45a6d1a1010e2318c60f332c5e48ab04fa7a0..fe1cf7a457e17f0f063efb00ee6689d02eeb27d5 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -2084,6 +2084,7 @@
+@@ -2085,6 +2085,7 @@
  		},
  		"Smaller minimum window size": "Менший мінімальний розмір вікна",
  		"Smooth wheel scrolling": "Плавне прокручування коліщатком",

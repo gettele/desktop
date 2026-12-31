@@ -36,10 +36,10 @@ index 4192ff1af4df18034405215791a51d065e8de314..7827cf140acff168c7f6b022bce21452
  			st::infoProfileLabeledPadding,
  			st::popupMenuWithIcons);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 981487e8f2a810ad332f83fb6e1c6611e14c27aa..9f0cc4afe711e5cb031258e1ae08ee32d8baa4cf 100644
+index e2f5a7b115ba8ae45757371c876dc6313da01bf3..b211effddab48d76a7c28295af70ac7fa079de17 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3001,6 +3001,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3007,6 +3007,10 @@ void FillProfiles(SectionBuilder &builder) {
  		::Info::Profile::kOptionShowPeerIdBelowAbout,
  	});
  	AddOptionToggle(builder, ::Tele::kOptionNoPhoneInHeader);

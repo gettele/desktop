@@ -3625,10 +3625,10 @@ index 2594bd974cb32e121931b737bdf2d0ba0d8ff0ba..736ea6228c9bd0990d482c9cf28a6c60
  
  [[nodiscard]] bool CanSendReply(not_null<const HistoryItem*> item);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 1fbb4d91221ae7c900ce4457aabf1719a3f16396..b97232ac354c62e74d1e0e7393809f44b0ffb6b3 100644
+index ae7709d605f429c3b4eac502fc128d374591299a..f3364be1aa3b4c61cac7f5f43085389d5d557780 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -4082,6 +4082,10 @@ void FillDebug(SectionBuilder &builder) {
+@@ -4088,6 +4088,10 @@ void FillDebug(SectionBuilder &builder) {
  	AddDebugLogs(builder);
  	AddLogFolders(builder);
  	AddClearLogs(builder);

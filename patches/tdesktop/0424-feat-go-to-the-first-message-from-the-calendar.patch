@@ -16,7 +16,7 @@ Subject: [PATCH] feat: go to the first message from the calendar
  9 files changed, 90 insertions(+), 19 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index a840cbc7dfcdd2783e6c6dc78d90c0eb13c2cbe4..ee8d0eb593c0d780dad30a7c0d8c9a79db04d3b9 100644
+index 712de05df6b30c57684b3f6b375d9b871e3af347..94fb8e2eb05815c084c3d500aae89b2513c83eca 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -1120,6 +1120,7 @@
@@ -27,7 +27,7 @@ index a840cbc7dfcdd2783e6c6dc78d90c0eb13c2cbe4..ee8d0eb593c0d780dad30a7c0d8c9a79
  		"Fit to 64 KB": "Уложить в 64 КБ",
  		"Fix fonts picked in chat settings": "Исправить шрифты, выбранные в настройках чатов",
  		"Fix the pattern first.": "Сначала исправьте выражение.",
-@@ -1184,6 +1185,8 @@
+@@ -1185,6 +1186,8 @@
  		"Gifts": "Подарки",
  		"Gifts and stars stop asking for a password.": "Пароль больше не будет запрашиваться при операциях с подарками и звёздами.",
  		"Global search in Latin too": "Глобальный поиск и на латинице",
@@ -37,7 +37,7 @@ index a840cbc7dfcdd2783e6c6dc78d90c0eb13c2cbe4..ee8d0eb593c0d780dad30a7c0d8c9a79
  		"Grid": "Сетка",
  		"Grid saved.": "Сетка сохранена.",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 6102fb2195f4425e06320992ff6ee58b832211f1..011b00bcdd4dbc848437e2f6e727cb4f3d4571ef 100644
+index 1fc13f3f24e5a3b6238f3342c3c1d21aafe3c98f..2abdee422bf883059ea5f6b7bb74d79ccaed83b4 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -1120,6 +1120,7 @@
@@ -48,7 +48,7 @@ index 6102fb2195f4425e06320992ff6ee58b832211f1..011b00bcdd4dbc848437e2f6e727cb4f
  		"Fit to 64 KB": "Вмістити в 64 КБ",
  		"Fix fonts picked in chat settings": "Виправити шрифти, вибрані в налаштуваннях чатів",
  		"Fix the pattern first.": "Спочатку виправте вираз.",
-@@ -1184,6 +1185,8 @@
+@@ -1185,6 +1186,8 @@
  		"Gifts": "Подарунки",
  		"Gifts and stars stop asking for a password.": "Подарунки та зірки більше не запитуватимуть пароль.",
  		"Global search in Latin too": "Глобальний пошук і латиницею",

@@ -37,7 +37,7 @@ index 37528ff1e7c82f3630a4bc827f84f210cd6b0d8d..0d553a1e3a5662efd684aeb3389e848e
      tele/tele_rich_quote.h
      tele/tele_rich_timestamps.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 3724af5cd7f95ef3eafc35ee92d8c40b1de50aff..00c47ada3bac5346964b8b81bfb5c354ac2d8d6b 100644
+index ac396876116b0db5c774fbfbd7a7dad541098367..96856025bc094480812c7ba99ef4ec0546fa6b6d 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -62,6 +62,11 @@
@@ -60,7 +60,7 @@ index 3724af5cd7f95ef3eafc35ee92d8c40b1de50aff..00c47ada3bac5346964b8b81bfb5c354
  		"Bluesky": "Bluesky",
  		"Blurred photo as profile background": "Размытое фото как фон профиля",
  		"Bold": "Жирный",
-@@ -1246,8 +1252,10 @@
+@@ -1247,8 +1253,10 @@
  		"Importing gifts": "Импорт подарков",
  		"In %1": "Входящие %1",
  		"In Saved Messages": "В Избранном",
@@ -71,7 +71,7 @@ index 3724af5cd7f95ef3eafc35ee92d8c40b1de50aff..00c47ada3bac5346964b8b81bfb5c354
  		"In the media viewer, when it differs from the message date.": "В просмотре медиа, если дата загрузки отличается от даты сообщения.",
  		"In your sets and the panel's search.": "В ваших наборах и в поиске на панели.",
  		"Include row in export": "Включить ряд в экспорт",
-@@ -1496,6 +1504,7 @@
+@@ -1497,6 +1505,7 @@
  		"No gifts to import.": "Нет подарков для импорта.",
  		"No known menus.": "Нет распознанных меню.",
  		"No label": "Без надписи",
@@ -79,7 +79,7 @@ index 3724af5cd7f95ef3eafc35ee92d8c40b1de50aff..00c47ada3bac5346964b8b81bfb5c354
  		"No logs": "Нет журналов",
  		"No longer asks for:": "Больше не запрашивает:",
  		"No match, the link stays as it is.": "Совпадений нет, ссылка остаётся как есть.",
-@@ -1827,6 +1836,8 @@
+@@ -1828,6 +1837,8 @@
  		"Ribbon text": "Текст ленты",
  		"Ribbon text…": "Текст ленты…",
  		"Rich message": "Расширенное сообщение",
@@ -88,7 +88,7 @@ index 3724af5cd7f95ef3eafc35ee92d8c40b1de50aff..00c47ada3bac5346964b8b81bfb5c354
  		"Right arrow or Tab inserts the result.": "Стрелка вправо или Tab вставляет результат.",
  		"Right-click a bot button in a message.": "Нажмите правой кнопкой на кнопку бота в сообщении.",
  		"Right-click a custom emoji in a message to copy its ID.": "Нажмите правой кнопкой на пользовательский эмодзи в сообщении, чтобы скопировать его ID.",
-@@ -2058,6 +2069,7 @@
+@@ -2059,6 +2070,7 @@
  		"Show matching blockquotes as reply quotes": "Показывать совпадающие цитаты в заголовке ответа",
  		"Show message ID in the message menu": "Показывать ID в меню сообщения",
  		"Show more": "Показать больше",
@@ -96,7 +96,7 @@ index 3724af5cd7f95ef3eafc35ee92d8c40b1de50aff..00c47ada3bac5346964b8b81bfb5c354
  		"Show notifications.": "Показывать уведомления.",
  		"Show online members in big groups": "Показывать участников в сети в больших группах",
  		"Show or hide pinned messages": "Показать или скрыть закреплённые сообщения",
-@@ -2733,6 +2745,7 @@
+@@ -2734,6 +2746,7 @@
  		"inputPeerChat(chat_id:%1)": "inputPeerChat(chat_id:%1)",
  		"inputPeerUser(user_id:%1, access_hash:%2)": "inputPeerUser(user_id:%1, access_hash:%2)",
  		"inputUser(user_id:%1, access_hash:%2)": "inputUser(user_id:%1, access_hash:%2)",
@@ -104,7 +104,7 @@ index 3724af5cd7f95ef3eafc35ee92d8c40b1de50aff..00c47ada3bac5346964b8b81bfb5c354
  		"interceptRpc %1": "interceptRpc %1",
  		"interceptUpdate: can't read updates: ": "interceptUpdate: не удалось прочитать обновления: ",
  		"interval min %1 / avg %2 / max %3 ms": "interval min %1 / avg %2 / max %3 ms",
-@@ -2888,6 +2901,7 @@
+@@ -2889,6 +2902,7 @@
  		"settings page": "страница настроек",
  		"shared media": "общие медиа",
  		"shortcut ": "сочетание клавиш ",
@@ -113,7 +113,7 @@ index 3724af5cd7f95ef3eafc35ee92d8c40b1de50aff..00c47ada3bac5346964b8b81bfb5c354
  		"side button": "боковая кнопка",
  		"silent sending is a setting of channels you post in": "отправка без звука — это настройка каналов, в которых вы публикуете",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 8bee2a5084408d69d6f5a3b305d4f19735712e39..d4c03c50febec3b5e6ab4dc9f4953ce628e2ab98 100644
+index a14ab98dc1e185e958c361b8a0402618d76dd30e..e67dd388b94e353604ce195fcfe39dcbcd804e3d 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -62,6 +62,11 @@
@@ -136,7 +136,7 @@ index 8bee2a5084408d69d6f5a3b305d4f19735712e39..d4c03c50febec3b5e6ab4dc9f4953ce6
  		"Bluesky": "Bluesky",
  		"Blurred photo as profile background": "Розмите фото як фон профілю",
  		"Bold": "Жирний",
-@@ -1246,8 +1252,10 @@
+@@ -1247,8 +1253,10 @@
  		"Importing gifts": "Імпорт подарунків",
  		"In %1": "Вхідні %1",
  		"In Saved Messages": "У Збереженому",
@@ -147,7 +147,7 @@ index 8bee2a5084408d69d6f5a3b305d4f19735712e39..d4c03c50febec3b5e6ab4dc9f4953ce6
  		"In the media viewer, when it differs from the message date.": "У перегляді медіа, якщо відрізняється від дати повідомлення.",
  		"In your sets and the panel's search.": "У ваших наборах і в пошуку на панелі.",
  		"Include row in export": "Додати ряд до експорту",
-@@ -1496,6 +1504,7 @@
+@@ -1497,6 +1505,7 @@
  		"No gifts to import.": "Немає подарунків для імпорту.",
  		"No known menus.": "Немає відомих меню.",
  		"No label": "Без підпису",
@@ -155,7 +155,7 @@ index 8bee2a5084408d69d6f5a3b305d4f19735712e39..d4c03c50febec3b5e6ab4dc9f4953ce6
  		"No logs": "Немає журналів",
  		"No longer asks for:": "Більше не просить:",
  		"No match, the link stays as it is.": "Збігів немає, посилання лишається як є.",
-@@ -1827,6 +1836,8 @@
+@@ -1828,6 +1837,8 @@
  		"Ribbon text": "Текст стрічки",
  		"Ribbon text…": "Текст стрічки…",
  		"Rich message": "Розширене повідомлення",
@@ -164,7 +164,7 @@ index 8bee2a5084408d69d6f5a3b305d4f19735712e39..d4c03c50febec3b5e6ab4dc9f4953ce6
  		"Right arrow or Tab inserts the result.": "Стрілка вправо або Tab вставляє результат.",
  		"Right-click a bot button in a message.": "Натисніть правою кнопкою миші на кнопці бота в повідомленні.",
  		"Right-click a custom emoji in a message to copy its ID.": "Натисніть правою кнопкою на власний емодзі в повідомленні, щоб скопіювати його ID.",
-@@ -2058,6 +2069,7 @@
+@@ -2059,6 +2070,7 @@
  		"Show matching blockquotes as reply quotes": "Показувати однакові цитати в заголовку відповіді",
  		"Show message ID in the message menu": "Показувати ID у меню повідомлення",
  		"Show more": "Показати більше",
@@ -172,7 +172,7 @@ index 8bee2a5084408d69d6f5a3b305d4f19735712e39..d4c03c50febec3b5e6ab4dc9f4953ce6
  		"Show notifications.": "Показувати сповіщення.",
  		"Show online members in big groups": "Показувати учасників у мережі у великих групах",
  		"Show or hide pinned messages": "Показати або приховати закріплені",
-@@ -2733,6 +2745,7 @@
+@@ -2734,6 +2746,7 @@
  		"inputPeerChat(chat_id:%1)": "inputPeerChat(chat_id:%1)",
  		"inputPeerUser(user_id:%1, access_hash:%2)": "inputPeerUser(user_id:%1, access_hash:%2)",
  		"inputUser(user_id:%1, access_hash:%2)": "inputUser(user_id:%1, access_hash:%2)",
@@ -180,7 +180,7 @@ index 8bee2a5084408d69d6f5a3b305d4f19735712e39..d4c03c50febec3b5e6ab4dc9f4953ce6
  		"interceptRpc %1": "interceptRpc %1",
  		"interceptUpdate: can't read updates: ": "interceptUpdate: не вдалося прочитати оновлення: ",
  		"interval min %1 / avg %2 / max %3 ms": "interval min %1 / avg %2 / max %3 ms",
-@@ -2888,6 +2901,7 @@
+@@ -2889,6 +2902,7 @@
  		"settings page": "сторінка налаштувань",
  		"shared media": "спільні медіа",
  		"shortcut ": "сполучення клавіш ",

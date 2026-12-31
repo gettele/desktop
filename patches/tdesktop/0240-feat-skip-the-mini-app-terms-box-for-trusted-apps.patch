@@ -34,10 +34,10 @@ index 1da4062c755ebdeed193b15aab839f7c63e8c98c..9f9dbef3dc05e53ab19c5e7d46df3dcd
  	}, [&](WebViewSourceLinkBotProfile) {
  		confirmOpen([=] {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index e005667226ffefe5419e89a3dc53e952fa8a7ad8..0cc4602994a5752d99f855f4a0715b4e8cfa2edc 100644
+index e4418a79aae47717f30c33d3d87b3fcf46365d46..8548c0dbf9015eaffc4be7d1e5683e4d7af133ee 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3616,6 +3616,10 @@ void FillBots(SectionBuilder &builder) {
+@@ -3622,6 +3622,10 @@ void FillBots(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionHideBotEdited,
  		{ u"edited"_q, u"bot"_q });

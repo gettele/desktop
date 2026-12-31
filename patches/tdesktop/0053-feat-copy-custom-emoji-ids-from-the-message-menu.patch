@@ -94,10 +94,10 @@ index a9bf66303a124154186bc219ea073b8cb9a6051b..1e25cbfd9a8c458f9c78e0b0dfeb523b
  			&& _selectedTextItem == _overElement->data())
  			? _overElement->selectedReplyQuote(_selectedTextSelection)
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 1da08b725841e34f7a6ab87f4a4a0de0e5ee4848..d7d80f4d6d03131f6d7631639443f4bbf23f7bb4 100644
+index 770ec609cf1eb48a287d1aa79998f128d62cc746..a206f46cdb5c7d3b6d1bb9ecee17704f6a28d6ed 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -972,6 +972,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -978,6 +978,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionJumpToFirst);
  	AddOptionToggle(builder, ::Tele::kOptionMessageIdMenu);
  	AddOptionToggle(builder, ::Tele::kOptionViewAsTl);

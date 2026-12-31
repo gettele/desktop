@@ -70,10 +70,10 @@ index b99ea6ed6c85516fd35d28c541d4047a03523da7..3d8e3a271183d4b136bfed80a641f74e
  	setupSwipeBack(controller);
  	auto chooseProfilePhoto = setupUserpicButton(controller);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 4f4183002d45b92e0950971396e174b84243ded7..6084d6709179fd96df5ca2a0ec4b662744897574 100644
+index 65a4275c343d89e2d409f4af95e933ce180e2ea6..89cefc38e7ea6a30586a232db6f4cd2caa977a23 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -469,6 +469,20 @@ void AddServer(SectionBuilder &builder) {
+@@ -475,6 +475,20 @@ void AddServer(SectionBuilder &builder) {
  	if (refresh) {
  		SetupLink(refresh, u"tele-refresh-badges"_q);
  	}

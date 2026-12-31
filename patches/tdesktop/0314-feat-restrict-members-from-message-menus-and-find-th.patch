@@ -114,10 +114,10 @@ index 7493ab783ca279be76fa0f4d727827b2f0f2131d..7113df1c5427177c666c43c18e57cc56
  		AddEphemeralMessageActions(
  			menu,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 2c6756123a1a23efc639ebe66448ce703415d925..0f80a4946fce3371ea5fa359fbae50f7c4a8885d 100644
+index 4cadf00ed2b7f2443b6f84ebea67f7979d7f970c..a5b019f775263fa60bbd4c855b64b735361bc87b 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3483,6 +3483,10 @@ void FillMenus(SectionBuilder &builder) {
+@@ -3489,6 +3489,10 @@ void FillMenus(SectionBuilder &builder) {
  		::Tele::kOptionCopyFilePath,
  		{ u"path"_q, u"folder"_q, u"download"_q });
  	AddOptionToggle(builder, ::Tele::kOptionCopyMarkdown);

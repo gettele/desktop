@@ -4251,7 +4251,7 @@ index e891107355d1dacb88a0064fd3fab02d6374fbf3..8585f4777cecb1654524561364b236e3
  	SupportReloadTemplates,
  	SupportToggleMuted,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 0c5301fa441250da99b670ff3d1cb87d5682fe24..a773bcea0e58eb20415e8896160915cdef35f82a 100644
+index 48e7fac6f71568e0e92943e9597a1a1bfd1175c2..6475eebb63b28c0bce182f93124ad89396a1d5c6 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -43,6 +43,7 @@
@@ -4262,7 +4262,7 @@ index 0c5301fa441250da99b670ff3d1cb87d5682fe24..a773bcea0e58eb20415e8896160915cd
  #include "tele/tele_mtp_inspector.h"
  #include "tele/tele_mtp_log.h"
  #include "tele/tele_new_settings.h"
-@@ -3446,6 +3447,33 @@ void AddMtpInspector(SectionBuilder &builder) {
+@@ -3452,6 +3453,33 @@ void AddMtpInspector(SectionBuilder &builder) {
  	AddAbout(builder, u"tele-mtp-inspector"_q, description);
  }
  
@@ -4296,7 +4296,7 @@ index 0c5301fa441250da99b670ff3d1cb87d5682fe24..a773bcea0e58eb20415e8896160915cd
  void FillDebug(SectionBuilder &builder) {
  	AddSkip(builder);
  	AddGroupTitle(builder, u"Logs"_q);
-@@ -3455,6 +3483,7 @@ void FillDebug(SectionBuilder &builder) {
+@@ -3461,6 +3489,7 @@ void FillDebug(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"MTProto"_q);
  	AddMtpInspector(builder);

@@ -113,10 +113,10 @@ index 0bafe91a3e7e6a890d74374288bd13b7a12026cb..e795c6d44a74b0393635119f8a039feb
  	}
  	_attachBotsMenu->heightValue(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index f97fd8fe5bcd295ed78f6eee6f159cd3444e3951..dc760d8d2ff556a6fa1e94e1ef703333652a1f8d 100644
+index 6778cfdfafd7b686846a674fdaa84687af6b2174..d28d98ace05c7dc57351eafc05a3b3b354cbeeb3 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1256,6 +1256,8 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1262,6 +1262,8 @@ void FillInterface(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionStaticUserpicsChats);
  	AddOptionToggle(builder, ::Tele::kOptionHideMentionsButton);
  	AddOptionToggle(builder, ::Tele::kOptionHideReactionsButton);

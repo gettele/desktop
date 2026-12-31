@@ -34,10 +34,10 @@ index 2c4d6a2c724d8e576f54f0a14fb98caee4074258..cf32401641d9ab6e1fc0b00dea3d87f2
      tele/tele_copy_markdown.h
      tele/tele_corner_buttons.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index f3d7f87358b81bda6186fae454decdec4157b8ed..be96bd58801d1208ce72347450ead862180380b6 100644
+index 57a2bc017515c88d38f8ea4c6dfa7652a6064a52..bb45abffe7e60a8900b0a2311c7eaf92bd0f7680 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2808,6 +2808,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2814,6 +2814,10 @@ void FillInterface(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionChatListNoReorderAnimation);
  	AddOptionToggle(builder, ::Tele::kOptionLocalFolders);
  	AddOptionToggle(builder, ::Tele::kOptionUnsortedFolder, { u"tab"_q });

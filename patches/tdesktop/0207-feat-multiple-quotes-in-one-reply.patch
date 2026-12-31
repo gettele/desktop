@@ -85,10 +85,10 @@ index 6921a0bafbbba950c76b4c1c6b7172251d8160ef..6e50ab5624df596c177c1cc625a4eb15
  					return existing->_editorShow;
  				}
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index c128cdef754ba36355e68a33c0be48c090ee1c2f..9a2da83000d996129d292553a695fb18a4f00046 100644
+index ef450cbcda54c808ce7c7ece87859ac3277729fd..af6aca707f299a03b7d9b88dc447e5e576088860 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2922,6 +2922,10 @@ void FillMessages(SectionBuilder &builder) {
+@@ -2928,6 +2928,10 @@ void FillMessages(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionRichQuote,
  		{ u"reply"_q, u"blockquote"_q, u"selection"_q });

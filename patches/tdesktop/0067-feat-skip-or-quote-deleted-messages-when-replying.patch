@@ -383,10 +383,10 @@ index 4fdf553a768299d11fcb04f97dd227b63fa01338..7fbef83c70f5910bc48e4b95988a5044
  		&& !delegate()->elementInSelectionMode(this).inSelectionMode;
  }
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 206087a571e57b0a32f0bcfea0691ee678fa30c9..bf9ea10dcdd92f890285c12ccc8a7181a41c7357 100644
+index 8c1043289e44b87ca2ad741fce396461f210a1cd..1c4a4720f11092e116a5d3a9bdd86558a7e99f14 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -614,12 +614,18 @@ void AddMessageMenu(SectionBuilder &builder) {
+@@ -620,12 +620,18 @@ void AddMessageMenu(SectionBuilder &builder) {
  	AddAbout(builder, description);
  }
  
@@ -411,7 +411,7 @@ index 206087a571e57b0a32f0bcfea0691ee678fa30c9..bf9ea10dcdd92f890285c12ccc8a7181
  }
  
  void AddButtonChoice(
-@@ -628,30 +634,33 @@ void AddButtonChoice(
+@@ -634,30 +640,33 @@ void AddButtonChoice(
  		QString (*get)(),
  		void (*set)(const QString&),
  		rpl::producer<QString> (*value)(),
@@ -457,7 +457,7 @@ index 206087a571e57b0a32f0bcfea0691ee678fa30c9..bf9ea10dcdd92f890285c12ccc8a7181
  				const auto current = ranges::find(values, get());
  				SingleChoiceBox(box, {
  					.title = rpl::single(name),
-@@ -680,7 +689,7 @@ void AddCallButtons(SectionBuilder &builder) {
+@@ -686,7 +695,7 @@ void AddCallButtons(SectionBuilder &builder) {
  		::Tele::CallButton,
  		::Tele::SetCallButton,
  		::Tele::CallButtonValue,
@@ -466,7 +466,7 @@ index 206087a571e57b0a32f0bcfea0691ee678fa30c9..bf9ea10dcdd92f890285c12ccc8a7181
  		{ u"hide"_q, u"confirm"_q, u"video"_q });
  	AddButtonChoice(
  		builder,
-@@ -688,7 +697,7 @@ void AddCallButtons(SectionBuilder &builder) {
+@@ -694,7 +703,7 @@ void AddCallButtons(SectionBuilder &builder) {
  		::Tele::GroupCallButton,
  		::Tele::SetGroupCallButton,
  		::Tele::GroupCallButtonValue,
@@ -475,7 +475,7 @@ index 206087a571e57b0a32f0bcfea0691ee678fa30c9..bf9ea10dcdd92f890285c12ccc8a7181
  		{ u"hide"_q, u"confirm"_q, u"group call"_q, u"live stream"_q });
  }
  
-@@ -1194,6 +1203,17 @@ void FillChats(SectionBuilder &builder) {
+@@ -1200,6 +1209,17 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionEditHistory);
  	AddOptionToggle(builder, ::Tele::kOptionKeepDeleted);
  	AddOptionToggle(builder, ::Tele::kOptionDeletedIcon);

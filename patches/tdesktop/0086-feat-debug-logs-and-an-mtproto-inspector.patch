@@ -1737,7 +1737,7 @@ index 0000000000000000000000000000000000000000..e10953d54a19f0f4522a71ea8c69287b
 +document.addEventListener('DOMContentLoaded', init);
 +})();
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 6c5770d5ad7f2aeac2afb9f294691f6213cc0f95..fd3534130c3467ddaa81448ce7dd62fd1678045c 100644
+index fe54e6a60be477e9052747a67937a381d9e73542..96ed962887e14e71e250bf3bed4c340aca8c5dc1 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -23,6 +23,7 @@
@@ -1767,7 +1767,7 @@ index 6c5770d5ad7f2aeac2afb9f294691f6213cc0f95..fd3534130c3467ddaa81448ce7dd62fd
  namespace Settings {
  namespace {
  
-@@ -1696,6 +1702,178 @@ void FillBots(SectionBuilder &builder) {
+@@ -1702,6 +1708,178 @@ void FillBots(SectionBuilder &builder) {
  	builder.addSkip();
  }
  
@@ -1946,7 +1946,7 @@ index 6c5770d5ad7f2aeac2afb9f294691f6213cc0f95..fd3534130c3467ddaa81448ce7dd62fd
  void FillRoot(SectionBuilder &builder) {
  	builder.addSkip();
  	for (const auto &category : Categories()) {
-@@ -1772,6 +1950,12 @@ void FillRoot(SectionBuilder &builder) {
+@@ -1778,6 +1956,12 @@ void FillRoot(SectionBuilder &builder) {
  		st::menuIconBot,
  		{ u"buttons"_q, u"callback"_q },
  		FillBots);

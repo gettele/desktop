@@ -34,10 +34,10 @@ index 40c65e5ee4a27ca4ae6bebc11a191a33c76034b5..30b5c611e6a761436e30e37a556f6771
      tele/tele_wallet_links.h
      tele/tele_who_reacted.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index b97232ac354c62e74d1e0e7393809f44b0ffb6b3..0a30ff5cc488faabcff4f1f6193b022aba3cdc4f 100644
+index f3364be1aa3b4c61cac7f5f43085389d5d557780..2fe1ad09f19f8fefa4b5e89d5856419275410eb4 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -4106,6 +4106,10 @@ void FillDebug(SectionBuilder &builder) {
+@@ -4112,6 +4112,10 @@ void FillDebug(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionWalletRotate,
  		{ u"wallet"_q, u"recovery phrase"_q, u"key rotation"_q, u"words"_q });

@@ -56,10 +56,10 @@ index 2d0c03c546fc90791508d2c46a72546acb5be59a..5772c8129055dd5da8a1c333649ee81f
  		= Ui::PrepareCornerPixmaps(radius, st::msgInShadow).p[3];
  }
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 696a08db3f4cfe1b70a3d76beec793ffb6678720..80ee874f21f99740b3b3d18edc1c88520bfd43e2 100644
+index e504e796d14f4e7e816966d6e2dbcc7cf5e2d887..6551edac9cc052202e8ae42e1d9e30484610be6c 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3088,6 +3088,12 @@ void FillMessages(SectionBuilder &builder) {
+@@ -3094,6 +3094,12 @@ void FillMessages(SectionBuilder &builder) {
  		::Tele::kOptionMultiQuote,
  		{ u"reply"_q, u"blockquote"_q, u"several"_q });
  	AddGroupDivider(builder);

@@ -278,10 +278,10 @@ index 28f06efe25c71d3d36279f5583772ef8729a2730..6924de47fb6363a2dc129c794bce979e
  		|| (limited && (_sectionsSortedById || _controller->isDownloads()))) {
  		selectFromAnchor(fromState, tillState, swapStates, available);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ba636a2f5d99ce557903498de25f3450033296e2..e0fe171835d6a04266b1740a3a523737d727045c 100644
+index 9217e78ff2c399e74935d230307d5f3d81e9d45f..00a852e061af32584bd9ac5ee1ae61b7be93dfff 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2924,6 +2924,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2930,6 +2930,10 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionPinnedBarMenu,
  		{ u"pinned messages"_q });

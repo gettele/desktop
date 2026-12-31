@@ -32,7 +32,7 @@ index 3d314b6045be32b2fb8d63bfd7fa417e804586ad..b7fc5e19861dca863d3139c7177c997a
      tele/tele_jump_to_first.h
      tele/tele_link_previews.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5ab852a4f 100644
+index 6a6797573cb6ddf2331ef0754147fc4813b0e9e3..2b3e0375222cd05613e06f801c7ee79ff609b3c7 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -39,6 +39,7 @@
@@ -155,7 +155,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  	builder.addSkip();
  	builder.addDivider();
  	builder.addSkip();
-@@ -383,7 +438,7 @@ void AddUpdates(SectionBuilder &builder) {
+@@ -389,7 +444,7 @@ void AddUpdates(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionAutoUpdate);
  	AddOptionToggle(builder, ::Tele::kOptionShowChangelog);
  	const auto controller = builder.controller();
@@ -164,7 +164,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = u"tele-check-updates"_q,
  		.title = ::Tele::UpdateReadyValue() | rpl::map([](bool ready) {
  			return ::Tele::Lower(ready ? u"Restart to update"_q : u"Check for updates"_q);
-@@ -404,6 +459,9 @@ void AddUpdates(SectionBuilder &builder) {
+@@ -410,6 +465,9 @@ void AddUpdates(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, u"tele-check-updates"_q);
  	}
@@ -174,7 +174,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  	builder.addSkip();
  	builder.addDividerText(::Tele::UpdateStatusValue(
  	) | rpl::map([](const ::Tele::UpdateStatus &status) {
-@@ -450,7 +508,7 @@ void AddServer(SectionBuilder &builder) {
+@@ -456,7 +514,7 @@ void AddServer(SectionBuilder &builder) {
  		::Tele::kOptionServerUrl);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());
@@ -183,7 +183,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(u"Server"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -469,7 +527,7 @@ void AddServer(SectionBuilder &builder) {
+@@ -475,7 +533,7 @@ void AddServer(SectionBuilder &builder) {
  	if (server) {
  		SetupLink(server, option.id());
  	}
@@ -192,7 +192,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = u"tele-refresh-badges"_q,
  		.title = rpl::single(::Tele::Lower(u"Refresh now"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -479,11 +537,11 @@ void AddServer(SectionBuilder &builder) {
+@@ -485,11 +543,11 @@ void AddServer(SectionBuilder &builder) {
  			}));
  		},
  		.keywords = { u"verification"_q, u"checkmarks"_q, u"badges"_q },
@@ -206,7 +206,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = u"tele-clear-badges"_q,
  		.title = rpl::single(::Tele::Lower(u"Clear cached data"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -493,11 +551,11 @@ void AddServer(SectionBuilder &builder) {
+@@ -499,11 +557,11 @@ void AddServer(SectionBuilder &builder) {
  			}));
  		},
  		.keywords = { u"cache"_q, u"badges"_q, u"verification"_q },
@@ -220,7 +220,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void AddTitle(SectionBuilder &builder) {
-@@ -505,7 +563,7 @@ void AddTitle(SectionBuilder &builder) {
+@@ -511,7 +569,7 @@ void AddTitle(SectionBuilder &builder) {
  		::Tele::kOptionTitleTemplate);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());
@@ -229,7 +229,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(option.name())),
  		.st = &st::settingsButtonNoIcon,
-@@ -524,11 +582,11 @@ void AddTitle(SectionBuilder &builder) {
+@@ -530,11 +588,11 @@ void AddTitle(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, option.id());
  	}
@@ -243,7 +243,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = windowOption.id(),
  		.title = rpl::single(::Tele::Lower(windowOption.name())),
  		.st = &st::settingsButtonNoIcon,
-@@ -547,7 +605,7 @@ void AddTitle(SectionBuilder &builder) {
+@@ -553,7 +611,7 @@ void AddTitle(SectionBuilder &builder) {
  	if (windowButton) {
  		SetupLink(windowButton, windowOption.id());
  	}
@@ -252,7 +252,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void AddMessageMenu(SectionBuilder &builder) {
-@@ -555,7 +613,7 @@ void AddMessageMenu(SectionBuilder &builder) {
+@@ -561,7 +619,7 @@ void AddMessageMenu(SectionBuilder &builder) {
  		::Tele::kOptionMessageMenuLayout);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());
@@ -261,7 +261,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(option.name())),
  		.st = &st::settingsButtonNoIcon,
-@@ -573,7 +631,7 @@ void AddMessageMenu(SectionBuilder &builder) {
+@@ -579,7 +637,7 @@ void AddMessageMenu(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, option.id());
  	}
@@ -270,7 +270,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  struct ButtonChoice {
-@@ -613,7 +671,7 @@ void AddButtonChoice(
+@@ -619,7 +677,7 @@ void AddButtonChoice(
  			? choice.label
  			: choice.option));
  	}
@@ -279,7 +279,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(name),
  		.st = &st::settingsButtonNoIcon,
-@@ -641,7 +699,7 @@ void AddButtonChoice(
+@@ -647,7 +705,7 @@ void AddButtonChoice(
  	if (button) {
  		SetupLink(button, option.id());
  	}
@@ -288,7 +288,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void AddCallButtons(SectionBuilder &builder) {
-@@ -836,7 +894,7 @@ void AddIgnoredUsers(SectionBuilder &builder) {
+@@ -842,7 +900,7 @@ void AddIgnoredUsers(SectionBuilder &builder) {
  		::Tele::kOptionIgnoredUsers);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());
@@ -297,7 +297,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = u"tele-ignored-users"_q,
  		.title = rpl::single(::Tele::Lower(u"Ignored users"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -853,7 +911,7 @@ void AddIgnoredUsers(SectionBuilder &builder) {
+@@ -859,7 +917,7 @@ void AddIgnoredUsers(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, u"tele-ignored-users"_q);
  	}
@@ -306,7 +306,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  class GhostChatRow final : public PeerListRowWithLink {
-@@ -895,7 +953,7 @@ void AddGhostChats(SectionBuilder &builder) {
+@@ -901,7 +959,7 @@ void AddGhostChats(SectionBuilder &builder) {
  			const QString &id,
  			const QString &title,
  			::Tele::GhostOverride mode) {
@@ -315,7 +315,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  			.id = id,
  			.title = rpl::single(::Tele::Lower(title)),
  			.st = &st::settingsButtonNoIcon,
-@@ -909,7 +967,7 @@ void AddGhostChats(SectionBuilder &builder) {
+@@ -915,7 +973,7 @@ void AddGhostChats(SectionBuilder &builder) {
  				ShowGhostChatsBox(controller, mode);
  			},
  			.keywords = { description },
@@ -324,7 +324,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		if (button) {
  			SetupLink(button, id);
  		}
-@@ -919,7 +977,7 @@ void AddGhostChats(SectionBuilder &builder) {
+@@ -925,7 +983,7 @@ void AddGhostChats(SectionBuilder &builder) {
  		option.id() + u"-never"_q,
  		u"Never ghost in"_q,
  		::Tele::GhostOverride::Never);
@@ -333,7 +333,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void AddLocalDrafts(SectionBuilder &builder) {
-@@ -930,7 +988,7 @@ void AddLocalDrafts(SectionBuilder &builder) {
+@@ -936,7 +994,7 @@ void AddLocalDrafts(SectionBuilder &builder) {
  	const auto controller = builder.controller();
  	const auto session = builder.session();
  	const auto id = u"tele-clear-cloud-drafts"_q;
@@ -342,7 +342,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = id,
  		.title = rpl::single(::Tele::Lower(u"Clear drafts in the cloud"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -952,7 +1010,7 @@ void AddLocalDrafts(SectionBuilder &builder) {
+@@ -958,7 +1016,7 @@ void AddLocalDrafts(SectionBuilder &builder) {
  		},
  		.keywords = { u"cloud"_q, u"drafts"_q, u"delete"_q },
  		.shown = ::Tele::LocalDraftsValue(),
@@ -351,7 +351,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  	if (button) {
  		SetupLink(button, id);
  		::Tele::LocalDraftsValue(
-@@ -1067,7 +1125,7 @@ void AddChatBackgrounds(SectionBuilder &builder) {
+@@ -1073,7 +1131,7 @@ void AddChatBackgrounds(SectionBuilder &builder) {
  		::Tele::kOptionChatBackgrounds);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());
@@ -360,7 +360,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(option.name())),
  		.st = &st::settingsButtonNoIcon,
-@@ -1084,7 +1142,7 @@ void AddChatBackgrounds(SectionBuilder &builder) {
+@@ -1090,7 +1148,7 @@ void AddChatBackgrounds(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, option.id());
  	}
@@ -369,7 +369,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  class UsernameAliasRow final : public PeerListRowWithLink {
-@@ -1223,7 +1281,7 @@ void AddUsernameAliases(SectionBuilder &builder) {
+@@ -1229,7 +1287,7 @@ void AddUsernameAliases(SectionBuilder &builder) {
  		::Tele::kOptionUsernameAliases);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());
@@ -378,7 +378,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(option.name())),
  		.st = &st::settingsButtonNoIcon,
-@@ -1240,7 +1298,7 @@ void AddUsernameAliases(SectionBuilder &builder) {
+@@ -1246,7 +1304,7 @@ void AddUsernameAliases(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, option.id());
  	}
@@ -387,7 +387,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void AddSavedDrafts(SectionBuilder &builder) {
-@@ -1249,7 +1307,7 @@ void AddSavedDrafts(SectionBuilder &builder) {
+@@ -1255,7 +1313,7 @@ void AddSavedDrafts(SectionBuilder &builder) {
  	const auto description = ::Tele::Lower(u"Drafts you keep on this device, "
  		"any number per chat, apart from the regular one. Save them with "
  		"Ctrl+S or a right click on the send button."_q);
@@ -396,7 +396,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = u"tele-saved-drafts"_q,
  		.title = rpl::single(::Tele::Lower(u"Saved drafts"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -1266,7 +1324,7 @@ void AddSavedDrafts(SectionBuilder &builder) {
+@@ -1272,7 +1330,7 @@ void AddSavedDrafts(SectionBuilder &builder) {
  		},
  		.keywords = { description, u"draft"_q, u"drafts"_q },
  	});
@@ -405,7 +405,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void AddAppLinks(SectionBuilder &builder) {
-@@ -1274,7 +1332,7 @@ void AddAppLinks(SectionBuilder &builder) {
+@@ -1280,7 +1338,7 @@ void AddAppLinks(SectionBuilder &builder) {
  		::Tele::kOptionAppLinks);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());
@@ -414,7 +414,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(option.name())),
  		.st = &st::settingsButtonNoIcon,
-@@ -1297,7 +1355,7 @@ void AddAppLinks(SectionBuilder &builder) {
+@@ -1303,7 +1361,7 @@ void AddAppLinks(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, option.id());
  	}
@@ -423,7 +423,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void AddLinkRewrites(SectionBuilder &builder) {
-@@ -1305,7 +1363,7 @@ void AddLinkRewrites(SectionBuilder &builder) {
+@@ -1311,7 +1369,7 @@ void AddLinkRewrites(SectionBuilder &builder) {
  		::Tele::kOptionLinkRewrites);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());
@@ -432,7 +432,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(option.name())),
  		.st = &st::settingsButtonNoIcon,
-@@ -1327,7 +1385,7 @@ void AddLinkRewrites(SectionBuilder &builder) {
+@@ -1333,7 +1391,7 @@ void AddLinkRewrites(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, option.id());
  	}
@@ -441,7 +441,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  class LocalNameRow final : public PeerListRowWithLink {
-@@ -1460,7 +1518,7 @@ void AddLocalNames(SectionBuilder &builder) {
+@@ -1466,7 +1524,7 @@ void AddLocalNames(SectionBuilder &builder) {
  		::Tele::kOptionLocalNames);
  	const auto controller = builder.controller();
  	const auto description = ::Tele::Lower(option.description());
@@ -450,7 +450,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(option.name())),
  		.st = &st::settingsButtonNoIcon,
-@@ -1477,7 +1535,7 @@ void AddLocalNames(SectionBuilder &builder) {
+@@ -1483,7 +1541,7 @@ void AddLocalNames(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, option.id());
  	}
@@ -459,7 +459,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void ChooseIconFile(
-@@ -1508,7 +1566,7 @@ void AddIconButton(
+@@ -1514,7 +1572,7 @@ void AddIconButton(
  		Fn<void(not_null<Ui::PopupMenu*>)> fill) {
  	const auto &option = base::options::lookup<QString>(id);
  	const auto description = ::Tele::Lower(option.description());
@@ -468,7 +468,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = option.id(),
  		.title = rpl::single(::Tele::Lower(option.name())),
  		.st = &st::settingsButtonNoIcon,
-@@ -1527,7 +1585,7 @@ void AddIconButton(
+@@ -1533,7 +1591,7 @@ void AddIconButton(
  		});
  		SetupLink(button, option.id());
  	}
@@ -477,7 +477,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void AddAppIcons(SectionBuilder &builder) {
-@@ -1582,7 +1640,7 @@ void AddAppIcons(SectionBuilder &builder) {
+@@ -1588,7 +1646,7 @@ void AddAppIcons(SectionBuilder &builder) {
  }
  
  void FillInterface(SectionBuilder &builder) {
@@ -486,7 +486,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  	AddGroupTitle(builder, u"Title bar"_q);
  	AddTitle(builder);
  	AddGroupDivider(builder);
-@@ -1605,11 +1663,11 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1611,11 +1669,11 @@ void FillInterface(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Text"_q);
  	AddOptionToggle(builder, ::Tele::kOptionLowercase);
@@ -500,7 +500,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  	AddGroupTitle(builder, u"Messages"_q);
  	AddOptionToggle(builder, ::Tele::kOptionMessageSeconds);
  	AddOptionToggle(builder, ::Tele::kOptionEditHistory);
-@@ -1679,11 +1737,11 @@ void FillChats(SectionBuilder &builder) {
+@@ -1685,11 +1743,11 @@ void FillChats(SectionBuilder &builder) {
  		{ u"preview"_q, u"paste"_q, u"webpage"_q });
  	AddAppLinks(builder);
  	AddLinkRewrites(builder);
@@ -514,7 +514,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  	AddGroupTitle(builder, u"Ghost mode"_q);
  	AddOptionToggle(builder, ::Tele::kOptionGhost);
  	AddOptionToggle(builder, ::Tele::kOptionGhostInMenu);
-@@ -1705,11 +1763,11 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -1711,11 +1769,11 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Ignoring"_q);
  	AddIgnoredUsers(builder);
  	AddOptionToggle(builder, ::Tele::kOptionHideIgnored);
@@ -528,7 +528,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  	AddGroupTitle(builder, u"Peer IDs"_q);
  	AddOptionToggle(builder, ::Info::Profile::kOptionShowPeerIdBelowAbout);
  	AddOptionToggle(builder, ::Tele::kOptionPeerIdsWithoutSpaces);
-@@ -1726,14 +1784,14 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -1732,14 +1790,14 @@ void FillProfiles(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionShowGiftIds);
  	AddOptionToggle(builder, ::Tele::kOptionShowRegularGiftIds);
  	AddOptionToggle(builder, ::Tele::kOptionSeeTgButton);
@@ -546,7 +546,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void OpenFolder(
-@@ -1748,6 +1806,9 @@ void OpenFolder(
+@@ -1754,6 +1812,9 @@ void OpenFolder(
  }
  
  void AddDebugLogs(SectionBuilder &builder) {
@@ -556,7 +556,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  	const auto name = ::Tele::Lower(u"Debug logs"_q);
  	const auto description = ::Tele::Lower(
  		u"Write every network event into DebugLogs. "
-@@ -1798,7 +1859,7 @@ void AddDebugLogs(SectionBuilder &builder) {
+@@ -1804,7 +1865,7 @@ void AddDebugLogs(SectionBuilder &builder) {
  
  void AddLogFolders(SectionBuilder &builder) {
  	const auto controller = builder.controller();
@@ -565,7 +565,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = u"tele-open-logs"_q,
  		.title = rpl::single(::Tele::Lower(u"Open the logs folder"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -1810,7 +1871,7 @@ void AddLogFolders(SectionBuilder &builder) {
+@@ -1816,7 +1877,7 @@ void AddLogFolders(SectionBuilder &builder) {
  	if (logs) {
  		SetupLink(logs, u"tele-open-logs"_q);
  	}
@@ -574,7 +574,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = u"tele-open-folder"_q,
  		.title = rpl::single(::Tele::Lower(u"Open the tele folder"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -1826,7 +1887,7 @@ void AddLogFolders(SectionBuilder &builder) {
+@@ -1832,7 +1893,7 @@ void AddLogFolders(SectionBuilder &builder) {
  
  void AddClearLogs(SectionBuilder &builder) {
  	const auto controller = builder.controller();
@@ -583,7 +583,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = u"tele-clear-logs"_q,
  		.title = rpl::single(::Tele::Lower(u"Clear logs"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -1868,7 +1929,7 @@ void AddMtpInspector(SectionBuilder &builder) {
+@@ -1874,7 +1935,7 @@ void AddMtpInspector(SectionBuilder &builder) {
  		"entries. Constructor links open schema.jppgr.am in the browser."_q
  			.arg(::Tele::MtpLog::kMaxBytes / (1024 * 1024))
  			.arg(::Tele::MtpLog::kMaxEntries));
@@ -592,7 +592,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		.id = u"tele-mtp-inspector"_q,
  		.title = rpl::single(::Tele::Lower(u"MTProto inspector"_q)),
  		.st = &st::settingsButtonNoIcon,
-@@ -1893,11 +1954,11 @@ void AddMtpInspector(SectionBuilder &builder) {
+@@ -1899,11 +1960,11 @@ void AddMtpInspector(SectionBuilder &builder) {
  	if (button) {
  		SetupLink(button, u"tele-mtp-inspector"_q);
  	}
@@ -606,7 +606,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  	AddGroupTitle(builder, u"Logs"_q);
  	AddDebugLogs(builder);
  	AddLogFolders(builder);
-@@ -1905,7 +1966,7 @@ void FillDebug(SectionBuilder &builder) {
+@@ -1911,7 +1972,7 @@ void FillDebug(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"MTProto"_q);
  	AddMtpInspector(builder);
@@ -615,7 +615,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  }
  
  void AddBackup(SectionBuilder &builder) {
-@@ -1915,7 +1976,7 @@ void AddBackup(SectionBuilder &builder) {
+@@ -1921,7 +1982,7 @@ void AddBackup(SectionBuilder &builder) {
  			const QString &title,
  			void (*box)(not_null<Ui::GenericBox*>),
  			QStringList keywords) {
@@ -624,7 +624,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  			.id = id,
  			.title = rpl::single(::Tele::Lower(title)),
  			.st = &st::settingsButtonNoIcon,
-@@ -1938,21 +1999,77 @@ void AddBackup(SectionBuilder &builder) {
+@@ -1944,21 +2005,77 @@ void AddBackup(SectionBuilder &builder) {
  		u"Import settings..."_q,
  		::Tele::ImportSettingsBox,
  		{ u"backup"_q, u"restore"_q, u"load"_q, u"file"_q });
@@ -713,7 +713,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  		}
  	}
  	AddGroupDivider(builder);
-@@ -1989,6 +2106,7 @@ void FillRoot(SectionBuilder &builder) {
+@@ -1995,6 +2112,7 @@ void FillRoot(SectionBuilder &builder) {
  			.icon = &icon,
  			.keywords = std::move(keywords),
  			.id = id,
@@ -721,7 +721,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  			.helper = std::make_unique<BuildHelper>(std::move(meta), fill),
  		});
  	};
-@@ -2061,6 +2179,148 @@ const auto kMeta = BuildHelper({
+@@ -2067,6 +2185,148 @@ const auto kMeta = BuildHelper({
  
  [[maybe_unused]] const auto kCategoriesCount = Categories().size();
  
@@ -870,7 +870,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  CategorySection::CategorySection(
  	QWidget *parent,
  	not_null<Window::SessionController*> controller,
-@@ -2197,7 +2457,11 @@ void TeleSection::buildIndex() {
+@@ -2203,7 +2463,11 @@ void TeleSection::buildIndex() {
  		}
  	}
  	for (auto &entry : kMeta.index(session)) {
@@ -883,7 +883,7 @@ index db19fd3ca31b1ab6167bd53224a3c01b9d160135..431922c600270497093e60f96b7146d5
  			push(std::move(entry), u"tele"_q, &st::menuIconCustomize);
  		}
  	}
-@@ -2260,12 +2524,21 @@ std::vector<std::pair<QString, Type>> TeleSettingsPaths() {
+@@ -2266,12 +2530,21 @@ std::vector<std::pair<QString, Type>> TeleSettingsPaths() {
  	for (const auto &category : Categories()) {
  		result.emplace_back(u"tele/"_q + category.path, category.id);
  	}

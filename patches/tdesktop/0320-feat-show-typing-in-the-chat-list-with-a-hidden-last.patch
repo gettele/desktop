@@ -54,10 +54,10 @@ index 8a272961cca7c8ef384b87e533abdb09f11d2cb6..22f7d7aa1bea168c8b92935acbe4e9cd
  				rect.y(),
  				context.width,
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index e84396b6377ce50d4ecaf8eb7d3aa055cfb51365..26d6ac8458866e9fd1d50423c79bc5e410dc5e2c 100644
+index fe7972ad7836ae99ab736ca60aed0c81df03a074..4543fd870cb71be39b352677b52a5d55495a290c 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3768,6 +3768,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -3774,6 +3774,10 @@ void FillProfiles(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionObservedActivity,
  		{ u"last seen"_q, u"online"_q, u"status"_q, u"activity"_q });

@@ -32,10 +32,10 @@ index fe2ff707cd83ebc622db5ee4c163d837de62b369..f7a4f6bd9fe9d6705315e9c8a1381829
  
  	if (!Test::ApplyStartupOverrides()) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index b9ed36a6476200c5e64c2498b57ff573369da242..a423af01f09d9969fa479d0268fd5803b5438bdf 100644
+index b2064f9582cfb6b254b34051bda69c38dbd64ea8..f3556cdb35bd3565bca8cae9787e39f056e80646 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -4001,6 +4001,12 @@ void FillDebug(SectionBuilder &builder) {
+@@ -4007,6 +4007,12 @@ void FillDebug(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"MTProto"_q);
  	AddMtpInspector(builder);
  	AddMtpConsole(builder);

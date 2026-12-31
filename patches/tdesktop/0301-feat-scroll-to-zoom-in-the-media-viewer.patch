@@ -39,10 +39,10 @@ index e35366ea5198e237d1e56ab175097c52a06764bf..8382b1f236bafacb6373df454b3587f9
  			} else if (acceptForJump) {
  				moveToNext(-1);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 09b4f619afafb3bca0c7c039c2fc644571611bd7..1fbb4d91221ae7c900ce4457aabf1719a3f16396 100644
+index f82ead03f99647e1ca8bc0a164492fedbf21bcf5..ae7709d605f429c3b4eac502fc128d374591299a 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2793,6 +2793,10 @@ void FillInterface(SectionBuilder &builder) {
+@@ -2799,6 +2799,10 @@ void FillInterface(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionSmoothScroll,
  		{ u"wheel"_q, u"mouse"_q, u"animation"_q, u"scroll"_q });

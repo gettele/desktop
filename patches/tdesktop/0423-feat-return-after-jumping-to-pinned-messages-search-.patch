@@ -18,10 +18,10 @@ Subject: [PATCH] feat: return after jumping to pinned messages, search results
  10 files changed, 90 insertions(+), 4 deletions(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index f0115c0b7f5e1dc213ceb5d54c2bd50e76ea25d4..a840cbc7dfcdd2783e6c6dc78d90c0eb13c2cbe4 100644
+index 09d8ac59efd17597b3e4d7fdfccdcbc4ba639bbb..712de05df6b30c57684b3f6b375d9b871e3af347 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -1834,6 +1834,7 @@
+@@ -1835,6 +1835,7 @@
  		"Restore": "Восстановить",
  		"Restrict in message and userpic menus": "Пункт «Ограничить» в меню сообщения и аватара",
  		"Retry all failed in this chat": "Повторить все неотправленные в этом чате",
@@ -29,7 +29,7 @@ index f0115c0b7f5e1dc213ceb5d54c2bd50e76ea25d4..a840cbc7dfcdd2783e6c6dc78d90c0eb
  		"Return to where you were reading": "Возвращаться к месту чтения",
  		"Reveal spoilers automatically": "Автоматически раскрывать спойлеры",
  		"Review permissions": "Проверить разрешения",
-@@ -2253,6 +2254,7 @@
+@@ -2254,6 +2255,7 @@
  		"The chat list opens on your first folder.": "Список чатов открывается на первой папке.",
  		"The clipboard has no layout for this menu.": "В буфере обмена нет макета для этого меню.",
  		"The collections are still loading.": "Коллекции ещё загружаются.",
@@ -38,10 +38,10 @@ index f0115c0b7f5e1dc213ceb5d54c2bd50e76ea25d4..a840cbc7dfcdd2783e6c6dc78d90c0eb
  		"The exe file and pinned shortcuts keep the original icon.": "Файл exe и закреплённые ярлыки сохраняют исходный значок.",
  		"The file is from a newer tele, what this version doesn't know is skipped.": "Файл создан в более новой версии tele. Неизвестные этой версии настройки будут пропущены.",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 0c800653a1ea93f847f64fbc14ba112c274fae2a..6102fb2195f4425e06320992ff6ee58b832211f1 100644
+index 00719523899ed93b1cacf62e8609f27c9630e44a..1fc13f3f24e5a3b6238f3342c3c1d21aafe3c98f 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -1834,6 +1834,7 @@
+@@ -1835,6 +1835,7 @@
  		"Restore": "Відновити",
  		"Restrict in message and userpic menus": "Пункт «Обмежити» в меню повідомлення та аватара",
  		"Retry all failed in this chat": "Повторити всі ненадіслані в цьому чаті",
@@ -49,7 +49,7 @@ index 0c800653a1ea93f847f64fbc14ba112c274fae2a..6102fb2195f4425e06320992ff6ee58b
  		"Return to where you were reading": "Повертатися до місця читання",
  		"Reveal spoilers automatically": "Автоматично розкривати спойлери",
  		"Review permissions": "Переглянути дозволи",
-@@ -2253,6 +2254,7 @@
+@@ -2254,6 +2255,7 @@
  		"The chat list opens on your first folder.": "Список чатів відкривається на першій папці.",
  		"The clipboard has no layout for this menu.": "У буфері обміну немає макета для цього меню.",
  		"The collections are still loading.": "Колекції ще завантажуються.",

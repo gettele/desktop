@@ -12,10 +12,10 @@ Subject: [PATCH] feat: open tele support from settings
  5 files changed, 95 insertions(+)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index b4e67f99548c2bdef10fe6643a57e7c8cb16aae3..93363561880305c76ad73d78750426df2ff274f4 100644
+index 128fa6fc98dcebdc2f17bb99ecf6d51343372c1d..910567a82cff88aa7923af635cd32160280ea806 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -2148,6 +2148,7 @@
+@@ -2149,6 +2149,7 @@
  		"Submenu": "Подменю",
  		"Subscriptions": "Подписки",
  		"Subtitle": "Подзаголовок",
@@ -24,10 +24,10 @@ index b4e67f99548c2bdef10fe6643a57e7c8cb16aae3..93363561880305c76ad73d78750426df
  		"Sweep cancelled.": "Перебор отменён.",
  		"Sweep: %1 of %2. ": "Перебор: %1 из %2. ",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 014808a4ec3a9efdb6a0c61d560f4fef77695682..f8851c1e9c8428c9742ceb6326088fdd47e405c8 100644
+index 863bed7a5706ade90da724a5c0f7d18f38a02ffd..c9f45a6d1a1010e2318c60f332c5e48ab04fa7a0 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -2148,6 +2148,7 @@
+@@ -2149,6 +2149,7 @@
  		"Submenu": "Підменю",
  		"Subscriptions": "Підписки",
  		"Subtitle": "Підзаголовок",

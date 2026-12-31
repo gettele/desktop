@@ -14,10 +14,10 @@ Subject: [PATCH] feat: rewrite only the link preview
  7 files changed, 115 insertions(+), 22 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index f966b645ac9a09add8071aff324b0fd6083df95f..ae3e20a270c1d1e1546e9fda708d5535d7309a69 100644
+index 7044eb6133d02cfecbd5a1ca8a594578cc7303e7..3b7660ac6c46652f7571721a4fa4d9ff23f2d0f9 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1603,6 +1603,11 @@ void AddLinkRewrites(SectionBuilder &builder) {
+@@ -1609,6 +1609,11 @@ void AddLinkRewrites(SectionBuilder &builder) {
  		SetupLink(button, option.id());
  	}
  	AddAbout(builder, option.id(), description);

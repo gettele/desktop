@@ -93,10 +93,10 @@ index 291856a0f6104dd9f83f1cd5f75066e720047bcb..b2e4cc4fedd2ddf2490271c059d28149
  	const auto peer = history->peer;
  	const auto &textWithTags = message.textWithTags;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index b78a3d6ad94c720d920058ab93ab9a8c8c9fe970..fa798e0af6ab33bed7d8a0846bd1ba58fb5d8d85 100644
+index 1ba97cccc923279f55807f813a69e918a2b733cb..991fd05c900e95a881f454116704370637a66306 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -958,6 +958,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -964,6 +964,7 @@ void FillChats(SectionBuilder &builder) {
  	AddGroupDivider(builder);
  	AddGroupTitle(builder, u"Sending"_q);
  	AddOptionToggle(builder, ::Tele::kOptionParallelUploads);

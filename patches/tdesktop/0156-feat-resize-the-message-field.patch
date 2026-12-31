@@ -298,10 +298,10 @@ index e6d1904d599a8b6dad8ddea200c098ba1cf83c24..5e11fe2ce8f48b94c94bfc40770f2448
  		if (!bottomHeight) {
  			bottom -= _composeControls->heightCurrent();
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index c5792c7673b2c4cfe118da1214c2df037e3c1aba..acc46ada8f21648efb58adc94d32c4c0d75c619c 100644
+index b9db06eb07ccc2f3082bae0cb8a8cc22f0fbdc46..76da101067a85dc62447eed5582a12b6b07bb970 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2112,6 +2112,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -2118,6 +2118,10 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionDockedAttachments,
  		{ u"docked"_q, u"tray"_q, u"attach"_q, u"send box"_q });

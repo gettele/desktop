@@ -15,10 +15,10 @@ Subject: [PATCH] feat: send while an old wallet stays on this device
  8 files changed, 86 insertions(+), 11 deletions(-)
 
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 33c33d3a70c8021532644e44b1246de160328094..f36ec1f4f68bebc07da7bcddaa0864a7cba12836 100644
+index 6ea8ee9c66fbf1b63df265f8750cf0896b1d6718..7cf05b15494f084880d69e48cffa24488c723712 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -4042,6 +4042,10 @@ void FillDebug(SectionBuilder &builder) {
+@@ -4048,6 +4048,10 @@ void FillDebug(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionWalletRotate,
  		{ u"wallet"_q, u"recovery phrase"_q, u"key rotation"_q, u"words"_q });

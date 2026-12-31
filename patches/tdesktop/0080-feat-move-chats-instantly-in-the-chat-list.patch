@@ -25,10 +25,10 @@ index 10e4988789d1cad4eabfc9f39c4e7ab0a31646c0..be76581d940d1a0fba6adb00b2ea7f7d
  
  void InnerWidget::unfreezeShownList(bool updateIfWasFrozen) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 6084d6709179fd96df5ca2a0ec4b662744897574..024a39523d1841cc4e74489f2ba7b3bc59a930da 100644
+index 89cefc38e7ea6a30586a232db6f4cd2caa977a23..eb621672610821bacb1afc9a215de421010ea2cb 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1456,6 +1456,7 @@ void FillInterface(SectionBuilder &builder) {
+@@ -1462,6 +1462,7 @@ void FillInterface(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Chat list"_q);
  	AddOptionToggle(builder, ::Tele::kOptionHideAllChats);
  	AddOptionToggle(builder, ::Tele::kOptionStaticUserpicsList);

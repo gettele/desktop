@@ -14,10 +14,10 @@ Subject: [PATCH] feat: remember where shorter media stopped
  7 files changed, 32 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index c93e41c92161e2b8826599da99e12097db12b506..693574cfc7d46ae375969475cc046f825af5187c 100644
+index a6036ded79b29ffb19345b089ba58ebcb15af3b6..040911c1d76fa0e8b9dc9db5b1e9d114948e41ae 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -1754,6 +1754,7 @@
+@@ -1755,6 +1755,7 @@
  		"Release notes of tele, only on this device.": "Списки изменений tele, только на этом устройстве.",
  		"Reload": "Перезагрузить",
  		"Remember read times": "Запоминать время прочтения",
@@ -25,7 +25,7 @@ index c93e41c92161e2b8826599da99e12097db12b506..693574cfc7d46ae375969475cc046f82
  		"Remembered from the messages, typing, reads and reactions tele sees.": "Запоминается по сообщениям, набору текста, прочтениям и реакциям, которые видит tele.",
  		"Remove": "Удалить",
  		"Remove %1 gifts from sale?": {
-@@ -2476,6 +2477,7 @@
+@@ -2477,6 +2478,7 @@
  		"Video messages": "Видеосообщения",
  		"Video stickers can be up to 3 seconds": "Видеостикеры могут длиться до 3 секунд",
  		"Videos": "Видео",
@@ -34,10 +34,10 @@ index c93e41c92161e2b8826599da99e12097db12b506..693574cfc7d46ae375969475cc046f82
  		"View info": "Информация",
  		"View replies": "Посмотреть ответы",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index f8d877071debfd392d408ab09719b8cea4b1ce6d..b7c9b1acfbf338b4836cea91ee274559f926074f 100644
+index faf0ce743aad2243006579a48354696004828c6e..acba0ea0dc13bb742a66a5751e8938b6705d1567 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -1754,6 +1754,7 @@
+@@ -1755,6 +1755,7 @@
  		"Release notes of tele, only on this device.": "Списки змін tele, лише на цьому пристрої.",
  		"Reload": "Перезавантажити",
  		"Remember read times": "Запам'ятовувати час прочитання",
@@ -45,7 +45,7 @@ index f8d877071debfd392d408ab09719b8cea4b1ce6d..b7c9b1acfbf338b4836cea91ee274559
  		"Remembered from the messages, typing, reads and reactions tele sees.": "Запам'ятовується за повідомленнями, набором тексту, прочитаннями та реакціями, які бачить tele.",
  		"Remove": "Видалити",
  		"Remove %1 gifts from sale?": {
-@@ -2476,6 +2477,7 @@
+@@ -2477,6 +2478,7 @@
  		"Video messages": "Відеоповідомлення",
  		"Video stickers can be up to 3 seconds": "Відеостікери можуть тривати до 3 секунд",
  		"Videos": "Відео",

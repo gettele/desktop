@@ -27,10 +27,10 @@ index 3d8e3a271183d4b136bfed80a641f74ee751d47f..a0d454f3ec604353cbacf0c2bc426407
  	}
  	base::timer_once(kWaitBeforeGiftBadge) | rpl::then(
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index ea527d1c02e968305340eff848d055485fd868c9..f966b645ac9a09add8071aff324b0fd6083df95f 100644
+index 67a183664d6ec833ce36996b55fffce74c0ef081..7044eb6133d02cfecbd5a1ca8a594578cc7303e7 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2212,6 +2212,10 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -2218,6 +2218,10 @@ void FillProfiles(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionShowGiftIds);
  	AddOptionToggle(builder, ::Tele::kOptionShowRegularGiftIds);
  	AddOptionToggle(builder, ::Tele::kOptionSeeTgButton);

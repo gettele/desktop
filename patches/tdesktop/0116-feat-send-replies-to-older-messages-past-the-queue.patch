@@ -36,10 +36,10 @@ index 2cf31c2baaa3bcb17a5fa97d2df2e6410befaa95..a415161e245c563e2cf8f01a7c330b7d
  	}
  	auto realReplyTo = replyTo;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 40bfd00c292ce85e9f40061092b28d4b1b88a7a4..3a720274fc9946d07faddbde912a6d7b3eafdb21 100644
+index b6eb5343e4020137a2dd7023adb802f271948105..59a19cdf936a5f79e265eb80402cf4970656558f 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1929,6 +1929,11 @@ void FillChats(SectionBuilder &builder) {
+@@ -1935,6 +1935,11 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionQueueBehindMedia,
  		{ u"upload"_q, u"order"_q });

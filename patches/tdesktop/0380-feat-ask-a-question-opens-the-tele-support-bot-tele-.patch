@@ -29,10 +29,10 @@ index befa28f12ad63e1736e13850ce1caf5008979ca7..021ae6e62a75f8003f63fc13b1ad5ee3
      tele/tele_hidden_words.h
      tele/tele_ignored.cpp
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index 3fe742f047f06c3a3abfe08df83b15aab24e4f8a..d43fcf9c401b89914d2028f25e2b786f56ad5c1f 100644
+index 994e0c9c2eadc621866bf73b5a1c0682d1a4f10f..5046f17e32561033434eb5092bdfda6c001f744e 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
-@@ -2851,6 +2851,7 @@
+@@ -2852,6 +2852,7 @@
  		"tele %1": "tele %1",
  		"tele %1 is out": "Вышел tele %1",
  		"tele %1, %2": "tele %1, %2",
@@ -41,10 +41,10 @@ index 3fe742f047f06c3a3abfe08df83b15aab24e4f8a..d43fcf9c401b89914d2028f25e2b786f
  		"tele crash report": "отчёт о сбое tele",
  		"tele crash report (*.telegramcrash)": "отчёт о сбое tele (*.telegramcrash)",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index 6a0968bd2017d6ad189ed553ffb34578a1d81d83..30190a72e50713fd734b611b219cecbba7be202d 100644
+index dba36ce48dc6f0efc622d9a8baddbf36e643b01b..ced4f8091c9d7d0ae6be7e161dc54003c8f4d47e 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
-@@ -2851,6 +2851,7 @@
+@@ -2852,6 +2852,7 @@
  		"tele %1": "tele %1",
  		"tele %1 is out": "Вийшов tele %1",
  		"tele %1, %2": "tele %1, %2",

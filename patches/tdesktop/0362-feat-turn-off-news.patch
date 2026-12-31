@@ -60,10 +60,10 @@ index 2768f616d55dee2d09abd10d1fdca52410395940..f09a67adbdd89b2023d96158cf05f0c2
  		u"news_feed"_q,
  		u"enabled"_q);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 900fdd2728731ba3abf939530ecd66a911b4898e..7d890a6802f1b6c85efd5839d5ab800ad4d3d73a 100644
+index 8684039e2d5b2a22e7bb3c51d729c8735c22aa83..e55b23ddca624527bb93d1f27df2419e65da243e 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3137,6 +3137,10 @@ void FillChats(SectionBuilder &builder) {
+@@ -3143,6 +3143,10 @@ void FillChats(SectionBuilder &builder) {
  		builder,
  		::Tele::kOptionNoWidgets,
  		{ u"html"_q, u"widget"_q, u"bot"_q });

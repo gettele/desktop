@@ -96,10 +96,10 @@ index ff93fc89177d0793e7a3a53691769e00b54ecb91..b868c71f6f9517a31742bbb74e4d61c5
  
  			const auto translate = !item->computeUnavailableReason().isEmpty()
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 7019815c423936ae7273cbe494961164f112f5e4..4caea13bb9bac4fa35ddc8f8a2825ba357537839 100644
+index 27978f88ecfc06c33de7a0fcf134f248b4bdd4bd..cb8ea66ff4a4673c7d34a5d610212f1c5247e68c 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -2080,6 +2080,7 @@ void FillChats(SectionBuilder &builder) {
+@@ -2086,6 +2086,7 @@ void FillChats(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionMessageIdMenu);
  	AddOptionToggle(builder, ::Tele::kOptionViewAsTl);
  	AddOptionToggle(builder, ::Tele::kOptionCopyEmojiId);

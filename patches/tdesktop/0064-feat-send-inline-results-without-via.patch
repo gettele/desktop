@@ -109,10 +109,10 @@ index e1dd4d700197bd395555e13c94eab9155c300289..626bd88a51d194fc1104d759b6bc56a8
  	QString _message;
  	EntitiesInText _entities;
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index b1fa391b6fbe352ee58d497a5fc78c509e06f064..d8ebbe826d3f5620e5210a7b95d99ed86137ca82 100644
+index 42ceb366c52246c3075a4943d265a8669e0b68bb..35cdb629a462f2a1394af609d5baa41491419e69 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1145,6 +1145,7 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -1151,6 +1151,7 @@ void FillProfiles(SectionBuilder &builder) {
  void FillBots(SectionBuilder &builder) {
  	builder.addSkip();
  	AddOptionToggle(builder, ::Tele::kOptionButtonPayloads);

@@ -3345,7 +3345,7 @@ index da54846e8e8c06c147e1ee1fee9aa6296f301a8a..9bdf1b81c9d05af5b36715ced084310a
  	}
  }
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index c7adb70999ee7432b7153c6e73eacb15668ae7b0..ac64d75ac25df270fe43b7bc989911f31d494b61 100644
+index 682705c243b3eb5b0de17f7830fbd149a741a9eb..4e0c5ce8bedcf960ac0e668d07b14c987ef93618 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
 @@ -12,6 +12,7 @@
@@ -3364,7 +3364,7 @@ index c7adb70999ee7432b7153c6e73eacb15668ae7b0..ac64d75ac25df270fe43b7bc989911f3
  #include "styles/style_edit_peer_members.h"
  #include "styles/style_info.h"
  #include "styles/style_menu_icons.h"
-@@ -1205,6 +1207,38 @@ void AddGroupDivider(SectionBuilder &builder) {
+@@ -1211,6 +1213,38 @@ void AddGroupDivider(SectionBuilder &builder) {
  void AddUpdates(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionAutoUpdate);
  	AddOptionToggle(builder, ::Tele::kOptionShowChangelog);

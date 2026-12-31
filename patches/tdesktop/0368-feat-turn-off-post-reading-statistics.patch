@@ -14,7 +14,7 @@ Subject: [PATCH] feat: turn off post reading statistics
  7 files changed, 32 insertions(+)
 
 diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
-index c057ffdf220dac131f55de0e2079d50e4b009526..7ab5d02d4f996840f656dcafc3acd321c94f140c 100644
+index 3a1ddb91c7cb5183ca8839dc94192ba73922cae6..25bad0b2bdeac0ffd6aeabb23de1692414158740 100644
 --- a/Telegram/Resources/tele/translations/ru.json
 +++ b/Telegram/Resources/tele/translations/ru.json
 @@ -981,6 +981,7 @@
@@ -25,7 +25,7 @@ index c057ffdf220dac131f55de0e2079d50e4b009526..7ab5d02d4f996840f656dcafc3acd321
  		"Don't send read receipts": "Не отправлять отметки о прочтении",
  		"Don't send typing": "Не отправлять статус набора",
  		"Done ": "Done ",
-@@ -2067,6 +2068,7 @@
+@@ -2068,6 +2069,7 @@
  		"Starting": "Запускается",
  		"Static userpics in chats and profiles": "Статичные аватары в чатах и профилях",
  		"Static userpics in the chat list": "Статичные аватары в списке чатов",
@@ -33,7 +33,7 @@ index c057ffdf220dac131f55de0e2079d50e4b009526..7ab5d02d4f996840f656dcafc3acd321
  		"Stays in the main menu": "Остаётся в главном меню",
  		"Steam": "Steam",
  		"Sticker": "Стикер",
-@@ -2132,6 +2134,7 @@
+@@ -2133,6 +2135,7 @@
  		"Telegram backup keeps only secret words; save your key yourself.": "Резервная копия Telegram хранит только секретные слова; сохраните ключ сами.",
  		"Telegram didn't accept this TGS file": "Telegram не принял этот файл TGS",
  		"Telegram didn't accept this WebM file": "Telegram не принял этот файл WebM",
@@ -42,7 +42,7 @@ index c057ffdf220dac131f55de0e2079d50e4b009526..7ab5d02d4f996840f656dcafc3acd321
  		"Template": "Шаблон",
  		"Test a link": "Проверить ссылку",
 diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
-index adbb79ffd68650c0f5c853eec82014ea078cb67a..d478237d9c5d1f146670b97142e20e4a3840cb87 100644
+index 4b0fa41576687f398a7bac0a6c10ecee13a72421..38bba92fca982d2b30b10cea75d80fe36cfd09a4 100644
 --- a/Telegram/Resources/tele/translations/uk.json
 +++ b/Telegram/Resources/tele/translations/uk.json
 @@ -981,6 +981,7 @@
@@ -53,7 +53,7 @@ index adbb79ffd68650c0f5c853eec82014ea078cb67a..d478237d9c5d1f146670b97142e20e4a
  		"Don't send read receipts": "Не надсилати позначки про прочитання",
  		"Don't send typing": "Не надсилати статус «друкує»",
  		"Done ": "Done ",
-@@ -2067,6 +2068,7 @@
+@@ -2068,6 +2069,7 @@
  		"Starting": "Запускається",
  		"Static userpics in chats and profiles": "Статичні аватари в чатах і профілях",
  		"Static userpics in the chat list": "Статичні аватари в списку чатів",
@@ -61,7 +61,7 @@ index adbb79ffd68650c0f5c853eec82014ea078cb67a..d478237d9c5d1f146670b97142e20e4a
  		"Stays in the main menu": "Лишається в головному меню",
  		"Steam": "Steam",
  		"Sticker": "Стікер",
-@@ -2132,6 +2134,7 @@
+@@ -2133,6 +2135,7 @@
  		"Telegram backup keeps only secret words; save your key yourself.": "Резервна копія Telegram зберігає лише секретні слова; збережіть ключ самі.",
  		"Telegram didn't accept this TGS file": "Telegram не прийняв цей файл TGS",
  		"Telegram didn't accept this WebM file": "Telegram не прийняв цей файл WebM",
@@ -93,10 +93,10 @@ index abdcb01f9ec993ee30f30e306b12e6f5ae073fec..eb8b05ac0260c4fdadea853246615ef9
  	if (!_timer.isActive()) {
  		_timer.callOnce(kSendTimeout);
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 38ad77ad9e01ce68ad1488bd2fd756185465f1f6..dd0ec199ab299eb10a1d5c16968ed35a0dac0f1c 100644
+index 5965c30c59fca87d2d64b21c483aea0f1cfc2a0a..c679297b492145e0f3e1ab725a7650f257225acb 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3968,6 +3968,12 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -3974,6 +3974,12 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddOptionToggle(builder, ::Tele::kOptionGhostInMenu);
  	AddGhostChats(builder);
  	AddGroupDivider(builder);

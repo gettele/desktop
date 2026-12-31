@@ -88,10 +88,10 @@ index 0a5773b5e576c5e2b2a1ddfc8a09ace97c162794..5d526816f6d3a4c575d5b8607aed0d32
  
  void CornerButtons::pollVotesClick() {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 2613203acc9758ef03719dc5387fd2addbd66398..a2ee5db11cace6e35eeae46940fcbe05de59ae55 100644
+index b214c94722b8b4658ab64b1cb8799e5a822e7d73..ad82f90d8f4d49ed2702bb23a7940615704ae140 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -3355,6 +3355,10 @@ void FillPrivacy(SectionBuilder &builder) {
+@@ -3361,6 +3361,10 @@ void FillPrivacy(SectionBuilder &builder) {
  	AddIgnoredUsers(builder);
  	AddHiddenWords(builder);
  	AddOptionToggle(builder, ::Tele::kOptionHideIgnored);

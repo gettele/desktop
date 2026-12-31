@@ -31,10 +31,10 @@ index f8cc718a0d890fcbd2384a05a728e233b035fadd..9026ef2c5d72b78d3d0bca992d63243c
      tele/tele_corner_buttons.h
      tele/tele_crash.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
-index 024a39523d1841cc4e74489f2ba7b3bc59a930da..c0129cc6a26dfa5eb07c8547e51ed40d790aac83 100644
+index eb621672610821bacb1afc9a215de421010ea2cb..bc1c900bfe60deea2f833e51fbe536bfc7a40b5b 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp
 +++ b/Telegram/SourceFiles/settings/settings_tele.cpp
-@@ -1560,6 +1560,7 @@ void FillProfiles(SectionBuilder &builder) {
+@@ -1566,6 +1566,7 @@ void FillProfiles(SectionBuilder &builder) {
  	AddGroupTitle(builder, u"Profiles"_q);
  	AddOptionToggle(builder, ::Tele::kOptionShowDc);
  	AddOptionToggle(builder, ::Tele::kOptionNoPhoneInHeader);
