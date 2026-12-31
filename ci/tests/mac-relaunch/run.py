@@ -234,7 +234,8 @@ def check_new(run, old, tag, payload=PAYLOAD, mode='reuse', opens=('plain',),
     check('arguments intact', decoded(new) == list(payload), decoded(new))
     if after:
         gone = run.events('exit', pid=old['pid'])
-        check('old process ran its last line first', bool(gone) and new['started'] > gone[0]['time'])
+        moment = new['started' if run.app.spy else 'time']
+        check('old process ran its last line first', bool(gone) and moment > gone[0]['time'])
         check('old process was gone', not new['oldAlive'])
         if left:
             check('old process had left LaunchServices', not new['oldListed'])
