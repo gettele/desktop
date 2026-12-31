@@ -12,10 +12,10 @@ Subject: [PATCH] feat: hide the collectible status tooltip in profiles
  5 files changed, 20 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index c188cf4e7e19b120b8b8f7daf473b5fa5f8c16cd..2bf6ef5d7cdd0a654bd6f834f8395d0dc0931621 100644
+index 3d8e3a271183d4b136bfed80a641f74ee751d47f..a0d454f3ec604353cbacf0c2bc426407d4099bb7 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -1938,7 +1938,9 @@ void TopBar::startUploadOverlay() {
+@@ -1949,7 +1949,9 @@ void TopBar::startUploadOverlay() {
  }
  
  void TopBar::setupUniqueBadgeTooltip() {
@@ -97,10 +97,10 @@ index 8cc90d310a8dfdb5238da81fb02982596ea4e2e0..6f96117b15c9922f3b0071ebcf32ff73
  [[nodiscard]] bool BotApiPeerIds();
  [[nodiscard]] rpl::producer<> PeerIdFormatChanges();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index cedc551f72a2de890188335b1dfe66c9a46c839e..9e06e370c295c4dac4d7b244f1f9f1f03e11f152 100644
+index aa836693c0f3396c4565abd529f9c371103629d6..a9fa936e4ff89ae66ac6950cbeb2eacd0b79c37f 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -131,6 +131,7 @@ struct Spec {
+@@ -135,6 +135,7 @@ struct Spec {
  		Toggle(kOptionShowGiftIds),
  		Toggle(kOptionShowRegularGiftIds),
  		Toggle(kOptionSeeTgButton),

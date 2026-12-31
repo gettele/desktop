@@ -11,10 +11,10 @@ Subject: [PATCH] feat: send crash reports without a dump
  4 files changed, 47 insertions(+), 6 deletions(-)
 
 diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
-index e9985f97770507bc1defbd0b472e6ca36d6dc57d..75860f6616b2af99c80a85bbb24d867dfd217bb0 100644
+index d39fdf507a3f90f6209130aa2b9640aa62271b11..3a38a7a18dbc4a8bbe59b911ae4769362c5e1007 100644
 --- a/Telegram/SourceFiles/core/crash_report_window.cpp
 +++ b/Telegram/SourceFiles/core/crash_report_window.cpp
-@@ -319,6 +319,13 @@ LastCrashedWindow::LastCrashedWindow(
+@@ -320,6 +320,13 @@ LastCrashedWindow::LastCrashedWindow(
  , _launch(std::move(launch)) {
  	excludeReportUsername();
  
@@ -28,7 +28,7 @@ index e9985f97770507bc1defbd0b472e6ca36d6dc57d..75860f6616b2af99c80a85bbb24d867d
  	if (!Tele::CollectCrashReports()
  		&& !cInstallBetaVersion()
  		&& !cAlphaVersion()) {
-@@ -326,7 +333,7 @@ LastCrashedWindow::LastCrashedWindow(
+@@ -327,7 +334,7 @@ LastCrashedWindow::LastCrashedWindow(
  		_sendingState = SendingNoReport;
  	} else if (Core::OpenGLLastCheckFailed()) {
  		// Nothing we can do right now with graphics driver crashes in GL.
@@ -37,7 +37,7 @@ index e9985f97770507bc1defbd0b472e6ca36d6dc57d..75860f6616b2af99c80a85bbb24d867d
  	}
  	if (_sendingState != SendingNoReport) {
  		qint64 dumpsize = 0;
-@@ -375,7 +382,7 @@ LastCrashedWindow::LastCrashedWindow(
+@@ -376,7 +383,7 @@ LastCrashedWindow::LastCrashedWindow(
  			}
  		}
  		if (_minidumpName.isEmpty()) { // currently don't accept crash reports without dumps from google libraries
@@ -46,7 +46,7 @@ index e9985f97770507bc1defbd0b472e6ca36d6dc57d..75860f6616b2af99c80a85bbb24d867d
  		} else {
  			_minidump.setText(u"+ %1 (%2 KB)"_q.arg(_minidumpName).arg(dumpsize / 1024));
  		}
-@@ -384,7 +391,7 @@ LastCrashedWindow::LastCrashedWindow(
+@@ -385,7 +392,7 @@ LastCrashedWindow::LastCrashedWindow(
  		QString version = getReportField(qstr("version"), qstr("Version:"));
  		QString current = cAlphaVersion() ? u"-%1"_q.arg(cAlphaVersion()) : QString::number(AppVersion);
  		if (version != current) { // currently don't accept crash reports from not current app version
@@ -55,7 +55,7 @@ index e9985f97770507bc1defbd0b472e6ca36d6dc57d..75860f6616b2af99c80a85bbb24d867d
  		}
  	}
  
-@@ -397,7 +404,7 @@ LastCrashedWindow::LastCrashedWindow(
+@@ -398,7 +405,7 @@ LastCrashedWindow::LastCrashedWindow(
  	if (_sendingState == SendingNoReport) {
  		_label.setText(Tele::Lower(u"Last time tele was not closed properly."_q));
  	} else {
@@ -64,7 +64,7 @@ index e9985f97770507bc1defbd0b472e6ca36d6dc57d..75860f6616b2af99c80a85bbb24d867d
  	}
  
  	if (_updaterData) {
-@@ -473,7 +480,7 @@ LastCrashedWindow::LastCrashedWindow(
+@@ -474,7 +481,7 @@ LastCrashedWindow::LastCrashedWindow(
  	}
  
  	_pleaseSendReport.setText(u"Please send us a crash report."_q);
@@ -73,7 +73,7 @@ index e9985f97770507bc1defbd0b472e6ca36d6dc57d..75860f6616b2af99c80a85bbb24d867d
  	_yourReportName.setCursor(style::cur_text);
  	_yourReportName.setTextInteractionFlags(Qt::TextSelectableByMouse);
  
-@@ -657,7 +664,9 @@ void LastCrashedWindow::checkingFinished() {
+@@ -658,7 +665,9 @@ void LastCrashedWindow::checkingFinished() {
  	reportPart.setHeader(QNetworkRequest::ContentTypeHeader, QVariant("application/octet-stream"));
  	reportPart.setHeader(QNetworkRequest::ContentDispositionHeader, QVariant("form-data; name=\"report\"; filename=\"report.telegramcrash\""));
  	const auto dump = Tele::ZipCrashDump(_minidumpFull, minidumpFileName());

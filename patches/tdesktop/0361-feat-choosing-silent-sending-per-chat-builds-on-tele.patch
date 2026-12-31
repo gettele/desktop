@@ -1,0 +1,484 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Fri, 4 Dec 2026 16:19:56 +0300
+Subject: [PATCH] feat: choosing silent sending per chat builds on telegram's
+ own silent default
+
+---
+ Telegram/SourceFiles/api/api_common.h         |  1 -
+ .../SourceFiles/boxes/music_attach_box.cpp    |  3 -
+ Telegram/SourceFiles/core/application.cpp     |  2 +
+ Telegram/SourceFiles/core/core_settings.cpp   |  2 +-
+ Telegram/SourceFiles/core/core_settings.h     |  7 ++-
+ .../history/history_item_helpers.cpp          |  5 +-
+ .../SourceFiles/history/history_widget.cpp    |  4 +-
+ .../view/history_view_chat_section.cpp        |  2 +-
+ .../view/history_view_schedule_box.cpp        | 10 +--
+ .../view/history_view_scheduled_section.cpp   |  2 +-
+ Telegram/SourceFiles/menu/menu_send.cpp       | 20 ++----
+ Telegram/SourceFiles/menu/menu_send_details.h |  1 -
+ .../SourceFiles/settings/settings_tele.cpp    |  4 --
+ Telegram/SourceFiles/tele/tele_options.cpp    | 12 ++--
+ Telegram/SourceFiles/tele/tele_options.h      |  3 +-
+ .../SourceFiles/tele/tele_settings_io.cpp     |  1 -
+ Telegram/SourceFiles/tele/tele_silent.cpp     | 62 ++++++++-----------
+ Telegram/SourceFiles/tele/tele_silent.h       | 15 ++---
+ 18 files changed, 62 insertions(+), 94 deletions(-)
+
+diff --git a/Telegram/SourceFiles/api/api_common.h b/Telegram/SourceFiles/api/api_common.h
+index bb9dc5a3491df42417583038ba253e7ad6458758..7975b3a7e3221475c075aa28c857e5d490b86075 100644
+--- a/Telegram/SourceFiles/api/api_common.h
++++ b/Telegram/SourceFiles/api/api_common.h
+@@ -43,7 +43,6 @@ struct SendOptions {
+ 	bool skipAiRewrite = false;
+ 	bool groupEphemeralFileReply = false;
+ 	std::optional<bool> groupEphemeralFileCommand;
+-	bool teleWithSound = false;
+ 	bool teleMerge = false;
+ 	bool teleNoMerge = false;
+ 	crl::time ttlSeconds = 0;
+diff --git a/Telegram/SourceFiles/boxes/music_attach_box.cpp b/Telegram/SourceFiles/boxes/music_attach_box.cpp
+index 521226f007c2ba1de79e759f95ecd191ff9664fe..193cb6ff80ff5c912e812cb52c642fa7baf450d9 100644
+--- a/Telegram/SourceFiles/boxes/music_attach_box.cpp
++++ b/Telegram/SourceFiles/boxes/music_attach_box.cpp
+@@ -1397,9 +1397,6 @@ void ApplySendOptions(
+ 	if (options.silent != empty.silent) {
+ 		base.silent = options.silent;
+ 	}
+-	if (options.teleWithSound != empty.teleWithSound) {
+-		base.teleWithSound = options.teleWithSound;
+-	}
+ 	if (options.handleSupportSwitch != empty.handleSupportSwitch) {
+ 		base.handleSupportSwitch = options.handleSupportSwitch;
+ 	}
+diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
+index 24e7c8999f438576b622765cc313d59e68931277..8088bdda70144b7791ab588255f33048ee45bd04 100644
+--- a/Telegram/SourceFiles/core/application.cpp
++++ b/Telegram/SourceFiles/core/application.cpp
+@@ -126,6 +126,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_options.h"
+ #include "tele/tele_smooth_scroll.h"
+ #include "tele/tele_start_menu.h"
++#include "tele/tele_silent.h"
+ 
+ #include <QtCore/QMimeDatabase>
+ #include <QtCore/QStandardPaths>
+@@ -403,6 +404,7 @@ void Application::run() {
+ 	Tele::StartMtpConsole();
+ 	Tele::StartFreezeWatchdog();
+ 	Tele::StartStartMenuShortcut();
++	Tele::StartSilent();
+ 
+ 	if (MediaControlsManager::Supported()) {
+ 		_mediaControlsManager = std::make_unique<MediaControlsManager>();
+diff --git a/Telegram/SourceFiles/core/core_settings.cpp b/Telegram/SourceFiles/core/core_settings.cpp
+index 207c18c12c773541a2434ac7a15ee958e6db07cc..e708c65bdb224ec929f36626c017604eb0e6b7d8 100644
+--- a/Telegram/SourceFiles/core/core_settings.cpp
++++ b/Telegram/SourceFiles/core/core_settings.cpp
+@@ -604,7 +604,7 @@ QByteArray Settings::serialize() const {
+ 		for (const auto &code : skipTranslationLanguageCodes) {
+ 			stream << code;
+ 		}
+-		stream << translateToCode << qint32(_sendSilentByDefault ? 1 : 0);
++		stream << translateToCode << qint32(_sendSilentByDefault.current() ? 1 : 0);
+ 	}
+ 
+ 	Ensures(result.size() == size);
+diff --git a/Telegram/SourceFiles/core/core_settings.h b/Telegram/SourceFiles/core/core_settings.h
+index 41a6cb60eb242a4281456400b14de18f5e7ba28f..37ccf286eb583536240780b65dc4233338e8d1e1 100644
+--- a/Telegram/SourceFiles/core/core_settings.h
++++ b/Telegram/SourceFiles/core/core_settings.h
+@@ -427,7 +427,10 @@ public:
+ 		return _sendFilesWay;
+ 	}
+ 	[[nodiscard]] bool sendSilentByDefault() const {
+-		return _sendSilentByDefault;
++		return _sendSilentByDefault.current();
++	}
++	[[nodiscard]] rpl::producer<bool> sendSilentByDefaultValue() const {
++		return _sendSilentByDefault.value();
+ 	}
+ 	void setSendSilentByDefault(bool silent) {
+ 		_sendSilentByDefault = silent;
+@@ -1122,7 +1125,7 @@ private:
+ 	crl::time _groupCallPushToTalkDelay = 20;
+ 	Window::Theme::AccentColors _themesAccentColors;
+ 	bool _lastSeenWarningSeen = false;
+-	bool _sendSilentByDefault = false;
++	rpl::variable<bool> _sendSilentByDefault = false;
+ 	Ui::SendFilesWay _sendFilesWay = Ui::SendFilesWay();
+ 	rpl::variable<Ui::InputSubmitSettings> _sendSubmitWay
+ 		= Ui::InputSubmitSettings();
+diff --git a/Telegram/SourceFiles/history/history_item_helpers.cpp b/Telegram/SourceFiles/history/history_item_helpers.cpp
+index b5832fe7b230d83f704941a77bef3510c4c7345e..3a6feb19c678a8c434b5c5e335d21c7c3d04af9b 100644
+--- a/Telegram/SourceFiles/history/history_item_helpers.cpp
++++ b/Telegram/SourceFiles/history/history_item_helpers.cpp
+@@ -813,10 +813,7 @@ QString NewMessagePostAuthor(const Api::SendAction &action) {
+ bool ShouldSendSilent(
+ 		not_null<PeerData*> peer,
+ 		const Api::SendOptions &options) {
+-	if (const auto silent = Tele::SilentOverride(peer, options)) {
+-		return *silent;
+-	}
+-	return options.sendSilent()
++	return Tele::SendSilent(peer, options)
+ 		|| (peer->isBroadcast()
+ 			&& peer->owner().notifySettings().silentPosts(peer))
+ 		|| (peer->session().supportMode()
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index f6f94585a211237c2c7a9a2dd4a59f4b560b6f35..95a0872e2d6918f84ab0888021d50524b6ef1151 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -6870,7 +6870,9 @@ SendMenu::Details HistoryWidget::sendMenuDetails() const {
+ 		.type = type,
+ 		.barePeerId = _peer ? _peer->id.value : 0,
+ 		.effectAllowed = effectAllowed,
+-		.teleSilent = _peer && Tele::SilentInChat(_peer),
++		.silentByDefault = (_peer
++			? Tele::SilentChatChoice(_peer)
++			: std::nullopt),
+ 	};
+ }
+ 
+diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+index 6f0c395782d66e4fb932b5f60fea90a523535585..a68fef1f8b6127d8c9307bdc77e3f66eff72a7b8 100644
+--- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+@@ -3759,7 +3759,7 @@ SendMenu::Details ChatWidget::sendMenuDetails() const {
+ 			: _history)->peer->id.value,
+ 		.bareTopicRootId = _topic ? _topic->rootId().bare : 0,
+ 		.effectAllowed = _peer->isUser(),
+-		.teleSilent = Tele::SilentInChat(_peer),
++		.silentByDefault = Tele::SilentChatChoice(_peer),
+ 	};
+ }
+ 
+diff --git a/Telegram/SourceFiles/history/view/history_view_schedule_box.cpp b/Telegram/SourceFiles/history/view/history_view_schedule_box.cpp
+index 5e5e0f01bad6198ff31a21731dd7ac988e6a4fe8..a44c92b5e2f1f5cffc4864879411997d6ba0f5eb 100644
+--- a/Telegram/SourceFiles/history/view/history_view_schedule_box.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_schedule_box.cpp
+@@ -225,7 +225,11 @@ void ScheduleBox(
+ 	auto notify = object_ptr<Ui::NotifyToggleButton>(
+ 		box,
+ 		*style.topButtonStyle,
+-		initialOptions.sendSilent());
++		Api::SendOptions{
++			.silent = (initialOptions.silent
++				? initialOptions.silent
++				: details.silentByDefault),
++		}.sendSilent());
+ 	const auto button = notify.data();
+ 	const auto tooltip = button->lifetime().make_state<Ui::WarningTooltip>();
+ 	button->addClickHandler([=] { ShowNotifyTooltip(box, button, tooltip); });
+@@ -306,7 +310,6 @@ void ScheduleBox(
+ 	const auto childDetails = Details{
+ 		.type = childType,
+ 		.effectAllowed = details.effectAllowed,
+-		.teleSilent = details.teleSilent,
+ 	};
+ 	const auto sendAction = crl::guard(box, [=](Action action, Details) {
+ 		Expects(action.type == ActionType::Send);
+@@ -315,9 +318,6 @@ void ScheduleBox(
+ 		if (action.options.silent) {
+ 			options.silent = action.options.silent;
+ 		}
+-		if (action.options.teleWithSound) {
+-			options.teleWithSound = true;
+-		}
+ 		if (action.options.effectId) {
+ 			options.effectId = action.options.effectId;
+ 		}
+diff --git a/Telegram/SourceFiles/history/view/history_view_scheduled_section.cpp b/Telegram/SourceFiles/history/view/history_view_scheduled_section.cpp
+index 854711a57a1e1eaae82b52e352fe43b40d296dc2..33a59b478892d97a7a2785a8e9c858f115e01e88 100644
+--- a/Telegram/SourceFiles/history/view/history_view_scheduled_section.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_scheduled_section.cpp
+@@ -1077,7 +1077,7 @@ SendMenu::Details ScheduledWidget::sendMenuDetails() const {
+ 		.barePeerId = _history->peer->id.value,
+ 		.bareTopicRootId = _forumTopic ? _forumTopic->rootId().bare : 0,
+ 		.effectAllowed = effectAllowed,
+-		.teleSilent = Tele::SilentInChat(_history->peer),
++		.silentByDefault = Tele::SilentChatChoice(_history->peer),
+ 	};
+ }
+ 
+diff --git a/Telegram/SourceFiles/menu/menu_send.cpp b/Telegram/SourceFiles/menu/menu_send.cpp
+index 196f6bfde5c80d8b32e53329d22a474e799fe652..d3f6ae5ba9d4c3631575e2bde87fe72e3c9e16a3 100644
+--- a/Telegram/SourceFiles/menu/menu_send.cpp
++++ b/Telegram/SourceFiles/menu/menu_send.cpp
+@@ -53,7 +53,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_ghost.h"
+ #include "tele/tele_menu_apply.h"
+ #include "tele/tele_merge_messages.h"
+-#include "tele/tele_silent.h"
+ #include "window/themes/window_theme.h"
+ #include "window/section_widget.h"
+ 
+@@ -860,18 +859,11 @@ FillMenuResult FillSendMenu(
+ 		: st::defaultComposeIcons;
+ 
+ 	if (sending && type != Type::Reminder) {
+-		if (details.teleSilent) {
+-			menu->addAction(
+-				Tele::SilentMenuText(details),
+-				[=] { action({ Tele::SilentMenuOptions(details) }, details); },
+-				Tele::SilentMenuIcon(details, &icons.menuMute));
+-		} else {
+-			AddAlternateSendAction(
+-				menu,
+-				icons,
+-				details.silentByDefault,
+-				[=](Api::SendOptions options) { action({ options }, details); });
+-		}
++		AddAlternateSendAction(
++			menu,
++			icons,
++			details.silentByDefault,
++			[=](Api::SendOptions options) { action({ options }, details); });
+ 	}
+ 	if (sending && type != Type::SilentOnly) {
+ 		menu->addAction(
+@@ -1012,7 +1004,7 @@ void SetupMenuAndShortcuts(
+ 		((now != Type::Reminder)
+ 			&& request->check(Command::SendSilentMessage)
+ 			&& request->handle([=] {
+-				action({ Tele::SilentMenuOptions(details()) }, details());
++				action({ Api::SendOptions{ .silent = true } }, details());
+ 				return true;
+ 			}))
+ 		||
+diff --git a/Telegram/SourceFiles/menu/menu_send_details.h b/Telegram/SourceFiles/menu/menu_send_details.h
+index 7786d389616aeec1e46a80639ad46f36da24d1bf..21c3c3ff3592ed3ecc0e980ffc319a3e8b2b3394 100644
+--- a/Telegram/SourceFiles/menu/menu_send_details.h
++++ b/Telegram/SourceFiles/menu/menu_send_details.h
+@@ -76,7 +76,6 @@ struct Details {
+ 	bool replyToForward = false;
+ 	std::optional<bool> silentByDefault;
+ 	Fn<void(not_null<Ui::PopupMenu*>)> teleMenu;
+-	bool teleSilent = false;
+ 	bool teleNoMerge = false;
+ };
+ 
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 16324f61ea379885dc5502d643cf3d3454314143..900fdd2728731ba3abf939530ecd66a911b4898e 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -3770,10 +3770,6 @@ void FillNotifications(SectionBuilder &builder) {
+ 		{ u"filters"_q, u"notifications"_q });
+ 	AddGroupDivider(builder);
+ 	AddGroupTitle(builder, u"Silent messages"_q);
+-	AddOptionToggle(
+-		builder,
+-		::Tele::kOptionSilentByDefault,
+-		{ u"sound"_q, u"notification"_q, u"silent"_q });
+ 	AddOptionToggle(
+ 		builder,
+ 		::Tele::kOptionSilentPerChat,
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index f6c279cbdf0e5969ceaf4fc4ea25d1f65222bcce..7d5b26eb6c95006a5445894b8c1334b6d339340a 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -3496,12 +3496,12 @@ rpl::producer<> HideBirthdaysChanges() {
+ 	return HideBirthdaysOption.changes();
+ }
+ 
+-bool SilentByDefault() {
+-	return SilentByDefaultOption.value();
+-}
+-
+-rpl::producer<> SilentByDefaultChanges() {
+-	return SilentByDefaultOption.changes();
++bool TakeSilentByDefault() {
++	if (!SilentByDefaultOption.value()) {
++		return false;
++	}
++	SilentByDefaultOption.set(false);
++	return true;
+ }
+ 
+ bool SilentPerChat() {
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index 15485217360ff459c83ace0e5676c206c3bd6efe..2907798a17232e8e795a4968836cff2fb50202e2 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -568,8 +568,7 @@ void SetMergeCustomSeparator(const QString &value);
+ [[nodiscard]] rpl::producer<> HideGiftButtonChanges();
+ [[nodiscard]] bool HideBirthdays();
+ [[nodiscard]] rpl::producer<> HideBirthdaysChanges();
+-[[nodiscard]] bool SilentByDefault();
+-[[nodiscard]] rpl::producer<> SilentByDefaultChanges();
++[[nodiscard]] bool TakeSilentByDefault();
+ [[nodiscard]] bool SilentPerChat();
+ [[nodiscard]] rpl::producer<> SilentPerChatChanges();
+ [[nodiscard]] bool OnlineNotify();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index 58380be862f83ca85c30f00ca3217bb6e4792728..de098685b824e84150d81ac4fdb8c67226aae7dc 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -296,7 +296,6 @@ struct Spec {
+ 		},
+ 		Toggle(kOptionHideGiftButton),
+ 		Toggle(kOptionHideBirthdays),
+-		Toggle(kOptionSilentByDefault),
+ 		Toggle(kOptionSilentPerChat),
+ 		Toggle(kOptionOnlineNotify),
+ 		Toggle(kOptionPeekLastSeen),
+diff --git a/Telegram/SourceFiles/tele/tele_silent.cpp b/Telegram/SourceFiles/tele/tele_silent.cpp
+index 096e02a3b35ebad180470e18da9e77ec42934b04..bc21e6f75b956a94ddb9e9d7512099dc1e67ae19 100644
+--- a/Telegram/SourceFiles/tele/tele_silent.cpp
++++ b/Telegram/SourceFiles/tele/tele_silent.cpp
+@@ -1,12 +1,13 @@
+ #include "tele/tele_silent.h"
+ 
+ #include "api/api_common.h"
++#include "core/application.h"
++#include "core/core_settings.h"
+ #include "data/data_chat_participant_status.h"
+ #include "data/data_peer.h"
+ #include "history/history.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
+-#include "menu/menu_send_details.h"
+ #include "storage/details/storage_file_utilities.h"
+ #include "storage/storage_account.h"
+ #include "tele/tele_lowercase.h"
+@@ -156,8 +157,8 @@ void State::write() const {
+ 	return result;
+ }
+ 
+-[[nodiscard]] bool Enabled() {
+-	return SilentByDefault() || SilentPerChat();
++[[nodiscard]] bool SilentByDefault() {
++	return Core::App().settings().sendSilentByDefault();
+ }
+ 
+ void SetSilentInChat(not_null<PeerData*> peer, bool silent) {
+@@ -170,7 +171,7 @@ void SetSilentInChat(not_null<PeerData*> peer, bool silent) {
+ 
+ [[nodiscard]] rpl::producer<bool> SilentValue(not_null<PeerData*> peer) {
+ 	return rpl::single(rpl::empty) | rpl::then(rpl::merge(
+-		SilentByDefaultChanges(),
++		Core::App().settings().sendSilentByDefaultValue() | rpl::to_empty,
+ 		SilentPerChatChanges(),
+ 		Changes().events() | rpl::filter([=](not_null<PeerData*> changed) {
+ 			return (changed == peer);
+@@ -182,29 +183,36 @@ void SetSilentInChat(not_null<PeerData*> peer, bool silent) {
+ 
+ } // namespace
+ 
+-bool SilentInChat(not_null<PeerData*> peer) {
+-	if (!Enabled() || peer->isSelf()) {
+-		return false;
++void StartSilent() {
++	if (TakeSilentByDefault()) {
++		Core::App().settings().setSendSilentByDefault(true);
++		Core::App().saveSettingsDelayed();
+ 	}
+-	const auto state = State::For(&peer->session());
+-	return state->lookup(peer->id).value_or(SilentByDefault());
+ }
+ 
+-std::optional<bool> SilentOverride(
+-		not_null<PeerData*> peer,
+-		const Api::SendOptions &options) {
+-	if (options.teleWithSound) {
+-		return false;
+-	} else if (options.shortcutId || !SilentInChat(peer)) {
++std::optional<bool> SilentChatChoice(not_null<PeerData*> peer) {
++	if (!SilentPerChat() || peer->isSelf()) {
+ 		return std::nullopt;
+ 	}
+-	return true;
++	return State::For(&peer->session())->lookup(peer->id);
++}
++
++bool SilentInChat(not_null<PeerData*> peer) {
++	return SilentChatChoice(peer).value_or(SilentByDefault());
++}
++
++bool SendSilent(
++		not_null<PeerData*> peer,
++		const Api::SendOptions &options) {
++	return (options.silent || options.shortcutId)
++		? options.sendSilent()
++		: SilentInChat(peer);
+ }
+ 
+ rpl::producer<QString> SilentPlaceholder(
+ 		History *history,
+ 		rpl::producer<QString> placeholder) {
+-	if (!history) {
++	if (!history || !SilentPerChat()) {
+ 		return placeholder;
+ 	}
+ 	return rpl::combine(
+@@ -222,30 +230,12 @@ rpl::producer<QString> SilentPlaceholder(
+ 	});
+ }
+ 
+-QString SilentMenuText(const SendMenu::Details &details) {
+-	return details.teleSilent
+-		? Lower(u"Send with sound"_q)
+-		: tr::lng_send_silent_message(tr::now);
+-}
+-
+-Api::SendOptions SilentMenuOptions(const SendMenu::Details &details) {
+-	return details.teleSilent
+-		? Api::SendOptions{ .teleWithSound = true }
+-		: Api::SendOptions{ .silent = true };
+-}
+-
+-const style::icon *SilentMenuIcon(
+-		const SendMenu::Details &details,
+-		const style::icon *icon) {
+-	return details.teleSilent ? &st::menuIconUnmute : icon;
+-}
+-
+ void AddSilentChatAction(
+ 		PeerData *peer,
+ 		const Ui::Menu::MenuCallback &addAction) {
+ 	if (!peer
+ 		|| peer->isSelf()
+-		|| !Enabled()
++		|| !SilentPerChat()
+ 		|| !Data::CanSendAnything(peer, false)) {
+ 		return;
+ 	}
+diff --git a/Telegram/SourceFiles/tele/tele_silent.h b/Telegram/SourceFiles/tele/tele_silent.h
+index 55e5336a7040c7b099689661804f1785c0fc601e..ab8b3d30376c6992bebeef7ef66ec50e015df412 100644
+--- a/Telegram/SourceFiles/tele/tele_silent.h
++++ b/Telegram/SourceFiles/tele/tele_silent.h
+@@ -4,10 +4,6 @@ namespace Api {
+ struct SendOptions;
+ } // namespace Api
+ 
+-namespace SendMenu {
+-struct Details;
+-} // namespace SendMenu
+-
+ namespace Ui::Menu {
+ struct MenuCallback;
+ } // namespace Ui::Menu
+@@ -17,19 +13,16 @@ class PeerData;
+ 
+ namespace Tele {
+ 
++void StartSilent();
++[[nodiscard]] std::optional<bool> SilentChatChoice(
++	not_null<PeerData*> peer);
+ [[nodiscard]] bool SilentInChat(not_null<PeerData*> peer);
+-[[nodiscard]] std::optional<bool> SilentOverride(
++[[nodiscard]] bool SendSilent(
+ 	not_null<PeerData*> peer,
+ 	const Api::SendOptions &options);
+ [[nodiscard]] rpl::producer<QString> SilentPlaceholder(
+ 	History *history,
+ 	rpl::producer<QString> placeholder);
+-[[nodiscard]] QString SilentMenuText(const SendMenu::Details &details);
+-[[nodiscard]] Api::SendOptions SilentMenuOptions(
+-	const SendMenu::Details &details);
+-[[nodiscard]] const style::icon *SilentMenuIcon(
+-	const SendMenu::Details &details,
+-	const style::icon *icon);
+ void AddSilentChatAction(
+ 	PeerData *peer,
+ 	const Ui::Menu::MenuCallback &addAction);

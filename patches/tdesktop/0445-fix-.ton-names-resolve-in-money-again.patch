@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 22 Dec 2026 23:51:32 +0300
+Subject: [PATCH] fix: .ton names resolve in money again
+
+---
+ Telegram/CMakeLists.txt                       |  2 ++
+ Telegram/SourceFiles/tele/tele_ton_dns.cpp    | 29 +++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_ton_dns.h      |  7 +++++
+ Telegram/SourceFiles/wallet/wallet_engine.cpp |  3 +-
+ 4 files changed, 40 insertions(+), 1 deletion(-)
+ create mode 100644 Telegram/SourceFiles/tele/tele_ton_dns.cpp
+ create mode 100644 Telegram/SourceFiles/tele/tele_ton_dns.h
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 2e387a0a1aa104ce1a565dbeb6da84eb7d583b57..389b701412e45f9d2c4c6ecead78f93ca6c57bf6 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3738,6 +3738,8 @@ PRIVATE
+     tele/tele_tl_runtime.h
+     tele/tele_translate_out.cpp
+     tele/tele_translate_out.h
++    tele/tele_ton_dns.cpp
++    tele/tele_ton_dns.h
+     tele/tele_ton_links.cpp
+     tele/tele_ton_links.h
+     tele/tele_translations.cpp
+diff --git a/Telegram/SourceFiles/tele/tele_ton_dns.cpp b/Telegram/SourceFiles/tele/tele_ton_dns.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..889d0853c99de0591b0d6fec281cc1cf4527a872
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_ton_dns.cpp
+@@ -0,0 +1,29 @@
++#include "tele/tele_ton_dns.h"
++
++#include <QtCore/QJsonDocument>
++#include <QtCore/QJsonObject>
++
++namespace Tele {
++
++// toncenter rejects the old dnsResolve params, drop once the engine pin has i582/wallet-engine#15
++QByteArray ModernDnsRequest(QByteArray payload) {
++	if (!payload.contains("dnsResolve")) {
++		return payload;
++	}
++	auto request = QJsonDocument::fromJson(payload).object();
++	const auto params = request.value(u"params"_q).toObject();
++	const auto name = params.value(u"name"_q);
++	if (request.value(u"method"_q).toString() != u"dnsResolve"_q
++		|| !name.isString()
++		|| params.contains(u"domain"_q)) {
++		return payload;
++	}
++	auto modern = QJsonObject{ { u"domain"_q, name } };
++	if (params.contains(u"address"_q)) {
++		modern.insert(u"resolver_address"_q, params.value(u"address"_q));
++	}
++	request.insert(u"params"_q, modern);
++	return QJsonDocument(request).toJson(QJsonDocument::Compact);
++}
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_ton_dns.h b/Telegram/SourceFiles/tele/tele_ton_dns.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..71872955bcd10cc0d7a9ab07d2858cf93a5c541b
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_ton_dns.h
+@@ -0,0 +1,7 @@
++#pragma once
++
++namespace Tele {
++
++[[nodiscard]] QByteArray ModernDnsRequest(QByteArray payload);
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/wallet/wallet_engine.cpp b/Telegram/SourceFiles/wallet/wallet_engine.cpp
+index 284803a32d71156f12f83a11876a181aed153f27..b725ab32f5104374d1a07c264bfbc0028d8a322b 100644
+--- a/Telegram/SourceFiles/wallet/wallet_engine.cpp
++++ b/Telegram/SourceFiles/wallet/wallet_engine.cpp
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/serialize_common.h"
+ #include "storage/storage_account.h"
+ #include "storage/storage_domain.h"
++#include "tele/tele_ton_dns.h"
+ #include "wallet/wallet_api.h"
+ #include "wallet/wallet_key_protection.h"
+ #include "wallet/wallet_vault.h"
+@@ -664,7 +665,7 @@ public:
+ 			.post = (request.method == engine::HttpMethod::kPost),
+ 			.endpoint = parsed.path().mid(basePath.size()),
+ 			.query = parsed.query(),
+-			.payload = ToByteArray(request.body),
++			.payload = Tele::ModernDnsRequest(ToByteArray(request.body)),
+ 		};
+ 		const auto normalize = (gram.endpoint == u"/api/v3/nft/items"_q);
+ 		const auto pendingList = (gram.endpoint

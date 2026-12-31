@@ -14,10 +14,10 @@ Subject: [PATCH] fix: who reacted list matches the reaction count
  create mode 100644 Telegram/SourceFiles/tele/tele_who_reacted.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a7fefa184b6bf2665120a67014e403291e0dc55a..7d8a24e9eca6e80a3c8ab4712ea46e65fc5ee054 100644
+index 29e2b82fb9a5a358467ad20d890c9262c53d2de0..a19ca57ba1a8ad346b2a8e571457e7e8aba72dce 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3219,6 +3219,8 @@ PRIVATE
+@@ -3391,6 +3391,8 @@ PRIVATE
      tele/tele_view_tl.h
      tele/tele_view_tl_window.cpp
      tele/tele_view_tl_window.h
@@ -27,7 +27,7 @@ index a7fefa184b6bf2665120a67014e403291e0dc55a..7d8a24e9eca6e80a3c8ab4712ea46e65
      tele/tele_who_read.h
  )
 diff --git a/Telegram/SourceFiles/api/api_who_reacted.cpp b/Telegram/SourceFiles/api/api_who_reacted.cpp
-index 967f8a5d84c0da40a34f709497265fdc767bcecc..66e3ae49145343d76c57ca2afa613ffb9cba9bfd 100644
+index 8b584137435cd2e27b9f531b9639d434adf9da59..2c526fd51496ab0ba8dd9a782d7eb2f8f37e4479 100644
 --- a/Telegram/SourceFiles/api/api_who_reacted.cpp
 +++ b/Telegram/SourceFiles/api/api_who_reacted.cpp
 @@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -44,9 +44,9 @@ index 967f8a5d84c0da40a34f709497265fdc767bcecc..66e3ae49145343d76c57ca2afa613ffb
  		auto &entry = context->cacheReacted(item, reaction);
 +		Tele::CancelWhoReactedRequest(session, entry.requestId);
  		if (!entry.requestId) {
+ 			const auto apply = item->reactionParticipantsHandler(reaction);
  			using Flag = MTPmessages_GetMessageReactionsList::Flag;
- 			entry.requestId = session->api().request(
-@@ -429,7 +431,7 @@ struct State {
+@@ -433,7 +435,7 @@ struct State {
  	not_null<QWidget*> context)
  -> rpl::producer<PeersWithReactions> {
  	return rpl::combine(
@@ -55,7 +55,7 @@ index 967f8a5d84c0da40a34f709497265fdc767bcecc..66e3ae49145343d76c57ca2afa613ffb
  		WhoReadIds(item, context)
  	) | rpl::map([=](PeersWithReactions &&reacted, Peers &&read) {
  		if (reacted.state == WhoReadState::Unknown
-@@ -562,7 +564,9 @@ void RegenerateParticipants(not_null<State*> state, int small, int large) {
+@@ -566,7 +568,9 @@ void RegenerateParticipants(not_null<State*> state, int small, int large) {
  		const auto date = userpic.date;
  		const auto id = peer->id.value;
  		const auto self = peer->isSelf();
@@ -66,7 +66,7 @@ index 967f8a5d84c0da40a34f709497265fdc767bcecc..66e3ae49145343d76c57ca2afa613ffb
  		if (was != end(old)) {
  			was->name = peer->name();
  			was->date = FormatReadDate(date, currentDate);
-@@ -616,7 +620,9 @@ rpl::producer<Ui::WhoReadContent> WhoReacted(
+@@ -620,7 +624,9 @@ rpl::producer<Ui::WhoReadContent> WhoReacted(
  			? WhoReadOrReactedIds(item, context)
  			: resolveWhoRead
  			? (WhoReadIds(item, context) | rpl::map(WithEmptyReactions))
@@ -77,7 +77,7 @@ index 967f8a5d84c0da40a34f709497265fdc767bcecc..66e3ae49145343d76c57ca2afa613ffb
  		state->current.type = resolveWhoRead
  			? DetectSeenType(item)
  			: Ui::WhoReadType::Reacted;
-@@ -656,6 +662,9 @@ rpl::producer<Ui::WhoReadContent> WhoReacted(
+@@ -660,6 +666,9 @@ rpl::producer<Ui::WhoReadContent> WhoReacted(
  				});
  				return;
  			}
@@ -87,7 +87,7 @@ index 967f8a5d84c0da40a34f709497265fdc767bcecc..66e3ae49145343d76c57ca2afa613ffb
  			state->current.state = peers.state;
  			state->current.fullReadCount = int(peers.read.size());
  			state->current.fullReactionsCount = peers.fullReactionsCount;
-@@ -671,7 +680,7 @@ rpl::producer<Ui::WhoReadContent> WhoReacted(
+@@ -675,7 +684,7 @@ rpl::producer<Ui::WhoReadContent> WhoReacted(
  			if (UpdateUserpics(state, item, peers.list)) {
  				RegenerateParticipants(state, small, large);
  				pushNext();
@@ -97,10 +97,10 @@ index 967f8a5d84c0da40a34f709497265fdc767bcecc..66e3ae49145343d76c57ca2afa613ffb
  			}
  		}, lifetime);
 diff --git a/Telegram/SourceFiles/data/data_message_reactions.cpp b/Telegram/SourceFiles/data/data_message_reactions.cpp
-index 13b53548671e17f4e636ed618be1f1a2f0ff9ff9..af789187b400d36fbce0b5f5b9c58dd49aceda77 100644
+index 8e5e33835313418d5b041c125bca635807f91928..faa6498decf20680e2f98cbb9034c99b9b2c2abb 100644
 --- a/Telegram/SourceFiles/data/data_message_reactions.cpp
 +++ b/Telegram/SourceFiles/data/data_message_reactions.cpp
-@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/image/image_location_factory.h"
  #include "ui/animated_icon.h"
  #include "tele/tele_ghost.h"
@@ -108,7 +108,7 @@ index 13b53548671e17f4e636ed618be1f1a2f0ff9ff9..af789187b400d36fbce0b5f5b9c58dd4
  
  #include "styles/style_chat.h"
  
-@@ -1503,8 +1504,10 @@ void Reactions::send(not_null<HistoryItem*> item, bool addToRecent) {
+@@ -1505,8 +1506,10 @@ void Reactions::send(not_null<HistoryItem*> item, bool addToRecent) {
  	)).done([=](const MTPUpdates &result) {
  		_sentRequests.remove(id);
  		_owner->session().api().applyUpdates(result);

@@ -18,10 +18,10 @@ Subject: [PATCH] feat: show the start parameter on the start button
  create mode 100644 Telegram/SourceFiles/tele/tele_start_param.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index cab4eab6bf1b628ed001951203054cc51aed6bc7..bf6460cd596445303e84984de41b9f3c1955814c 100644
+index d2eb4ee09397e3a0715cf85bc410025637c68f13..0d6c761e79a48e7a9f91bff6b694338388a8d35b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3273,6 +3273,8 @@ PRIVATE
+@@ -3445,6 +3445,8 @@ PRIVATE
      tele/tele_spoilers.h
      tele/tele_stars_tools.cpp
      tele/tele_stars_tools.h
@@ -31,10 +31,10 @@ index cab4eab6bf1b628ed001951203054cc51aed6bc7..bf6460cd596445303e84984de41b9f3c
      tele/tele_sticker_captions.h
      tele/tele_sticker_truth.cpp
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 004adb716dcd16c16535ec889d7dbaf5b447d6de..2fd1b9a3c45cba24a55d0d42434a0a5148a54e79 100644
+index 7b1b8cb8b2a48dc20935e916baedbf5923555e3b..12259612949c491e23216d3471eeaa5df1dcbead 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -181,6 +181,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -183,6 +183,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_link_previews.h"
  #include "tele/tele_translate_out.h"
  #include "tele/tele_calls.h"
@@ -42,7 +42,7 @@ index 004adb716dcd16c16535ec889d7dbaf5b447d6de..2fd1b9a3c45cba24a55d0d42434a0a51
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_drafts_compose.h"
  #include "tele/tele_docked_media.h"
-@@ -4645,12 +4646,14 @@ void HistoryWidget::updateControlsVisibility() {
+@@ -4771,12 +4772,14 @@ void HistoryWidget::updateControlsVisibility() {
  		} else if (isReportMessages()) {
  			toggle(_reportMessages);
  		} else if (isBlocked()) {
@@ -101,7 +101,7 @@ index a2ee5db11cace6e35eeae46940fcbe05de59ae55..5085039693c51141f8f174ff848d0b88
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 27ac2473b04c4d821037bf4179a357d33024465f..ffa3c91738f223e7eb006b3d9f72976af6d5a61a 100644
+index 6896083c540f15770e9a1b58a610a3cd2f2f048b..6d45a6d2bedc57d507cc0a964bd5d5f9735035a2 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -131,6 +131,7 @@ const char kOptionSendOlderReplies[] = "tele-send-older-replies";
@@ -141,7 +141,7 @@ index 27ac2473b04c4d821037bf4179a357d33024465f..ffa3c91738f223e7eb006b3d9f72976a
  	return NoRichPastePromptOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index cda3f9b174c5b69df35ce615a4c6b2eafefe6d8a..6aa72aa8f3590a844a80c6aa4dbeea6dd1162d3a 100644
+index 69aee65c8991c77dba419a316ba2dbb00ed814ad..f84bf8cb0d3149ab9fbf024353d331c21f2aa012 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -126,6 +126,7 @@ extern const char kOptionSendOlderReplies[];
@@ -162,10 +162,10 @@ index cda3f9b174c5b69df35ce615a4c6b2eafefe6d8a..6aa72aa8f3590a844a80c6aa4dbeea6d
  [[nodiscard]] bool HideGiftButton();
  [[nodiscard]] rpl::producer<> HideGiftButtonChanges();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 1492f0518c4eda302c7acd1ab8755f9ec70a2707..712cf439c810c6501c3f64876698d0edde63f5db 100644
+index 970ad41d75596a8f828907cc35240feb83e22f71..dedf26d4e82045100e4ae65ada877be5e34c13bf 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -108,6 +108,7 @@ struct Spec {
+@@ -112,6 +112,7 @@ struct Spec {
  		Toggle(kOptionButtonPayloads),
  		Toggle(kOptionCopyButtonData),
  		Toggle(kOptionInlineAsText),

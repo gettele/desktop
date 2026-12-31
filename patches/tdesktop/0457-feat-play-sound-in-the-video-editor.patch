@@ -1,0 +1,714 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Fri, 25 Dec 2026 21:03:13 +0300
+Subject: [PATCH] feat: play sound in the video editor
+
+---
+ Telegram/CMakeLists.txt                       |   2 +
+ Telegram/Resources/tele/translations/ru.json  |   3 +
+ Telegram/Resources/tele/translations/uk.json  |   3 +
+ Telegram/SourceFiles/editor/editor.style      |   2 +
+ .../SourceFiles/editor/video/video_editor.cpp |  17 +-
+ .../SourceFiles/editor/video/video_editor.h   |   7 +
+ .../editor/video/video_editor_layer.cpp       |   1 +
+ .../media/view/media_view_overlay_widget.cpp  |  13 +
+ .../SourceFiles/media/view/media_view_pip.cpp |   9 +
+ .../SourceFiles/settings/settings_tele.cpp    |   4 +
+ Telegram/SourceFiles/tele/tele_options.cpp    |  12 +
+ Telegram/SourceFiles/tele/tele_options.h      |   2 +
+ .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
+ .../tele/tele_video_editor_sound.cpp          | 275 ++++++++++++++++++
+ .../tele/tele_video_editor_sound.h            |  57 ++++
+ 15 files changed, 407 insertions(+), 1 deletion(-)
+ create mode 100644 Telegram/SourceFiles/tele/tele_video_editor_sound.cpp
+ create mode 100644 Telegram/SourceFiles/tele/tele_video_editor_sound.h
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 389b701412e45f9d2c4c6ecead78f93ca6c57bf6..b7d3df413fefd5ba53c8e2cfa0c4300b643fbeaa 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3593,6 +3593,8 @@ PRIVATE
+     tele/tele_composer_editing.h
+     tele/tele_photo_padding.cpp
+     tele/tele_photo_padding.h
++    tele/tele_video_editor_sound.cpp
++    tele/tele_video_editor_sound.h
+     tele/tele_volumes.cpp
+     tele/tele_volumes.h
+     tele/tele_past_limit.cpp
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index 4d73a5810d20fd400f543d2f6dde85282a6324b8..e51715cbf5aab0b5705467997f989836eefb6abf 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -1643,6 +1643,7 @@
+ 		"Online notifications": "Уведомления о появлении в сети",
+ 		"Only first rows": "Только первые ряды",
+ 		"Only first rows…": "Только первые ряды…",
++		"Only for the preview, the sent video doesn't change.": "Только для предпросмотра, отправляемое видео не меняется.",
+ 		"Only installed apps are listed, a custom app can be any program.": "В списке только установленные приложения, а вручную можно выбрать любую программу.",
+ 		"Only ones deleted from this device.": "Только удалённые с этого устройства.",
+ 		"Only ones you add": "Только добавленные вами",
+@@ -1759,6 +1760,7 @@
+ 		"Press any button in tele for you.": "Нажимать любые кнопки в tele от вашего имени.",
+ 		"Preview calcmula results while typing": "Показывать результаты calcmula при наборе",
+ 		"Preview chats in the chat area": "Предпросмотр чатов в области чата",
++		"Preview volume": "Громкость предпросмотра",
+ 		"Preview · messages stay unread": "Предпросмотр · сообщения останутся непрочитанными",
+ 		"Previews you add by hand are always sent.": "Предпросмотры, добавленные вручную, отправляются всегда.",
+ 		"Privacy": "Конфиденциальность",
+@@ -2227,6 +2229,7 @@
+ 		"Some messages could not be received.": "Некоторые сообщения не удалось получить.",
+ 		"Some of them need a restart.": "Некоторые из них требуют перезапуска.",
+ 		"Sort: %1": "Сортировка: %1",
++		"Sound in the video editor": "Звук в редакторе видео",
+ 		"Source of checkmarks and custom verification, empty turns it off.": "Сервер галочек и особых значков верификации; оставьте пустым, чтобы отключить.",
+ 		"Space": "Пробел",
+ 		"Space or Enter opens it again. Nothing is bought: rarity decides the result.": "Пробел или Enter — открыть ещё раз. Ничего не покупается: результат зависит от редкости.",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 629248d502427b7eff7c0f8748dce2e3193a2df5..5afd6936fa437e876d2991596a1072a93262135f 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -1643,6 +1643,7 @@
+ 		"Online notifications": "Сповіщення про вхід у мережу",
+ 		"Only first rows": "Лише перші ряди",
+ 		"Only first rows…": "Лише перші ряди…",
++		"Only for the preview, the sent video doesn't change.": "Лише для попереднього перегляду, надіслане відео не змінюється.",
+ 		"Only installed apps are listed, a custom app can be any program.": "Показано лише встановлені застосунки; власним може бути будь-яка програма.",
+ 		"Only ones deleted from this device.": "Лише видалені з цього пристрою.",
+ 		"Only ones you add": "Лише додані вами",
+@@ -1759,6 +1760,7 @@
+ 		"Press any button in tele for you.": "Натискати будь-які кнопки в tele замість вас.",
+ 		"Preview calcmula results while typing": "Показувати результати calcmula під час набору",
+ 		"Preview chats in the chat area": "Попередній перегляд чатів в області чату",
++		"Preview volume": "Гучність попереднього перегляду",
+ 		"Preview · messages stay unread": "Попередній перегляд · повідомлення залишаться непрочитаними",
+ 		"Previews you add by hand are always sent.": "Попередні перегляди, додані вручну, надсилаються завжди.",
+ 		"Privacy": "Конфіденційність",
+@@ -2227,6 +2229,7 @@
+ 		"Some messages could not be received.": "Деякі повідомлення не вдалося отримати.",
+ 		"Some of them need a restart.": "Деякі з них потребують перезапуску.",
+ 		"Sort: %1": "Сортування: %1",
++		"Sound in the video editor": "Звук у редакторі відео",
+ 		"Source of checkmarks and custom verification, empty turns it off.": "Джерело галочок і власної верифікації; порожнє поле вимикає їх.",
+ 		"Space": "Пробіл",
+ 		"Space or Enter opens it again. Nothing is bought: rarity decides the result.": "Space або Enter — відкрити знову. Нічого не купується: результат вирішує рідкість.",
+diff --git a/Telegram/SourceFiles/editor/editor.style b/Telegram/SourceFiles/editor/editor.style
+index 673848518dc7e26f4a16aafc246f24526e1d27e0..dc48c38c7afd2814fc2f2e3d7ab3678953b28d73 100644
+--- a/Telegram/SourceFiles/editor/editor.style
++++ b/Telegram/SourceFiles/editor/editor.style
+@@ -352,6 +352,8 @@ videoEditorGifIconActive: icon {
+ 	{ "photo_editor/gif", photoEditorButtonIconFgActive }
+ };
+ videoEditorGifTooltipMaxWidth: 320px;
++videoEditorVolumeSize: size(32px, 112px);
++videoEditorVolumePadding: 10px;
+ 
+ videoQualitySliderDotSize: 7px;
+ videoQualitySliderDotActiveSize: 11px;
+diff --git a/Telegram/SourceFiles/editor/video/video_editor.cpp b/Telegram/SourceFiles/editor/video/video_editor.cpp
+index 7e2bf065ab2f1460b7b8f7e3c0aa0010c24be0aa..0cbbe6eb65c4ccf4b31c57dee007f0c183b831bc 100644
+--- a/Telegram/SourceFiles/editor/video/video_editor.cpp
++++ b/Telegram/SourceFiles/editor/video/video_editor.cpp
+@@ -17,6 +17,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "editor/editor_crop.h"
+ #include "lang/lang_keys.h"
+ #include "media/view/media_view_pip.h"
++#include "tele/tele_options.h"
++#include "tele/tele_video_editor_sound.h"
+ #include "ui/effects/ripple_animation.h"
+ #include "ui/layers/layer_widget.h"
+ #include "ui/text/format_values.h"
+@@ -84,7 +86,7 @@ void ControlsBar::layoutChildren() {
+ 	}
+ 	const auto count = int(widgets.size());
+ 	const auto step = (count > 1)
+-		? std::max((width() - total) / float64(count - 1), 0.)
++		? ((width() - total) / float64(count - 1))
+ 		: 0.;
+ 	auto left = 0.;
+ 	for (const auto widget : widgets) {
+@@ -200,6 +202,9 @@ VideoEditor::VideoEditor(
+ , _duration(std::max(descriptor.duration, crl::time(1)))
+ , _data(descriptor.data)
+ , _initial(descriptor.initial)
++, _previewSound(descriptor.hasAudio
++	&& !_data.removeAudio
++	&& Tele::VideoEditorSound())
+ , _player(std::make_unique<SegmentPlayer>(
+ 	_path,
+ 	_content,
+@@ -435,6 +440,13 @@ void VideoEditor::setupControls() {
+ 			st::videoEditorGifButton);
+ 		setupGifButton();
+ 	}
++	if (_previewSound) {
++		_sound = std::make_unique<Tele::VideoEditorPreviewSound>(
++			this,
++			bar,
++			_player.get(),
++			_gif);
++	}
+ 	_confirm = base::make_unique_q<BarTextButton>(
+ 		bar,
+ 		(_data.editor.confirm.isEmpty()
+@@ -606,6 +618,9 @@ void VideoEditor::setupGifButton() {
+ 		}
+ 		_gif = !_gif;
+ 		refreshGifButton();
++		if (_sound) {
++			_sound->setSilent(_gif);
++		}
+ 		refreshSizeEstimate();
+ 	});
+ 	base::install_event_filter(
+diff --git a/Telegram/SourceFiles/editor/video/video_editor.h b/Telegram/SourceFiles/editor/video/video_editor.h
+index 23b8ad1373dbac044f1f174f2b452c5cee54b24e..7b434eca1feef25caefaa6d7221a94933a6bfad8 100644
+--- a/Telegram/SourceFiles/editor/video/video_editor.h
++++ b/Telegram/SourceFiles/editor/video/video_editor.h
+@@ -14,6 +14,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/effects/animations.h"
+ #include "ui/rp_widget.h"
+ 
++namespace Tele {
++class VideoEditorPreviewSound;
++} // namespace Tele
++
+ namespace Ui {
+ class IconButton;
+ class ImportantTooltip;
+@@ -40,6 +44,7 @@ struct VideoEditorDescriptor {
+ 	VideoEditorData data;
+ 
+ 	VideoModifications initial;
++	bool hasAudio = false;
+ };
+ 
+ class VideoEditor final
+@@ -123,6 +128,7 @@ private:
+ 	const VideoEditorData _data;
+ 
+ 	const VideoModifications _initial;
++	const bool _previewSound = false;
+ 
+ 	Media::Encode::SourceInfo _source;
+ 
+@@ -175,6 +181,7 @@ private:
+ 	crl::time _bubbleShownAt = 0;
+ 	base::Timer _bubbleHideTimer;
+ 	Ui::Animations::Simple _bubbleShown;
++	std::unique_ptr<Tele::VideoEditorPreviewSound> _sound;
+ 
+ 	rpl::event_stream<VideoModifications> _done;
+ 	rpl::event_stream<> _cancel;
+diff --git a/Telegram/SourceFiles/editor/video/video_editor_layer.cpp b/Telegram/SourceFiles/editor/video/video_editor_layer.cpp
+index 85e82005ff9c38ee7f91587688ae4d57840243c4..04a1dde384efd452eb4c40a1ffc766dc0e67dcf2 100644
+--- a/Telegram/SourceFiles/editor/video/video_editor_layer.cpp
++++ b/Telegram/SourceFiles/editor/video/video_editor_layer.cpp
+@@ -349,6 +349,7 @@ void OpenWithPreparedVideoFile(
+ 				.transcodeForGif = convertGif,
+ 			},
+ 			.initial = video->modifications,
++			.hasAudio = video->hasAudio,
+ 		});
+ 	const auto raw = editor.get();
+ 	auto layer = std::make_unique<LayerWidget>(
+diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+index 6c04cf2561766412165584733cfe40b0e09f56b9..1061dac3cb6f2effae21eedb0c5eb90023a8c1ca 100644
+--- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
++++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_protected.h"
+ #include "tele/tele_secret_media.h"
+ #include "tele/tele_spoilers.h"
++#include "tele/tele_video_editor_sound.h"
+ #include "tele/tele_view_tl.h"
+ 
+ #include <QGraphicsOpacityEffect>
+@@ -1037,6 +1038,14 @@ OverlayWidget::OverlayWidget()
+ 		activateControls();
+ 	}, lifetime());
+ 
++	::Tele::VideoEditorSoundStarts() | rpl::on_next([=] {
++		if (_streamed
++			&& !_stories
++			&& ::Tele::VideoEditorSoundPauses(_streamed->instance.player())) {
++			playbackPauseResume();
++		}
++	}, lifetime());
++
+ 	_docDownload->addClickHandler([=] { downloadMedia(); });
+ 	_docSaveAs->addClickHandler([=] { saveAs(); });
+ 	_docCancel->addClickHandler([=] { saveCancel(); });
+@@ -6019,6 +6028,10 @@ void OverlayWidget::playbackPauseResume() {
+ 		_streamedQualityChangeFinished = false;
+ 		_streamingStartPaused = false;
+ 		restartAtSeekPosition(0);
++	} else if (!_stories
++		&& ::Tele::VideoEditorSoundTook(_streamed->instance.player())) {
++		_streamingStartPaused = false;
++		restartAtSeekPosition(_streamedPosition);
+ 	} else if (_streamed->instance.player().paused()) {
+ 		_streamed->instance.resume();
+ 		updatePlaybackState();
+diff --git a/Telegram/SourceFiles/media/view/media_view_pip.cpp b/Telegram/SourceFiles/media/view/media_view_pip.cpp
+index 8666aaf269c953ea28c8ed5b1ee75a4222d92f89..190fa2952f39fc6f1d8305c07bfd4656a4dad92d 100644
+--- a/Telegram/SourceFiles/media/view/media_view_pip.cpp
++++ b/Telegram/SourceFiles/media/view/media_view_pip.cpp
+@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
+ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "media/view/media_view_pip.h"
++#include "tele/tele_video_editor_sound.h"
+ #include "tele/tele_volumes.h"
+ 
+ #include "base/platform/base_platform_info.h"
+@@ -945,6 +946,11 @@ Pip::Pip(
+ 	Tele::PlaybackVolumeChanges() | rpl::on_next([=] {
+ 		_panel.update();
+ 	}, _panel.rp()->lifetime());
++	Tele::VideoEditorSoundStarts() | rpl::on_next([=] {
++		if (Tele::VideoEditorSoundPauses(_instance->player())) {
++			playbackPauseResume();
++		}
++	}, _panel.rp()->lifetime());
+ 
+ 	_data->session().account().sessionChanges(
+ 	) | rpl::on_next([=] {
+@@ -1730,6 +1736,9 @@ void Pip::playbackPauseResume() {
+ 		|| !_instance->player().active()) {
+ 		_startPaused = false;
+ 		restartAtSeekPosition(0);
++	} else if (Tele::VideoEditorSoundTook(_instance->player())) {
++		_startPaused = false;
++		restartAtSeekPosition(_lastUpdatePosition);
+ 	} else if (_instance->player().paused()) {
+ 		_instance->resume();
+ 		updatePlaybackState();
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 0368c7229b9bda06b76f930c95b20b1b88f0b0f9..5fde25f532cf9ed76e249b442208f4e819277cb8 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -3371,6 +3371,10 @@ void FillChats(SectionBuilder &builder) {
+ 		builder,
+ 		::Tele::kOptionSaveSelected,
+ 		{ u"zip"_q, u"download"_q, u"selection"_q, u"bulk"_q, u"archive"_q });
++	AddOptionToggle(
++		builder,
++		::Tele::kOptionVideoEditorSound,
++		{ u"volume"_q, u"mute"_q, u"preview"_q, u"trim"_q, u"attach"_q });
+ 	AddFileNameTemplate(builder);
+ 	AddDownloadCleanup(builder);
+ 	AddGroupDivider(builder);
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index e8df066de9063cd351938b7777cefb63fece43e2..375aa3db5b59e7d54d313b2d352b35f7c9309d7e 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -260,6 +260,7 @@ const char kOptionSelectMany[] = "tele-select-many";
+ const char kOptionQuickView[] = "tele-quick-view";
+ const char kOptionSaveSelected[] = "tele-save-selected";
+ const char kOptionSaveSelectedFolder[] = "tele-save-selected-folder";
++const char kOptionVideoEditorSound[] = "tele-video-editor-sound";
+ const char kOptionNoPhoneInHeader[] = "tele-no-phone-in-header";
+ const char kOptionNftPurchasePrice[] = "tele-nft-purchase-price";
+ const char kOptionLinkRewrites[] = "tele-link-rewrites";
+@@ -1886,6 +1887,13 @@ base::options::option<QString> SaveSelectedFolderOption({
+ 	.name = "Save selected media folder",
+ });
+ 
++base::options::toggle VideoEditorSoundOption({
++	.id = kOptionVideoEditorSound,
++	.name = "Sound in the video editor",
++	.description = "Only for the preview, the sent video doesn't change.",
++	.defaultValue = true,
++});
++
+ base::options::toggle NoPhoneInHeaderOption({
+ 	.id = kOptionNoPhoneInHeader,
+ 	.name = "Names instead of phone numbers in chats",
+@@ -4273,6 +4281,10 @@ void SetSaveSelectedFolder(const QString &value) {
+ 	SaveSelectedFolderOption.set(value);
+ }
+ 
++bool VideoEditorSound() {
++	return VideoEditorSoundOption.value();
++}
++
+ bool NoPhoneInHeader() {
+ 	return NoPhoneInHeaderOption.value();
+ }
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index 86f9c79a69c081b18abdff5b19bf116fca5ce4ae..f072411f57d673208c941a4d2eb040abb3cfca21 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -255,6 +255,7 @@ extern const char kOptionSelectMany[];
+ extern const char kOptionQuickView[];
+ extern const char kOptionSaveSelected[];
+ extern const char kOptionSaveSelectedFolder[];
++extern const char kOptionVideoEditorSound[];
+ extern const char kOptionNoPhoneInHeader[];
+ extern const char kOptionNftPurchasePrice[];
+ extern const char kOptionLinkRewrites[];
+@@ -701,6 +702,7 @@ void SetUsernameAliases(const QString &value);
+ [[nodiscard]] bool SaveSelected();
+ [[nodiscard]] QString SaveSelectedFolder();
+ void SetSaveSelectedFolder(const QString &value);
++[[nodiscard]] bool VideoEditorSound();
+ [[nodiscard]] bool NoPhoneInHeader();
+ [[nodiscard]] rpl::producer<bool> NoPhoneInHeaderValue();
+ [[nodiscard]] bool NftPurchasePrice();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index 94ff133590fdb1ed9734c72d2adb405777f3cac5..baa1314a5b115e82a9166ccaeb4b846eeceb48e2 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -395,6 +395,7 @@ struct Spec {
+ 		Toggle(kOptionSelectMany),
+ 		Toggle(kOptionQuickView),
+ 		Toggle(kOptionSaveSelected),
++		Toggle(kOptionVideoEditorSound),
+ 		Toggle(kOptionLocalNameMenu),
+ 		Toggle(kOptionInvisibleNames),
+ 		Choice(kOptionInvisibleNamesFallback, { QString(), u"id"_q }),
+diff --git a/Telegram/SourceFiles/tele/tele_video_editor_sound.cpp b/Telegram/SourceFiles/tele/tele_video_editor_sound.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8c0242eed5bf14fc09d6b4be078c98b42f5da75
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_video_editor_sound.cpp
+@@ -0,0 +1,275 @@
++#include "tele/tele_video_editor_sound.h"
++
++#include "base/event_filter.h"
++#include "data/data_audio_msg_id.h"
++#include "editor/video/video_segment_player.h"
++#include "media/audio/media_audio.h"
++#include "media/streaming/media_streaming_player.h"
++#include "tele/tele_lowercase.h"
++#include "tele/tele_streaming_audio.h"
++#include "tele/tele_volumes.h"
++#include "ui/widgets/buttons.h"
++#include "ui/widgets/continuous_sliders.h"
++#include "ui/widgets/tooltip.h"
++#include "ui/painter.h"
++#include "ui/ui_utility.h"
++
++#include "styles/style_editor.h"
++#include "styles/style_media_view.h"
++
++#include <QtGui/QCursor>
++#include <QtGui/QtEvents>
++#include <QtWidgets/QApplication>
++
++namespace Tele {
++namespace {
++
++constexpr auto kCategory = PlaybackCategory::Video;
++constexpr auto kHideDelay = crl::time(300);
++constexpr auto kTooltipDelay = 1000;
++
++bool SoundStartedOnce = false;
++
++rpl::event_stream<> &SoundStarts() {
++	static auto result = rpl::event_stream<>();
++	return result;
++}
++
++} // namespace
++
++rpl::producer<> VideoEditorSoundStarts() {
++	return SoundStarts().events();
++}
++
++bool VideoEditorSoundPauses(const Media::Streaming::Player &player) {
++	return player.active()
++		&& !player.paused()
++		&& player.prepareLegacyState().id.externalPlayId();
++}
++
++bool VideoEditorSoundTook(const Media::Streaming::Player &player) {
++	if (!SoundStartedOnce || !player.paused() || !player.ready()) {
++		return false;
++	}
++	const auto id = player.prepareLegacyState().id;
++	return id.externalPlayId()
++		&& (id.type() == AudioMsgId::Type::Video)
++		&& MixerDroppedAudio(id);
++}
++
++class VideoEditorPreviewSound::Button final
++	: public Ui::IconButton
++	, public Ui::AbstractTooltipShower {
++public:
++	explicit Button(QWidget *parent)
++	: IconButton(parent, st::photoEditorRotateButton) {
++		setAccessibleName(tooltipText());
++		events(
++		) | rpl::on_next([=](not_null<QEvent*> e) {
++			if (e->type() == QEvent::Enter) {
++				Ui::Tooltip::Show(kTooltipDelay, this);
++			} else if (e->type() == QEvent::Leave) {
++				Ui::Tooltip::Hide();
++			}
++		}, lifetime());
++	}
++
++	QString tooltipText() const override {
++		return Lower(u"Preview volume"_q);
++	}
++	QPoint tooltipPos() const override {
++		return QCursor::pos();
++	}
++	bool tooltipWindowActive() const override {
++		return Ui::AppInFocus() && Ui::InFocusChain(window());
++	}
++
++};
++
++class VideoEditorPreviewSound::Popup final : public Ui::RpWidget {
++public:
++	explicit Popup(QWidget *parent)
++	: RpWidget(parent)
++	, _slider(this, st::mediaviewPlayback) {
++		setAttribute(Qt::WA_NoMousePropagation);
++		_slider->setAttribute(Qt::WA_NoMousePropagation);
++		_slider->setDirection(Ui::MediaSlider::Direction::Vertical);
++		_slider->setAlwaysDisplayMarker(true);
++		_slider->setMoveByWheel(true);
++		_slider->setAccessibleName(Lower(u"Preview volume"_q));
++		resize(st::videoEditorVolumeSize);
++		_slider->setGeometry(rect().marginsRemoved(
++			{ 0, st::videoEditorVolumePadding, 0, st::videoEditorVolumePadding }));
++	}
++
++	[[nodiscard]] not_null<Ui::MediaSlider*> slider() const {
++		return _slider.data();
++	}
++
++	void forwardWheel(not_null<QEvent*> e) {
++		QApplication::sendEvent(_slider.data(), e);
++		e->accept();
++	}
++
++private:
++	void paintEvent(QPaintEvent *e) override {
++		auto p = QPainter(this);
++		auto hq = PainterHighQualityEnabler(p);
++		p.setPen(Qt::NoPen);
++		p.setBrush(st::mediaviewSaveMsgBg);
++		const auto radius = st::mediaviewControllerRadius;
++		p.drawRoundedRect(rect(), radius, radius);
++	}
++
++	void wheelEvent(QWheelEvent *e) override {
++		forwardWheel(e);
++	}
++
++	const object_ptr<Ui::MediaSlider> _slider;
++
++};
++
++VideoEditorPreviewSound::VideoEditorPreviewSound(
++	not_null<Ui::RpWidget*> editor,
++	not_null<Ui::RpWidget*> bar,
++	not_null<Editor::SegmentPlayer*> player,
++	bool silent)
++: _player(player)
++, _button(base::make_unique_q<Button>(bar))
++, _popup(base::make_unique_q<Popup>(editor))
++, _hideTimer([=] { hidePopup(); }) {
++	_popup->hide();
++
++	_popup->slider()->setChangeProgressCallback([=](float64 volume) {
++		SetPlaybackVolume(kCategory, volume);
++		start();
++	});
++	_button->setClickedCallback([=] {
++		if (_silent) {
++			return;
++		} else if (_started || PlaybackVolume(kCategory) <= 0.) {
++			TogglePlaybackVolume(kCategory);
++		}
++		start();
++	});
++
++	const auto hover = [=](not_null<QEvent*> e) {
++		if (e->type() == QEvent::Enter) {
++			showPopup();
++		} else if (e->type() == QEvent::Leave) {
++			_hideTimer.callOnce(kHideDelay);
++		}
++	};
++	_button->events() | rpl::on_next(hover, _lifetime);
++	_popup->events() | rpl::on_next(hover, _lifetime);
++
++	base::install_event_filter(_button.get(), [=](not_null<QEvent*> e) {
++		const auto type = e->type();
++		if (_silent) {
++			return (type == QEvent::MouseButtonPress
++				|| type == QEvent::MouseButtonDblClick)
++				? base::EventFilterResult::Cancel
++				: base::EventFilterResult::Continue;
++		} else if (type == QEvent::Wheel) {
++			_popup->forwardWheel(e);
++			return base::EventFilterResult::Cancel;
++		}
++		return base::EventFilterResult::Continue;
++	}, _lifetime);
++
++	editor->sizeValue(
++	) | rpl::on_next([=] {
++		_popup->hide();
++	}, _lifetime);
++
++	editor->events(
++	) | rpl::on_next([=](not_null<QEvent*> e) {
++		if (e->type() == QEvent::Hide || e->type() == QEvent::Show) {
++			_hidden = (e->type() == QEvent::Hide);
++			refresh();
++		}
++	}, _lifetime);
++
++	PlaybackVolumeChanges(
++	) | rpl::on_next([=] {
++		refresh();
++	}, _lifetime);
++
++	setSilent(silent);
++}
++
++VideoEditorPreviewSound::~VideoEditorPreviewSound() = default;
++
++void VideoEditorPreviewSound::setSilent(bool silent) {
++	_silent = silent;
++	_button->setDisabled(silent);
++	_button->setIconColorOverride(silent
++		? std::make_optional(st::photoEditorButtonIconFgInactive->c)
++		: std::nullopt);
++	if (silent) {
++		_hideTimer.cancel();
++		_popup->hide();
++		_player->setSound(false);
++		_started = false;
++	}
++	refresh();
++	start();
++}
++
++void VideoEditorPreviewSound::start() {
++	if (_started || _silent || PlaybackVolume(kCategory) <= 0.) {
++		return;
++	}
++	_started = true;
++	SoundStartedOnce = true;
++	refresh();
++	_player->setSound(true);
++	SoundStarts().fire({});
++}
++
++void VideoEditorPreviewSound::refresh() {
++	const auto volume = PlaybackVolume(kCategory);
++	const auto shown = _started ? volume : 0.;
++	_button->setIconOverride(
++		((shown <= 0.)
++			? &st::pipVolumeIcon0
++			: (shown < 1 / 2.)
++			? &st::pipVolumeIcon1
++			: &st::pipVolumeIcon2),
++		((shown <= 0.)
++			? &st::pipVolumeIcon0Over
++			: (shown < 1 / 2.)
++			? &st::pipVolumeIcon1Over
++			: &st::pipVolumeIcon2Over));
++	if (!_popup->slider()->isChanging()) {
++		_popup->slider()->setValue(volume);
++	}
++	_player->setVolume(_hidden ? 0. : 1.);
++}
++
++void VideoEditorPreviewSound::showPopup() {
++	_hideTimer.cancel();
++	if (_silent) {
++		return;
++	}
++	const auto editor = _popup->parentWidget();
++	const auto button = Ui::MapFrom(editor, _button.get(), _button->rect());
++	_popup->move(
++		std::clamp(
++			button.x() + (button.width() - _popup->width()) / 2,
++			0,
++			std::max(editor->width() - _popup->width(), 0)),
++		button.y() - _popup->height());
++	_popup->show();
++	_popup->raise();
++}
++
++void VideoEditorPreviewSound::hidePopup() {
++	if (_popup->slider()->isChanging()) {
++		_hideTimer.callOnce(kHideDelay);
++	} else {
++		_popup->hide();
++	}
++}
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_video_editor_sound.h b/Telegram/SourceFiles/tele/tele_video_editor_sound.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..9942a59cf8e9ba8acd765ad7cfe4cac199a802d2
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_video_editor_sound.h
+@@ -0,0 +1,57 @@
++#pragma once
++
++#include "base/timer.h"
++#include "base/unique_qptr.h"
++
++namespace Editor {
++class SegmentPlayer;
++} // namespace Editor
++
++namespace Media::Streaming {
++class Player;
++} // namespace Media::Streaming
++
++namespace Ui {
++class RpWidget;
++} // namespace Ui
++
++namespace Tele {
++
++[[nodiscard]] rpl::producer<> VideoEditorSoundStarts();
++[[nodiscard]] bool VideoEditorSoundPauses(
++	const Media::Streaming::Player &player);
++[[nodiscard]] bool VideoEditorSoundTook(
++	const Media::Streaming::Player &player);
++
++class VideoEditorPreviewSound final {
++public:
++	VideoEditorPreviewSound(
++		not_null<Ui::RpWidget*> editor,
++		not_null<Ui::RpWidget*> bar,
++		not_null<Editor::SegmentPlayer*> player,
++		bool silent);
++	~VideoEditorPreviewSound();
++
++	void setSilent(bool silent);
++
++private:
++	class Button;
++	class Popup;
++
++	void refresh();
++	void start();
++	void showPopup();
++	void hidePopup();
++
++	const not_null<Editor::SegmentPlayer*> _player;
++	base::unique_qptr<Button> _button;
++	base::unique_qptr<Popup> _popup;
++	base::Timer _hideTimer;
++	bool _silent = false;
++	bool _hidden = false;
++	bool _started = false;
++	rpl::lifetime _lifetime;
++
++};
++
++} // namespace Tele

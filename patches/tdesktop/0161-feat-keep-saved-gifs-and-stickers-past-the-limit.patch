@@ -6,7 +6,7 @@ Subject: [PATCH] feat: keep saved gifs and stickers past the limit
 ---
  Telegram/CMakeLists.txt                       |   2 +
  .../SourceFiles/api/api_toggling_media.cpp    |   3 +
- .../chat_helpers/gifs_list_widget.cpp         |  10 +-
+ .../chat_helpers/gifs_list_widget.cpp         |  11 +-
  .../chat_helpers/stickers_list_widget.cpp     |   6 +-
  .../data/stickers/data_stickers.cpp           |   6 +-
  Telegram/SourceFiles/main/main_session.cpp    |   2 +
@@ -16,15 +16,15 @@ Subject: [PATCH] feat: keep saved gifs and stickers past the limit
  Telegram/SourceFiles/tele/tele_past_limit.cpp | 431 ++++++++++++++++++
  Telegram/SourceFiles/tele/tele_past_limit.h   |  23 +
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
- 12 files changed, 499 insertions(+), 7 deletions(-)
+ 12 files changed, 500 insertions(+), 7 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_past_limit.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_past_limit.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c7afc87dd09955b64055943ffdcdd5e0cf1e6b34..5b4fa3daf2e998bf3f5baf68f36d4188c0add686 100644
+index c8410f7aea1723fae89f5782dac3f17203b25efa..421dc148912598766ef60b4cfb8b9e7d8e995d11 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3124,6 +3124,8 @@ PRIVATE
+@@ -3296,6 +3296,8 @@ PRIVATE
      tele/tele_name_badges.h
      tele/tele_options.cpp
      tele/tele_options.h
@@ -55,7 +55,7 @@ index cf4fb8cd27c223824ac4652d4a88d430e861de8f..e874a67eaa53b707a600aae2f288344e
  	auto done = [=] {
  		document->owner().stickers().setFaved(show, document, faved);
 diff --git a/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
-index bd50efcb6c96117cb62a5cb889957887ec81147e..5d0f20e41f1bef8eb3d5eb936b8b149ab5b4c14e 100644
+index 7da8be3fa9128f0298a0b391c8ce5e640f3b6770..7533aa447997aba22dff1817873ae3b0568b6dca 100644
 --- a/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
 @@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -66,26 +66,27 @@ index bd50efcb6c96117cb62a5cb889957887ec81147e..5d0f20e41f1bef8eb3d5eb936b8b149a
  
  #include "styles/style_chat_helpers.h"
  
-@@ -61,7 +62,7 @@ void AddGifAction(
+@@ -60,7 +61,8 @@ void AddGifAction(
+ 		return;
  	}
  	auto &data = document->owner();
- 	const auto index = data.stickers().savedGifs().indexOf(document);
--	const auto saved = (index >= 0);
-+	const auto saved = (index >= 0) || Tele::IsSavedGifPastLimit(document);
+-	const auto saved = data.stickers().savedGifs().contains(document);
++	const auto listed = data.stickers().savedGifs().contains(document);
++	const auto saved = listed || Tele::IsSavedGifPastLimit(document);
  	const auto text = (saved
  		? tr::lng_context_delete_gif
  		: tr::lng_context_save_gif)(tr::now);
-@@ -69,6 +70,9 @@ void AddGifAction(
+@@ -68,6 +70,9 @@ void AddGifAction(
  		? *iconsOverride
  		: st::defaultComposeIcons;
  	callback(text, [=] {
-+		if (saved && (Tele::ForgetPastLimit(document) || index < 0)) {
++		if (saved && (Tele::ForgetPastLimit(document) || !listed)) {
 +			return;
 +		}
  		Api::ToggleSavedGif(
  			show,
  			document,
-@@ -627,7 +631,9 @@ void GifsListWidget::refreshSavedGifs() {
+@@ -661,7 +666,9 @@ void GifsListWidget::refreshSavedGifs() {
  	if (_section == Section::Gifs) {
  		clearInlineRows(false);
  
@@ -97,10 +98,10 @@ index bd50efcb6c96117cb62a5cb889957887ec81147e..5d0f20e41f1bef8eb3d5eb936b8b149a
  			const auto layouts = ranges::views::all(
  				saved
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index f3da1b3b17a332e9209196e511fd736c1f18474c..57db2422d2c0681b6ceaa543bcfca74eabb1bd25 100644
+index 23d8199b83f647641c80c1c977a3e5d9b4d34d0a..fef64dee324b05c757e3f28e9db9b4d58e401c2b 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-@@ -59,6 +59,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -60,6 +60,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_pin_sets.h"
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_view_tl.h"
@@ -108,7 +109,7 @@ index f3da1b3b17a332e9209196e511fd736c1f18474c..57db2422d2c0681b6ceaa543bcfca74e
  
  #include "styles/style_chat_helpers.h"
  #include "styles/style_window.h"
-@@ -3942,12 +3943,11 @@ void StickersListWidget::refreshFavedStickers() {
+@@ -3969,12 +3970,11 @@ void StickersListWidget::refreshFavedStickers() {
  	}
  	clearSelection();
  	const auto &sets = session().data().stickers().sets();
@@ -124,7 +125,7 @@ index f3da1b3b17a332e9209196e511fd736c1f18474c..57db2422d2c0681b6ceaa543bcfca74e
  	const auto shortName = QString();
  	auto elements = PrepareStickers(set->stickers, skipPremium);
 diff --git a/Telegram/SourceFiles/data/stickers/data_stickers.cpp b/Telegram/SourceFiles/data/stickers/data_stickers.cpp
-index 9b8477d901462787ccaa2c82f33b32fb53c320b9..aaf4808bed3e82272f6c145ce2ded2a64db6bb22 100644
+index 2996d0d355a7c6044842bb2236637577b1e569d4..be308785885daefd1b642d0975917c44da23db62 100644
 --- a/Telegram/SourceFiles/data/stickers/data_stickers.cpp
 +++ b/Telegram/SourceFiles/data/stickers/data_stickers.cpp
 @@ -32,6 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -135,7 +136,7 @@ index 9b8477d901462787ccaa2c82f33b32fb53c320b9..aaf4808bed3e82272f6c145ce2ded2a6
  
  #include "styles/style_chat_helpers.h"
  
-@@ -802,14 +803,14 @@ bool Stickers::isFaved(not_null<const DocumentData*> document) const {
+@@ -811,14 +812,14 @@ bool Stickers::isFaved(not_null<const DocumentData*> document) const {
  	const auto &sets = this->sets();
  	const auto it = sets.find(FavedSetId);
  	if (it == sets.cend()) {
@@ -152,7 +153,7 @@ index 9b8477d901462787ccaa2c82f33b32fb53c320b9..aaf4808bed3e82272f6c145ce2ded2a6
  }
  
  void Stickers::checkFavedLimit(
-@@ -956,6 +957,7 @@ void Stickers::removeFromRecentSet(not_null<DocumentData*> document) {
+@@ -965,6 +966,7 @@ void Stickers::removeFromRecentSet(not_null<DocumentData*> document) {
  }
  
  void Stickers::setIsNotFaved(not_null<DocumentData*> document) {
@@ -161,10 +162,10 @@ index 9b8477d901462787ccaa2c82f33b32fb53c320b9..aaf4808bed3e82272f6c145ce2ded2a6
  	session().local().writeFavedStickers();
  	notifyUpdated(StickersType::Stickers);
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 0db484e2b12d1263af3921db7c2987226860906b..d0e43f5ad4ed5b5ab5ffa16925989cb6a9b2720e 100644
+index d28a7b45ad01c91361d8c4e5bfc332931b774925..a190adcb315eb0afcd6cb1fb451c33815345963f 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_mute.h"
  #include "tele/tele_no_ai.h"
  #include "tele/tele_online_notify.h"
@@ -172,7 +173,7 @@ index 0db484e2b12d1263af3921db7c2987226860906b..d0e43f5ad4ed5b5ab5ffa16925989cb6
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
  
-@@ -296,6 +297,7 @@ Session::Session(
+@@ -311,6 +312,7 @@ Session::Session(
  	Tele::SetupNoAi(this);
  	Tele::SetupOnlineNotify(this);
  	Tele::SetupMute(this);
@@ -723,10 +724,10 @@ index 0000000000000000000000000000000000000000..9bcb6445f35ac9e98dff74314a8c9158
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 8585ff928a2961c5bb0f7dc72a047f6cee42dbf3..985f2e8233ed7184486b35a9fb8c8f378b248644 100644
+index f582c08f2fc97a8dadca7d0476a0d3d353f7c8eb..e226799c796c089dfba36b29946f79bdb1251806 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -132,6 +132,7 @@ struct Spec {
+@@ -136,6 +136,7 @@ struct Spec {
  		Toggle(kOptionEmojiPanelClick),
  		Toggle(kOptionAttachMenuClick),
  		Toggle(kOptionPinSets),

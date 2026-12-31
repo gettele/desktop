@@ -8,10 +8,10 @@ Subject: [PATCH] fix: quote the fee of a wallet key update again
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/gram/gram_boc.cpp b/Telegram/SourceFiles/gram/gram_boc.cpp
-index 2e89adb3a2210dde5891cb56877c84207495f021..27aec4915323a48a9bd9a6cd9f06f10b71b42832 100644
+index b9d2526f425a4f53aacf2aa7ed6b22dacb4f67a2..3c647126248f199c15e75243b15c95a7a12bc8fd 100644
 --- a/Telegram/SourceFiles/gram/gram_boc.cpp
 +++ b/Telegram/SourceFiles/gram/gram_boc.cpp
-@@ -23,6 +23,7 @@ constexpr auto kSignatureBytes = 64;
+@@ -24,6 +24,7 @@ constexpr auto kSignatureBytes = 64;
  // key's ownership proof in the single reference.
  constexpr auto kRequestBytes = kSignatureBytes + 4 + 4 + 4 + 4 + 32;
  constexpr auto kRequestRefs = 1;
@@ -19,7 +19,7 @@ index 2e89adb3a2210dde5891cb56877c84207495f021..27aec4915323a48a9bd9a6cd9f06f10b
  constexpr auto kExternalOpcode = quint32(0xFBBA99C8);
  constexpr auto kInternalOpcode = quint32(0xFBBA99C7);
  constexpr auto kMaxCells = 64;
-@@ -154,7 +155,8 @@ std::optional<quint64> BitReader::read(int count) {
+@@ -165,7 +166,8 @@ bool BitReader::empty() const {
  	for (auto i = 0, count = int(cells.size()); i != count; ++i) {
  		const auto &cell = cells[i];
  		if (!cell.wholeBytes

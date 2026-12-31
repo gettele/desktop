@@ -16,10 +16,10 @@ Subject: [PATCH] feat: reorder and hide message menu items
  create mode 100644 Telegram/SourceFiles/tele/tele_menu_order.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b55488b57cb0c983cac00c83b8663684681da64d..a0230b464a4cb42fa773727d7877155c5443a37f 100644
+index 5332a9f2376bacd16ff9150dfd5a0fd755598e07..0f0e7b2eaa8b2f1a4d56184bbf019458de8c623a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3008,6 +3008,8 @@ PRIVATE
+@@ -3180,6 +3180,8 @@ PRIVATE
      tele/tele_ignored.h
      tele/tele_lowercase.cpp
      tele/tele_lowercase.h

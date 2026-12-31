@@ -11,10 +11,10 @@ Subject: [PATCH] feat: copy the callback data of bot buttons
  4 files changed, 102 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 4837afbb7201215cdd6d5dd6779f7b56e638af44..93f7c384625cc7d9b4677a9407b0160b949e7e86 100644
+index c367c696f911553355fc6b0ac6f879db509e05d4..c3c0c5edabc10b5d4c12e95b041feb1c47f9f62b 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -134,6 +134,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_controller.h"
  #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
@@ -22,7 +22,7 @@ index 4837afbb7201215cdd6d5dd6779f7b56e638af44..93f7c384625cc7d9b4677a9407b0160b
  #include "tele/tele_deleted.h"
  #include "tele/tele_edit_history.h"
  #include "tele/tele_ignored.h"
-@@ -3814,6 +3815,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3834,6 +3835,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				HistoryView::CopyPostLink(controller, itemId, HistoryView::Context::History);
  			}, &st::menuIconLink);
  		}
@@ -34,7 +34,7 @@ index 4837afbb7201215cdd6d5dd6779f7b56e638af44..93f7c384625cc7d9b4677a9407b0160b
  			const auto about = tr::lng_sponsored_menu_revenued_about(tr::now);
  			const auto hasAbout = ranges::contains(
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 90d64a6a363adfc71c0fded6afff7803f5381651..e88e26d8056bfcb7952fc6236997dc129a5596f0 100644
+index b24a81b4cc07a3050488fff450b598db786ad950..c2254c894e90dabd8bdd0978c34e2f29e1a34e37 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -45,7 +45,7 @@ index 90d64a6a363adfc71c0fded6afff7803f5381651..e88e26d8056bfcb7952fc6236997dc12
  #include "tele/tele_deleted.h"
  #include "tele/tele_edit_history.h"
  #include "tele/tele_secret_media.h"
-@@ -2044,6 +2045,10 @@ void FillContextMenuItems(
+@@ -2040,6 +2041,10 @@ void FillContextMenuItems(
  	}
  
  	AddCopyLinkAction(result, link);

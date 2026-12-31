@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:16 +0300
+Subject: [PATCH] feat: turn off ai also hides agent keys and models
+
+---
+ Telegram/SourceFiles/api/api_agent_providers.cpp | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/Telegram/SourceFiles/api/api_agent_providers.cpp b/Telegram/SourceFiles/api/api_agent_providers.cpp
+index 4b0dfa8bb065b324a9ef12062d26875bf648a6a4..9a809bd07b365506019dfe3333bd5dd00d23ada4 100644
+--- a/Telegram/SourceFiles/api/api_agent_providers.cpp
++++ b/Telegram/SourceFiles/api/api_agent_providers.cpp
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "main/main_app_config.h"
+ #include "main/main_session.h"
++#include "tele/tele_options.h"
+ 
+ namespace Api {
+ namespace {
+@@ -133,7 +134,7 @@ AgentProviders::AgentProviders(not_null<ApiWrap*> api)
+ bool AgentProviders::isAgentBot(not_null<PeerData*> peer) const {
+ 	Expects(&peer->session() == _session);
+ 
+-	if (!peer->isBot()) {
++	if (Tele::NoAi() || !peer->isBot()) {
+ 		return false;
+ 	}
+ 	const auto ids = _session->appConfig().get<std::vector<int64>>(
+@@ -151,7 +152,8 @@ rpl::producer<bool> AgentProviders::isAgentBotValue(
+ 		_session->data().userIsBotChanges(
+ 		) | rpl::filter([=](not_null<UserData*> user) {
+ 			return (user.get() == peer.get());
+-		}) | rpl::to_empty
++		}) | rpl::to_empty,
++		Tele::NoAiChanges()
+ 	) | rpl::map([=] {
+ 		return isAgentBot(peer);
+ 	}) | rpl::distinct_until_changed();
+@@ -222,6 +224,7 @@ rpl::producer<AgentCatalog> AgentProviders::catalogValue() const {
+ 
+ rpl::producer<AgentModelsPage, AgentFailure> AgentProviders::modelsPage(
+ 		AgentModelsQuery query) {
++	const auto weak = base::make_weak(this);
+ 	return [=](auto consumer) {
+ 		if (settings().noAccess) {
+ 			consumer.put_error(AgentFailure{
+@@ -249,7 +252,7 @@ rpl::producer<AgentModelsPage, AgentFailure> AgentProviders::modelsPage(
+ 		}).handleAllErrors().send();
+ 
+ 		auto lifetime = rpl::lifetime();
+-		lifetime.add([weak = base::make_weak(this), requestId] {
++		lifetime.add([weak, requestId] {
+ 			if (const auto strong = weak.get()) {
+ 				strong->_api.request(requestId).cancel();
+ 			}

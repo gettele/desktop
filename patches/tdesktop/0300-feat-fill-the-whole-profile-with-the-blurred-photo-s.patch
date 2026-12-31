@@ -18,7 +18,7 @@ Subject: [PATCH] feat: fill the whole profile with the blurred photo's colour
  11 files changed, 535 insertions(+), 6 deletions(-)
 
 diff --git a/Telegram/SourceFiles/info/info_layer_widget.cpp b/Telegram/SourceFiles/info/info_layer_widget.cpp
-index 63597dd8a9b7c0baea24c9b099dac01cdd6857df..c828ad8b4541a1264b966818607235dbcb2c93fa 100644
+index fea7495fc84455dce2621fece32c7aca41e17e6c..6cea35976ad84d3c04b7d9a38fbf4e8e04ce5838 100644
 --- a/Telegram/SourceFiles/info/info_layer_widget.cpp
 +++ b/Telegram/SourceFiles/info/info_layer_widget.cpp
 @@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -29,7 +29,7 @@ index 63597dd8a9b7c0baea24c9b099dac01cdd6857df..c828ad8b4541a1264b966818607235db
  
  #include "styles/style_info.h"
  #include "styles/style_layers.h"
-@@ -374,7 +375,7 @@ void LayerWidget::paintEvent(QPaintEvent *e) {
+@@ -369,7 +370,7 @@ void LayerWidget::paintEvent(QPaintEvent *e) {
  		if (clip.intersects(bottom)) {
  			if (const auto rounding = _contentWrap->bottomSkipRounding()) {
  				rounding->paint(p, rect(), RectPart::FullBottom);
@@ -38,7 +38,7 @@ index 63597dd8a9b7c0baea24c9b099dac01cdd6857df..c828ad8b4541a1264b966818607235db
  				Ui::FillRoundRect(p, bottom, st::boxBg, {
  					.p = { QPixmap(), QPixmap(), corners.p[2], corners.p[3] }
  				});
-@@ -384,6 +385,13 @@ void LayerWidget::paintEvent(QPaintEvent *e) {
+@@ -379,6 +380,13 @@ void LayerWidget::paintEvent(QPaintEvent *e) {
  		const auto rounding = _contentWrap->bottomSkipRounding();
  		const auto &color = rounding ? rounding->color() : st::boxBg;
  		p.fillRect(0, height() - radius, width(), radius, color);
@@ -53,10 +53,10 @@ index 63597dd8a9b7c0baea24c9b099dac01cdd6857df..c828ad8b4541a1264b966818607235db
  	if (_contentWrap->animatingShow()) {
  		const auto top = QRect{ 0, 0, width(), radius };
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index 1f9dc1d94f4e605193df61b39af317eb97671d8a..c46450eb83614c9fe9e03e3669b722cfec0b30a2 100644
+index 014a861b480dd0d1f7859085be469ca0db3744e2..0114d438dd694610fecf7ae7bec9c595337d0c6d 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -501,6 +501,10 @@ TopBar::TopBar(
+@@ -503,6 +503,10 @@ TopBar::TopBar(
  	_photoBg = Tele::MakeProfilePhotoBg(
  		_peer,
  		!_topic && !_savedMessages && _source != Source::Preview);
@@ -67,7 +67,7 @@ index 1f9dc1d94f4e605193df61b39af317eb97671d8a..c46450eb83614c9fe9e03e3669b722cf
  
  	if (_peer->isMegagroup() || _peer->isChat()) {
  		_statusLabel->setMembersLinkCallback([=, peer = _peer] {
-@@ -3177,6 +3181,7 @@ void TopBar::paintEvent(QPaintEvent *e) {
+@@ -3179,6 +3183,7 @@ void TopBar::paintEvent(QPaintEvent *e) {
  		} else {
  			p.drawImage(x, y, _cachedGradient);
  		}
@@ -76,7 +76,7 @@ index 1f9dc1d94f4e605193df61b39af317eb97671d8a..c46450eb83614c9fe9e03e3669b722cf
  	if (_patternEmoji && _patternEmoji->ready()) {
  		paintAnimatedPattern(p, clipBounds, geometry);
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
-index 6a4b31f9da4c88fd7b3bddaf75026d20984128ce..d87bf497b70c880d1ad8d41db661d4c1ace9e976 100644
+index 6fdea88acb2b7a535776888afd064268562296b4..23982390966d035b65496ff371b74cbcf26a7ec7 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
 @@ -90,6 +90,7 @@ struct MenuCallback;
@@ -87,7 +87,7 @@ index 6a4b31f9da4c88fd7b3bddaf75026d20984128ce..d87bf497b70c880d1ad8d41db661d4c1
  } // namespace Tele
  
  namespace Info::Profile {
-@@ -422,6 +423,7 @@ private:
+@@ -425,6 +426,7 @@ private:
  	std::optional<DocumentId> _localPatternEmojiId;
  	std::shared_ptr<Data::EmojiStatusCollectible> _localCollectible;
  	std::unique_ptr<Tele::ProfilePhotoBg> _photoBg;
@@ -117,7 +117,7 @@ index 2fa14acde989ac4926690903ca9e16a57bb27617..09b4f619afafb3bca0c7c039c2fc6445
  	AddGroupTitle(builder, u"Gifts"_q);
  	AddOptionToggle(builder, ::Tele::kOptionShowGiftIds);
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index e852d14fa1c18de54a4392135d90a19063e680cb..f224d15f5d17f764b041b8a4872c171349d5c13f 100644
+index ceadb9291185c39d33b820dc1b7e4b7ec8815733..a96aa0db9ab534529ef13135c41a263e84d9f875 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -249,6 +249,7 @@ const char kOptionInvisibleNamesPhrase[] = "tele-invisible-names-phrase";
@@ -140,7 +140,7 @@ index e852d14fa1c18de54a4392135d90a19063e680cb..f224d15f5d17f764b041b8a4872c1713
  base::options::toggle RemoveMyMessagesOption({
  	.id = kOptionRemoveMyMessages,
  	.name = "Remove my messages",
-@@ -3594,6 +3600,14 @@ rpl::producer<> ProfilePhotoBackgroundChanges() {
+@@ -3584,6 +3590,14 @@ rpl::producer<> ProfilePhotoBackgroundChanges() {
  	return ProfilePhotoBgOption.changes();
  }
  
@@ -156,7 +156,7 @@ index e852d14fa1c18de54a4392135d90a19063e680cb..f224d15f5d17f764b041b8a4872c1713
  	return RemoveMyMessagesOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 1552303294711b5ddc8b53c81240715af3a9d509..395e0409b1247e0a16d99fe21a858107c8069311 100644
+index f5bbf3ee8254a7daf7065a766df2be2aa9f8180d..c721bcc5874b26595e9f26658a012ecc4828626b 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -244,6 +244,7 @@ extern const char kOptionInvisibleNamesPhrase[];
@@ -167,7 +167,7 @@ index 1552303294711b5ddc8b53c81240715af3a9d509..395e0409b1247e0a16d99fe21a858107
  extern const char kOptionRemoveMyMessages[];
  
  [[nodiscard]] bool HideStories();
-@@ -605,6 +606,8 @@ void SetInvisibleNamesPhrase(const QString &value);
+@@ -604,6 +605,8 @@ void SetInvisibleNamesPhrase(const QString &value);
  [[nodiscard]] bool ForwardOneByOne();
  [[nodiscard]] bool ProfilePhotoBackground();
  [[nodiscard]] rpl::producer<> ProfilePhotoBackgroundChanges();
@@ -753,10 +753,10 @@ index a2c91e2ed6225c7eb4fb4bc926e9a73aec6ff8b0..370231c5ad6c6ae40b896a5c59bb822d
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 9009e1d3052d3b460bbf19368e4d299b766680f2..be1bc2f9e87b2d58613eb3103723913d24cf4266 100644
+index d0ae26a8cb18dc2deeb274981fe755601f02db39..81d573b2b828fedc7543c194842674a13a84c298 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -269,6 +269,7 @@ struct Spec {
+@@ -273,6 +273,7 @@ struct Spec {
  		Toggle(kOptionNoPhoneInHeader),
  		Toggle(kOptionHidePhoneInProfile),
  		Toggle(kOptionProfilePhotoBg),

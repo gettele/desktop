@@ -29,10 +29,10 @@ index 5511d57a7b5446b8f88a959924aa6b33352797a2..a9d543d5163829decaf94e6bc2a72468
  		builder,
  		::Tele::kOptionGifVideo,
 diff --git a/Telegram/SourceFiles/storage/localimageloader.cpp b/Telegram/SourceFiles/storage/localimageloader.cpp
-index 5eb5deb85a4c0bef4e2ec5fd421ee2d008dfa68a..6d0731ced7b1f7b610f13d5cb4664dbc41600d05 100644
+index 71e300a5a878095295630d77181640a68ededf68..88650725c959e542bf9302982d8a41313e0e7775 100644
 --- a/Telegram/SourceFiles/storage/localimageloader.cpp
 +++ b/Telegram/SourceFiles/storage/localimageloader.cpp
-@@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/image/image_prepare.h"
  #include "window/themes/window_theme_preview.h"
  #include "tele/tele_gif_video.h"
@@ -40,7 +40,7 @@ index 5eb5deb85a4c0bef4e2ec5fd421ee2d008dfa68a..6d0731ced7b1f7b610f13d5cb4664dbc
  #include "tele/tele_sticker_truth.h"
  
  #include <QtCore/QBuffer>
-@@ -200,7 +201,7 @@ struct PreparedFileThumbnail {
+@@ -186,7 +187,7 @@ struct PreparedFileThumbnail {
  	auto result = QByteArray();
  	QBuffer buffer(&result);
  	QImageWriter writer(&buffer, "JPEG");
@@ -50,7 +50,7 @@ index 5eb5deb85a4c0bef4e2ec5fd421ee2d008dfa68a..6d0731ced7b1f7b610f13d5cb4664dbc
  	writer.write(full);
  	buffer.close();
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index df1c71eaaf31307771665212a5ced5b00533e225..854a7b5bb77069a119e2daf551dd4d6cf87188b0 100644
+index fa28769470c2e80692112c843718023b8947c64e..9b4cb991d921cc2e9ea8757d431f11ed09e4c721 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -161,6 +161,7 @@ const char kOptionConfirmGifs[] = "tele-confirm-gifs";
@@ -86,7 +86,7 @@ index df1c71eaaf31307771665212a5ced5b00533e225..854a7b5bb77069a119e2daf551dd4d6c
  	return GifVideoOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index a0c219b048c45a97dd39caf124eef31c1045d17d..df574a22796932275b1aa2add6885493bea7877d 100644
+index f8650b5d67b2ee95f4ae3e613c08c42dd1552ddc..6f83341ca7674cba7dbbcc029ea870e67be89de3 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -156,6 +156,7 @@ extern const char kOptionConfirmGifs[];
@@ -106,10 +106,10 @@ index a0c219b048c45a97dd39caf124eef31c1045d17d..df574a22796932275b1aa2add6885493
  [[nodiscard]] QString SilentVideoAs();
  void SetSilentVideoAs(const QString &value);
 diff --git a/Telegram/SourceFiles/tele/tele_send_files.cpp b/Telegram/SourceFiles/tele/tele_send_files.cpp
-index f7ee7fa9e3370aa747194686980a93eb9a7d02ac..8dd69134af79aabd1f6eb3f6dbf619236f27b1ec 100644
+index 96b5333a8fd74b806b4b2fff9c80362c4c03431e..1b412285aa94df584d12374af4eea066d6986ab5 100644
 --- a/Telegram/SourceFiles/tele/tele_send_files.cpp
 +++ b/Telegram/SourceFiles/tele/tele_send_files.cpp
-@@ -211,4 +211,8 @@ void SendVenue(Api::SendAction action, MTPInputMedia venue) {
+@@ -212,4 +212,8 @@ void SendVenue(Api::SendAction action, MTPInputMedia venue) {
  	api->finishForwarding(action);
  }
  
@@ -130,10 +130,10 @@ index 824e3676e2ae02f96ffc56afb631f9dde59148d9..400b1d0826e214cbfec2f43db8a90343
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 072b0865d49ecd34b2c563c1ef2b8f6771f41f8a..f283ca4b214e2ebe92f4eafc16d1ffe1d34fcdd1 100644
+index d10115d1c30dc5fc19b93e3f00c4a3dc3a659134..d90a7b39811f8b1d81c5dbaf6e0e2833582c0d8d 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -238,6 +238,7 @@ struct Spec {
+@@ -242,6 +242,7 @@ struct Spec {
  		Toggle(kOptionConfirmVoice),
  		Toggle(kOptionPunctualScheduled),
  		Toggle(kOptionHdPhotos),

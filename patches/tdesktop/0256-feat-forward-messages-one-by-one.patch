@@ -17,10 +17,10 @@ Subject: [PATCH] feat: forward messages one by one
  create mode 100644 Telegram/SourceFiles/tele/tele_forward.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 0e362b468c6e2c43da4fb1b5ee67787b8bc2cae6..cf70cc141a1a6d1119d3fd0e16f4005eb97d9def 100644
+index 78f3d4666c61f0c91e995e65f96246bef99a4f8d..919577924621078e2b10754e5d19cf30d7735bc3 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3077,6 +3077,8 @@ PRIVATE
+@@ -3249,6 +3249,8 @@ PRIVATE
      tele/tele_flood_wait.h
      tele/tele_folders.cpp
      tele/tele_folders.h
@@ -30,10 +30,10 @@ index 0e362b468c6e2c43da4fb1b5ee67787b8bc2cae6..cf70cc141a1a6d1119d3fd0e16f4005e
      tele/tele_freeze_watchdog.h
      tele/tele_full_preview.cpp
 diff --git a/Telegram/SourceFiles/history/history_item_helpers.cpp b/Telegram/SourceFiles/history/history_item_helpers.cpp
-index 598ee5fda92322dbeebe1d8b5b4db2e2ea0a2f1c..1d53d49870acea116368c26ec67fbed6661ba15f 100644
+index c92b05d3e1d7148758dc3d107d505d9510f20e38..83e8ea0df02fd2bfa1f6b56875e4effc46eaa9b6 100644
 --- a/Telegram/SourceFiles/history/history_item_helpers.cpp
 +++ b/Telegram/SourceFiles/history/history_item_helpers.cpp
-@@ -59,6 +59,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -64,6 +64,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "wallet/wallet_fiat.h"
  #include "window/window_controller.h"
  #include "window/window_session_controller.h"
@@ -41,10 +41,10 @@ index 598ee5fda92322dbeebe1d8b5b4db2e2ea0a2f1c..1d53d49870acea116368c26ec67fbed6
  #include "tele/tele_local_password.h"
  #include "tele/tele_silent.h"
  
-@@ -691,7 +692,8 @@ std::vector<ForwardRange> CollectForwardRanges(
- 			continue;
+@@ -879,7 +880,8 @@ std::vector<ForwardRange> CollectForwardRanges(
  		}
  		if (result.empty()
+ 			|| result.back().items.front()->isSavedMusicItem()
 -			|| result.back().fromEphemeral != fromEphemeral) {
 +			|| result.back().fromEphemeral != fromEphemeral
 +			|| Tele::ForwardSeparately(result.back().items.back(), item)) {
@@ -108,7 +108,7 @@ index 0000000000000000000000000000000000000000..1cc5ad46b3933a7628bf4ac0a4f5c95b
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index e246162eb65bfad05633a4128d3e200aac6a64ff..ff69b61404a5b02ea0c26706235a2c092da306b9 100644
+index 72072d32607ef6c4451d241be9ed0312975f6bf5..6eb7b3453c325efc6dcb8792e11d372f347c0ab5 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -221,6 +221,7 @@ const char kOptionInvisibleNames[] = "tele-invisible-names";
@@ -132,7 +132,7 @@ index e246162eb65bfad05633a4128d3e200aac6a64ff..ff69b61404a5b02ea0c26706235a2c09
  void MigrateHideCalls() {
  	if (!HideCallsOption.value()) {
  		return;
-@@ -3192,4 +3199,8 @@ rpl::producer<bool> ShowHiddenCharsValue() {
+@@ -3182,4 +3189,8 @@ rpl::producer<bool> ShowHiddenCharsValue() {
  	});
  }
  
@@ -142,7 +142,7 @@ index e246162eb65bfad05633a4128d3e200aac6a64ff..ff69b61404a5b02ea0c26706235a2c09
 +
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index b8135d9ead9b94a391a75771cb3a403bb42ff59a..ae943964f3615685534c4a227caaf8a4eaa75e66 100644
+index e015519eb0c87e0b790dbe8ad05ee0548cca8b55..a80750bafec3e0a344eceecc3037d33e19c8d1dd 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -216,6 +216,7 @@ extern const char kOptionInvisibleNames[];
@@ -153,7 +153,7 @@ index b8135d9ead9b94a391a75771cb3a403bb42ff59a..ae943964f3615685534c4a227caaf8a4
  
  [[nodiscard]] bool HideStories();
  [[nodiscard]] bool WatchStoriesInvisibly();
-@@ -538,5 +539,6 @@ void SetInvisibleNamesPhrase(const QString &value);
+@@ -537,5 +538,6 @@ void SetInvisibleNamesPhrase(const QString &value);
  [[nodiscard]] rpl::producer<QString> InvisibleNamesPhraseValue();
  [[nodiscard]] bool ShowHiddenChars();
  [[nodiscard]] rpl::producer<bool> ShowHiddenCharsValue();
@@ -161,10 +161,10 @@ index b8135d9ead9b94a391a75771cb3a403bb42ff59a..ae943964f3615685534c4a227caaf8a4
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 828a3399c0b6fadcec813f021c3d65883c8478b2..a032688a83006e57b80ac9bb0cb26b9d8541d585 100644
+index 06340c55588eb6bba1a0e64c6b4a6cb3bb1a052c..b9f70fc8d5062b6ac92d89b8d9b7bde5146376ce 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -212,6 +212,7 @@ struct Spec {
+@@ -216,6 +216,7 @@ struct Spec {
  		Toggle(kOptionServerUsernames),
  		Toggle(kOptionNoticesServer),
  		Toggle(kOptionSentToBottom),

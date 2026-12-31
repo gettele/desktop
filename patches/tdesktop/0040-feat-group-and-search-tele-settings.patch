@@ -13,10 +13,10 @@ Subject: [PATCH] feat: group and search tele settings
  6 files changed, 772 insertions(+), 403 deletions(-)
 
 diff --git a/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp b/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
-index 382b7e277b0ea58c196f63d495cb08e7b50426aa..0cd899893439060ba5d2b2ec90e1baf1580672ca 100644
+index 0dcdcb6243cefd3f52208aa7e0df575fa1d2c10b..cb982a2ef9561c54e61aac0f81edf53a53e376e4 100644
 --- a/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
 +++ b/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
-@@ -580,10 +580,12 @@ void RegisterSettingsHandlers(Router &router) {
+@@ -586,10 +586,12 @@ void RegisterSettingsHandlers(Router &router) {
  		.action = CodeBlock{ showExperimental },
  	});
  
@@ -34,12 +34,12 @@ index 382b7e277b0ea58c196f63d495cb08e7b50426aa..0cd899893439060ba5d2b2ec90e1baf1
  	router.add(u"settings"_q, {
  		.path = u"privacy"_q,
 diff --git a/Telegram/SourceFiles/settings/settings_builder.cpp b/Telegram/SourceFiles/settings/settings_builder.cpp
-index a760814bed8d676a20e48ea2798fbfde60cfed0f..327c01d19aca6074ab1da153152d5873e74ef2c3 100644
+index 359d51c60a7a2b05d10002db34181bc599c7cf0d..80796238f4eae5d6efbc20302f5aff2917380d89 100644
 --- a/Telegram/SourceFiles/settings/settings_builder.cpp
 +++ b/Telegram/SourceFiles/settings/settings_builder.cpp
 @@ -247,7 +247,7 @@ std::vector<SearchEntry> SearchRegistry::collectAll(
  	for (const auto &[sectionId, meta] : _sections) {
- 		if (meta->parentId) {
+ 		if (meta->parentId && meta->indexTitle) {
  			result.push_back({
 -				.title = (*meta->title)(tr::now),
 +				.title = sectionTitle(sectionId),
@@ -71,16 +71,17 @@ index a760814bed8d676a20e48ea2798fbfde60cfed0f..327c01d19aca6074ab1da153152d5873
  
  std::vector<SearchEntry> BuildHelper::index(
 diff --git a/Telegram/SourceFiles/settings/settings_builder.h b/Telegram/SourceFiles/settings/settings_builder.h
-index 500d4898cf4ed3354ae87e7f152fce32a17fd853..db8a8519c99f57f0163bc5a6d2cc952568fceb9f 100644
+index f105bec5d6a4d479b662a3d5068158a4828b73eb..32efb82e7745ebb1221246a7402dfa43e25fbdaa 100644
 --- a/Telegram/SourceFiles/settings/settings_builder.h
 +++ b/Telegram/SourceFiles/settings/settings_builder.h
-@@ -77,8 +77,9 @@ struct SearchEntry {
+@@ -78,9 +78,10 @@ struct SearchEntry {
  struct SectionMeta {
  	Type id;
  	Type parentId;
 -	not_null<const tr::phrase<>*> title;
 +	const tr::phrase<> *title = nullptr;
  	not_null<const style::icon*> icon;
+ 	bool indexTitle = true;
 +	Fn<QString()> titleText;
  };
  

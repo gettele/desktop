@@ -25,7 +25,7 @@ index ef28f22324dbb08d8461e57209c973b142b7880c..da0a8162403bc495fd4fe59932ed5dc0
  
  QString BuildLabel() {
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index fd54fb4c6d7739f7479a858539287bf11bf375d7..e246162eb65bfad05633a4128d3e200aac6a64ff 100644
+index 27a62e8b1475ebff24a30c8e7832355158e5680b..72072d32607ef6c4451d241be9ed0312975f6bf5 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -965,7 +965,7 @@ base::options::option<QString> TitleTemplateOption({

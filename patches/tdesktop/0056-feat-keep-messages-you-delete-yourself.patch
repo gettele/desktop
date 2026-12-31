@@ -11,10 +11,10 @@ Subject: [PATCH] feat: keep messages you delete yourself
  4 files changed, 15 insertions(+), 5 deletions(-)
 
 diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
-index 5b4099d65c29b102737fb291d4f1ce20b9deb0c8..d300e7bda9beb96f0c2a9cd5f9bfb8aafe653884 100644
+index 0a3ba8f43cc9fefad187c58b8d7400d69df796c7..0eb53f6c3077f89b79b6c122be8598f7fbd348a0 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -1062,6 +1062,7 @@ void Histories::deleteMessages(const MessageIdsList &ids, bool revoke) {
+@@ -1088,6 +1088,7 @@ void Histories::deleteMessages(const MessageIdsList &ids, bool revoke) {
  		document->owner().savedMusic().remove(document);
  	}
  

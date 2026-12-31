@@ -12,7 +12,7 @@ Subject: [PATCH] feat: show id and dc in one row
  5 files changed, 112 insertions(+), 30 deletions(-)
 
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index 468c933e4f16753602541327a04a1c0a86613243..ef380e8962f68ed8334ac43005c2ebc33b37f46e 100644
+index 4db4339f001ff4111101867c866cfaf477c68907..a7acb52b68505d5cc714c60465064a120867c4fb 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 @@ -1863,7 +1863,7 @@ BlockPart DetailsFiller::makeInfo() {

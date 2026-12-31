@@ -14,10 +14,10 @@ Subject: [PATCH] feat: copy the owner id of sticker sets
  7 files changed, 62 insertions(+)
 
 diff --git a/Telegram/SourceFiles/boxes/sticker_set_box.cpp b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
-index 2cf1db4e46f087df7f14116d577d5cae1797b2cf..c1280a051d7d2113a1460dc275e9168bebfe1253 100644
+index bcda92b51a92b297c5baba6f06530b95ef412904..1c26c7b4b8bb58d52c9d791b48e1f3d9e1d833c0 100644
 --- a/Telegram/SourceFiles/boxes/sticker_set_box.cpp
 +++ b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
-@@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/rect.h"
  #include "ui/vertical_list.h"
  #include "window/window_session_controller.h"
@@ -25,7 +25,7 @@ index 2cf1db4e46f087df7f14116d577d5cae1797b2cf..c1280a051d7d2113a1460dc275e9168b
  #include "tele/tele_view_tl.h"
  
  #include "styles/style_chat.h"
-@@ -1092,6 +1093,7 @@ void StickerSetBox::updateButtons() {
+@@ -1078,6 +1079,7 @@ void StickerSetBox::updateButtons() {
  					tr::lng_context_copy_link(tr::now),
  					copyLink,
  					&st::menuIconCopy);
@@ -49,7 +49,7 @@ index ccc2eea92910fae855ed7a84274c52d4d8d83cd4..696a08db3f4cfe1b70a3d76beec793ff
  	AddGroupTitle(builder, u"Profiles"_q);
  	AddOptionToggle(builder, ::Tele::kOptionShowDc, { u"dc"_q });
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index a922d074a1b3610113c1dde59d618d31d2dfc027..e575e4848ffe146f9fbfdf685a2467d2b31f12f6 100644
+index 9cf705a715955ce1f34f75bc135f82cb27a819ef..6fa9b0068ec9ab19051ac0c3b51adcd8f140c912 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -79,6 +79,7 @@ const char kOptionGiftStudioMainMenu[] = "tele-gift-studio-main-menu";
@@ -85,7 +85,7 @@ index a922d074a1b3610113c1dde59d618d31d2dfc027..e575e4848ffe146f9fbfdf685a2467d2
  	return rpl::merge(
  		PeerIdsWithoutSpacesOption.changes(),
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index e72ae6e44edb51c08b4a27e4f888e41d7dcdc91b..6c6f055ebfe0adc59829f4eaec2a3608b7c29fff 100644
+index 9bfe2914841b5dec4492b251f3a8c0bf324c7aa7..8c2aa56e766cbe50391af71d61a7dbda8338d5c1 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -74,6 +74,7 @@ extern const char kOptionGiftStudioMainMenu[];
@@ -192,10 +192,10 @@ index 76b3d970edb81a892b496dda274f019866474759..a5e6ac1e17c5e7eddefb6ab563d7154e
  	QString text,
  	const HistoryItem *item,
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 5df5ae299eba94b2ba8f7c5d35777b498c7ddf1f..ec29214de79d0887adeba303d9c81207b7332b40 100644
+index e41bea03f23b5d0f1271e7057ee175058b1dd057..fde3d560ace51c1143efd0d472cc6c1e26d944f5 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -167,6 +167,7 @@ struct Spec {
+@@ -171,6 +171,7 @@ struct Spec {
  		Toggle(Info::Profile::kOptionShowPeerIdBelowAbout),
  		Toggle(kOptionPeerIdsWithoutSpaces),
  		Toggle(kOptionBotApiPeerIds),

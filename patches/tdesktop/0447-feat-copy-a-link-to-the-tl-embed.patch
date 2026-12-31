@@ -1,0 +1,839 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 22 Dec 2026 23:51:32 +0300
+Subject: [PATCH] feat: copy a link to the tl embed
+
+---
+ Telegram/Resources/tele/translations/ru.json  |   6 +-
+ Telegram/Resources/tele/translations/uk.json  |   6 +-
+ .../SourceFiles/settings/settings_tele.cpp    |   1 +
+ .../SourceFiles/tele/tele_menu_registry.cpp   |  53 ++++--
+ .../SourceFiles/tele/tele_message_menu.cpp    |  12 +-
+ Telegram/SourceFiles/tele/tele_options.cpp    |  11 ++
+ Telegram/SourceFiles/tele/tele_options.h      |   2 +
+ .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
+ Telegram/SourceFiles/tele/tele_view_tl.cpp    | 174 +++++++++++-------
+ Telegram/SourceFiles/tele/tele_view_tl.h      |  32 +++-
+ 10 files changed, 203 insertions(+), 95 deletions(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index d4f013d4a1346e6d47498de7a4cb8032da984e3e..5504c21bba533d9a16ff778e520f4efdca7dc320 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -860,6 +860,7 @@
+ 		"Copy file path": "Копировать путь к файлу",
+ 		"Copy inline query": "Копировать инлайн-запрос",
+ 		"Copy layout": "Копировать макет",
++		"Copy link to TL embed": "Копировать ссылку на TL-встройку",
+ 		"Copy link under the cursor": "Копировать ссылку под курсором",
+ 		"Copy message ID": "Копировать ID сообщения",
+ 		"Copy owner ID": "Копировать ID владельца",
+@@ -2368,6 +2369,7 @@
+ 		"The grid is full.": "Сетка заполнена.",
+ 		"The image is missing or broken.": "Изображение отсутствует или повреждено.",
+ 		"The interface font as it was before Telegram 7.4.6.": "Шрифт интерфейса, каким он был до Telegram 7.4.6.",
++		"The link itself holds the object's data.": "Данные объекта содержатся в самой ссылке.",
+ 		"The link must use https.": "Ссылка должна начинаться с https://.",
+ 		"The log cut %1 bytes values short, the missing parts were filled with zeros.": {
+ 			"one": "В журнале обрезано %1 значение bytes, недостающие части заполнены нулями.",
+@@ -2938,7 +2940,7 @@
+ 		"mouse 4": "кнопка мыши 4",
+ 		"mp4 size %1 is too big": "mp4 size %1 is too big",
+ 		"multiple accounts": "несколько аккаунтов",
+-		"mute,silent,online_notify,peek_last_seen,ghost,|,info,secret_start,create_topic,view_as_topics,jump_first,bookmarks,deleted,pinned_bar,discussion,direct_messages,translate,|,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,manage_topic,boost,story_archive,create_poll,create_todo,theme,export,no_forwards,support_info,close_topic,|,report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,[Tools#tools:view_as_tl,mtp_inspector]": "mute,silent,online_notify,peek_last_seen,ghost,|,info,secret_start,create_topic,view_as_topics,jump_first,bookmarks,deleted,pinned_bar,discussion,direct_messages,translate,|,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,manage_topic,boost,story_archive,create_poll,create_todo,theme,export,no_forwards,support_info,close_topic,|,report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,[Tools#tools:view_as_tl,mtp_inspector]",
++		"mute,silent,online_notify,peek_last_seen,ghost,|,info,secret_start,create_topic,view_as_topics,jump_first,bookmarks,deleted,pinned_bar,discussion,direct_messages,translate,|,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,manage_topic,boost,story_archive,create_poll,create_todo,theme,export,no_forwards,support_info,close_topic,|,report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]": "mute,silent,online_notify,peek_last_seen,ghost,|,info,secret_start,create_topic,view_as_topics,jump_first,bookmarks,deleted,pinned_bar,discussion,direct_messages,translate,|,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,manage_topic,boost,story_archive,create_poll,create_todo,theme,export,no_forwards,support_info,close_topic,|,report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]",
+ 		"network error: %1": "ошибка сети: %1",
+ 		"new line": "новая строка",
+ 		"next() was called after the request was answered": "next() вызван после ответа на запрос",
+@@ -3142,7 +3144,7 @@
+ 		"took too long and was stopped": "выполнение заняло слишком много времени и было остановлено",
+ 		"top-level await never finished": "top-level await так и не завершился",
+ 		"transfer, sell, convert and upgrade your gifts": "передавать, продавать, обменивать и улучшать ваши подарки",
+-		"ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,mtp_inspector]": "ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,mtp_inspector]",
++		"ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]": "ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]",
+ 		"turn off the account protection: log in, change the password and sessions, see login codes": "отключать защиту аккаунта: входить в аккаунт, менять пароль и сеансы, видеть коды входа",
+ 		"unanswered quizzes": "викторины без ответа",
+ 		"unexpected %1 in the archive": "неожиданный %1 в архиве",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 6406ec6300d8dee28ed38c0e1484826af79167c3..cb93dd65e1752e42c58dd7e6b5b23b575ccb9929 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -860,6 +860,7 @@
+ 		"Copy file path": "Копіювати шлях до файлу",
+ 		"Copy inline query": "Копіювати інлайн-запит",
+ 		"Copy layout": "Копіювати макет",
++		"Copy link to TL embed": "Копіювати посилання на TL-вбудову",
+ 		"Copy link under the cursor": "Копіювати посилання під курсором",
+ 		"Copy message ID": "Копіювати ID повідомлення",
+ 		"Copy owner ID": "Копіювати ID власника",
+@@ -2368,6 +2369,7 @@
+ 		"The grid is full.": "Сітка заповнена.",
+ 		"The image is missing or broken.": "Зображення відсутнє або пошкоджене.",
+ 		"The interface font as it was before Telegram 7.4.6.": "Шрифт інтерфейсу, яким він був до Telegram 7.4.6.",
++		"The link itself holds the object's data.": "Дані об’єкта містяться в самому посиланні.",
+ 		"The link must use https.": "Посилання має починатися з https://.",
+ 		"The log cut %1 bytes values short, the missing parts were filled with zeros.": {
+ 			"one": "У журналі обрізано %1 значення bytes, відсутні частини заповнено нулями.",
+@@ -2938,7 +2940,7 @@
+ 		"mouse 4": "кнопка миші 4",
+ 		"mp4 size %1 is too big": "mp4 size %1 is too big",
+ 		"multiple accounts": "кілька акаунтів",
+-		"mute,silent,online_notify,peek_last_seen,ghost,|,info,secret_start,create_topic,view_as_topics,jump_first,bookmarks,deleted,pinned_bar,discussion,direct_messages,translate,|,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,manage_topic,boost,story_archive,create_poll,create_todo,theme,export,no_forwards,support_info,close_topic,|,report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,[Tools#tools:view_as_tl,mtp_inspector]": "mute,silent,online_notify,peek_last_seen,ghost,|,info,secret_start,create_topic,view_as_topics,jump_first,bookmarks,deleted,pinned_bar,discussion,direct_messages,translate,|,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,manage_topic,boost,story_archive,create_poll,create_todo,theme,export,no_forwards,support_info,close_topic,|,report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,[Tools#tools:view_as_tl,mtp_inspector]",
++		"mute,silent,online_notify,peek_last_seen,ghost,|,info,secret_start,create_topic,view_as_topics,jump_first,bookmarks,deleted,pinned_bar,discussion,direct_messages,translate,|,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,manage_topic,boost,story_archive,create_poll,create_todo,theme,export,no_forwards,support_info,close_topic,|,report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]": "mute,silent,online_notify,peek_last_seen,ghost,|,info,secret_start,create_topic,view_as_topics,jump_first,bookmarks,deleted,pinned_bar,discussion,direct_messages,translate,|,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,manage_topic,boost,story_archive,create_poll,create_todo,theme,export,no_forwards,support_info,close_topic,|,report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]",
+ 		"network error: %1": "помилка мережі: %1",
+ 		"new line": "новий рядок",
+ 		"next() was called after the request was answered": "next() викликано після відповіді на запит",
+@@ -3142,7 +3144,7 @@
+ 		"took too long and was stopped": "виконання тривало надто довго й було зупинене",
+ 		"top-level await never finished": "top-level await так і не завершився",
+ 		"transfer, sell, convert and upgrade your gifts": "передавати, продавати, обмінювати й покращувати ваші подарунки",
+-		"ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,mtp_inspector]": "ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,mtp_inspector]",
++		"ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]": "ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]",
+ 		"turn off the account protection: log in, change the password and sessions, see login codes": "вимикати захист акаунта: входити в акаунт, змінювати пароль і сеанси, бачити коди входу",
+ 		"unanswered quizzes": "вікторини без відповіді",
+ 		"unexpected %1 in the archive": "неочікуваний %1 в архіві",
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index d0ce243fd2cb71a2932261b5e3f5cb946f70ad7f..d0716258a137fa14a5faf7ebb0ccfe6038802b9a 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -4060,6 +4060,7 @@ void FillMenus(SectionBuilder &builder) {
+ 		{ u"delete"_q, u"clear"_q });
+ 	AddOptionToggle(builder, ::Tele::kOptionMessageIdMenu);
+ 	AddOptionToggle(builder, ::Tele::kOptionViewAsTl);
++	AddOptionToggle(builder, ::Tele::kOptionCopyTlLink);
+ 	AddOptionToggle(builder, ::Tele::kOptionCopyEmojiId);
+ 	AddOptionToggle(
+ 		builder,
+diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
+index a0d2eec5806b71255b83fac8e488bdcd7d36bea0..08a3130a793cc4872fd4548cb49c7686b0d52ab4 100644
+--- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
++++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
+@@ -72,6 +72,10 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 	return P([](int) { return ViewTlText(); }, st::menuIconInfo);
+ }
+ 
++[[nodiscard]] MenuPhrase CopyTl() {
++	return P([](int) { return CopyTlLinkText(); }, st::menuIconLink);
++}
++
+ [[nodiscard]] MenuPhrase Inspector() {
+ 	return P([](int) { return MtpInspectorActionText(); }, st::menuIconSearch);
+ }
+@@ -297,6 +301,15 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 	};
+ }
+ 
++[[nodiscard]] MenuItemInfo CopyTlItem(uint32 contexts = 0) {
++	return {
++		.key = u"copy_tl_link"_q,
++		.phrases = { CopyTl() },
++		.contexts = contexts,
++		.gate = kOptionCopyTlLink,
++	};
++}
++
+ [[nodiscard]] MenuItemInfo PinnedBarItem() {
+ 	return {
+ 		.key = u"pinned_bar"_q,
+@@ -752,6 +765,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 			}, st::menuIconReschedule),
+ 		}, .contexts = kOwn | kMedia | kSelection },
+ 		ViewTlItem(kMessage | kService),
++		CopyTlItem(kMessage | kService),
+ 		InspectorItem(kMessage | kService),
+ 		{ .key = u"copy_emoji_id"_q, .phrases = {
+ 			P([](int) { return Lower(u"Copy emoji ID"_q); },
+@@ -827,7 +841,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"edit_history,shot,mark_viewed],|,"
+ 		"select,select_up_to,clear_selection,|,"
+ 		"delete,report,block_user,restrict,|,"
+-		"[Tools#tools:view_as_tl,mtp_inspector],|,"
++		"[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector],|,"
+ 		"info.packs,info.restriction,info.read,info.forwarded,info.edited,"
+ 		"info.author,info.id"_q;
+ 	result.upstream = u""
+@@ -849,7 +863,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"select_up_to,clear_selection,reschedule,|,"
+ 		"info.packs,info.restriction,info.read,info.forwarded,info.edited,"
+ 		"info.author,shot,send_as_gif,|,"
+-		"view_as_tl,mtp_inspector,copy_emoji_id,copy_id,|,"
++		"view_as_tl,copy_tl_link,mtp_inspector,copy_emoji_id,copy_id,|,"
+ 		"info.id"_q;
+ 	result.minimal = u""
+ 		"reactions,"
+@@ -877,7 +891,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"bookmark,rename_bookmark,mark_read,edit_history,shot,mark_viewed,|,"
+ 		"select,select_up_to,clear_selection,|,"
+ 		"delete,report,block_user,restrict,|,"
+-		"view_as_tl,mtp_inspector,|,"
++		"view_as_tl,copy_tl_link,mtp_inspector,|,"
+ 		"info.packs,info.restriction,info.read,info.forwarded,info.edited,"
+ 		"info.author,info.id"_q;
+ 	return result;
+@@ -1018,6 +1032,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		}, .contexts = kTopic },
+ 		KeptDeleteTopicItem(),
+ 		ViewTlItem(),
++		CopyTlItem(),
+ 		InspectorItem(),
+ 	};
+ 	result.defaults = u""
+@@ -1030,7 +1045,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"theme,export,no_forwards,support_info,close_topic,|,"
+ 		"report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,"
+ 		"delete_topic,kept_delete_topic,|,"
+-		"[Tools#tools:view_as_tl,mtp_inspector]"_q;
++		"[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]"_q;
+ 	result.upstream = u""
+ 		"mute,|,"
+ 		"ghost,silent,online_notify,peek_last_seen,create_topic,info,"
+@@ -1041,7 +1056,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"no_forwards,discussion,direct_messages,export,deleted,translate,"
+ 		"report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,"
+ 		"close_topic,delete_topic,kept_delete_topic,"
+-		"view_as_tl,mtp_inspector"_q;
++		"view_as_tl,copy_tl_link,mtp_inspector"_q;
+ 	result.minimal = u""
+ 		"mute,|,"
+ 		"info,manage,manage_topic,|,"
+@@ -1056,7 +1071,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"theme,export,no_forwards,support_info,close_topic,|,"
+ 		"report,remove_mine,clear_history,delete_chat,leave,kept_delete_chat,"
+ 		"delete_topic,kept_delete_topic,|,"
+-		"view_as_tl,mtp_inspector"_q;
++		"view_as_tl,copy_tl_link,mtp_inspector"_q;
+ 	return result;
+ }
+ 
+@@ -1133,20 +1148,22 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		KeptDeleteChatItem(),
+ 		KeptDeleteTopicItem(),
+ 		ViewTlItem(),
++		CopyTlItem(),
+ 		InspectorItem(),
+ 	};
+ 	result.upstream = u""
+ 		"new_window,|,"
+ 		"ungroup,hide_promotion,archive,pin,info,mute,mark_read,"
+ 		"close_topic,add_to_folder,block,ban,remove_mine,clear_history,"
+-		"select,delete_chat,leave,delete_topic,kept_delete_chat,kept_delete_topic,"
+-		"view_as_tl,mtp_inspector"_q;
++		"select,delete_chat,leave,delete_topic,kept_delete_chat,"
++		"kept_delete_topic,view_as_tl,copy_tl_link,mtp_inspector"_q;
+ 	result.defaults = u""
+ 		"new_window,|,"
+ 		"ungroup,hide_promotion,archive,pin,info,mute,mark_read,"
+ 		"close_topic,add_to_folder,block,ban,remove_mine,clear_history,"
+-		"select,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,"
+-		"[Tools#tools:view_as_tl,mtp_inspector]"_q;
++		"select,delete_chat,leave,kept_delete_chat,delete_topic,"
++		"kept_delete_topic,|,"
++		"[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]"_q;
+ 	result.minimal = u""
+ 		"pin,mute,mark_read,|,"
+ 		"archive,delete_chat,leave,kept_delete_chat,delete_topic,"
+@@ -1157,7 +1174,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"ungroup,hide_promotion,close_topic,|,"
+ 		"block,ban,remove_mine,clear_history,select,delete_chat,leave,"
+ 		"kept_delete_chat,delete_topic,kept_delete_topic,|,"
+-		"view_as_tl,mtp_inspector"_q;
++		"view_as_tl,copy_tl_link,mtp_inspector"_q;
+ 	return result;
+ }
+ 
+@@ -1196,21 +1213,22 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 				st::menuIconDeleteAttention),
+ 		}, .contexts = kFolder },
+ 		ViewTlItem(kFolder | kAllChats),
++		CopyTlItem(kFolder | kAllChats),
+ 	};
+ 	result.defaults = u""
+ 		"mark_read,mute_folder,edit_folder,edit_folders,|,"
+ 		"remove,|,"
+-		"[Tools#tools:view_as_tl]"_q;
++		"[Tools#tools:view_as_tl,copy_tl_link]"_q;
+ 	result.upstream = u""
+ 		"edit_folder,mark_read,mute_folder,remove,edit_folders,"
+-		"view_as_tl"_q;
++		"view_as_tl,copy_tl_link"_q;
+ 	result.minimal = u""
+ 		"mark_read,edit_folder,edit_folders,|,"
+ 		"remove"_q;
+ 	result.power = u""
+ 		"mark_read,mute_folder,edit_folder,edit_folders,|,"
+ 		"remove,|,"
+-		"view_as_tl"_q;
++		"view_as_tl,copy_tl_link"_q;
+ 	return result;
+ }
+ 
+@@ -1338,6 +1356,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 				st::menuIconDeleteAttention),
+ 		}, .contexts = kTopic },
+ 		ViewTlItem(),
++		CopyTlItem(),
+ 		InspectorItem(),
+ 	};
+ 	result.defaults = u""
+@@ -1351,7 +1370,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"add_to_folder,export,no_forwards,discussion,direct_messages,"
+ 		"topic_link,manage_topic,close_topic,support_info,|,"
+ 		"block,ban,report,leave,delete_contact,delete_topic,|,"
+-		"[Tools#tools:view_as_tl,mtp_inspector]"_q;
++		"[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]"_q;
+ 	result.upstream = u""
+ 		"ttl,|,"
+ 		"support_info,add_contact,share_contact,edit_contact,secret_start,"
+@@ -1362,7 +1381,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"statistics,boosts,earn,story_archive,manage,personal_channel,"
+ 		"topic_link,manage_topic,close_topic,discussion,direct_messages,"
+ 		"export,no_forwards,add_to_folder,block,ban,report,leave,"
+-		"delete_contact,delete_topic,view_as_tl,mtp_inspector"_q;
++		"delete_contact,delete_topic,view_as_tl,copy_tl_link,mtp_inspector"_q;
+ 	result.minimal = u""
+ 		"add_contact,share_contact,edit_contact,|,"
+ 		"manage,manage_topic,|,"
+@@ -1378,7 +1397,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 		"add_to_folder,export,no_forwards,discussion,direct_messages,"
+ 		"topic_link,manage_topic,close_topic,support_info,|,"
+ 		"block,ban,report,leave,delete_contact,delete_topic,|,"
+-		"view_as_tl,mtp_inspector"_q;
++		"view_as_tl,copy_tl_link,mtp_inspector"_q;
+ 	return result;
+ }
+ 
+diff --git a/Telegram/SourceFiles/tele/tele_message_menu.cpp b/Telegram/SourceFiles/tele/tele_message_menu.cpp
+index 1b91285aebe96bc70aae8dd0143c5d6050b16d5e..3586f08cf7917f733607636db5804c115a08e11f 100644
+--- a/Telegram/SourceFiles/tele/tele_message_menu.cpp
++++ b/Telegram/SourceFiles/tele/tele_message_menu.cpp
+@@ -22,6 +22,8 @@
+ #include "ui/text/text_isolated_emoji.h"
+ #include "ui/toast/toast.h"
+ #include "ui/widgets/menu/menu_action.h"
++#include "ui/widgets/menu/menu_add_action_callback.h"
++#include "ui/widgets/menu/menu_add_action_callback_factory.h"
+ #include "ui/widgets/menu/menu_common.h"
+ #include "ui/widgets/popup_menu.h"
+ #include "styles/style_chat_helpers.h"
+@@ -121,13 +123,13 @@ void AppendTools(
+ 		HistoryView::Element *view,
+ 		QPoint point) {
+ 	const auto server = IsServerMsgId(item->id);
+-	if (server && ViewAsTl()) {
++	if (server) {
+ 		const auto peer = item->history()->peer;
+ 		const auto id = item->id;
+-		menu->addAction(
+-			ViewTlText(),
+-			[=] { ViewMessageTl(show, peer, id); },
+-			&st::menuIconInfo);
++		AddTlActions(Ui::Menu::CreateAddActionCallback(menu), [=](
++				TlAction action) {
++			ViewMessageTl(show, peer, id, action);
++		}, &st::menuIconInfo, &st::menuIconLink);
+ 	}
+ 	if (server && Logs::DebugEnabled()) {
+ 		const auto query = MtpInspectorQuery(item);
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index 248940002c40c21a721e5a585d2b163a7278c5da..1b2657bc4d30f2b0f544e9c379861919deb60dd2 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -173,6 +173,7 @@ const char kOptionAllowScreenCapture[] = "tele-allow-screen-capture";
+ const char kOptionStreamerMode[] = "tele-streamer-mode";
+ const char kOptionStreamerModeInMenu[] = "tele-streamer-mode-in-menu";
+ const char kOptionViewAsTl[] = "tele-view-as-tl";
++const char kOptionCopyTlLink[] = "tele-copy-tl-link";
+ const char kOptionParallelUploads[] = "tele-parallel-uploads";
+ const char kOptionCalcmula[] = "tele-calcmula";
+ const char kOptionCalcmulaPreview[] = "tele-calcmula-preview";
+@@ -1345,6 +1346,12 @@ base::options::toggle ViewAsTlOption({
+ 	.description = "Opens messages, chats and more on schema.jppgr.am.",
+ });
+ 
++base::options::toggle CopyTlLinkOption({
++	.id = kOptionCopyTlLink,
++	.name = "Copy link to TL embed",
++	.description = "The link itself holds the object's data.",
++});
++
+ base::options::toggle ParallelUploadsOption({
+ 	.id = kOptionParallelUploads,
+ 	.name = "Upload media in several chats at once",
+@@ -3635,6 +3642,10 @@ bool ViewAsTl() {
+ 	return ViewAsTlOption.value();
+ }
+ 
++bool CopyTlLink() {
++	return CopyTlLinkOption.value();
++}
++
+ bool ParallelUploads() {
+ 	return ParallelUploadsOption.value();
+ }
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index 51f8185c494bbbf886dd86bd504b6755c8786a64..607f7cda691dd891cd04d11234807ba239e182c6 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -168,6 +168,7 @@ extern const char kOptionAllowScreenCapture[];
+ extern const char kOptionStreamerMode[];
+ extern const char kOptionStreamerModeInMenu[];
+ extern const char kOptionViewAsTl[];
++extern const char kOptionCopyTlLink[];
+ extern const char kOptionParallelUploads[];
+ extern const char kOptionCalcmula[];
+ extern const char kOptionCalcmulaPreview[];
+@@ -574,6 +575,7 @@ void SetSavedHistoryPeriod(const QString &value);
+ void SetStreamerMode(bool enabled);
+ [[nodiscard]] bool StreamerModeInMenu();
+ [[nodiscard]] bool ViewAsTl();
++[[nodiscard]] bool CopyTlLink();
+ [[nodiscard]] bool ParallelUploads();
+ [[nodiscard]] bool Calcmula();
+ [[nodiscard]] bool CalcmulaPreview();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index a2bca3f1d484f576a0eca7fcb3c55ee856ac0165..3204dbe048bfe150e84231f89c6a37b833cff80a 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -298,6 +298,7 @@ struct Spec {
+ 		Toggle(kOptionStreamerMode),
+ 		Toggle(kOptionStreamerModeInMenu),
+ 		Toggle(kOptionViewAsTl),
++		Toggle(kOptionCopyTlLink),
+ 		Toggle(kOptionParallelUploads),
+ 		Toggle(kOptionCalcmula),
+ 		Toggle(kOptionCalcmulaPreview),
+diff --git a/Telegram/SourceFiles/tele/tele_view_tl.cpp b/Telegram/SourceFiles/tele/tele_view_tl.cpp
+index dbb5382c20976733a4ce764940301897e8ebff80..9943e3187c5c652791a4ce3de79da102c3e78b6a 100644
+--- a/Telegram/SourceFiles/tele/tele_view_tl.cpp
++++ b/Telegram/SourceFiles/tele/tele_view_tl.cpp
+@@ -17,6 +17,7 @@
+ #include "dialogs/dialogs_key.h"
+ #include "history/history.h"
+ #include "history/history_item.h"
++#include "lang/lang_keys.h"
+ #include "main/main_session.h"
+ #include "main/session/session_show.h"
+ #include "mtproto/details/mtproto_dump_to_text.h"
+@@ -29,10 +30,13 @@
+ #include "tele/tele_view_tl_window.h"
+ #include "ui/basic_click_handlers.h"
+ #include "window/themes/window_theme.h"
++#include "styles/style_chat_helpers.h"
+ #include "styles/style_menu_icons.h"
+ 
+ #include <QtCore/QDir>
++#include <QtGui/QClipboard>
+ #include <QtGui/QDesktopServices>
++#include <QtGui/QGuiApplication>
+ 
+ #include <zlib.h>
+ 
+@@ -45,23 +49,29 @@ constexpr auto kDirectUrlLength = 2000;
+ 
+ void ViewPeerTl(
+ 		std::shared_ptr<Main::SessionShow> show,
+-		not_null<PeerData*> peer) {
++		not_null<PeerData*> peer,
++		TlAction action) {
+ 	if (const auto user = peer->asUser()) {
+-		RequestTl(show, MTPusers_GetFullUser(user->inputUser()));
++		RequestTl(show, MTPusers_GetFullUser(user->inputUser()), action);
+ 	} else if (const auto chat = peer->asChat()) {
+-		RequestTl(show, MTPmessages_GetFullChat(chat->inputChat()));
++		RequestTl(show, MTPmessages_GetFullChat(chat->inputChat()), action);
+ 	} else if (const auto channel = peer->asChannel()) {
+-		RequestTl(show, MTPchannels_GetFullChannel(channel->inputChannel()));
++		RequestTl(
++			show,
++			MTPchannels_GetFullChannel(channel->inputChannel()),
++			action);
+ 	}
+ }
+ 
+ void ViewTopicTl(
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		not_null<PeerData*> peer,
+-		MsgId rootId) {
++		MsgId rootId,
++		TlAction action) {
+ 	RequestTl(show, MTPmessages_GetForumTopicsByID(
+ 		peer->input(),
+-		MTP_vector<MTPint>(1, MTP_int(rootId))));
++		MTP_vector<MTPint>(1, MTP_int(rootId))
++	), action);
+ }
+ 
+ [[nodiscard]] QByteArray FindDocument(
+@@ -78,7 +88,8 @@ void ViewTopicTl(
+ 
+ void ViewDocumentTl(
+ 		std::shared_ptr<Main::SessionShow> show,
+-		not_null<DocumentData*> document) {
++		not_null<DocumentData*> document,
++		TlAction action) {
+ 	const auto id = document->id;
+ 	const auto sticker = document->sticker();
+ 	if (sticker
+@@ -93,23 +104,25 @@ void ViewDocumentTl(
+ 			}, [](const MTPDmessages_stickerSetNotModified &) {
+ 				return QByteArray();
+ 			});
+-		});
++		}, action);
+ 	} else {
+ 		RequestTl(show, MTPmessages_GetCustomEmojiDocuments(
+ 			MTP_vector<MTPlong>(1, MTP_long(id))
+ 		), [=](const MTPVector<MTPDocument> &result) {
+ 			return FindDocument(result.v, id);
+-		});
++		}, action);
+ 	}
+ }
+ 
+ void ViewStoryTl(
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		not_null<PeerData*> peer,
+-		StoryId id) {
++		StoryId id,
++		TlAction action) {
+ 	RequestTl(show, MTPstories_GetStoriesByID(
+ 		peer->input(),
+-		MTP_vector<MTPint>(1, MTP_int(id))));
++		MTP_vector<MTPint>(1, MTP_int(id))
++	), action);
+ }
+ 
+ [[nodiscard]] QByteArray RawDeflate(const QByteArray &bytes) {
+@@ -188,20 +201,38 @@ void ViewStoryTl(
+ 		: ViewTlText();
+ }
+ 
+-} // namespace
+-
+-void OpenTl(not_null<Main::Session*> session, const QByteArray &bytes) {
++[[nodiscard]] QString TlUrl(const QByteArray &bytes, const QString &theme) {
+ 	const auto packed = (bytes.size() > kPackFrom)
+ 		? RawDeflate(bytes)
+ 		: QByteArray();
+ 	const auto compressed = !packed.isEmpty() && packed.size() < bytes.size();
+ 	const auto data = (compressed ? packed : bytes).toBase64(
+ 		QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+-	const auto url = u"https://schema.jppgr.am/embed#layer=%1&theme=%2%3&data=%4"_q
++	return u"https://schema.jppgr.am/embed#layer=%1%2%3&data=%4"_q
+ 		.arg(int(MTP::details::kCurrentLayer))
+-		.arg(Window::Theme::IsNightMode() ? u"dark"_q : u"light"_q)
++		.arg(theme)
+ 		.arg(compressed ? u"&z=1"_q : QString())
+ 		.arg(QString::fromLatin1(data));
++}
++
++void CopyTl(
++		const std::shared_ptr<Main::SessionShow> &show,
++		const QByteArray &bytes) {
++	const auto url = TlUrl(bytes, QString());
++	QGuiApplication::clipboard()->setText(url);
++	ShowCopiedToast(show, {
++		.text = { tr::lng_channel_public_link_copied(tr::now) },
++		.iconLottie = u"toast/voip_invite"_q,
++		.iconLottieSize = st::toastLottieIconSize,
++	}, { url });
++}
++
++} // namespace
++
++void OpenTl(not_null<Main::Session*> session, const QByteArray &bytes) {
++	const auto url = TlUrl(bytes, Window::Theme::IsNightMode()
++		? u"&theme=dark"_q
++		: u"&theme=light"_q);
+ 	if (!OfflineForLaunch() && ShowTlWindow(session, url, TlTitle(bytes))) {
+ 		return;
+ 	} else if (url.size() <= kDirectUrlLength) {
+@@ -215,11 +246,14 @@ MTP::Sender &TlSender(const std::shared_ptr<Main::SessionShow> &show) {
+ 	return show->session().api();
+ }
+ 
+-void OpenTlResult(
++void HandleTlResult(
+ 		const std::shared_ptr<Main::SessionShow> &show,
+-		const QByteArray &bytes) {
++		const QByteArray &bytes,
++		TlAction action) {
+ 	if (bytes.isEmpty()) {
+ 		ShowTeleToast(show, Lower(u"The server didn't return this object."_q));
++	} else if (action == TlAction::Copy) {
++		CopyTl(show, bytes);
+ 	} else {
+ 		OpenTl(&show->session(), bytes);
+ 	}
+@@ -235,10 +269,28 @@ QString ViewTlText() {
+ 	return Lower(u"View as TL"_q);
+ }
+ 
++QString CopyTlLinkText() {
++	return Lower(u"Copy link to TL embed"_q);
++}
++
++void AddTlActions(
++		const Ui::Menu::MenuCallback &addAction,
++		Fn<void(TlAction)> run,
++		const style::icon *viewIcon,
++		const style::icon *copyIcon) {
++	if (ViewAsTl()) {
++		addAction(ViewTlText(), [=] { run(TlAction::Open); }, viewIcon);
++	}
++	if (CopyTlLink()) {
++		addAction(CopyTlLinkText(), [=] { run(TlAction::Copy); }, copyIcon);
++	}
++}
++
+ void ViewMessageTl(
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		not_null<PeerData*> peer,
+-		MsgId id) {
++		MsgId id,
++		TlAction action) {
+ 	const auto extract = [=](const MTPmessages_Messages &result) {
+ 		const auto list = result.match([](
+ 				const MTPDmessages_messagesNotModified &) {
+@@ -261,9 +313,10 @@ void ViewMessageTl(
+ 		RequestTl(
+ 			show,
+ 			MTPchannels_GetMessages(channel->inputChannel(), ids),
+-			extract);
++			extract,
++			action);
+ 	} else {
+-		RequestTl(show, MTPmessages_GetMessages(ids), extract);
++		RequestTl(show, MTPmessages_GetMessages(ids), extract, action);
+ 	}
+ }
+ 
+@@ -273,8 +326,7 @@ void AddViewTlAction(
+ 		const Dialogs::EntryState &request) {
+ 	using Section = Dialogs::EntryState::Section;
+ 	const auto section = request.section;
+-	if (!ViewAsTl()
+-		|| section == Section::Scheduled
++	if (section == Section::Scheduled
+ 		|| section == Section::Pinned
+ 		|| section == Section::ShortcutMessages
+ 		|| section == Section::WelcomeMessages) {
+@@ -284,9 +336,9 @@ void AddViewTlAction(
+ 	if (const auto topic = key.topic()) {
+ 		const auto peer = topic->peer();
+ 		const auto rootId = topic->rootId();
+-		addAction(ViewTlText(), [=] {
+-			ViewTopicTl(show, peer, rootId);
+-		}, &st::menuIconInfo);
++		AddTlActions(addAction, [=](TlAction action) {
++			ViewTopicTl(show, peer, rootId, action);
++		}, &st::menuIconInfo, &st::menuIconLink);
+ 	} else if (section == Section::Replies) {
+ 		return;
+ 	} else if (const auto sublist = key.sublist()) {
+@@ -300,39 +352,37 @@ void AddViewTlAction(
+ 		const Ui::Menu::MenuCallback &addAction,
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		not_null<PeerData*> peer) {
+-	if (!ViewAsTl()) {
+-		return;
+-	}
+-	addAction(ViewTlText(), [=] {
+-		ViewPeerTl(show, peer);
+-	}, &st::menuIconInfo);
++	AddTlActions(addAction, [=](TlAction action) {
++		ViewPeerTl(show, peer, action);
++	}, &st::menuIconInfo, &st::menuIconLink);
+ }
+ 
+ void AddViewTlAction(
+ 		const Ui::Menu::MenuCallback &addAction,
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		DocumentData *document) {
+-	if (!ViewAsTl() || !document) {
++	if (!document) {
+ 		return;
+ 	}
+ 	const auto strong = not_null<DocumentData*>(document);
+-	addAction(ViewTlText(), [=] {
+-		ViewDocumentTl(show, strong);
+-	}, &st::menuIconInfo);
++	AddTlActions(addAction, [=](TlAction action) {
++		ViewDocumentTl(show, strong, action);
++	}, &st::menuIconInfo, &st::menuIconLink);
+ }
+ 
+ void AddViewTlAction(
+ 		const Ui::Menu::MenuCallback &addAction,
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		const StickerSetIdentifier &set) {
+-	if (!ViewAsTl() || !set) {
++	if (!set) {
+ 		return;
+ 	}
+-	addAction(ViewTlText(), [=] {
++	AddTlActions(addAction, [=](TlAction action) {
+ 		RequestTl(show, MTPmessages_GetStickerSet(
+ 			Data::InputStickerSet(set),
+-			MTP_int(0)));
+-	}, &st::menuIconInfo);
++			MTP_int(0)
++		), action);
++	}, &st::menuIconInfo, &st::menuIconLink);
+ }
+ 
+ void AddViewTlAction(
+@@ -340,20 +390,18 @@ void AddViewTlAction(
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		Data::Story *story,
+ 		HistoryItem *item) {
+-	if (!ViewAsTl()) {
+-		return;
+-	} else if (story) {
++	if (story) {
+ 		const auto peer = story->peer();
+ 		const auto id = story->id();
+-		addAction(ViewTlText(), [=] {
+-			ViewStoryTl(show, peer, id);
+-		}, &st::mediaMenuIconInfo);
++		AddTlActions(addAction, [=](TlAction action) {
++			ViewStoryTl(show, peer, id, action);
++		}, &st::mediaMenuIconInfo, &st::mediaMenuIconCopy);
+ 	} else if (item && item->isRegular() && IsServerMsgId(item->id)) {
+ 		const auto peer = item->history()->peer;
+ 		const auto id = item->id;
+-		addAction(ViewTlText(), [=] {
+-			ViewMessageTl(show, peer, id);
+-		}, &st::mediaMenuIconInfo);
++		AddTlActions(addAction, [=](TlAction action) {
++			ViewMessageTl(show, peer, id, action);
++		}, &st::mediaMenuIconInfo, &st::mediaMenuIconCopy);
+ 	}
+ }
+ 
+@@ -362,19 +410,21 @@ void AddViewTlAction(
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		const std::shared_ptr<Data::UniqueGift> &unique,
+ 		const Data::SavedStarGiftId &savedId) {
+-	if (!ViewAsTl()) {
+-		return;
+-	} else if (unique && !unique->slug.isEmpty()) {
++	if (unique && !unique->slug.isEmpty()) {
+ 		const auto slug = unique->slug;
+-		addAction(ViewTlText(), [=] {
+-			RequestTl(show, MTPpayments_GetUniqueStarGift(MTP_string(slug)));
+-		}, &st::menuIconInfo);
++		AddTlActions(addAction, [=](TlAction action) {
++			RequestTl(
++				show,
++				MTPpayments_GetUniqueStarGift(MTP_string(slug)),
++				action);
++		}, &st::menuIconInfo, &st::menuIconLink);
+ 	} else if (savedId) {
+ 		const auto input = Api::InputSavedStarGiftId(savedId);
+-		addAction(ViewTlText(), [=] {
++		AddTlActions(addAction, [=](TlAction action) {
+ 			RequestTl(show, MTPpayments_GetSavedStarGift(
+-				MTP_vector<MTPInputSavedStarGift>(1, input)));
+-		}, &st::menuIconInfo);
++				MTP_vector<MTPInputSavedStarGift>(1, input)
++			), action);
++		}, &st::menuIconInfo, &st::menuIconLink);
+ 	}
+ }
+ 
+@@ -382,7 +432,7 @@ void AddViewFolderTlAction(
+ 		const Ui::Menu::MenuCallback &addAction,
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		FilterId id) {
+-	if (!ViewAsTl() || IsUnsortedFolder(id)) {
++	if (IsUnsortedFolder(id)) {
+ 		return;
+ 	}
+ 	const auto extract = [=](const MTPmessages_DialogFilters &result) {
+@@ -399,9 +449,9 @@ void AddViewFolderTlAction(
+ 		}
+ 		return QByteArray();
+ 	};
+-	addAction(ViewTlText(), [=] {
+-		RequestTl(show, MTPmessages_GetDialogFilters(), extract);
+-	}, &st::menuIconInfo);
++	AddTlActions(addAction, [=](TlAction action) {
++		RequestTl(show, MTPmessages_GetDialogFilters(), extract, action);
++	}, &st::menuIconInfo, &st::menuIconLink);
+ }
+ 
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_view_tl.h b/Telegram/SourceFiles/tele/tele_view_tl.h
+index 6d7a47614c15f4876553af3644c87c08d3f36efa..e6ed82ef5e6750fac67f8494e7fec027938c366c 100644
+--- a/Telegram/SourceFiles/tele/tele_view_tl.h
++++ b/Telegram/SourceFiles/tele/tele_view_tl.h
+@@ -38,13 +38,19 @@ template <typename Value>
+ 		buffer.size() * sizeof(buffer.front()));
+ }
+ 
++enum class TlAction {
++	Open,
++	Copy,
++};
++
+ void OpenTl(not_null<Main::Session*> session, const QByteArray &bytes);
+ 
+ [[nodiscard]] MTP::Sender &TlSender(
+ 	const std::shared_ptr<Main::SessionShow> &show);
+-void OpenTlResult(
++void HandleTlResult(
+ 	const std::shared_ptr<Main::SessionShow> &show,
+-	const QByteArray &bytes);
++	const QByteArray &bytes,
++	TlAction action);
+ void ShowTlError(
+ 	const std::shared_ptr<Main::SessionShow> &show,
+ 	const MTP::Error &error);
+@@ -53,29 +59,41 @@ template <typename Request, typename Extract>
+ void RequestTl(
+ 		std::shared_ptr<Main::SessionShow> show,
+ 		Request request,
+-		Extract extract) {
++		Extract extract,
++		TlAction action = TlAction::Open) {
+ 	using Result = typename Request::ResponseType;
+ 	TlSender(show).request(
+ 		std::move(request)
+ 	).done([=](const Result &result) {
+-		OpenTlResult(show, extract(result));
++		HandleTlResult(show, extract(result), action);
+ 	}).fail([=](const MTP::Error &error) {
+ 		ShowTlError(show, error);
+ 	}).send();
+ }
+ 
+ template <typename Request>
+-void RequestTl(std::shared_ptr<Main::SessionShow> show, Request request) {
++void RequestTl(
++		std::shared_ptr<Main::SessionShow> show,
++		Request request,
++		TlAction action = TlAction::Open) {
+ 	RequestTl(std::move(show), std::move(request), [](const auto &result) {
+ 		return SerializeTl(result);
+-	});
++	}, action);
+ }
+ 
+ [[nodiscard]] QString ViewTlText();
++[[nodiscard]] QString CopyTlLinkText();
+ void ViewMessageTl(
+ 	std::shared_ptr<Main::SessionShow> show,
+ 	not_null<PeerData*> peer,
+-	MsgId id);
++	MsgId id,
++	TlAction action);
++
++void AddTlActions(
++	const Ui::Menu::MenuCallback &addAction,
++	Fn<void(TlAction)> run,
++	const style::icon *viewIcon,
++	const style::icon *copyIcon);
+ 
+ void AddViewTlAction(
+ 	const Ui::Menu::MenuCallback &addAction,

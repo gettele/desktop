@@ -50,7 +50,7 @@ index c4f5ac8991f71adeee44c75a1d3ecc6712d1a9d8..a2cc3e518308c97d7eaa92b5b9cf664d
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 5d20d09abb42aac0d1e47086d87b241220efdf09..f3d7292eb159c687fad46548846fc17e0998a7d8 100644
+index c188ac782afc58239f97a6fe648f1b468e69f2bd..d69d286e920217c49831dce00f83f59e21608e70 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -36,6 +36,7 @@ const char kOptionLowercase[] = "tele-lowercase";
@@ -87,7 +87,7 @@ index 5d20d09abb42aac0d1e47086d87b241220efdf09..f3d7292eb159c687fad46548846fc17e
  	MigrateHideCalls();
  	return CallButtonOption.value();
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 2cd7ca31fedf8739ac9295cf16c64d90b4a64ac0..903132780ffbb6ba1ba11af62af5a3b1e97e15ac 100644
+index ee7ef304eb5923bdf975afdc0b3b58e3af36df9f..21b305d7fc6db3936821fe0a33acfbaf1bbd040b 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -31,6 +31,7 @@ extern const char kOptionLowercase[];
@@ -107,10 +107,10 @@ index 2cd7ca31fedf8739ac9295cf16c64d90b4a64ac0..903132780ffbb6ba1ba11af62af5a3b1
  void SetCallButton(const QString &value);
  [[nodiscard]] rpl::producer<QString> CallButtonValue();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 0806d76d025d35805814d88c6b52984466bdffe7..74258057877458820368734235cde64069748fbf 100644
+index 494bfdd52af3faafee37e2530d489a7b29819ff3..6ee41f982e2bdd1c316c05c3b4b95441310587af 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -124,6 +124,7 @@ struct Spec {
+@@ -128,6 +128,7 @@ struct Spec {
  		Toggle(kOptionScaleOnePercent),
  		Toggle(kOptionSmallWindow),
  		Toggle(kOptionFontFix),

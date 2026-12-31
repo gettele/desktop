@@ -13,10 +13,10 @@ Subject: [PATCH] feat: reply timestamps for media in rich messages
  create mode 100644 Telegram/SourceFiles/tele/tele_rich_timestamps.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index cacd8470a7bcd9af57aa07e4a500b61b2b2353fd..a78b171ab99a104457d90614626b7b27011fbc15 100644
+index b33ca2b909746aceb71884e9233742f82baf1d7b..0837389fce11ce5e6ac1ae978772941573bab94a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3012,6 +3012,8 @@ PRIVATE
+@@ -3184,6 +3184,8 @@ PRIVATE
      tele/tele_options.h
      tele/tele_peer_id.cpp
      tele/tele_peer_id.h
@@ -26,7 +26,7 @@ index cacd8470a7bcd9af57aa07e4a500b61b2b2353fd..a78b171ab99a104457d90614626b7b27
      tele/tele_secret_media.h
      tele/tele_shortcuts.cpp
 diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
-index a2844b3ae8d9a1eed759fe1763071ad2656bd4b1..d8830a6d37be6c18822913151336f88657c8068c 100644
+index a7efee739ac686c442a021586c95c200c1b51905..81940ecbe95cd161032594842c3c58836efebb8e 100644
 --- a/Telegram/SourceFiles/history/history_item_components.cpp
 +++ b/Telegram/SourceFiles/history/history_item_components.cpp
 @@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -37,7 +37,7 @@ index a2844b3ae8d9a1eed759fe1763071ad2656bd4b1..d8830a6d37be6c18822913151336f886
  
  #include "api/api_bot.h"
  #include "api/api_text_entities.h"
-@@ -780,6 +781,10 @@ void HistoryMessageReply::refreshReplyToMedia() {
+@@ -795,6 +796,10 @@ void HistoryMessageReply::refreshReplyToMedia() {
  			replyToWebPageId = webpage->id;
  		}
  	}

@@ -12,10 +12,10 @@ Subject: [PATCH] feat: scroll to zoom in the media viewer
  5 files changed, 22 insertions(+), 2 deletions(-)
 
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 235364160dba17bb84553bd93be67bc8a15cc833..37d2c1e88dd40d99ced44858300094b10b337c82 100644
+index e35366ea5198e237d1e56ab175097c52a06764bf..8382b1f236bafacb6373df454b3587f93cb08992 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -8051,18 +8051,20 @@ void OverlayWidget::handleWheelEvent(not_null<QWheelEvent*> e) {
+@@ -8065,18 +8065,20 @@ void OverlayWidget::handleWheelEvent(not_null<QWheelEvent*> e) {
  		&& ((e->source() == Qt::MouseEventNotSynthesized)
  			|| (e->source() == Qt::MouseEventSynthesizedBySystem));
  	const auto anchor = zoomAnchor(e->globalPosition());
@@ -54,7 +54,7 @@ index 09b4f619afafb3bca0c7c039c2fc644571611bd7..1fbb4d91221ae7c900ce4457aabf1719
  	AddGroupTitle(builder, u"Chat list"_q);
  	AddOptionToggle(builder, ::Tele::kOptionHideAllChats);
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index f224d15f5d17f764b041b8a4872c171349d5c13f..a02f2343d8f8947be17f05be0e826e159083405b 100644
+index a96aa0db9ab534529ef13135c41a263e84d9f875..085070cc217c3b177ee96847f34f80fb96728a8c 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -63,6 +63,7 @@ const char kOptionReduceMotion[] = "tele-reduce-motion";
@@ -78,7 +78,7 @@ index f224d15f5d17f764b041b8a4872c171349d5c13f..a02f2343d8f8947be17f05be0e826e15
  base::options::toggle StaticUserpicsChatsOption({
  	.id = kOptionStaticUserpicsChats,
  	.name = "Static userpics in chats and profiles",
-@@ -3464,6 +3471,10 @@ bool ViewerLoop() {
+@@ -3454,6 +3461,10 @@ bool ViewerLoop() {
  	return ViewerLoopOption.value();
  }
  
@@ -90,7 +90,7 @@ index f224d15f5d17f764b041b8a4872c171349d5c13f..a02f2343d8f8947be17f05be0e826e15
  	ViewerLoopOption.set(enabled);
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 395e0409b1247e0a16d99fe21a858107c8069311..4bc9bd418150fc86705cee3eadf617fb6ace44a8 100644
+index c721bcc5874b26595e9f26658a012ecc4828626b..299f91027313bad90f9ba4a3e46bb95f364031ef 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -57,6 +57,7 @@ extern const char kOptionReduceMotion[];
@@ -110,10 +110,10 @@ index 395e0409b1247e0a16d99fe21a858107c8069311..4bc9bd418150fc86705cee3eadf617fb
  [[nodiscard]] rpl::producer<> StaticUserpicsChatsChanges();
  [[nodiscard]] bool HideMentionsButton();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index be1bc2f9e87b2d58613eb3103723913d24cf4266..a11f6a883471ae69feb9050c57fec96c64425ef7 100644
+index 81d573b2b828fedc7543c194842674a13a84c298..a20f1db32c1e3db94826c36422e1453eeaaf9ce9 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -147,6 +147,7 @@ struct Spec {
+@@ -151,6 +151,7 @@ struct Spec {
  		Toggle(kOptionReduceMotion),
  		Toggle(kOptionListKeys),
  		Toggle(kOptionSmoothScroll),

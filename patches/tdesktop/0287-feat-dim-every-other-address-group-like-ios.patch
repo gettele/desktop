@@ -14,10 +14,10 @@ Subject: [PATCH] feat: dim every other address group like ios
  create mode 100644 Telegram/SourceFiles/tele/tele_wallet_address.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 4330915dfd9978378267f368e0b00ac3e1cfc472..4e61828cd885bf23a5d31485799deef99fe36ac3 100644
+index 729b943c185a29ac41b1dd98f43087d12a3ba4de..783f4531a3df86804b262ca1e1f94c9e4f1be3fa 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3385,6 +3385,8 @@ PRIVATE
+@@ -3557,6 +3557,8 @@ PRIVATE
      tele/tele_view_tl_window.h
      tele/tele_voice_quality.cpp
      tele/tele_voice_quality.h
@@ -134,7 +134,7 @@ index 0000000000000000000000000000000000000000..5d17018fd1d15c2c33c039743fce558a
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/wallet/wallet_address_label.cpp b/Telegram/SourceFiles/wallet/wallet_address_label.cpp
-index 7e7308243d52147a5221a414bc28e5049c962814..cd02ecd7e95728ec240e38bfd490f741e2ad99c5 100644
+index 2d1be30cc2d96c341b61f9d3b609d54a38b65ca3..320eb4ef31791d2201d8d1e06917c9b5c369d255 100644
 --- a/Telegram/SourceFiles/wallet/wallet_address_label.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_address_label.cpp
 @@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -144,8 +144,8 @@ index 7e7308243d52147a5221a414bc28e5049c962814..cd02ecd7e95728ec240e38bfd490f741
 +#include "tele/tele_wallet_address.h"
  #include "ui/widgets/labels.h"
  
- namespace Wallet {
-@@ -69,13 +70,13 @@ private:
+ #include "styles/style_wallet.h"
+@@ -71,13 +72,13 @@ private:
  }
  
  [[nodiscard]] TextWithEntities DetailsAddressValue(const QStringList &lines) {
@@ -161,7 +161,7 @@ index 7e7308243d52147a5221a414bc28e5049c962814..cd02ecd7e95728ec240e38bfd490f741
  		EntityType::Code,
  		0,
  		int(result.text.size()),
-@@ -91,6 +92,7 @@ AddressLabel::AddressLabel(
+@@ -112,6 +113,7 @@ AddressLabel::AddressLabel(
  : FlatLabel(parent, st)
  , _address(address)
  , _link(std::make_shared<LambdaClickHandler>(std::move(clicked))) {
@@ -170,7 +170,7 @@ index 7e7308243d52147a5221a414bc28e5049c962814..cd02ecd7e95728ec240e38bfd490f741
  	_unwrappedWidth = textMaxWidth();
  	_refreshing = false;
 diff --git a/Telegram/SourceFiles/wallet/wallet_content.cpp b/Telegram/SourceFiles/wallet/wallet_content.cpp
-index 8928249f4a1d5b679dda349e6293c63f58152f43..1dd4ba54f0af923544395dbd080c0b354a306cee 100644
+index 59580e1913806ec79d07cf3e0e0cec546c58e5b7..4385e3ce645ae91355eeab7e26ac521037f45a8e 100644
 --- a/Telegram/SourceFiles/wallet/wallet_content.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_content.cpp
 @@ -60,6 +60,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

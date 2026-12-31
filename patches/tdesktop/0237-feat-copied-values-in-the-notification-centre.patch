@@ -501,7 +501,7 @@ index bd25a430bc1fb154219a7853309654a452d45e70..f40f2dc9a12b707bcf4c021dbcb21bf7
  			.id = FilterId(filter),
  			.text = { Lower(name) },
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 37ceb50645ddc28fecc1e0ef911facf81b0fbf2a..0259a17c4553722bf750bb59db0681f1f7ff8e33 100644
+index b1500e6d7c0a4bbace289a16569db76020accf21..323866f0133a590391126521e3f700ae14587d87 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -144,6 +144,7 @@ const char kOptionNotices[] = "tele-notices";
@@ -538,7 +538,7 @@ index 37ceb50645ddc28fecc1e0ef911facf81b0fbf2a..0259a17c4553722bf750bb59db0681f1
  	return NoticesMentionsOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 02fe4a674eea992767e6eacaddddc1af7268fbed..a18f52da2d5313d1991cc313fc8fba40348493f3 100644
+index 105eaee417d34548defb7aa24f74012a2308e7d3..c18f2e5c47ac6128fd6494bc1699a3e719d7b850 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -139,6 +139,7 @@ extern const char kOptionNotices[];
@@ -598,10 +598,10 @@ index d343c21862baeb156cbde3b078f390cf45dd5357..bee6fcdc44ca9c71f2387352487a3f7b
  	};
  	PeerIdTextValue(peer) | rpl::on_next([=] {
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 8850d327c9d0b52f1a999de7fc6c3f1219a14c8b..f47806dc13116b38a4114c42d43946aae864020a 100644
+index f8777244eec74c9d30953b22bd88d87bbb4e679f..c582b0a3e18794d0dd0a15177ec59f572dd4f1f1 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -220,6 +220,7 @@ struct Spec {
+@@ -224,6 +224,7 @@ struct Spec {
  		Toggle(kOptionNoticesLimits),
  		Toggle(kOptionNoticesLogLimits),
  		Toggle(kOptionNoticesTeleToasts),

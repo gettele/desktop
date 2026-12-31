@@ -1,0 +1,3806 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Sun, 13 Dec 2026 05:16:05 +0300
+Subject: [PATCH] feat: demo mode records without a window and plays richer
+ scenarios
+
+---
+ Telegram/CMakeLists.txt                       |    9 +
+ Telegram/SourceFiles/tele/tele_demo.cpp       |  163 ++-
+ Telegram/SourceFiles/tele/tele_demo.h         |    3 +
+ .../SourceFiles/tele/tele_demo_capture.cpp    |  358 ++++++
+ Telegram/SourceFiles/tele/tele_demo_capture.h |    9 +
+ .../SourceFiles/tele/tele_demo_responder.cpp  | 1033 +++++++++++++++--
+ .../SourceFiles/tele/tele_demo_responder.h    |   60 +-
+ .../SourceFiles/tele/tele_demo_scenario.cpp   |  166 ++-
+ .../SourceFiles/tele/tele_demo_scenario.h     |   26 +-
+ .../SourceFiles/tele/tele_demo_window.cpp     |  817 +++++++++++--
+ Telegram/SourceFiles/tele/tele_demo_window.h  |   10 +-
+ 11 files changed, 2434 insertions(+), 220 deletions(-)
+ create mode 100644 Telegram/SourceFiles/tele/tele_demo_capture.cpp
+ create mode 100644 Telegram/SourceFiles/tele/tele_demo_capture.h
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 11806afda7f0805e5fbda2664408bf090ab2a539..2e387a0a1aa104ce1a565dbeb6da84eb7d583b57 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3371,6 +3371,8 @@ PRIVATE
+     tele/tele_deleted_section.h
+     tele/tele_demo.cpp
+     tele/tele_demo.h
++    tele/tele_demo_capture.cpp
++    tele/tele_demo_capture.h
+     tele/tele_demo_off.cpp
+     tele/tele_demo_responder.cpp
+     tele/tele_demo_responder.h
+@@ -3790,9 +3792,16 @@ if (TELE_DEMO)
+     remove_target_sources(Telegram ${src_loc}
+         tele/tele_demo_off.cpp
+     )
++    target_link_libraries(Telegram
++    PRIVATE
++        $<TARGET_OBJECTS:Qt${QT_VERSION_MAJOR}::QOffscreenIntegrationPlugin_init>
++        $<TARGET_FILE:Qt${QT_VERSION_MAJOR}::QOffscreenIntegrationPlugin>
++    )
+ else()
+     remove_target_sources(Telegram ${src_loc}
+         tele/tele_demo.cpp
++        tele/tele_demo_capture.cpp
++        tele/tele_demo_capture.h
+         tele/tele_demo_responder.cpp
+         tele/tele_demo_responder.h
+         tele/tele_demo_scenario.cpp
+diff --git a/Telegram/SourceFiles/tele/tele_demo.cpp b/Telegram/SourceFiles/tele/tele_demo.cpp
+index 1a307bb4c5e4eb5ad78fd25f3d1cecbe6e8bf9b5..067c4f134d7f0e91429aa7402c4b51d99447b305 100644
+--- a/Telegram/SourceFiles/tele/tele_demo.cpp
++++ b/Telegram/SourceFiles/tele/tele_demo.cpp
+@@ -1,7 +1,10 @@
+ #include "tele/tele_demo.h"
+ 
++#include "base/options.h"
++#include "base/random.h"
+ #include "core/application.h"
+ #include "core/core_settings.h"
++#include "data/data_wall_paper.h"
+ #include "main/main_account.h"
+ #include "main/main_session.h"
+ #include "main/main_session_settings.h"
+@@ -11,33 +14,127 @@
+ #include "tele/tele_demo_window.h"
+ #include "tele/tele_settings_io.h"
+ #include "ui/emoji_config.h"
++#include "ui/gl/gl_detection.h"
+ #include "ui/painter.h"
+ #include "window/main_window.h"
+ #include "window/themes/window_theme.h"
+ #include "window/window_controller.h"
+ 
+ #include <QtCore/QFileInfo>
++#include <QtCore/QJsonDocument>
+ #include <QtGui/QScreen>
+ #include <QtNetwork/QNetworkProxy>
+ 
++#include <openssl/rand.h>
++
++#include <mutex>
++#include <random>
++
++#include <crtdbg.h>
++#include <stdlib.h>
++#include <string.h>
++#include <windows.h>
++
+ namespace Tele::Demo {
+ namespace {
+ 
++const auto QuietOffscreenFailures = [] {
++	const auto platform = getenv("QT_QPA_PLATFORM");
++	if (platform && !strncmp(platform, "offscreen", 9)) {
++		_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
++		_CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_DEBUG);
++		_CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_DEBUG);
++		_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_DEBUG);
++		SetErrorMode(SEM_FAILCRITICALERRORS
++			| SEM_NOGPFAULTERRORBOX
++			| SEM_NOOPENFILEERRORBOX);
++	}
++	return true;
++}();
++
+ QString ScenarioPath;
+ std::unique_ptr<Responder> Engine;
+ 
++std::mutex RandomMutex;
++std::mt19937_64 RandomEngine;
++
++int RandomBytes(unsigned char *buffer, int size) {
++	const auto lock = std::lock_guard(RandomMutex);
++	for (auto i = 0; i < size; i += int(sizeof(uint64))) {
++		const auto value = uint64(RandomEngine());
++		memcpy(
++			buffer + i,
++			&value,
++			std::min(int(sizeof(value)), size - i));
++	}
++	return 1;
++}
++
++int RandomSeed(const void *, int) {
++	return 1;
++}
++
++int RandomAdd(const void *, int, double) {
++	return 1;
++}
++
++int RandomStatus() {
++	return 1;
++}
++
++const RAND_METHOD SeededRandom = {
++	&RandomSeed,
++	&RandomBytes,
++	nullptr,
++	&RandomAdd,
++	&RandomBytes,
++	&RandomStatus,
++};
++
++void InstallSeed(uint64 seed) {
++	{
++		const auto lock = std::lock_guard(RandomMutex);
++		RandomEngine.seed(seed);
++	}
++	srand(uint32(seed));
++	if (!RAND_set_rand_method(&SeededRandom)) {
++		LOG(("Tele Demo: can't install the seeded random."));
++		return;
++	}
++	LOG(("Tele Demo: seed %1, first random value %2."
++		).arg(seed
++		).arg(base::RandomValue<uint64>()));
++}
++
++[[nodiscard]] QString EventsPath(const Scenario &scenario) {
++	const auto rects = scenario.rects.isEmpty()
++		? u"demo-rects.json"_q
++		: scenario.rects;
++	return QFileInfo(cWorkingDir() + rects).absolutePath()
++		+ u"/demo-events.jsonl"_q;
++}
++
+ void ApplyLook() {
+ 	if (!Engine) {
+ 		return;
+ 	}
+ 	const auto &scenario = Engine->scenario();
+ 	if (!scenario.theme.isEmpty()) {
++		Core::App().settings().setSystemDarkModeEnabled(false);
+ 		const auto night = (scenario.theme == u"night"_q);
+ 		if (night != Window::Theme::IsNightMode()) {
+ 			Window::Theme::ToggleNightMode();
+ 			Window::Theme::KeepApplied();
+ 		}
+ 	}
++	if (!scenario.wallpaper.isEmpty()) {
++		if (const auto paper = Data::WallPaper::FromColorsSlug(
++				scenario.wallpaper)) {
++			Window::Theme::Background()->set(*paper);
++		} else {
++			LOG(("Tele Demo: bad wallpaper %1.").arg(scenario.wallpaper));
++		}
++	}
+ 	const auto window = Core::App().activePrimaryWindow();
+ 	if (window && scenario.width > 0 && scenario.height > 0) {
+ 		const auto widget = window->widget();
+@@ -50,16 +147,21 @@ void ApplyLook() {
+ 				size));
+ 		};
+ 		const auto wanted = QSize(scenario.width, scenario.height);
+-		place(wanted);
+-		const auto frame = widget->size() - wanted;
+-		if (frame.width() || frame.height()) {
+-			place(wanted - frame);
++		if (Invisible()) {
++			const auto frame = widget->frameMargins();
++			place(wanted - QSize(0, frame.top() - frame.bottom()));
++		} else {
++			place(wanted);
++			const auto frame = widget->size() - wanted;
++			if (frame.width() || frame.height()) {
++				place(wanted - frame);
++			}
+ 		}
+ 	}
+ 	ShowWindowBehind();
+-	if (!scenario.rects.isEmpty()) {
+-		StartRectsDump(Engine.get(), cWorkingDir() + scenario.rects);
+-	}
++	StartRectsDump(
++		Engine.get(),
++		scenario.rects.isEmpty() ? QString() : (cWorkingDir() + scenario.rects));
+ }
+ 
+ } // namespace
+@@ -70,6 +172,18 @@ void SetScenario(const QString &path) {
+ 	}
+ }
+ 
++void Cue(const QString &name) {
++	if (Engine) {
++		Engine->trigger(u"cue:"_q + name, crl::now());
++	}
++}
++
++bool Invisible() {
++	static const auto result = qEnvironmentVariable("QT_QPA_PLATFORM").startsWith(
++		u"offscreen"_q);
++	return result;
++}
++
+ bool Active() {
+ 	return !ScenarioPath.isEmpty();
+ }
+@@ -87,23 +201,51 @@ void Prepare() {
+ 	}
+ 	Engine = std::make_unique<Responder>(std::move(*loaded));
+ 	const auto &scenario = Engine->scenario();
++	if (scenario.clockMs) {
++		InstallClock(scenario.clockMs);
++	}
++	if (Invisible()) {
++		Ui::GL::ForceDisable(true);
++	}
++	if (scenario.seed) {
++		InstallSeed(*scenario.seed);
++	}
+ 	auto &settings = Core::App().settings();
+ 	settings.setThirdSectionInfoEnabled(scenario.infoPanel);
+ 	if (scenario.scale > 0) {
+ 		cSetConfigScale(scenario.scale);
+ 	}
+-	InstallInputHooks(scenario.hideCaret
+-		|| !qEnvironmentVariableIsEmpty("TELE_DEMO_HIDE_CARET"));
++	InstallInputHooks(
++		scenario.hideCaret
++			|| !qEnvironmentVariableIsEmpty("TELE_DEMO_HIDE_CARET"),
++		[](QString name, crl::time at) {
++			if (Engine) {
++				Engine->trigger(u"cue:"_q + name, at);
++			}
++		});
+ 	if (!scenario.notifications) {
+ 		settings.setDesktopNotify(false);
+ 		settings.setSoundNotify(false);
+ 		settings.setFlashBounceNotify(false);
+ 	}
++	auto experimental = QJsonObject();
+ 	for (auto i = scenario.options.begin(); i != scenario.options.end(); ++i) {
+ 		auto restart = false;
+ 		const auto failed = ChangeSetting(i.key(), i.value(), restart);
+ 		if (!failed.isEmpty()) {
+-			LOG(("Tele Demo: option %1: %2").arg(i.key(), failed));
++			experimental.insert(i.key(), i.value());
++		}
++	}
++	if (!experimental.isEmpty()) {
++		auto merged = QJsonDocument::fromJson(
++			base::options::serialize().toUtf8()).object();
++		for (auto i = experimental.begin(); i != experimental.end(); ++i) {
++			merged.insert(i.key(), i.value());
++		}
++		const auto json = QString::fromUtf8(
++			QJsonDocument(merged).toJson(QJsonDocument::Compact));
++		if (!base::options::deserialize(json)) {
++			LOG(("Tele Demo: options %1 not applied.").arg(json));
+ 		}
+ 	}
+ 	LOG(("Tele Demo: %1, %2 peers, %3 chats, %4 events."
+@@ -122,6 +264,7 @@ void StartAccount(not_null<Main::Account*> account) {
+ 		u"127.0.0.1"_q,
+ 		9));
+ 	KeepWindowInactive();
++	StartEventLog(EventsPath(Engine->scenario()));
+ 	Engine->setMainDc(account->mtp().mainDcId());
+ 	if (!account->sessionExists()) {
+ 		auto settings = std::make_unique<Main::SessionSettings>();
+diff --git a/Telegram/SourceFiles/tele/tele_demo.h b/Telegram/SourceFiles/tele/tele_demo.h
+index 6afebb914f8e1e34b3395c7bd036414b878c2f3f..67ddab05feef188ba52e7907f3ad7cef0308559b 100644
+--- a/Telegram/SourceFiles/tele/tele_demo.h
++++ b/Telegram/SourceFiles/tele/tele_demo.h
+@@ -12,6 +12,9 @@ class Account;
+ 
+ namespace Tele::Demo {
+ 
++[[nodiscard]] bool Invisible();
++void Cue(const QString &name);
++
+ void SetScenario(const QString &path);
+ [[nodiscard]] bool Active();
+ 
+diff --git a/Telegram/SourceFiles/tele/tele_demo_capture.cpp b/Telegram/SourceFiles/tele/tele_demo_capture.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..34a1d4cdf4605deb1665ba6b3f326b0b27b0fbb3
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_demo_capture.cpp
+@@ -0,0 +1,358 @@
++#include "tele/tele_demo_capture.h"
++
++#include "base/flat_set.h"
++#include "core/application.h"
++#include "logs.h"
++#include "tele/tele_demo.h"
++#include "tele/tele_demo_window.h"
++
++#include <QtCore/QJsonDocument>
++#include <QtCore/QJsonObject>
++#include <QtCore/QPointer>
++#include <QtCore/QTimer>
++#include <QtGui/QBackingStore>
++#include <QtGui/QCursor>
++#include <QtGui/QGuiApplication>
++#include <QtGui/QImage>
++#include <QtGui/QScreen>
++#include <QtGui/QWindow>
++#include <QtNetwork/QLocalSocket>
++#include <QtWidgets/QWidget>
++
++#include <qpa/qplatformbackingstore.h>
++#include <qpa/qwindowsysteminterface.h>
++
++#include <windows.h>
++
++namespace Tele::Demo {
++namespace {
++
++constexpr auto kGrabInterval = 8;
++constexpr auto kMaxQueuedBytes = qint64(512) * 1024 * 1024;
++constexpr auto kFrameMagic = quint32(0x46504954);
++constexpr auto kUnsupportedMagic = quint32(0x50534E55);
++
++[[nodiscard]] double Now() {
++	auto counter = LARGE_INTEGER();
++	auto frequency = LARGE_INTEGER();
++	QueryPerformanceCounter(&counter);
++	QueryPerformanceFrequency(&frequency);
++	return double(counter.QuadPart) / double(frequency.QuadPart);
++}
++
++[[nodiscard]] int QtKey(int vk, bool shift) {
++	if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9')) {
++		return vk;
++	} else if (vk >= 0x70 && vk <= 0x7B) {
++		return Qt::Key_F1 + (vk - 0x70);
++	}
++	switch (vk) {
++	case 0x08: return Qt::Key_Backspace;
++	case 0x09: return shift ? Qt::Key_Backtab : Qt::Key_Tab;
++	case 0x0D: return Qt::Key_Return;
++	case 0x10: case 0xA0: case 0xA1: return Qt::Key_Shift;
++	case 0x11: case 0xA2: case 0xA3: return Qt::Key_Control;
++	case 0x12: case 0xA4: case 0xA5: return Qt::Key_Alt;
++	case 0x1B: return Qt::Key_Escape;
++	case 0x20: return Qt::Key_Space;
++	case 0x21: return Qt::Key_PageUp;
++	case 0x22: return Qt::Key_PageDown;
++	case 0x23: return Qt::Key_End;
++	case 0x24: return Qt::Key_Home;
++	case 0x25: return Qt::Key_Left;
++	case 0x26: return Qt::Key_Up;
++	case 0x27: return Qt::Key_Right;
++	case 0x28: return Qt::Key_Down;
++	case 0x2D: return Qt::Key_Insert;
++	case 0x2E: return Qt::Key_Delete;
++	case 0xBA: return Qt::Key_Semicolon;
++	case 0xBB: return Qt::Key_Equal;
++	case 0xBC: return Qt::Key_Comma;
++	case 0xBD: return Qt::Key_Minus;
++	case 0xBE: return Qt::Key_Period;
++	case 0xBF: return Qt::Key_Slash;
++	case 0xC0: return Qt::Key_QuoteLeft;
++	case 0xDB: return Qt::Key_BracketLeft;
++	case 0xDC: return Qt::Key_Backslash;
++	case 0xDD: return Qt::Key_BracketRight;
++	case 0xDE: return Qt::Key_Apostrophe;
++	}
++	return 0;
++}
++
++class InvisibleIO final : public QObject {
++public:
++	explicit InvisibleIO(not_null<QWidget*> top);
++
++private:
++	void readInput();
++	void handle(const QJsonObject &event);
++	void grab();
++	[[nodiscard]] QImage frame();
++	void unsupported(not_null<QWindow*> window);
++	void mouse(QEvent::Type type, Qt::MouseButton button);
++	[[nodiscard]] QWindow *window() const;
++	[[nodiscard]] Qt::KeyboardModifiers modifiers() const;
++
++	QPointer<QWidget> _top;
++	QLocalSocket _frames;
++	QLocalSocket _input;
++	QByteArray _pending;
++	QTimer _timer;
++	QImage _last;
++	QPointF _position;
++	Qt::MouseButtons _buttons;
++	base::flat_set<int> _down;
++	const bool _screenGrab = (qEnvironmentVariable("TIPS_GRAB") == u"screen"_q);
++	bool _capturing = false;
++	bool _stopped = false;
++	int _dropped = 0;
++	int _sent = 0;
++
++};
++
++InvisibleIO::InvisibleIO(not_null<QWidget*> top)
++: QObject(top)
++, _top(top.get()) {
++	_frames.connectToServer(qEnvironmentVariable("TIPS_FRAMES_PIPE"), QIODevice::WriteOnly);
++	_input.connectToServer(qEnvironmentVariable("TIPS_INPUT_PIPE"), QIODevice::ReadOnly);
++	if (!_frames.waitForConnected(5000) || !_input.waitForConnected(5000)) {
++		LOG(("Tele Demo: invisible pipes not connected (%1, %2).").arg(
++			_frames.errorString(),
++			_input.errorString()));
++		return;
++	}
++	connect(&_input, &QLocalSocket::readyRead, this, [=] { readInput(); });
++	connect(&_input, &QLocalSocket::disconnected, this, [] {
++		Core::Quit();
++	});
++	connect(&_timer, &QTimer::timeout, this, [=] { grab(); });
++	_timer.setTimerType(Qt::PreciseTimer);
++	_timer.start(kGrabInterval);
++	if (const auto handle = window()) {
++		QWindowSystemInterface::handleFocusWindowChanged(
++			handle,
++			Qt::ActiveWindowFocusReason);
++	}
++	LOG(("Tele Demo: invisible input and frames connected."));
++}
++
++QWindow *InvisibleIO::window() const {
++	return _top ? _top->windowHandle() : nullptr;
++}
++
++Qt::KeyboardModifiers InvisibleIO::modifiers() const {
++	auto result = Qt::KeyboardModifiers();
++	for (const auto vk : _down) {
++		switch (QtKey(vk, false)) {
++		case Qt::Key_Shift: result |= Qt::ShiftModifier; break;
++		case Qt::Key_Control: result |= Qt::ControlModifier; break;
++		case Qt::Key_Alt: result |= Qt::AltModifier; break;
++		}
++	}
++	return result;
++}
++
++void InvisibleIO::readInput() {
++	_pending.append(_input.readAll());
++	while (true) {
++		const auto newline = _pending.indexOf('\n');
++		if (newline < 0) {
++			break;
++		}
++		const auto line = _pending.left(newline);
++		_pending.remove(0, newline + 1);
++		const auto document = QJsonDocument::fromJson(line);
++		if (document.isObject()) {
++			handle(document.object());
++		}
++	}
++}
++
++void InvisibleIO::mouse(QEvent::Type type, Qt::MouseButton button) {
++	const auto handle = window();
++	if (!handle) {
++		return;
++	}
++	QWindowSystemInterface::handleMouseEvent(
++		handle,
++		_position,
++		handle->mapToGlobal(_position),
++		_buttons,
++		button,
++		type,
++		modifiers());
++}
++
++void InvisibleIO::handle(const QJsonObject &event) {
++	const auto type = event.value(u"t"_q).toString();
++	const auto handle = window();
++	if (event.contains(u"x"_q)) {
++		_position = QPointF(
++			event.value(u"x"_q).toDouble(),
++			event.value(u"y"_q).toDouble())
++			+ (_top ? ContentRect(_top.data()).topLeft() : QPoint());
++	}
++	const auto button = (event.value(u"button"_q).toString() == u"right"_q)
++		? Qt::RightButton
++		: Qt::LeftButton;
++	if (type == u"move"_q && handle) {
++		QCursor::setPos(
++			handle->screen(),
++			handle->mapToGlobal(_position.toPoint()));
++	} else if (type == u"down"_q) {
++		_buttons |= button;
++		mouse(QEvent::MouseButtonPress, button);
++	} else if (type == u"up"_q) {
++		_buttons &= ~button;
++		mouse(QEvent::MouseButtonRelease, button);
++	} else if (type == u"wheel"_q && handle) {
++		QWindowSystemInterface::handleWheelEvent(
++			handle,
++			_position,
++			handle->mapToGlobal(_position),
++			QPoint(),
++			QPoint(0, event.value(u"delta"_q).toInt()),
++			modifiers());
++	} else if (type == u"key"_q && handle) {
++		const auto vk = event.value(u"vk"_q).toInt();
++		const auto down = event.value(u"down"_q).toBool();
++		const auto text = event.value(u"text"_q).toString();
++		if (down) {
++			_down.emplace(vk);
++		}
++		const auto key = QtKey(vk, _down.contains(0x10)
++			|| _down.contains(0xA0)
++			|| _down.contains(0xA1));
++		QWindowSystemInterface::handleKeyEvent(
++			handle,
++			down ? QEvent::KeyPress : QEvent::KeyRelease,
++			key,
++			modifiers(),
++			text);
++		if (!down) {
++			_down.remove(vk);
++		}
++	} else if (type == u"focus"_q && handle) {
++		QWindowSystemInterface::handleFocusWindowChanged(
++			event.value(u"on"_q).toBool() ? handle : nullptr,
++			Qt::ActiveWindowFocusReason);
++	} else if (type == u"capture"_q) {
++		_capturing = event.value(u"on"_q).toBool();
++		_last = QImage();
++		if (!_capturing) {
++			LOG(("Tele Demo: invisible frames sent %1, dropped %2."
++				).arg(_sent
++				).arg(_dropped));
++		}
++	} else if (type == u"cue"_q) {
++		Cue(event.value(u"name"_q).toString());
++	} else if (type == u"quit"_q) {
++		Core::Quit();
++	}
++	QWindowSystemInterface::flushWindowSystemEvents();
++}
++
++void InvisibleIO::unsupported(not_null<QWindow*> window) {
++	const auto name = QString::fromLatin1(window->metaObject()->className())
++		+ u" "_q
++		+ window->title();
++	LOG(("Tele Demo: unsupported surface %1, capture stopped.").arg(name));
++	const auto utf8 = name.toUtf8();
++	auto header = QByteArray(20, 0);
++	const auto magic = kUnsupportedMagic;
++	const auto size = quint32(utf8.size());
++	memcpy(header.data(), &magic, 4);
++	memcpy(header.data() + 4, &size, 4);
++	_frames.write(header);
++	_frames.write(utf8);
++	_frames.flush();
++	_stopped = true;
++}
++
++QImage InvisibleIO::frame() {
++	const auto main = window();
++	auto popups = 0;
++	for (const auto other : QGuiApplication::topLevelWindows()) {
++		if (other == main || !other->isVisible()) {
++			continue;
++		}
++		const auto type = other->flags() & Qt::WindowType_Mask;
++		if (type != Qt::Popup && type != Qt::ToolTip) {
++			unsupported(other);
++			return QImage();
++		}
++		++popups;
++	}
++	const auto store = _top->backingStore();
++	const auto handle = store ? store->handle() : nullptr;
++	const auto content = ContentRect(_top.data());
++	if (!popups && handle && !_screenGrab) {
++		const auto image = handle->toImage();
++		const auto format = image.format();
++		if (image.size() == _top->size()
++			&& (format == QImage::Format_RGB32
++				|| format == QImage::Format_ARGB32
++				|| format == QImage::Format_ARGB32_Premultiplied)) {
++			return image.copy(content);
++		}
++	}
++	const auto geometry = content.translated(_top->geometry().topLeft());
++	return QGuiApplication::primaryScreen()->grabWindow(
++		0,
++		geometry.x(),
++		geometry.y(),
++		geometry.width(),
++		geometry.height()).toImage().convertToFormat(QImage::Format_ARGB32);
++}
++
++void InvisibleIO::grab() {
++	if (!_capturing || !_top) {
++		return;
++	}
++	if (_stopped) {
++		return;
++	}
++	const auto t = Now();
++	auto image = frame();
++	if (image.isNull() || image == _last) {
++		return;
++	}
++	if (_frames.bytesToWrite() > kMaxQueuedBytes) {
++		++_dropped;
++		return;
++	}
++	auto header = QByteArray(20, Qt::Uninitialized);
++	const auto magic = kFrameMagic;
++	const auto width = quint32(image.width());
++	const auto height = quint32(image.height());
++	memcpy(header.data(), &magic, 4);
++	memcpy(header.data() + 4, &width, 4);
++	memcpy(header.data() + 8, &height, 4);
++	memcpy(header.data() + 12, &t, 8);
++	_frames.write(header);
++	if (image.bytesPerLine() == image.width() * 4) {
++		_frames.write(
++			reinterpret_cast<const char*>(image.constBits()),
++			qint64(image.sizeInBytes()));
++	} else {
++		for (auto y = 0; y != image.height(); ++y) {
++			_frames.write(
++				reinterpret_cast<const char*>(image.constScanLine(y)),
++				image.width() * 4);
++		}
++	}
++	++_sent;
++	_last = std::move(image);
++}
++
++} // namespace
++
++void StartInvisibleIO(not_null<QWidget*> top) {
++	if (qEnvironmentVariable("TIPS_FRAMES_PIPE").isEmpty()) {
++		return;
++	}
++	new InvisibleIO(top);
++}
++
++} // namespace Tele::Demo
+diff --git a/Telegram/SourceFiles/tele/tele_demo_capture.h b/Telegram/SourceFiles/tele/tele_demo_capture.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7bd58932d64fe92087d97a5688c5411bfa41304
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_demo_capture.h
+@@ -0,0 +1,9 @@
++#pragma once
++
++class QWidget;
++
++namespace Tele::Demo {
++
++void StartInvisibleIO(not_null<QWidget*> top);
++
++} // namespace Tele::Demo
+diff --git a/Telegram/SourceFiles/tele/tele_demo_responder.cpp b/Telegram/SourceFiles/tele/tele_demo_responder.cpp
+index 839a403e23ebb7a6f2a5d020c1ce53bd8047f79b..dda49e5dc0fe5b74824c73ea918a1cd2306906fa 100644
+--- a/Telegram/SourceFiles/tele/tele_demo_responder.cpp
++++ b/Telegram/SourceFiles/tele/tele_demo_responder.cpp
+@@ -4,12 +4,26 @@
+ #include "api/api_updates.h"
+ #include "base/call_delayed.h"
+ #include "base/unixtime.h"
++#include "data/data_changes.h"
++#include "data/data_drafts.h"
++#include "data/data_peer.h"
++#include "data/data_session.h"
++#include "data/data_types.h"
++#include "data/notify/data_notify_settings.h"
++#include "history/history.h"
+ #include "main/main_session.h"
+ #include "mtproto/mtp_instance.h"
++#include "tele/tele_demo_window.h"
+ #include "tele/tele_tl_runtime.h"
++#include "ui/image/image_prepare.h"
+ 
+ #include <QtCore/QBuffer>
++#include <QtCore/QCryptographicHash>
++#include <QtCore/QFile>
++#include <QtCore/QFileInfo>
++#include <QtCore/QJsonObject>
+ #include <QtGui/QImage>
++#include <QtGui/QImageReader>
+ 
+ namespace Tele::Demo {
+ namespace {
+@@ -24,6 +38,29 @@ constexpr auto kFirstMessageId = 100;
+ constexpr auto kForever = 0x7FFFFFFF;
+ constexpr auto kTypingRepeat = crl::time(4000);
+ constexpr auto kInvokeWithoutUpdates = mtpTypeId(0xbf9459b7);
++constexpr auto kStickerSide = 512;
++constexpr auto kVideoStickerDuration = 3.;
++constexpr auto kMaxTriggers = 64;
++constexpr auto kJpegQuality = 87;
++constexpr auto kAvatarSmall = 160;
++constexpr auto kAvatarBig = 640;
++constexpr auto kStrippedSide = 40;
++
++// photoStrippedSize omits a fixed jpeg header: libjpeg quality 20 tables, 4:2:0, standard huffman.
++constexpr auto kStrippedQuality = 20;
++constexpr auto kStrippedHeaderTail = 20;
++
++struct PhotoLevel {
++	const char *type = nullptr;
++	int box = 0;
++};
++
++constexpr auto kPhotoLevels = std::array{
++	PhotoLevel{ "s", 100 },
++	PhotoLevel{ "m", 320 },
++	PhotoLevel{ "x", 800 },
++	PhotoLevel{ "y", 1280 },
++};
+ 
+ template <typename Boxed>
+ [[nodiscard]] mtpBuffer Serialize(const Boxed &value) {
+@@ -38,24 +75,68 @@ template <typename Boxed>
+ 		MTP_string(type))));
+ }
+ 
+-[[nodiscard]] QByteArray Jpeg(const QImage &image, int size) {
++[[nodiscard]] QByteArray EncodeJpeg(const QImage &image, int quality) {
++	auto result = QByteArray();
++	auto buffer = QBuffer(&result);
++	buffer.open(QIODevice::WriteOnly);
++	image.convertToFormat(QImage::Format_RGB32).save(&buffer, "JPG", quality);
++	return result;
++}
++
++[[nodiscard]] QImage Square(const QImage &image, int size) {
+ 	const auto side = std::min(image.width(), image.height());
+-	const auto square = image.copy(
++	return image.copy(
+ 		(image.width() - side) / 2,
+ 		(image.height() - side) / 2,
+ 		side,
+ 		side
+-	).scaled(
+-		size,
+-		size,
+-		Qt::IgnoreAspectRatio,
+-		Qt::SmoothTransformation
+-	).convertToFormat(QImage::Format_RGB32);
+-	auto result = QByteArray();
+-	auto buffer = QBuffer(&result);
+-	buffer.open(QIODevice::WriteOnly);
+-	square.save(&buffer, "JPG", 92);
+-	return result;
++	).scaled(size, size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
++}
++
++[[nodiscard]] QImage Fit(const QImage &image, int box) {
++	return (image.width() <= box && image.height() <= box)
++		? image
++		: image.scaled(
++			box,
++			box,
++			Qt::KeepAspectRatio,
++			Qt::SmoothTransformation);
++}
++
++[[nodiscard]] int SegmentOffset(const QByteArray &jpeg, uchar wanted) {
++	auto i = 2;
++	while (i + 4 <= jpeg.size()) {
++		if (uchar(jpeg[i]) != 0xFF) {
++			return -1;
++		}
++		const auto marker = uchar(jpeg[i + 1]);
++		if (marker == wanted) {
++			return i;
++		}
++		const auto length = (uchar(jpeg[i + 2]) << 8) | uchar(jpeg[i + 3]);
++		i += 2 + length;
++	}
++	return -1;
++}
++
++[[nodiscard]] QByteArray Stripped(const QImage &image) {
++	const auto small = Fit(image, kStrippedSide);
++	const auto jpeg = EncodeJpeg(small, kStrippedQuality);
++	const auto tables = SegmentOffset(jpeg, 0xDB);
++	const auto scan = SegmentOffset(jpeg, 0xDA);
++	if (tables < 0 || scan < 0 || !jpeg.endsWith("\xff\xd9")) {
++		return QByteArray();
++	}
++	const auto data = scan + 2
++		+ ((uchar(jpeg[scan + 2]) << 8) | uchar(jpeg[scan + 3]));
++	auto result = QByteArray(3, char(1));
++	result[1] = char(small.height());
++	result[2] = char(small.width());
++	result += jpeg.mid(data, jpeg.size() - 2 - data);
++	const auto expanded = Images::ExpandInlineBytes(result);
++	return (expanded.mid(kStrippedHeaderTail) == jpeg.mid(tables))
++		? result
++		: QByteArray();
+ }
+ 
+ [[nodiscard]] QString MethodName(mtpTypeId type) {
+@@ -70,9 +151,30 @@ template <typename Boxed>
+ struct Responder::Peer {
+ 	ScenarioPeer source;
+ 	PeerId id = 0;
+-	uint64 photoId = 0;
+-	QByteArray small;
+-	QByteArray big;
++	int avatar = -1;
++};
++
++struct Responder::Picture {
++	struct Level {
++		QString type;
++		QSize size;
++		QByteArray bytes;
++	};
++	QString path;
++	uint64 id = 0;
++	QByteArray stripped;
++	std::vector<Level> levels;
++	bool avatar = false;
++};
++
++struct Responder::Notify {
++	std::optional<MTPBool> showPreviews;
++	std::optional<MTPBool> silent;
++	std::optional<TimeId> muteUntil;
++	std::optional<MTPNotificationSound> sound;
++	std::optional<MTPBool> storiesMuted;
++	std::optional<MTPBool> storiesHideSender;
++	std::optional<MTPNotificationSound> storiesSound;
+ };
+ 
+ struct Responder::Message {
+@@ -86,6 +188,8 @@ struct Responder::Message {
+ 	std::vector<ScenarioReaction> reactions;
+ 	QString label;
+ 	int views = -1;
++	int sticker = -1;
++	int photo = -1;
+ 	bool out = false;
+ };
+ 
+@@ -95,11 +199,29 @@ struct Responder::Chat {
+ 	MsgId readInbox = 0;
+ 	MsgId readOutbox = 0;
+ 	MsgId lastId = 0;
++	Notify notify;
+ 	int unread = 0;
+ 	int pts = 100;
+ 	int order = 0;
+ 	bool pinned = false;
+-	bool muted = false;
++	QString draftText;
++	MTPVector<MTPMessageEntity> draftEntities;
++	TimeId draftDate = 0;
++	std::optional<std::pair<int, int>> draftCursor;
++	QString scrollTo;
++	bool draftCursorApplied = false;
++	bool scrolled = false;
++};
++
++struct Responder::Sticker {
++	QString path;
++	QString emoji;
++	uint64 id = 0;
++	QByteArray bytes;
++	QString mime;
++	QString filename;
++	QSize size;
++	bool video = false;
+ };
+ 
+ class Responder::Reader final {
+@@ -143,6 +265,10 @@ private:
+ 
+ Responder::Responder(Scenario scenario)
+ : _scenario(std::move(scenario)) {
++	for (auto &notify : _defaultNotify) {
++		notify = std::make_unique<Notify>();
++		notify->muteUntil = 0;
++	}
+ 	buildPeers();
+ }
+ 
+@@ -152,28 +278,57 @@ const Scenario &Responder::scenario() const {
+ 	return _scenario;
+ }
+ 
++Main::Session *Responder::session() const {
++	return _session;
++}
++
+ void Responder::setMainDc(int dcId) {
+ 	_mainDc = dcId;
+ }
+ 
++TimeId Responder::baseTime() const {
++	return _scenario.clockMs
++		? TimeId(_scenario.clockMs / 1000)
++		: _started
++		? _started
++		: now();
++}
++
++TimeId Responder::now() const {
++	return base::unixtime::now();
++}
++
++QString Responder::keyOf(PeerId id) const {
++	for (const auto &peer : _peers) {
++		if (peer->id == id) {
++			return peer->source.key;
++		}
++	}
++	return QString();
++}
++
+ void Responder::buildPeers() {
+ 	auto users = uint64(kUserIdBase);
+ 	auto chats = uint64(kChatIdBase);
+ 	auto channels = uint64(kChannelIdBase);
+-	auto photo = uint64(kPhotoIdBase);
+ 	const auto add = [&](const ScenarioPeer &source, PeerId id) {
+ 		auto peer = std::make_unique<Peer>();
+ 		peer->source = source;
+ 		peer->id = id;
+-		if (!source.avatar.isEmpty()) {
+-			const auto image = QImage(source.avatar);
+-			if (image.isNull()) {
+-				LOG(("Tele Demo: can't read avatar %1").arg(source.avatar));
+-			} else {
+-				peer->photoId = photo++;
+-				peer->small = Jpeg(image, 160);
+-				peer->big = Jpeg(image, 640);
+-			}
++		peer->avatar = pictureIndex(source.avatar, true);
++		const auto person = id.is<UserId>()
++			&& source.kind == PeerKind::User;
++		if (!person && !source.contactFirstName.isEmpty()) {
++			LOG(("Tele Demo: %1 is not a person, contactName ignored."
++				).arg(source.key));
++		}
++		if (!id.is<UserId>() && !source.phone.isEmpty()) {
++			LOG(("Tele Demo: %1 is not a user, phone ignored."
++				).arg(source.key));
++		}
++		if (source.kind == PeerKind::Group && !source.username.isEmpty()) {
++			LOG(("Tele Demo: %1 is a basic group, username ignored."
++				).arg(source.key));
+ 		}
+ 		_peers.push_back(std::move(peer));
+ 	};
+@@ -280,13 +435,10 @@ MTPUser Responder::selfUser() const {
+ auto Responder::peers() const -> std::vector<PeerInfo> {
+ 	auto result = std::vector<PeerInfo>();
+ 	for (const auto &peer : _peers) {
+-		const auto &source = peer->source;
+ 		result.push_back({
+-			.key = source.key,
++			.key = peer->source.key,
+ 			.id = peer->id,
+-			.name = source.lastName.isEmpty()
+-				? source.firstName
+-				: (source.firstName + ' ' + source.lastName),
++			.avatar = (avatarOf(*peer) != nullptr),
+ 		});
+ 	}
+ 	return result;
+@@ -307,8 +459,9 @@ auto Responder::messages(PeerId peer) const -> std::vector<MessageInfo> {
+ 			result.push_back({
+ 				.id = message.id,
+ 				.label = label,
+-				.text = message.text,
+ 				.out = message.out,
++				.sticker = (message.sticker >= 0),
++				.photo = (message.sticker < 0 && message.photo >= 0),
+ 			});
+ 		}
+ 	}
+@@ -320,6 +473,14 @@ MTPUser Responder::userMTP(const Peer &peer) const {
+ 	const auto &source = peer.source;
+ 	const auto self = (peer.id == _peers.front()->id);
+ 	const auto bot = (source.kind == PeerKind::Bot);
++	const auto avatar = avatarOf(peer);
++	const auto saved = !self
++		&& !bot
++		&& !source.contactFirstName.isEmpty();
++	const auto &firstName = saved
++		? source.contactFirstName
++		: source.firstName;
++	const auto &lastName = saved ? source.contactLastName : source.lastName;
+ 	auto flags = Flag::f_access_hash | Flag::f_first_name;
+ 	if (self) {
+ 		flags |= Flag::f_self;
+@@ -331,7 +492,7 @@ MTPUser Responder::userMTP(const Peer &peer) const {
+ 	} else {
+ 		flags |= Flag::f_bot | Flag::f_bot_info_version;
+ 	}
+-	if (!source.lastName.isEmpty()) {
++	if (!lastName.isEmpty()) {
+ 		flags |= Flag::f_last_name;
+ 	}
+ 	if (!source.username.isEmpty()) {
+@@ -340,7 +501,7 @@ MTPUser Responder::userMTP(const Peer &peer) const {
+ 	if (!source.phone.isEmpty()) {
+ 		flags |= Flag::f_phone;
+ 	}
+-	if (peer.photoId) {
++	if (avatar) {
+ 		flags |= Flag::f_photo;
+ 	}
+ 	if (source.verified) {
+@@ -352,14 +513,14 @@ MTPUser Responder::userMTP(const Peer &peer) const {
+ 	if (source.color >= 0) {
+ 		flags |= Flag::f_color;
+ 	}
+-	const auto now = base::unixtime::now();
+ 	const auto status = [&]() -> MTPUserStatus {
+ 		const auto &text = source.status;
+ 		if (self || text == u"online"_q) {
+-			return MTP_userStatusOnline(MTP_int(now + 365 * 86400));
++			return MTP_userStatusOnline(MTP_int(now() + 365 * 86400));
+ 		} else if (text.startsWith(u"offline"_q)) {
+-			const auto when = ParseTime(text.mid(7).trimmed(), now);
+-			return MTP_userStatusOffline(MTP_int(when ? when : now - 3600));
++			const auto origin = baseTime();
++			const auto when = ParseTime(text.mid(7).trimmed(), origin);
++			return MTP_userStatusOffline(MTP_int(when ? when : origin - 3600));
+ 		}
+ 		return MTP_userStatusRecently(MTP_flags(0));
+ 	}();
+@@ -367,14 +528,14 @@ MTPUser Responder::userMTP(const Peer &peer) const {
+ 		MTP_flags(flags),
+ 		MTP_long(peerToUser(peer.id).bare),
+ 		MTP_long(kAccessHash),
+-		MTP_string(source.firstName),
+-		MTP_string(source.lastName),
++		MTP_string(firstName),
++		MTP_string(lastName),
+ 		MTP_string(source.username),
+ 		MTP_string(source.phone),
+-		(peer.photoId
++		(avatar
+ 			? MTPUserProfilePhoto(MTP_userProfilePhoto(
+ 				MTP_flags(0),
+-				MTP_long(peer.photoId),
++				MTP_long(avatar->id),
+ 				MTPbytes(),
+ 				MTP_int(_mainDc)))
+ 			: MTPUserProfilePhoto()),
+@@ -399,14 +560,15 @@ MTPUser Responder::userMTP(const Peer &peer) const {
+ 
+ MTPChat Responder::chatMTP(const Peer &peer) const {
+ 	const auto &source = peer.source;
+-	const auto photo = peer.photoId
++	const auto avatar = avatarOf(peer);
++	const auto photo = avatar
+ 		? MTP_chatPhoto(
+ 			MTP_flags(0),
+-			MTP_long(peer.photoId),
++			MTP_long(avatar->id),
+ 			MTPbytes(),
+ 			MTP_int(_mainDc))
+ 		: MTP_chatPhotoEmpty();
+-	const auto date = _started - 30 * 86400;
++	const auto date = baseTime() - 30 * 86400;
+ 	if (source.kind == PeerKind::Group) {
+ 		using Flag = MTPDchat::Flag;
+ 		return MTP_chat(
+@@ -492,21 +654,78 @@ MTPVector<MTPChat> Responder::chatsMTP() const {
+ 	return MTP_vector<MTPChat>(std::move(result));
+ }
+ 
+-MTPPeerNotifySettings Responder::notifyMTP(bool muted) const {
++MTPPeerNotifySettings Responder::notifyMTP(const Notify &notify) const {
+ 	using Flag = MTPDpeerNotifySettings::Flag;
+-	return MTP_peerNotifySettings(
+-		MTP_flags(muted ? Flag::f_mute_until : Flag()),
+-		MTPBool(),
+-		MTPBool(),
+-		MTP_int(muted ? kForever : 0),
+-		MTPNotificationSound(),
+-		MTPNotificationSound(),
+-		MTPNotificationSound(),
+-		MTPBool(),
+-		MTPBool(),
+-		MTPNotificationSound(),
+-		MTPNotificationSound(),
++	auto flags = MTPDpeerNotifySettings::Flags();
++	if (notify.showPreviews) {
++		flags |= Flag::f_show_previews;
++	}
++	if (notify.silent) {
++		flags |= Flag::f_silent;
++	}
++	if (notify.muteUntil) {
++		flags |= Flag::f_mute_until;
++	}
++	if (notify.sound) {
++		flags |= Flag::f_ios_sound | Flag::f_android_sound | Flag::f_other_sound;
++	}
++	if (notify.storiesMuted) {
++		flags |= Flag::f_stories_muted;
++	}
++	if (notify.storiesHideSender) {
++		flags |= Flag::f_stories_hide_sender;
++	}
++	if (notify.storiesSound) {
++		flags |= Flag::f_stories_ios_sound
++			| Flag::f_stories_android_sound
++			| Flag::f_stories_other_sound;
++	}
++	const auto sound = notify.sound.value_or(MTPNotificationSound());
++	const auto storiesSound = notify.storiesSound.value_or(
+ 		MTPNotificationSound());
++	return MTP_peerNotifySettings(
++		MTP_flags(flags),
++		notify.showPreviews.value_or(MTPBool()),
++		notify.silent.value_or(MTPBool()),
++		MTP_int(notify.muteUntil.value_or(0)),
++		sound,
++		sound,
++		sound,
++		notify.storiesMuted.value_or(MTPBool()),
++		notify.storiesHideSender.value_or(MTPBool()),
++		storiesSound,
++		storiesSound,
++		storiesSound);
++}
++
++auto Responder::notifyOf(PeerId id) const -> const Notify & {
++	const auto that = const_cast<Responder*>(this);
++	if (const auto found = that->chat(id)) {
++		return found->notify;
++	}
++	const auto owner = that->peer(id);
++	const auto kind = owner ? owner->source.kind : PeerKind::User;
++	const auto index = (kind == PeerKind::User || kind == PeerKind::Bot)
++		? 0
++		: (kind == PeerKind::Channel)
++		? 2
++		: 1;
++	return *_defaultNotify[index];
++}
++
++auto Responder::notifyFor(const MTPInputNotifyPeer &input) -> Notify* {
++	return input.match([&](const MTPDinputNotifyPeer &data) -> Notify* {
++		const auto id = peerFromInput(data.vpeer());
++		return peer(id) ? &ensureChat(id).notify : nullptr;
++	}, [&](const MTPDinputNotifyUsers &) -> Notify* {
++		return _defaultNotify[0].get();
++	}, [&](const MTPDinputNotifyChats &) -> Notify* {
++		return _defaultNotify[1].get();
++	}, [&](const MTPDinputNotifyBroadcasts &) -> Notify* {
++		return _defaultNotify[2].get();
++	}, [](const auto &) -> Notify* {
++		return nullptr;
++	});
+ }
+ 
+ MTPMessageReactions Responder::reactionsMTP(const Message &message) const {
+@@ -583,6 +802,15 @@ MTPMessage Responder::messageMTP(
+ 	if (message.editDate) {
+ 		flags |= Flag::f_edit_date;
+ 	}
++	const auto sticker = (message.sticker >= 0)
++		? _stickers[message.sticker].get()
++		: nullptr;
++	const auto photo = (!sticker && message.photo >= 0)
++		? _pictures[message.photo].get()
++		: nullptr;
++	if (sticker || photo) {
++		flags |= Flag::f_media;
++	}
+ 	using ReplyFlag = MTPDmessageReplyHeader::Flag;
+ 	return MTP_message(
+ 		MTP_flags(flags),
+@@ -612,7 +840,21 @@ MTPMessage Responder::messageMTP(
+ 		MTP_int(message.date),
+ 		MTP_string(message.text),
+ 		MTPVector<MTPTranscriptionTimestamp>(),
+-		MTPMessageMedia(),
++		(sticker
++			? MTPMessageMedia(MTP_messageMediaDocument(
++				MTP_flags(MTPDmessageMediaDocument::Flag::f_document),
++				stickerMTP(*sticker),
++				MTPVector<MTPDocument>(),
++				MTPPhoto(),
++				MTPint(),
++				MTPint()))
++			: photo
++			? MTPMessageMedia(MTP_messageMediaPhoto(
++				MTP_flags(MTPDmessageMediaPhoto::Flag::f_photo),
++				photoMTP(photo),
++				MTPint(),
++				MTPDocument()))
++			: MTPMessageMedia()),
+ 		MTPReplyMarkup(),
+ 		message.entities,
+ 		MTP_int(std::max(message.views, 1)),
+@@ -644,6 +886,9 @@ MTPDialog Responder::dialogMTP(const Chat &chat) const {
+ 	if (chat.peer.is<ChannelId>()) {
+ 		flags |= Flag::f_pts;
+ 	}
++	if (!chat.draftText.isEmpty()) {
++		flags |= Flag::f_draft;
++	}
+ 	const auto top = chat.messages.empty()
+ 		? MsgId()
+ 		: chat.messages.back().id;
+@@ -657,30 +902,261 @@ MTPDialog Responder::dialogMTP(const Chat &chat) const {
+ 		MTP_int(0),
+ 		MTP_int(0),
+ 		MTP_int(0),
+-		notifyMTP(chat.muted),
++		notifyMTP(chat.notify),
+ 		MTP_int(chat.pts),
+-		MTPDraftMessage(),
++		draftMTP(chat),
+ 		MTPint(),
+ 		MTPint());
+ }
+ 
++MTPDraftMessage Responder::draftMTP(const Chat &chat) const {
++	if (chat.draftText.isEmpty()) {
++		return MTPDraftMessage();
++	}
++	using Flag = MTPDdraftMessage::Flag;
++	return MTP_draftMessage(
++		MTP_flags(chat.draftEntities.v.isEmpty()
++			? Flag()
++			: Flag::f_entities),
++		MTPInputReplyTo(),
++		MTP_string(chat.draftText),
++		chat.draftEntities,
++		MTPInputMedia(),
++		MTP_int(chat.draftDate),
++		MTPlong(),
++		MTPSuggestedPost(),
++		MTPRichMessage(),
++		MTPInputAiComposeStyle());
++}
++
++int Responder::stickerIndex(const ScenarioSticker &source) {
++	if (source.path.isEmpty()) {
++		return -1;
++	}
++	for (auto i = 0; i != int(_stickers.size()); ++i) {
++		const auto &sticker = *_stickers[i];
++		if (sticker.path == source.path && sticker.emoji == source.emoji) {
++			return i;
++		}
++	}
++	auto file = QFile(source.path);
++	if (!file.open(QIODevice::ReadOnly)) {
++		LOG(("Tele Demo: can't read sticker %1").arg(source.path));
++		return -1;
++	}
++	auto result = std::make_unique<Sticker>();
++	result->path = source.path;
++	result->emoji = source.emoji;
++	result->bytes = file.readAll();
++	auto hash = QCryptographicHash(QCryptographicHash::Md5);
++	hash.addData(result->bytes);
++	hash.addData(source.emoji.toUtf8());
++	const auto digest = hash.result();
++	auto id = uint64();
++	memcpy(&id, digest.constData(), sizeof(id));
++	result->id = (id & 0x0FFFFFFFFFFFFFFFULL) | 0x1000000000000000ULL;
++	result->size = QSize(kStickerSide, kStickerSide);
++	const auto extension = QFileInfo(source.path).suffix().toLower();
++	if (extension == u"tgs"_q) {
++		result->mime = u"application/x-tgsticker"_q;
++		result->filename = u"AnimatedSticker.tgs"_q;
++	} else if (extension == u"webm"_q) {
++		result->mime = u"video/webm"_q;
++		result->filename = u"sticker.webm"_q;
++		result->video = true;
++	} else {
++		result->mime = u"image/webp"_q;
++		result->filename = u"sticker.webp"_q;
++		const auto size = QImageReader(source.path).size();
++		if (size.isValid() && !size.isEmpty()) {
++			result->size = size;
++		}
++	}
++	_stickers.push_back(std::move(result));
++	return int(_stickers.size()) - 1;
++}
++
++MTPDocument Responder::stickerMTP(const Sticker &sticker) const {
++	auto attributes = QVector<MTPDocumentAttribute>();
++	if (sticker.video) {
++		attributes.push_back(MTP_documentAttributeVideo(
++			MTP_flags(0),
++			MTP_double(kVideoStickerDuration),
++			MTP_int(sticker.size.width()),
++			MTP_int(sticker.size.height()),
++			MTPint(),
++			MTPdouble(),
++			MTPstring(),
++			MTPVideoMessageDisplayMetadata()));
++	} else {
++		attributes.push_back(MTP_documentAttributeImageSize(
++			MTP_int(sticker.size.width()),
++			MTP_int(sticker.size.height())));
++	}
++	attributes.push_back(MTP_documentAttributeFilename(
++		MTP_string(sticker.filename)));
++	attributes.push_back(MTP_documentAttributeSticker(
++		MTP_flags(0),
++		MTP_string(sticker.emoji),
++		MTP_inputStickerSetEmpty(),
++		MTPMaskCoords()));
++	return MTP_document(
++		MTP_flags(0),
++		MTP_long(sticker.id),
++		MTP_long(kAccessHash),
++		MTP_bytes(QByteArray()),
++		MTP_int(baseTime() - 86400),
++		MTP_string(sticker.mime),
++		MTP_long(sticker.bytes.size()),
++		MTPVector<MTPPhotoSize>(),
++		MTPVector<MTPVideoSize>(),
++		MTP_int(_mainDc),
++		MTP_vector<MTPDocumentAttribute>(std::move(attributes)));
++}
++
++int Responder::pictureIndex(const QString &path, bool avatar) {
++	if (path.isEmpty()) {
++		return -1;
++	}
++	for (auto i = 0; i != int(_pictures.size()); ++i) {
++		const auto &existing = *_pictures[i];
++		if (existing.path == path && existing.avatar == avatar) {
++			return i;
++		}
++	}
++	auto reader = QImageReader(path);
++	reader.setAutoTransform(true);
++	const auto image = reader.read();
++	if (image.isNull()) {
++		LOG(("Tele Demo: can't read image %1: %2"
++			).arg(path, reader.errorString()));
++		return -1;
++	}
++	auto result = std::make_unique<Picture>();
++	result->path = path;
++	result->avatar = avatar;
++	result->id = kPhotoIdBase + _pictures.size();
++	const auto add = [&](const QString &type, const QImage &scaled) {
++		result->levels.push_back({
++			.type = type,
++			.size = scaled.size(),
++			.bytes = EncodeJpeg(scaled, kJpegQuality),
++		});
++	};
++	if (avatar) {
++		add(u"a"_q, Square(image, kAvatarSmall));
++		add(u"c"_q, Square(image, kAvatarBig));
++		result->stripped = Stripped(Square(image, kStrippedSide));
++	} else {
++		const auto longest = std::max(image.width(), image.height());
++		for (const auto &level : kPhotoLevels) {
++			add(QString::fromLatin1(level.type), Fit(image, level.box));
++			if (level.box >= longest) {
++				break;
++			}
++		}
++		result->stripped = Stripped(image);
++	}
++	const auto &largest = result->levels.back();
++	LOG(("Tele Demo: %1 %2, %3x%4 in %5 sizes, %6 stripped thumbnail."
++		).arg(avatar ? "avatar" : "photo"
++		).arg(path
++		).arg(largest.size.width()
++		).arg(largest.size.height()
++		).arg(result->levels.size()
++		).arg(result->stripped.isEmpty() ? "no" : "a"));
++	_pictures.push_back(std::move(result));
++	return int(_pictures.size()) - 1;
++}
++
++auto Responder::picture(uint64 id) const -> const Picture* {
++	for (const auto &picture : _pictures) {
++		if (picture->id == id) {
++			return picture.get();
++		}
++	}
++	return nullptr;
++}
++
++auto Responder::avatarOf(const Peer &peer) const -> const Picture* {
++	return (peer.avatar >= 0) ? _pictures[peer.avatar].get() : nullptr;
++}
++
++MTPPhoto Responder::photoMTP(const Picture *picture) const {
++	if (!picture) {
++		return MTP_photoEmpty(MTP_long(0));
++	}
++	auto sizes = QVector<MTPPhotoSize>();
++	if (!picture->stripped.isEmpty()) {
++		sizes.push_back(MTP_photoStrippedSize(
++			MTP_string("i"),
++			MTP_bytes(picture->stripped)));
++	}
++	for (const auto &level : picture->levels) {
++		sizes.push_back(MTP_photoSize(
++			MTP_string(level.type),
++			MTP_int(level.size.width()),
++			MTP_int(level.size.height()),
++			MTP_int(level.bytes.size())));
++	}
++	return MTP_photo(
++		MTP_flags(0),
++		MTP_long(picture->id),
++		MTP_long(kAccessHash),
++		MTP_bytes(QByteArray()),
++		MTP_int(baseTime() - 86400),
++		MTP_vector<MTPPhotoSize>(std::move(sizes)),
++		MTPVector<MTPVideoSize>(),
++		MTP_int(_mainDc));
++}
++
+ void Responder::start(not_null<Main::Session*> session) {
+ 	_session = session;
+ 	session->lifetime().add([=] {
+ 		if (_session == session) {
+ 			_session = nullptr;
++			_sessionLifetime.destroy();
+ 		}
+ 	});
+-	_started = base::unixtime::now();
++	_started = now();
+ 	_startedAt = crl::now();
+ 	buildMessages();
++	watchNotifications(session);
+ 	runEvents();
+ }
+ 
++void Responder::watchNotifications(not_null<Main::Session*> session) {
++	_sessionLifetime.destroy();
++	session->changes().peerUpdates(
++		Data::PeerUpdate::Flag::Notifications
++	) | rpl::on_next([=](const Data::PeerUpdate &update) {
++		const auto key = keyOf(update.peer->id);
++		if (key.isEmpty()) {
++			return;
++		}
++		const auto history = session->data().historyLoaded(update.peer);
++		if (history) {
++			session->changes().entryUpdated(
++				history,
++				Data::EntryUpdate::Flag::Repaint);
++		}
++		WriteEvent(QJsonObject{
++			{ u"type"_q, u"notify"_q },
++			{ u"peer"_q, key },
++			{ u"muted"_q, session->data().notifySettings().isMuted(
++				update.peer) },
++			{ u"historyMuted"_q, history
++				? QJsonValue(history->muted())
++				: QJsonValue(QJsonValue::Null) },
++		});
++	}, _sessionLifetime);
++}
++
+ void Responder::buildMessages() {
+ 	_chats.clear();
+ 	_labels.clear();
+-	const auto now = _started;
++	_pinned.clear();
++	const auto now = baseTime();
+ 	const auto self = _peers.front()->id;
+ 	struct Pending {
+ 		Chat *chat = nullptr;
+@@ -698,7 +1174,12 @@ void Responder::buildMessages() {
+ 		}
+ 		auto &chat = ensureChat(owner->id);
+ 		chat.pinned = source.pinned;
+-		chat.muted = source.muted;
++		chat.notify.muteUntil = source.muted ? kForever : 0;
++		chat.scrollTo = source.scrollTo;
++		chat.draftCursor = source.draftSelection;
++		if (chat.pinned) {
++			_pinned.push_back(owner->id);
++		}
+ 		const auto count = int(source.messages.size());
+ 		const auto last = now - 60 * (2 + 11 * chatIndex);
+ 		auto previous = TimeId(0);
+@@ -725,11 +1206,21 @@ void Responder::buildMessages() {
+ 			message.editDate = item.edited ? message.date + 60 : 0;
+ 			message.reactions = item.reactions;
+ 			message.label = item.label;
++			message.sticker = stickerIndex(item.sticker);
++			message.photo = pictureIndex(item.photo, false);
+ 			message.views = (item.views >= 0)
+ 				? item.views
+ 				: std::max(owner->source.subscribers / 3, 1);
+ 			chat.messages.push_back(std::move(message));
+ 		}
++		if (!source.draft.isEmpty()) {
++			const auto draft = ParseText(source.draft);
++			chat.draftText = draft.text;
++			chat.draftEntities = Api::EntitiesToMTP(_session, draft.entities);
++			chat.draftDate = chat.messages.empty()
++				? (now - 3600)
++				: chat.messages.back().date;
++		}
+ 		++chatIndex;
+ 	}
+ 	for (const auto &chat : _chats) {
+@@ -838,8 +1329,9 @@ void Responder::handle(
+ 	if (type == kInvokeWithoutUpdates) {
+ 		type = reader.type();
+ 	}
+-	auto delay = crl::time(15);
++	auto delay = crl::time(15) + _scenario.replyDelay;
+ 	auto reply = answer(type, reader, delay);
++	auto updates = base::take(_afterReply);
+ 	if (!reply) {
+ 		const auto name = MethodName(type);
+ 		const auto count = ++_unhandledCounts[name];
+@@ -850,23 +1342,71 @@ void Responder::handle(
+ 	} else if (!reader.ok()) {
+ 		LOG(("Tele Demo: can't read %1").arg(MethodName(type)));
+ 		reply = Error(u"DEMO_BAD_REQUEST"_q);
++	} else {
++		DEBUG_LOG(("Tele Demo: answered %1.").arg(MethodName(type)));
+ 	}
+ 	if (reply->isEmpty()) {
+ 		return;
+ 	}
++	if (_scenario.startDelay > 0
++		&& (type == mtpc_messages_getDialogs
++			|| type == mtpc_messages_getPinnedDialogs
++			|| type == mtpc_messages_getPeerDialogs
++			|| type == mtpc_messages_getHistory)) {
++		delay += _scenario.startDelay;
++	}
+ 	base::call_delayed(delay, instance.get(), [=, buffer = *reply] {
+ 		instance->processCallback(MTP::Response{
+ 			.reply = buffer,
+ 			.requestId = requestId,
+ 		});
++		afterResponse(type);
++		if (!updates.empty()) {
++			crl::on_main(instance.get(), [=] {
++				for (const auto &update : updates) {
++					pushShort(update);
++				}
++			});
++		}
+ 	});
+ }
+ 
++void Responder::afterResponse(mtpTypeId type) {
++	if (type == mtpc_messages_getDialogs
++		|| type == mtpc_messages_getPinnedDialogs
++		|| type == mtpc_messages_getPeerDialogs) {
++		applyDraftCursors();
++	}
++}
++
++void Responder::applyDraftCursors() {
++	if (!_session) {
++		return;
++	}
++	for (const auto &chat : _chats) {
++		if (!chat->draftCursor || chat->draftCursorApplied) {
++			continue;
++		}
++		const auto history = _session->data().historyLoaded(chat->peer);
++		const auto local = history ? history->localDraft({}, {}) : nullptr;
++		if (!local) {
++			continue;
++		}
++		const auto [start, end] = *chat->draftCursor;
++		const auto cursor = MessageCursor(end, start, Ui::kQFixedMax);
++		local->cursor = cursor;
++		if (const auto cloud = history->cloudDraft({}, {})) {
++			cloud->cursor = cursor;
++		}
++		chat->draftCursorApplied = true;
++	}
++}
++
+ std::optional<mtpBuffer> Responder::answer(
+ 		mtpTypeId type,
+ 		Reader &reader,
+ 		crl::time &delay) {
+-	const auto now = base::unixtime::now();
++	const auto now = this->now();
+ 	const auto boolTrue = [] {
+ 		return Serialize(MTPBool(MTP_boolTrue()));
+ 	};
+@@ -901,7 +1441,15 @@ std::optional<mtpBuffer> Responder::answer(
+ 	case mtpc_messages_setTyping:
+ 	case mtpc_channels_readHistory:
+ 		return boolTrue();
+-	case mtpc_account_getNotifySettings: return Serialize(notifyMTP(false));
++	case mtpc_account_getNotifySettings: {
++		const auto input = reader.read<MTPInputNotifyPeer>();
++		const auto found = reader.ok() ? notifyFor(input) : nullptr;
++		return Serialize(notifyMTP(found ? *found : Notify()));
++	}
++	case mtpc_account_updateNotifySettings: return notifySettings(reader);
++	case mtpc_messages_toggleDialogPin: return togglePinned(reader);
++	case mtpc_messages_reorderPinnedDialogs: return reorderPinned(reader);
++	case mtpc_messages_saveDraft: return saveDraft(reader);
+ 	case mtpc_messages_getAvailableReactions:
+ 		return Serialize(MTPmessages_AvailableReactions(
+ 			MTP_messages_availableReactions(
+@@ -991,15 +1539,7 @@ std::optional<mtpBuffer> Responder::answer(
+ 	}
+ 	case mtpc_messages_getPinnedDialogs: {
+ 		const auto folder = reader.integer();
+-		auto pinned = std::vector<PeerId>();
+-		if (!folder) {
+-			for (const auto &chat : _chats) {
+-				if (chat->pinned) {
+-					pinned.push_back(chat->peer);
+-				}
+-			}
+-		}
+-		return peerDialogs(pinned);
++		return peerDialogs(folder ? std::vector<PeerId>() : _pinned);
+ 	}
+ 	case mtpc_messages_getPeerDialogs: {
+ 		const auto list = reader.read<MTPVector<MTPInputDialogPeer>>();
+@@ -1079,11 +1619,29 @@ std::optional<mtpBuffer> Responder::answer(
+ 		const auto location = reader.read<MTPInputFileLocation>();
+ 		const auto offset = reader.read<MTPlong>().v;
+ 		const auto limit = reader.integer();
+-		if (location.type() != mtpc_inputPeerPhotoFileLocation) {
+-			return Error(u"FILE_ID_INVALID"_q);
++		if (!reader.ok()) {
++			return std::nullopt;
+ 		}
+-		const auto &data = location.c_inputPeerPhotoFileLocation();
+-		return file(data.vphoto_id().v, data.is_big(), offset, limit);
++		return location.match([&](const MTPDinputDocumentFileLocation &data) {
++			return documentFile(data.vid().v, offset, limit);
++		}, [&](const MTPDinputPeerPhotoFileLocation &data) {
++			return file(
++				data.vphoto_id().v,
++				data.is_big() ? u"c"_q : u"a"_q,
++				offset,
++				limit);
++		}, [&](const MTPDinputPhotoFileLocation &data) {
++			return file(data.vid().v, qs(data.vthumb_size()), offset, limit);
++		}, [](const auto &) {
++			return Error(u"FILE_ID_INVALID"_q);
++		});
++	}
++	case mtpc_photos_getUserPhotos: {
++		const auto user = peerFromInput(reader.read<MTPInputUser>());
++		[[maybe_unused]] const auto offset = reader.integer();
++		[[maybe_unused]] const auto maxId = reader.read<MTPlong>();
++		[[maybe_unused]] const auto limit = reader.integer();
++		return userPhotos(user);
+ 	}
+ 	case mtpc_messages_readHistory: {
+ 		const auto peer = peerFromInput(reader.read<MTPInputPeer>());
+@@ -1150,11 +1708,16 @@ std::optional<mtpBuffer> Responder::answer(
+ 			.from = _peers.front()->id,
+ 			.text = text,
+ 			.entities = entities,
+-			.date = now,
++			.date = chat.messages.empty()
++				? now
++				: std::max(now, chat.messages.back().date),
+ 			.replyTo = replyTo,
+ 			.out = true,
+ 		};
+ 		chat.messages.push_back(message);
++		chat.draftText = QString();
++		chat.draftEntities = MTP_vector<MTPMessageEntity>();
++		chat.draftDate = 0;
+ 		auto result = Serialize(newMessageUpdates(chat, message, randomId));
+ 		delay = std::max(_scenario.sendDelay, 0);
+ 		if (_scenario.readDelay >= 0) {
+@@ -1269,8 +1832,134 @@ std::optional<mtpBuffer> Responder::answer(
+ 	return std::nullopt;
+ }
+ 
++std::optional<mtpBuffer> Responder::notifySettings(Reader &reader) {
++	const auto input = reader.read<MTPInputNotifyPeer>();
++	const auto settings = reader.read<MTPInputPeerNotifySettings>();
++	if (!reader.ok()) {
++		return std::nullopt;
++	}
++	const auto notify = notifyFor(input);
++	if (!notify) {
++		return Serialize(MTPBool(MTP_boolTrue()));
++	}
++	const auto &values = settings.c_inputPeerNotifySettings();
++	if (const auto value = values.vshow_previews()) {
++		notify->showPreviews = *value;
++	}
++	if (const auto value = values.vsilent()) {
++		notify->silent = *value;
++	}
++	if (const auto value = values.vmute_until()) {
++		notify->muteUntil = value->v;
++	}
++	if (const auto value = values.vsound()) {
++		notify->sound = *value;
++	}
++	if (const auto value = values.vstories_muted()) {
++		notify->storiesMuted = *value;
++	}
++	if (const auto value = values.vstories_hide_sender()) {
++		notify->storiesHideSender = *value;
++	}
++	if (const auto value = values.vstories_sound()) {
++		notify->storiesSound = *value;
++	}
++	const auto target = input.match([&](const MTPDinputNotifyPeer &data) {
++		return MTP_notifyPeer(peerToMTP(peerFromInput(data.vpeer())));
++	}, [](const MTPDinputNotifyUsers &) {
++		return MTP_notifyUsers();
++	}, [](const MTPDinputNotifyChats &) {
++		return MTP_notifyChats();
++	}, [](const auto &) {
++		return MTP_notifyBroadcasts();
++	});
++	pushAfterReply(MTP_updateNotifySettings(target, notifyMTP(*notify)));
++	return Serialize(MTPBool(MTP_boolTrue()));
++}
++
++std::optional<mtpBuffer> Responder::togglePinned(Reader &reader) {
++	const auto flags = reader.integer();
++	const auto input = reader.read<MTPInputDialogPeer>();
++	if (!reader.ok()) {
++		return std::nullopt;
++	}
++	const auto peer = (input.type() == mtpc_inputDialogPeer)
++		? peerFromInput(input.c_inputDialogPeer().vpeer())
++		: PeerId();
++	const auto found = chat(peer);
++	if (!found) {
++		return Error(u"PEER_ID_INVALID"_q);
++	}
++	const auto pinned = (flags & (1 << 0)) != 0;
++	found->pinned = pinned;
++	_pinned.erase(ranges::remove(_pinned, peer), end(_pinned));
++	if (pinned) {
++		_pinned.insert(begin(_pinned), peer);
++	}
++	using Flag = MTPDupdateDialogPinned::Flag;
++	pushAfterReply(MTP_updateDialogPinned(
++		MTP_flags(pinned ? Flag::f_pinned : Flag()),
++		MTPint(),
++		MTP_dialogPeer(peerToMTP(peer))));
++	return Serialize(MTPBool(MTP_boolTrue()));
++}
++
++std::optional<mtpBuffer> Responder::reorderPinned(Reader &reader) {
++	const auto flags = reader.integer();
++	const auto folder = reader.integer();
++	const auto order = reader.read<MTPVector<MTPInputDialogPeer>>();
++	if (!reader.ok()) {
++		return std::nullopt;
++	} else if (folder) {
++		return Serialize(MTPBool(MTP_boolTrue()));
++	}
++	auto peers = std::vector<PeerId>();
++	for (const auto &item : order.v) {
++		if (item.type() != mtpc_inputDialogPeer) {
++			continue;
++		}
++		const auto peer = peerFromInput(item.c_inputDialogPeer().vpeer());
++		if (chat(peer) && !ranges::contains(peers, peer)) {
++			peers.push_back(peer);
++		}
++	}
++	if (!(flags & (1 << 0))) {
++		for (const auto peer : _pinned) {
++			if (!ranges::contains(peers, peer)) {
++				peers.push_back(peer);
++			}
++		}
++	}
++	_pinned = peers;
++	for (const auto &chat : _chats) {
++		chat->pinned = ranges::contains(_pinned, chat->peer);
++	}
++	return Serialize(MTPBool(MTP_boolTrue()));
++}
++
++std::optional<mtpBuffer> Responder::saveDraft(Reader &reader) {
++	const auto flags = reader.integer();
++	if (flags & (1 << 4)) {
++		[[maybe_unused]] const auto reply = reader.read<MTPInputReplyTo>();
++	}
++	const auto peer = peerFromInput(reader.read<MTPInputPeer>());
++	const auto text = qs(reader.read<MTPstring>());
++	const auto entities = (flags & (1 << 3))
++		? reader.read<MTPVector<MTPMessageEntity>>()
++		: MTP_vector<MTPMessageEntity>();
++	if (!reader.ok()) {
++		return std::nullopt;
++	}
++	if (const auto found = chat(peer)) {
++		found->draftText = text;
++		found->draftEntities = entities;
++		found->draftDate = now();
++	}
++	return Serialize(MTPBool(MTP_boolTrue()));
++}
++
+ mtpBuffer Responder::config() const {
+-	const auto now = base::unixtime::now();
++	const auto now = this->now();
+ 	auto options = QVector<MTPDcOption>();
+ 	for (auto id = 1; id != 6; ++id) {
+ 		options.push_back(MTP_dcOption(
+@@ -1375,7 +2064,7 @@ mtpBuffer Responder::peerDialogs(const std::vector<PeerId> &peers) {
+ 		MTP_updates_state(
+ 			MTP_int(_pts),
+ 			MTP_int(0),
+-			MTP_int(base::unixtime::now()),
++			MTP_int(now()),
+ 			MTP_int(0),
+ 			MTP_int(0)))));
+ }
+@@ -1469,10 +2158,11 @@ mtpBuffer Responder::fullUser(PeerId id) {
+ 	}
+ 	using Flag = MTPDuserFull::Flag;
+ 	const auto &about = found->source.about;
+-	const auto owner = chat(id);
++	const auto avatar = avatarOf(*found);
+ 	return Serialize(MTPusers_UserFull(MTP_users_userFull(
+ 		MTP_userFull(
+-			MTP_flags(about.isEmpty() ? Flag() : Flag::f_about),
++			MTP_flags((about.isEmpty() ? Flag() : Flag::f_about)
++				| (avatar ? Flag::f_profile_photo : Flag())),
+ 			MTP_long(peerToUser(id).bare),
+ 			MTP_string(about),
+ 			MTP_peerSettings(
+@@ -1490,9 +2180,9 @@ mtpBuffer Responder::fullUser(PeerId id) {
+ 				MTPlong(),
+ 				MTPlong()),
+ 			MTPPhoto(),
++			photoMTP(avatar),
+ 			MTPPhoto(),
+-			MTPPhoto(),
+-			notifyMTP(owner && owner->muted),
++			notifyMTP(notifyOf(id)),
+ 			MTPBotInfo(),
+ 			MTPint(),
+ 			MTP_int(0),
+@@ -1537,7 +2227,8 @@ mtpBuffer Responder::fullChat(PeerId id) {
+ 		return Error(u"CHAT_ID_INVALID"_q);
+ 	}
+ 	const auto owner = chat(id);
+-	const auto muted = owner && owner->muted;
++	const auto &notify = notifyOf(id);
++	const auto avatar = avatarOf(*found);
+ 	const auto &source = found->source;
+ 	if (id.is<ChatId>()) {
+ 		const auto self = _peers.front()->id;
+@@ -1551,7 +2242,7 @@ mtpBuffer Responder::fullChat(PeerId id) {
+ 				MTP_flags(0),
+ 				MTP_long(peerToUser(self).bare),
+ 				MTP_long(peerToUser(self).bare),
+-				MTP_int(_started - 86400),
++				MTP_int(baseTime() - 86400),
+ 				MTPstring()));
+ 		for (const auto &key : source.members) {
+ 			if (const auto member = peer(key); member
+@@ -1560,21 +2251,22 @@ mtpBuffer Responder::fullChat(PeerId id) {
+ 					MTP_flags(0),
+ 					MTP_long(peerToUser(member->id).bare),
+ 					MTP_long(peerToUser(self).bare),
+-					MTP_int(_started - 86400),
++					MTP_int(baseTime() - 86400),
+ 					MTPstring()));
+ 			}
+ 		}
++		using ChatFlag = MTPDchatFull::Flag;
+ 		return Serialize(MTPmessages_ChatFull(MTP_messages_chatFull(
+ 			MTP_chatFull(
+-				MTP_flags(0),
++				MTP_flags(avatar ? ChatFlag::f_chat_photo : ChatFlag()),
+ 				MTP_long(peerToChat(id).bare),
+ 				MTP_string(source.about),
+ 				MTP_chatParticipants(
+ 					MTP_long(peerToChat(id).bare),
+ 					MTP_vector<MTPChatParticipant>(std::move(participants)),
+ 					MTP_int(1)),
+-				MTPPhoto(),
+-				notifyMTP(muted),
++				photoMTP(avatar),
++				notifyMTP(notify),
+ 				MTPExportedChatInvite(),
+ 				MTPVector<MTPBotInfo>(),
+ 				MTPint(),
+@@ -1607,8 +2299,8 @@ mtpBuffer Responder::fullChat(PeerId id) {
+ 			MTP_int(owner ? int(owner->readInbox.bare) : 0),
+ 			MTP_int(owner ? int(owner->readOutbox.bare) : 0),
+ 			MTP_int(owner ? owner->unread : 0),
+-			MTP_photoEmpty(MTP_long(0)),
+-			notifyMTP(muted),
++			photoMTP(avatar),
++			notifyMTP(notify),
+ 			MTPExportedChatInvite(),
+ 			MTP_vector<MTPBotInfo>(),
+ 			MTPlong(),
+@@ -1650,22 +2342,57 @@ mtpBuffer Responder::fullChat(PeerId id) {
+ 
+ mtpBuffer Responder::file(
+ 		uint64 photoId,
+-		bool big,
++		const QString &type,
+ 		int64 offset,
+ 		int limit) {
+-	for (const auto &peer : _peers) {
+-		if (peer->photoId != photoId) {
++	const auto found = picture(photoId);
++	if (!found) {
++		return Error(u"FILE_ID_INVALID"_q);
++	}
++	const auto i = ranges::find(found->levels, type, &Picture::Level::type);
++	if (i == end(found->levels)) {
++		LOG(("Tele Demo: no size %1 of %2.").arg(type, found->path));
++	}
++	const auto &bytes = (i != end(found->levels))
++		? i->bytes
++		: found->levels.back().bytes;
++	const auto from = std::clamp(offset, int64(0), int64(bytes.size()));
++	const auto size = std::clamp(
++		int64(limit),
++		int64(0),
++		int64(bytes.size()) - from);
++	return Serialize(MTPupload_File(MTP_upload_file(
++		MTP_storage_fileJpeg(),
++		MTP_int(baseTime()),
++		MTP_bytes(bytes.mid(from, size)))));
++}
++
++mtpBuffer Responder::userPhotos(PeerId id) {
++	const auto found = peer(id);
++	const auto avatar = found ? avatarOf(*found) : nullptr;
++	auto photos = QVector<MTPPhoto>();
++	if (avatar) {
++		photos.push_back(photoMTP(avatar));
++	}
++	return Serialize(MTPphotos_Photos(MTP_photos_photos(
++		MTP_vector<MTPPhoto>(std::move(photos)),
++		usersMTP())));
++}
++
++mtpBuffer Responder::documentFile(uint64 id, int64 offset, int limit) {
++	for (const auto &sticker : _stickers) {
++		if (sticker->id != id) {
+ 			continue;
+ 		}
+-		const auto &bytes = big ? peer->big : peer->small;
++		const auto &bytes = sticker->bytes;
+ 		const auto from = std::clamp(offset, int64(0), int64(bytes.size()));
+ 		const auto size = std::clamp(
+ 			int64(limit),
+ 			int64(0),
+ 			int64(bytes.size()) - from);
+ 		return Serialize(MTPupload_File(MTP_upload_file(
+-			MTP_storage_fileJpeg(),
+-			MTP_int(_started),
++			MTP_storage_fileUnknown(),
++			MTP_int(baseTime()),
+ 			MTP_bytes(bytes.mid(from, size)))));
+ 	}
+ 	return Error(u"FILE_ID_INVALID"_q);
+@@ -1690,7 +2417,7 @@ MTPUpdates Responder::newMessageUpdates(
+ 		MTP_vector<MTPUpdate>(std::move(updates)),
+ 		usersMTP(),
+ 		chatsMTP(),
+-		MTP_int(base::unixtime::now()),
++		MTP_int(now()),
+ 		MTP_int(0));
+ }
+ 
+@@ -1701,7 +2428,11 @@ void Responder::push(const MTPUpdates &updates) {
+ }
+ 
+ void Responder::pushShort(const MTPUpdate &update) {
+-	push(MTP_updateShort(update, MTP_int(base::unixtime::now())));
++	push(MTP_updateShort(update, MTP_int(now())));
++}
++
++void Responder::pushAfterReply(const MTPUpdate &update) {
++	_afterReply.push_back(update);
+ }
+ 
+ void Responder::pushRead(PeerId peer) {
+@@ -1727,10 +2458,10 @@ void Responder::pushRead(PeerId peer) {
+ 	}
+ }
+ 
+-void Responder::pushTyping(PeerId chat, PeerId from, bool typing) {
+-	const auto action = typing
+-		? MTP_sendMessageTypingAction()
+-		: MTP_sendMessageCancelAction();
++void Responder::pushTyping(
++		PeerId chat,
++		PeerId from,
++		const MTPSendMessageAction &action) {
+ 	if (chat.is<UserId>()) {
+ 		pushShort(MTP_updateUserTyping(
+ 			MTP_flags(0),
+@@ -1788,10 +2519,45 @@ void Responder::pushReaction(
+ }
+ 
+ void Responder::noteSent(PeerId peer) {
+-	_unconsumedSends.emplace_back(peer, crl::now());
++	trigger(u"sent:"_q + keyOf(peer), crl::now());
++}
++
++void Responder::trigger(const QString &name, crl::time at) {
++	WriteEvent(QJsonObject{
++		{ u"type"_q, u"trigger"_q },
++		{ u"name"_q, name },
++	});
++	_triggers.push_back({ .name = name, .at = at });
++	if (int(_triggers.size()) > kMaxTriggers) {
++		_triggers.erase(begin(_triggers));
++	}
+ 	runEvents();
+ }
+ 
++MsgId Responder::takeScrollTarget(PeerId peer) {
++	const auto found = chat(peer);
++	if (!found || found->scrolled || found->scrollTo.isEmpty()) {
++		return MsgId();
++	}
++	found->scrolled = true;
++	return findLabel(peer, found->scrollTo);
++}
++
++void Responder::logScenario(int index, const QString &what) const {
++	const auto &event = _scenario.events[index];
++	auto entry = QJsonObject{
++		{ u"type"_q, u"scenario"_q },
++		{ u"index"_q, index },
++		{ u"what"_q, what },
++		{ u"chat"_q, event.chat },
++		{ u"label"_q, event.label },
++	};
++	if (what == u"reaction"_q) {
++		entry.insert(u"to"_q, event.reactTo);
++	}
++	WriteEvent(std::move(entry));
++}
++
+ void Responder::runEvents() {
+ 	using Timing = ScenarioEvent::Timing;
+ 	if (_eventRunning || !_session) {
+@@ -1812,22 +2578,27 @@ void Responder::runEvents() {
+ 	auto wait = crl::time(event.delay);
+ 	if (event.timing == Timing::Start) {
+ 		wait = std::max(_startedAt + event.delay - crl::now(), crl::time(0));
+-	} else if (event.timing == Timing::Send) {
+-		const auto i = ranges::find(
+-			_unconsumedSends,
+-			target->id,
+-			&std::pair<PeerId, crl::time>::first);
+-		if (i == end(_unconsumedSends)) {
++	} else if (event.timing == Timing::Trigger) {
++		const auto i = ranges::find_if(_triggers, [&](const Trigger &t) {
++			return (t.name == event.trigger) && (t.at >= _lastFired);
++		});
++		if (i == end(_triggers)) {
+ 			return;
+ 		}
+-		wait = std::max(i->second + event.delay - crl::now(), crl::time(0));
+-		_unconsumedSends.erase(_unconsumedSends.begin(), i + 1);
++		wait = std::max(i->at + event.delay - crl::now(), crl::time(0));
++		_triggers.erase(i);
+ 	}
+ 	_eventRunning = true;
+ 	base::call_delayed(wait, [=] { fireEvent(index); });
+ }
+ 
+ void Responder::fireEvent(int index) {
++	_lastFired = crl::now();
++	_triggers.erase(
++		ranges::remove_if(_triggers, [&](const Trigger &t) {
++			return t.at < _lastFired;
++		}),
++		end(_triggers));
+ 	const auto &event = _scenario.events[index];
+ 	const auto target = peer(event.chat);
+ 	const auto from = !event.from.isEmpty()
+@@ -1841,14 +2612,18 @@ void Responder::fireEvent(int index) {
+ 	}
+ 	if (event.read) {
+ 		pushRead(target->id);
++		logScenario(index, u"read"_q);
+ 	}
+ 	if (!event.react.emoji.isEmpty()) {
+ 		const auto to = event.reactTo.isEmpty()
+ 			? lastOutgoing(target->id)
+ 			: findLabel(target->id, event.reactTo);
+ 		pushReaction(target->id, to, from->id, event.react.emoji);
++		logScenario(index, u"reaction"_q);
+ 	}
+-	if (event.text.isEmpty()) {
++	if (event.text.isEmpty()
++		&& event.sticker.path.isEmpty()
++		&& event.photo.isEmpty()) {
+ 		_eventRunning = false;
+ 		++_eventCursor;
+ 		runEvents();
+@@ -1857,10 +2632,18 @@ void Responder::fireEvent(int index) {
+ 	if (event.typing > 0) {
+ 		const auto chatId = target->id;
+ 		const auto fromId = from->id;
++		const auto action = !event.sticker.path.isEmpty()
++			? MTP_sendMessageChooseStickerAction()
++			: !event.photo.isEmpty()
++			? MTP_sendMessageUploadPhotoAction(MTP_int(0))
++			: MTP_sendMessageTypingAction();
+ 		for (auto at = crl::time(0); at < event.typing; at += kTypingRepeat) {
+ 			base::call_delayed(at, [=] {
+ 				if (_session) {
+-					pushTyping(chatId, fromId, true);
++					pushTyping(chatId, fromId, action);
++					if (!at) {
++						logScenario(index, u"typing"_q);
++					}
+ 				}
+ 			});
+ 		}
+@@ -1882,13 +2665,22 @@ void Responder::postEventMessage(int index) {
+ 			.from = from->id,
+ 			.text = text.text,
+ 			.entities = Api::EntitiesToMTP(_session, text.entities),
+-			.date = base::unixtime::now(),
++			.date = chat.messages.empty()
++				? now()
++				: std::max(now(), chat.messages.back().date),
+ 			.replyTo = event.reply.isEmpty()
+ 				? MsgId()
+ 				: findLabel(target->id, event.reply),
+ 			.label = event.label,
+ 			.views = std::max(target->source.subscribers / 3, 1),
++			.sticker = stickerIndex(event.sticker),
++			.photo = pictureIndex(event.photo, false),
+ 		};
++		if (!event.reply.isEmpty() && !message.replyTo) {
++			LOG(("Tele Demo: event %1 replies to unknown label %2."
++				).arg(index
++				).arg(event.reply));
++		}
+ 		if (!message.label.isEmpty()) {
+ 			_labels[message.label] = { target->id, message.id };
+ 		}
+@@ -1897,6 +2689,7 @@ void Responder::postEventMessage(int index) {
+ 			++chat.unread;
+ 		}
+ 		push(newMessageUpdates(chat, message, std::nullopt));
++		logScenario(index, u"message"_q);
+ 	}
+ 	_eventRunning = false;
+ 	++_eventCursor;
+diff --git a/Telegram/SourceFiles/tele/tele_demo_responder.h b/Telegram/SourceFiles/tele/tele_demo_responder.h
+index 94f6224a612ece566deb6894afa0a5eff6a4b967..972ff2e48a62c633f7e963f8f16dd5b729ad06b0 100644
+--- a/Telegram/SourceFiles/tele/tele_demo_responder.h
++++ b/Telegram/SourceFiles/tele/tele_demo_responder.h
+@@ -17,22 +17,25 @@ public:
+ 	struct PeerInfo {
+ 		QString key;
+ 		PeerId id = 0;
+-		QString name;
++		bool avatar = false;
+ 	};
+ 	struct MessageInfo {
+ 		MsgId id = 0;
+ 		QString label;
+-		QString text;
+ 		bool out = false;
++		bool sticker = false;
++		bool photo = false;
+ 	};
+ 
+ 	explicit Responder(Scenario scenario);
+ 	~Responder();
+ 
+ 	[[nodiscard]] const Scenario &scenario() const;
++	[[nodiscard]] Main::Session *session() const;
+ 	[[nodiscard]] MTPUser selfUser() const;
+ 	[[nodiscard]] std::vector<PeerInfo> peers() const;
+ 	[[nodiscard]] std::vector<MessageInfo> messages(PeerId peer) const;
++	[[nodiscard]] QString keyOf(PeerId id) const;
+ 
+ 	void setMainDc(int dcId);
+ 	void start(not_null<Main::Session*> session);
+@@ -40,11 +43,20 @@ public:
+ 		not_null<MTP::Instance*> instance,
+ 		mtpRequestId requestId,
+ 		mtpBuffer request);
++	void trigger(const QString &name, crl::time at);
++	[[nodiscard]] MsgId takeScrollTarget(PeerId peer);
+ 
+ private:
+ 	struct Peer;
+ 	struct Message;
+ 	struct Chat;
++	struct Sticker;
++	struct Picture;
++	struct Notify;
++	struct Trigger {
++		QString name;
++		crl::time at = 0;
++	};
+ 	class Reader;
+ 
+ 	[[nodiscard]] Peer *peer(PeerId id);
+@@ -55,8 +67,16 @@ private:
+ 	[[nodiscard]] PeerId peerFromInput(const MTPInputUser &input) const;
+ 	[[nodiscard]] PeerId peerFromInput(const MTPInputChannel &input) const;
+ 
++	[[nodiscard]] TimeId baseTime() const;
++	[[nodiscard]] TimeId now() const;
+ 	void buildPeers();
+ 	void buildMessages();
++	[[nodiscard]] int stickerIndex(const ScenarioSticker &source);
++	[[nodiscard]] int pictureIndex(const QString &path, bool avatar);
++	[[nodiscard]] const Picture *picture(uint64 id) const;
++	[[nodiscard]] const Picture *avatarOf(const Peer &peer) const;
++	[[nodiscard]] MTPDocument stickerMTP(const Sticker &sticker) const;
++	[[nodiscard]] MTPPhoto photoMTP(const Picture *picture) const;
+ 	[[nodiscard]] MTPUser userMTP(const Peer &peer) const;
+ 	[[nodiscard]] MTPChat chatMTP(const Peer &peer) const;
+ 	[[nodiscard]] MTPMessage messageMTP(
+@@ -65,7 +85,10 @@ private:
+ 	[[nodiscard]] MTPMessageReactions reactionsMTP(
+ 		const Message &message) const;
+ 	[[nodiscard]] MTPDialog dialogMTP(const Chat &chat) const;
+-	[[nodiscard]] MTPPeerNotifySettings notifyMTP(bool muted) const;
++	[[nodiscard]] MTPDraftMessage draftMTP(const Chat &chat) const;
++	[[nodiscard]] MTPPeerNotifySettings notifyMTP(const Notify &notify) const;
++	[[nodiscard]] const Notify &notifyOf(PeerId id) const;
++	[[nodiscard]] Notify *notifyFor(const MTPInputNotifyPeer &input);
+ 	[[nodiscard]] MTPVector<MTPUser> usersMTP() const;
+ 	[[nodiscard]] MTPVector<MTPChat> chatsMTP() const;
+ 
+@@ -89,7 +112,19 @@ private:
+ 		const QVector<MTPInputMessage> &ids);
+ 	[[nodiscard]] mtpBuffer fullUser(PeerId id);
+ 	[[nodiscard]] mtpBuffer fullChat(PeerId id);
+-	[[nodiscard]] mtpBuffer file(uint64 photoId, bool big, int64 offset, int limit);
++	[[nodiscard]] mtpBuffer file(
++		uint64 photoId,
++		const QString &type,
++		int64 offset,
++		int limit);
++	[[nodiscard]] mtpBuffer documentFile(uint64 id, int64 offset, int limit);
++	[[nodiscard]] mtpBuffer userPhotos(PeerId id);
++	[[nodiscard]] std::optional<mtpBuffer> notifySettings(Reader &reader);
++	[[nodiscard]] std::optional<mtpBuffer> togglePinned(Reader &reader);
++	[[nodiscard]] std::optional<mtpBuffer> reorderPinned(Reader &reader);
++	[[nodiscard]] std::optional<mtpBuffer> saveDraft(Reader &reader);
++	void afterResponse(mtpTypeId type);
++	void applyDraftCursors();
+ 	[[nodiscard]] mtpBuffer config() const;
+ 
+ 	void sent(
+@@ -108,8 +143,13 @@ private:
+ 		std::optional<uint64> randomId);
+ 	void push(const MTPUpdates &updates);
+ 	void pushShort(const MTPUpdate &update);
++	void pushAfterReply(const MTPUpdate &update);
++	void watchNotifications(not_null<Main::Session*> session);
+ 	void pushRead(PeerId peer);
+-	void pushTyping(PeerId chat, PeerId from, bool typing);
++	void pushTyping(
++		PeerId chat,
++		PeerId from,
++		const MTPSendMessageAction &action);
+ 	void pushReaction(
+ 		PeerId chat,
+ 		MsgId id,
+@@ -120,12 +160,18 @@ private:
+ 	void noteSent(PeerId peer);
+ 	void fireEvent(int index);
+ 	void postEventMessage(int index);
++	void logScenario(int index, const QString &what) const;
+ 	[[nodiscard]] MsgId findLabel(PeerId chat, const QString &label) const;
+ 	[[nodiscard]] MsgId lastOutgoing(PeerId chat) const;
+ 
+ 	Scenario _scenario;
+ 	std::vector<std::unique_ptr<Peer>> _peers;
+ 	std::vector<std::unique_ptr<Chat>> _chats;
++	std::vector<std::unique_ptr<Sticker>> _stickers;
++	std::vector<std::unique_ptr<Picture>> _pictures;
++	std::array<std::unique_ptr<Notify>, 3> _defaultNotify;
++	std::vector<MTPUpdate> _afterReply;
++	std::vector<PeerId> _pinned;
+ 	Main::Session *_session = nullptr;
+ 	int _mainDc = 2;
+ 	int _pts = 100;
+@@ -135,7 +181,9 @@ private:
+ 
+ 	int _eventCursor = 0;
+ 	bool _eventRunning = false;
+-	std::vector<std::pair<PeerId, crl::time>> _unconsumedSends;
++	std::vector<Trigger> _triggers;
++	crl::time _lastFired = 0;
++	rpl::lifetime _sessionLifetime;
+ 	base::flat_map<QString, int> _unhandledCounts;
+ 	base::flat_map<QString, std::pair<PeerId, MsgId>> _labels;
+ 
+diff --git a/Telegram/SourceFiles/tele/tele_demo_scenario.cpp b/Telegram/SourceFiles/tele/tele_demo_scenario.cpp
+index e43c6959b2263e32034d6d16a8189f4bbae89cd4..572b2ca7f4046e34caa5efbbc62447d3e51b9866 100644
+--- a/Telegram/SourceFiles/tele/tele_demo_scenario.cpp
++++ b/Telegram/SourceFiles/tele/tele_demo_scenario.cpp
+@@ -42,6 +42,15 @@ namespace {
+ 	return QDir::cleanPath(base.absoluteFilePath(path));
+ }
+ 
++[[nodiscard]] std::pair<QString, QString> SplitName(
++		const QString &name,
++		bool person) {
++	const auto split = person ? name.indexOf(' ') : -1;
++	return (split > 0)
++		? std::make_pair(name.left(split), name.mid(split + 1).trimmed())
++		: std::make_pair(name, QString());
++}
++
+ [[nodiscard]] ScenarioPeer ParsePeer(
+ 		const QJsonObject &object,
+ 		const QDir &base) {
+@@ -51,17 +60,14 @@ namespace {
+ 	const auto name = object.value(u"name"_q).toString().trimmed();
+ 	const auto isUser = (result.kind == PeerKind::User)
+ 		|| (result.kind == PeerKind::Bot);
+-	const auto split = isUser ? name.indexOf(' ') : -1;
+-	if (split > 0) {
+-		result.firstName = name.left(split);
+-		result.lastName = name.mid(split + 1).trimmed();
+-	} else {
+-		result.firstName = name;
+-	}
++	std::tie(result.firstName, result.lastName) = SplitName(name, isUser);
+ 	if (object.contains(u"lastName"_q)) {
+ 		result.firstName = name;
+ 		result.lastName = object.value(u"lastName"_q).toString();
+ 	}
++	std::tie(result.contactFirstName, result.contactLastName) = SplitName(
++		object.value(u"contactName"_q).toString().trimmed(),
++		true);
+ 	result.username = object.value(u"username"_q).toString();
+ 	result.phone = object.value(u"phone"_q).toString();
+ 	result.about = object.value(u"about"_q).toString();
+@@ -100,7 +106,18 @@ namespace {
+ 	return result;
+ }
+ 
+-[[nodiscard]] ScenarioMessage ParseMessage(const QJsonValue &value) {
++[[nodiscard]] ScenarioSticker ParseSticker(
++		const QJsonObject &object,
++		const QDir &base) {
++	return {
++		.path = ResolvePath(base, object.value(u"sticker"_q).toString()),
++		.emoji = object.value(u"emoji"_q).toString(),
++	};
++}
++
++[[nodiscard]] ScenarioMessage ParseMessage(
++		const QJsonValue &value,
++		const QDir &base) {
+ 	auto result = ScenarioMessage();
+ 	if (value.isString()) {
+ 		result.text = value.toString();
+@@ -112,6 +129,8 @@ namespace {
+ 	result.text = object.value(u"text"_q).toString();
+ 	result.time = object.value(u"time"_q).toVariant().toString();
+ 	result.reply = object.value(u"reply"_q).toString();
++	result.photo = ResolvePath(base, object.value(u"photo"_q).toString());
++	result.sticker = ParseSticker(object, base);
+ 	result.reactions = ParseReactions(object.value(u"reactions"_q));
+ 	result.views = object.value(u"views"_q).toInt(-1);
+ 	result.out = object.value(u"out"_q).toBool()
+@@ -120,11 +139,19 @@ namespace {
+ 	return result;
+ }
+ 
+-[[nodiscard]] ScenarioEvent ParseEvent(const QJsonObject &object) {
++[[nodiscard]] ScenarioEvent ParseEvent(
++		const QJsonObject &object,
++		const QDir &base) {
+ 	using Timing = ScenarioEvent::Timing;
+ 	auto result = ScenarioEvent();
+-	if (object.contains(u"afterSend"_q)) {
+-		result.timing = Timing::Send;
++	result.chat = object.value(u"chat"_q).toString();
++	if (object.contains(u"on"_q)) {
++		result.timing = Timing::Trigger;
++		result.trigger = object.value(u"on"_q).toString();
++		result.delay = object.value(u"delay"_q).toInt();
++	} else if (object.contains(u"afterSend"_q)) {
++		result.timing = Timing::Trigger;
++		result.trigger = u"sent:"_q + result.chat;
+ 		result.delay = object.value(u"afterSend"_q).toInt();
+ 	} else if (object.contains(u"then"_q)) {
+ 		result.timing = Timing::Previous;
+@@ -132,13 +159,14 @@ namespace {
+ 	} else {
+ 		result.delay = object.value(u"after"_q).toInt();
+ 	}
+-	result.chat = object.value(u"chat"_q).toString();
+ 	result.from = object.value(u"from"_q).toString();
+ 	result.text = object.value(u"text"_q).toString();
+ 	result.reply = object.value(u"reply"_q).toString();
+ 	result.label = object.value(u"label"_q).toString();
+ 	result.typing = object.value(u"typing"_q).toInt(0);
+ 	result.read = object.value(u"read"_q).toBool();
++	result.photo = ResolvePath(base, object.value(u"photo"_q).toString());
++	result.sticker = ParseSticker(object, base);
+ 	const auto react = object.value(u"react"_q);
+ 	if (react.isString()) {
+ 		result.react.emoji = react.toString();
+@@ -150,6 +178,46 @@ namespace {
+ 	return result;
+ }
+ 
++[[nodiscard]] QString MissingFile(const QString &path) {
++	return (!path.isEmpty() && !QFileInfo::exists(path)) ? path : QString();
++}
++
++} // namespace
++
++qint64 ParseClock(const QString &value) {
++	const auto text = value.trimmed();
++	for (const auto &format : {
++			u"yyyy-MM-dd HH:mm"_q,
++			u"yyyy-MM-dd HH:mm:ss"_q,
++			u"yyyy-MM-dd'T'HH:mm"_q,
++			u"yyyy-MM-dd'T'HH:mm:ss"_q }) {
++		const auto parsed = QDateTime::fromString(text, format);
++		if (parsed.isValid()) {
++			return parsed.toMSecsSinceEpoch();
++		}
++	}
++	return 0;
++}
++
++namespace {
++
++[[nodiscard]] bool ValidTrigger(
++		const QString &trigger,
++		const std::vector<ScenarioPeer> &peers) {
++	const auto split = trigger.indexOf(':');
++	if (split <= 0 || split + 1 == trigger.size()) {
++		return false;
++	}
++	const auto kind = trigger.left(split);
++	const auto name = trigger.mid(split + 1);
++	if (kind == u"cue"_q) {
++		return true;
++	} else if (kind == u"open"_q || kind == u"sent"_q) {
++		return ranges::contains(peers, name, &ScenarioPeer::key);
++	}
++	return false;
++}
++
+ struct Marker {
+ 	QString open;
+ 	QString close;
+@@ -332,7 +400,48 @@ std::optional<Scenario> LoadScenario(const QString &path, QString *error) {
+ 		chat.muted = object.value(u"muted"_q).toBool();
+ 		chat.outboxRead = object.value(u"outboxRead"_q).toBool(true);
+ 		for (const auto &message : object.value(u"messages"_q).toArray()) {
+-			chat.messages.push_back(ParseMessage(message));
++			chat.messages.push_back(ParseMessage(message, base));
++			const auto &parsed = chat.messages.back();
++			if (const auto missing = MissingFile(parsed.sticker.path)
++				; !missing.isEmpty()) {
++				return fail(u"no sticker file %1"_q.arg(missing));
++			} else if (const auto missing = MissingFile(parsed.photo)
++				; !missing.isEmpty()) {
++				return fail(u"no photo file %1"_q.arg(missing));
++			} else if (!parsed.reply.isEmpty()
++				&& parsed.reply != u"last"_q
++				&& parsed.reply != u"lastOut"_q
++				&& !ranges::contains(
++					chat.messages,
++					parsed.reply,
++					&ScenarioMessage::label)) {
++				return fail(u"reply %1 in %2 is not the label of an earlier "
++					"message in that chat"_q.arg(parsed.reply, chat.peer));
++			}
++		}
++		chat.draft = object.value(u"draft"_q).toString();
++		if (object.contains(u"draftSelection"_q)) {
++			const auto selection = object.value(u"draftSelection"_q).toArray();
++			const auto length = int(ParseText(chat.draft).text.size());
++			const auto start = selection.at(0).toInt(-1);
++			const auto end = selection.at(1).toInt(-1);
++			if (selection.size() != 2
++				|| start < 0
++				|| end < start
++				|| end > length) {
++				return fail(u"draftSelection in %1 must be [start, end] "
++					"within its %2 characters"_q.arg(chat.peer).arg(length));
++			}
++			chat.draftSelection = std::make_pair(start, end);
++		}
++		chat.scrollTo = object.value(u"scrollTo"_q).toString();
++		if (!chat.scrollTo.isEmpty()
++			&& !ranges::contains(
++				chat.messages,
++				chat.scrollTo,
++				&ScenarioMessage::label)) {
++			return fail(u"scrollTo %1 is not a message label in %2"_q
++				.arg(chat.scrollTo, chat.peer));
+ 		}
+ 		result.chats.push_back(std::move(chat));
+ 	}
+@@ -345,24 +454,53 @@ std::optional<Scenario> LoadScenario(const QString &path, QString *error) {
+ 		});
+ 	}
+ 	for (const auto &item : root.value(u"events"_q).toArray()) {
+-		auto event = ParseEvent(item.toObject());
++		auto event = ParseEvent(item.toObject(), base);
+ 		if (!known(event.chat)) {
+ 			return fail(u"event in unknown chat %1"_q.arg(event.chat));
++		} else if (event.timing == ScenarioEvent::Timing::Trigger
++			&& !ValidTrigger(event.trigger, result.peers)) {
++			return fail(u"bad trigger %1, use open:<peer>, sent:<peer> "
++				"or cue:<name>"_q.arg(event.trigger));
++		} else if (const auto missing = MissingFile(event.sticker.path)
++			; !missing.isEmpty()) {
++			return fail(u"no sticker file %1"_q.arg(missing));
++		} else if (const auto missing = MissingFile(event.photo)
++			; !missing.isEmpty()) {
++			return fail(u"no photo file %1"_q.arg(missing));
+ 		}
+ 		result.events.push_back(std::move(event));
+ 	}
+ 	result.options = root.value(u"options"_q).toObject();
+ 	result.theme = root.value(u"theme"_q).toString();
++	result.wallpaper = root.value(u"wallpaper"_q).toString();
+ 	const auto window = root.value(u"window"_q).toObject();
+ 	result.width = window.value(u"width"_q).toInt(0);
+ 	result.height = window.value(u"height"_q).toInt(0);
+ 	result.sendDelay = root.value(u"sendDelay"_q).toInt(result.sendDelay);
+ 	result.readDelay = root.value(u"readDelay"_q).toInt(result.readDelay);
++	result.startDelay = root.value(u"startDelay"_q).toInt(0);
++	result.replyDelay = root.value(u"replyDelay"_q).toInt(0);
+ 	result.notifications = root.value(u"notifications"_q).toBool();
+ 	result.scale = root.value(u"scale"_q).toInt(0);
+ 	result.infoPanel = root.value(u"infoPanel"_q).toBool();
+ 	result.hideCaret = root.value(u"hideCaret"_q).toBool();
+ 	result.rects = root.value(u"rects"_q).toString(u"demo-rects.json"_q);
++	result.clock = root.value(u"clock"_q).toString();
++	result.locale = root.value(u"locale"_q).toString();
++	result.timezone = root.value(u"timezone"_q).toString();
++	if (!result.clock.isEmpty()) {
++		result.clockMs = ParseClock(result.clock);
++		if (!result.clockMs) {
++			return fail(u"bad clock %1, use yyyy-MM-dd HH:mm[:ss]"_q
++				.arg(result.clock));
++		}
++	}
++	const auto seed = root.value(u"seed"_q);
++	if (seed.isDouble()) {
++		result.seed = uint64(seed.toInteger());
++	} else if (!seed.isUndefined() && !seed.isNull()) {
++		return fail(u"seed must be an integer"_q);
++	}
+ 	return result;
+ }
+ 
+diff --git a/Telegram/SourceFiles/tele/tele_demo_scenario.h b/Telegram/SourceFiles/tele/tele_demo_scenario.h
+index a38ffba3ec4062a8079ff1e3d147eda53c760184..ea53b9cdbb47aa4d17943680fa8a7bbe81fa2b48 100644
+--- a/Telegram/SourceFiles/tele/tele_demo_scenario.h
++++ b/Telegram/SourceFiles/tele/tele_demo_scenario.h
+@@ -17,6 +17,8 @@ struct ScenarioPeer {
+ 	PeerKind kind = PeerKind::User;
+ 	QString firstName;
+ 	QString lastName;
++	QString contactFirstName;
++	QString contactLastName;
+ 	QString username;
+ 	QString phone;
+ 	QString about;
+@@ -36,12 +38,19 @@ struct ScenarioReaction {
+ 	int count = 0;
+ };
+ 
++struct ScenarioSticker {
++	QString path;
++	QString emoji;
++};
++
+ struct ScenarioMessage {
+ 	QString label;
+ 	QString from;
+ 	QString text;
+ 	QString time;
+ 	QString reply;
++	QString photo;
++	ScenarioSticker sticker;
+ 	std::vector<ScenarioReaction> reactions;
+ 	int views = -1;
+ 	bool out = false;
+@@ -51,6 +60,9 @@ struct ScenarioMessage {
+ struct ScenarioChat {
+ 	QString peer;
+ 	std::vector<ScenarioMessage> messages;
++	QString draft;
++	std::optional<std::pair<int, int>> draftSelection;
++	QString scrollTo;
+ 	int unread = 0;
+ 	bool pinned = false;
+ 	bool muted = false;
+@@ -66,17 +78,20 @@ struct ScenarioFolder {
+ struct ScenarioEvent {
+ 	enum class Timing : uchar {
+ 		Start,
+-		Send,
++		Trigger,
+ 		Previous,
+ 	};
+ 	Timing timing = Timing::Start;
+ 	int delay = 0;
++	QString trigger;
+ 	QString chat;
+ 	QString from;
+ 	QString text;
+ 	QString reply;
+ 	QString label;
+ 	QString reactTo;
++	QString photo;
++	ScenarioSticker sticker;
+ 	ScenarioReaction react;
+ 	int typing = 0;
+ 	bool read = false;
+@@ -91,11 +106,19 @@ struct Scenario {
+ 	std::vector<ScenarioEvent> events;
+ 	QJsonObject options;
+ 	QString theme;
++	QString wallpaper;
+ 	QString rects;
++	QString clock;
++	QString locale;
++	QString timezone;
++	qint64 clockMs = 0;
++	std::optional<uint64> seed;
+ 	int width = 0;
+ 	int height = 0;
+ 	int scale = 0;
+ 	int sendDelay = 300;
++	int startDelay = 0;
++	int replyDelay = 0;
+ 	int readDelay = 1500;
+ 	bool notifications = false;
+ 	bool infoPanel = false;
+@@ -106,6 +129,7 @@ struct Scenario {
+ 	const QString &path,
+ 	QString *error);
+ 
++[[nodiscard]] qint64 ParseClock(const QString &value);
+ [[nodiscard]] TimeId ParseTime(const QString &value, TimeId now);
+ [[nodiscard]] TextWithEntities ParseText(const QString &markdown);
+ 
+diff --git a/Telegram/SourceFiles/tele/tele_demo_window.cpp b/Telegram/SourceFiles/tele/tele_demo_window.cpp
+index 094fbf2e078f01d4a5bd0b290258d455917de204..7144538ad9d465a2921356ff3afef6489c1fa697 100644
+--- a/Telegram/SourceFiles/tele/tele_demo_window.cpp
++++ b/Telegram/SourceFiles/tele/tele_demo_window.cpp
+@@ -1,7 +1,15 @@
+ #include "tele/tele_demo_window.h"
+ 
++#include "base/call_delayed.h"
++#include "base/unixtime.h"
+ #include "core/application.h"
++#include "data/data_document.h"
++#include "data/data_document_media.h"
++#include "data/data_media_types.h"
++#include "data/notify/data_notify_settings.h"
+ #include "data/data_peer.h"
++#include "data/data_photo.h"
++#include "data/data_photo_media.h"
+ #include "data/data_session.h"
+ #include "dialogs/dialogs_inner_widget.h"
+ #include "dialogs/dialogs_key.h"
+@@ -12,21 +20,39 @@
+ #include "history/view/history_view_chat_section.h"
+ #include "history/view/history_view_element.h"
+ #include "history/view/history_view_list_widget.h"
++#include "lang/lang_keys.h"
+ #include "main/main_session.h"
+ #include "mainwindow.h"
++#include "tele/tele_demo.h"
++#include "tele/tele_demo_capture.h"
+ #include "tele/tele_demo_responder.h"
+ #include "ui/controls/send_button.h"
+ #include "ui/widgets/fields/input_field.h"
++#include "ui/widgets/menu/menu.h"
++#include "ui/widgets/menu/menu_item_base.h"
++#include "ui/widgets/popup_menu.h"
++#include "ui/widgets/rp_window.h"
+ #include "window/window_controller.h"
+ #include "window/window_session_controller.h"
++#include "styles/style_chat_helpers.h"
+ 
+ #include <QtCore/QAbstractNativeEventFilter>
++#include <QtCore/QDateTime>
++#include <QtCore/QFile>
+ #include <QtCore/QJsonArray>
+ #include <QtCore/QJsonDocument>
+ #include <QtCore/QJsonObject>
+ #include <QtCore/QPointer>
++#include <QtCore/QFileInfo>
+ #include <QtCore/QSaveFile>
+ #include <QtCore/QTimer>
++#include <QtGui/QFontInfo>
++#include <QtGui/QGlyphRun>
++#include <QtGui/QGuiApplication>
++#include <QtGui/QRawFont>
++#include <QtGui/QScreen>
++#include <QtGui/QTextLayout>
++#include <QtWidgets/QApplication>
+ #include <QtWidgets/QTextEdit>
+ 
+ #ifdef Q_OS_WIN
+@@ -38,11 +64,48 @@ namespace Tele::Demo {
+ namespace {
+ 
+ constexpr auto kCaretRestoreDelay = 700;
+-constexpr auto kRectsInterval = 250;
++constexpr auto kEventsFlushInterval = 100;
++constexpr auto kRectsInterval = 50;
++constexpr auto kRectsCostReport = 200;
+ constexpr auto kKeepBehindInterval = 1000;
+ 
++Fn<void(QString, crl::time)> CueHandler;
++
+ #ifdef Q_OS_WIN
+ POINT LastCursor = { -10000, -10000 };
++UINT CueMessage = 0;
++
++constexpr auto kFileTimeUnixEpoch = ULONGLONG(116444736000000000);
++LARGE_INTEGER ClockOrigin = {};
++ULONGLONG ClockBase = 0;
++double ClockTicksPerCount = 0.;
++
++[[nodiscard]] ULONGLONG VirtualFileTime() {
++	auto now = LARGE_INTEGER();
++	QueryPerformanceCounter(&now);
++	const auto elapsed = double(now.QuadPart - ClockOrigin.QuadPart);
++	return ClockBase + ULONGLONG(elapsed * ClockTicksPerCount);
++}
++
++VOID WINAPI DemoSystemTimeAsFileTime(LPFILETIME result) {
++	const auto value = VirtualFileTime();
++	result->dwLowDateTime = DWORD(value & 0xFFFFFFFFULL);
++	result->dwHighDateTime = DWORD(value >> 32);
++}
++
++VOID WINAPI DemoSystemTime(LPSYSTEMTIME result) {
++	auto file = FILETIME();
++	DemoSystemTimeAsFileTime(&file);
++	FileTimeToSystemTime(&file, result);
++}
++
++VOID WINAPI DemoLocalTime(LPSYSTEMTIME result) {
++	auto utc = SYSTEMTIME();
++	DemoSystemTime(&utc);
++	if (!SystemTimeToTzSpecificLocalTime(nullptr, &utc, result)) {
++		*result = utc;
++	}
++}
+ 
+ BOOL WINAPI RefuseForeground(HWND window) {
+ 	return FALSE;
+@@ -65,18 +128,41 @@ struct Replacement {
+ 	ULONG_PTR function = 0;
+ };
+ 
+-const auto kReplacements = std::array<Replacement, 3>{ {
++const auto kUserReplacements = std::vector<Replacement>{
+ 	{ "SetForegroundWindow", reinterpret_cast<ULONG_PTR>(&RefuseForeground) },
+ 	{ "GetCursorPos", reinterpret_cast<ULONG_PTR>(&DemoCursorPos) },
+ 	{ "GetMessagePos", reinterpret_cast<ULONG_PTR>(&DemoMessagePos) },
+-} };
++};
++
++const auto kClockReplacements = std::vector<Replacement>{
++	{
++		"GetSystemTimeAsFileTime",
++		reinterpret_cast<ULONG_PTR>(&DemoSystemTimeAsFileTime),
++	},
++	{
++		"GetSystemTimePreciseAsFileTime",
++		reinterpret_cast<ULONG_PTR>(&DemoSystemTimeAsFileTime),
++	},
++	{ "GetSystemTime", reinterpret_cast<ULONG_PTR>(&DemoSystemTime) },
++	{ "GetLocalTime", reinterpret_cast<ULONG_PTR>(&DemoLocalTime) },
++};
++
++[[nodiscard]] bool ModuleMatches(const char *module, const char *wanted) {
++	if (!_stricmp(module, wanted)) {
++		return true;
++	}
++	return !_stricmp(wanted, "kernel32.dll")
++		&& !_strnicmp(module, "api-ms-win-core-sysinfo-", 24);
++}
+ 
+ [[nodiscard]] int ReplaceIn(
+ 		BYTE *base,
+ 		const char *module,
+ 		IMAGE_THUNK_DATA *names,
+-		IMAGE_THUNK_DATA *slots) {
+-	if (_stricmp(module, "user32.dll")) {
++		IMAGE_THUNK_DATA *slots,
++		const char *wanted,
++		const std::vector<Replacement> &replacements) {
++	if (!ModuleMatches(module, wanted)) {
+ 		return 0;
+ 	}
+ 	auto result = 0;
+@@ -87,11 +173,11 @@ const auto kReplacements = std::array<Replacement, 3>{ {
+ 		const auto import = reinterpret_cast<IMAGE_IMPORT_BY_NAME*>(
+ 			base + names->u1.AddressOfData);
+ 		const auto name = reinterpret_cast<const char*>(import->Name);
+-		const auto i = ranges::find_if(kReplacements, [&](
++		const auto i = ranges::find_if(replacements, [&](
+ 				const Replacement &replacement) {
+ 			return !strcmp(name, replacement.name);
+ 		});
+-		if (i == end(kReplacements)) {
++		if (i == end(replacements)) {
+ 			continue;
+ 		}
+ 		auto protection = DWORD();
+@@ -111,7 +197,9 @@ const auto kReplacements = std::array<Replacement, 3>{ {
+ 	return result;
+ }
+ 
+-void ReplaceUserImports() {
++int ReplaceImports(
++		const char *wanted,
++		const std::vector<Replacement> &replacements) {
+ 	const auto base = reinterpret_cast<BYTE*>(GetModuleHandleW(nullptr));
+ 	const auto dos = reinterpret_cast<IMAGE_DOS_HEADER*>(base);
+ 	const auto nt = reinterpret_cast<IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+@@ -130,7 +218,9 @@ void ReplaceUserImports() {
+ 					reinterpret_cast<IMAGE_THUNK_DATA*>(
+ 						base + entry->OriginalFirstThunk),
+ 					reinterpret_cast<IMAGE_THUNK_DATA*>(
+-						base + entry->FirstThunk));
++						base + entry->FirstThunk),
++					wanted,
++					replacements);
+ 			}
+ 		}
+ 	}
+@@ -144,10 +234,12 @@ void ReplaceUserImports() {
+ 				reinterpret_cast<IMAGE_THUNK_DATA*>(
+ 					base + entry->ImportNameTableRVA),
+ 				reinterpret_cast<IMAGE_THUNK_DATA*>(
+-					base + entry->ImportAddressTableRVA));
++					base + entry->ImportAddressTableRVA),
++				wanted,
++				replacements);
+ 		}
+ 	}
+-	LOG(("Tele Demo: %1 user32 imports replaced.").arg(replaced));
++	return replaced;
+ }
+ 
+ [[nodiscard]] bool FromRealMouse(const MSG *msg) {
+@@ -191,6 +283,23 @@ public:
+ 			return false;
+ 		}
+ 		const auto msg = static_cast<MSG*>(message);
++		if (CueMessage && msg->message == CueMessage) {
++			const auto at = crl::now();
++			wchar_t name[256] = { 0 };
++			const auto length = GlobalGetAtomNameW(
++				ATOM(msg->wParam),
++				name,
++				int(std::size(name)));
++			if (length > 0 && CueHandler) {
++				CueHandler(QString::fromWCharArray(name, int(length)), at);
++			} else if (!length) {
++				LOG(("Tele Demo: cue without a readable atom."));
++			}
++			if (result) {
++				*result = 0;
++			}
++			return true;
++		}
+ 		if (msg->message >= WM_MOUSEFIRST
+ 			&& msg->message <= WM_MOUSELAST
+ 			&& FromRealMouse(msg)) {
+@@ -257,14 +366,41 @@ private:
+ 
+ };
+ 
++// Seconds on the clock Python's time.perf_counter uses on Windows (QueryPerformanceCounter),
++// so client events line up with the recorder's journal and capture timestamps.
++[[nodiscard]] double MonotonicSeconds() {
++#ifdef Q_OS_WIN
++	static const auto frequency = [] {
++		auto value = LARGE_INTEGER();
++		QueryPerformanceFrequency(&value);
++		return double(value.QuadPart);
++	}();
++	auto value = LARGE_INTEGER();
++	QueryPerformanceCounter(&value);
++	return double(value.QuadPart) / frequency;
++#else // Q_OS_WIN
++	return crl::now() / 1000.;
++#endif // Q_OS_WIN
++}
++
++[[nodiscard]] QString SessionId() {
++	static const auto result = QString::number(
++		quint64(QDateTime::currentMSecsSinceEpoch())
++			^ (quint64(QCoreApplication::applicationPid()) << 40),
++		36);
++	return result;
++}
++
+ [[nodiscard]] QWidget *MainWidget() {
+ 	const auto window = Core::App().activePrimaryWindow();
+ 	return window ? window->widget().get() : nullptr;
+ }
+ 
+ template <typename Type>
+-[[nodiscard]] Type *FindVisible(QWidget *top, QWidget *inside = nullptr) {
+-	for (const auto child : top->findChildren<QWidget*>()) {
++[[nodiscard]] Type *FindVisible(
++		const QList<QWidget*> &all,
++		QWidget *inside = nullptr) {
++	for (const auto child : all) {
+ 		const auto result = dynamic_cast<Type*>(child);
+ 		if (!result || !child->isVisible()) {
+ 			continue;
+@@ -276,6 +412,69 @@ template <typename Type>
+ 	return nullptr;
+ }
+ 
++[[nodiscard]] bool UserpicPainted(not_null<PeerData*> peer) {
++	const auto view = peer->activeUserpicView();
++	const auto image = view.cloud.get();
++	return image && !image->isNull();
++}
++
++[[nodiscard]] bool MediaPainted(not_null<HistoryItem*> item) {
++	const auto media = item->media();
++	if (!media) {
++		return true;
++	} else if (const auto photo = media->photo()) {
++		const auto view = photo->activeMediaView();
++		return view && view->loaded();
++	} else if (const auto document = media->document()) {
++		const auto view = document->activeMediaView();
++		return view && view->loaded();
++	}
++	return true;
++}
++
++[[nodiscard]] QJsonObject FontReport(const style::font &font) {
++	const auto &qfont = font->f;
++	const auto info = QFontInfo(qfont);
++	const auto metrics = QFontMetricsF(qfont);
++	auto advances = QJsonObject();
++	for (const auto ch : u"iW0l.;"_q) {
++		advances.insert(QString(ch), metrics.horizontalAdvance(ch));
++	}
++	auto layout = QTextLayout(u"select title iW0l.;"_q, qfont);
++	layout.beginLayout();
++	layout.createLine();
++	layout.endLayout();
++	auto runs = QJsonArray();
++	auto fixed = true;
++	for (const auto &run : layout.glyphRuns()) {
++		const auto raw = run.rawFont();
++		const auto positions = run.positions();
++		auto steps = QJsonArray();
++		for (auto i = 1; i < positions.size(); ++i) {
++			steps.push_back(positions[i].x() - positions[i - 1].x());
++		}
++		for (const auto &step : steps) {
++			fixed = fixed
++				&& std::abs(step.toDouble() - steps.first().toDouble()) < 0.01;
++		}
++		runs.push_back(QJsonObject{
++			{ u"family"_q, raw.familyName() },
++			{ u"style"_q, raw.styleName() },
++			{ u"glyphs"_q, int(run.glyphIndexes().size()) },
++			{ u"steps"_q, steps },
++		});
++	}
++	return QJsonObject{
++		{ u"requested"_q, qfont.family() },
++		{ u"resolved"_q, info.family() },
++		{ u"pixelSize"_q, qfont.pixelSize() },
++		{ u"weight"_q, int(qfont.weight()) },
++		{ u"advances"_q, advances },
++		{ u"runs"_q, runs },
++		{ u"fixedPitch"_q, fixed },
++	};
++}
++
+ [[nodiscard]] std::optional<QRect> VisiblePart(
+ 		QWidget *widget,
+ 		QRect local,
+@@ -287,11 +486,12 @@ template <typename Type>
+ 	for (auto w = widget; w && w != top; w = w->parentWidget()) {
+ 		rect &= QRect(w->mapTo(top, QPoint()), w->size());
+ 	}
+-	rect &= top->rect();
++	const auto content = ContentRect(top);
++	rect &= content;
+ 	if (rect.isEmpty()) {
+ 		return std::nullopt;
+ 	}
+-	return rect;
++	return rect.translated(-content.topLeft());
+ }
+ 
+ [[nodiscard]] QJsonArray Pixels(QRect rect, qreal ratio) {
+@@ -303,6 +503,123 @@ template <typename Type>
+ 	};
+ }
+ 
++class StateLog final : public QObject {
++public:
++	StateLog(QObject *parent, const QString &path)
++	: QObject(parent)
++	, _file(path) {
++		if (!_file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
++			LOG(("Tele Demo: can't write %1.").arg(_file.fileName()));
++		}
++		_flush.callOnTimeout([=] { flush(); });
++		_flush.start(kEventsFlushInterval);
++	}
++
++	void write(QJsonObject event, std::optional<double> t = std::nullopt) {
++		event.insert(u"t"_q, t.value_or(MonotonicSeconds()));
++		event.insert(u"seq"_q, ++_seq);
++		event.insert(u"session"_q, SessionId());
++		_buffer += QJsonDocument(event).toJson(QJsonDocument::Compact);
++		_buffer += '\n';
++	}
++
++private:
++	void flush() {
++		if (!_buffer.isEmpty() && _file.isOpen()) {
++			_file.write(base::take(_buffer));
++			_file.flush();
++		}
++	}
++
++	QFile _file;
++	QTimer _flush;
++	QByteArray _buffer;
++	int _seq = 0;
++
++};
++
++StateLog *GlobalLog = nullptr;
++
++[[nodiscard]] QJsonArray TagsJson(const TextWithTags::Tags &tags) {
++	auto result = QJsonArray();
++	for (const auto &tag : tags) {
++		result.push_back(QJsonArray{ tag.offset, tag.length, tag.id });
++	}
++	return result;
++}
++
++// Reports the composer field as it changes: text, formatting tags, selection and its rect in
++// window pixels, each with a capture-aligned timestamp.
++class FieldWatcher final : public QObject {
++public:
++	FieldWatcher(
++		not_null<StateLog*> log,
++		not_null<Ui::InputField*> field,
++		not_null<QWidget*> top)
++	: QObject(field.get())
++	, _log(log)
++	, _field(field)
++	, _top(top) {
++		_field->changes() | rpl::on_next([=] {
++			report(u"text"_q);
++		}, _lifetime);
++		_field->heightChanges() | rpl::on_next([=] {
++			report(u"height"_q);
++		}, _lifetime);
++		_field->geometryValue() | rpl::on_next([=] {
++			report(u"geometry"_q);
++		}, _lifetime);
++		connect(
++			_field->rawTextEdit().get(),
++			&QTextEdit::selectionChanged,
++			this,
++			[=] { report(u"selection"_q); });
++		report(u"attached"_q);
++	}
++
++private:
++	void report(const QString &why) {
++		const auto &value = _field->getTextWithTags();
++		const auto cursor = _field->textCursor();
++		const auto ratio = _top->devicePixelRatioF();
++		const auto at = _field->mapTo(_top.get(), QPoint())
++			- ContentRect(_top).topLeft();
++		auto event = QJsonObject{
++			{ u"type"_q, u"field"_q },
++			{ u"why"_q, why },
++			{ u"text"_q, value.text },
++			{ u"tags"_q, TagsJson(value.tags) },
++			{ u"selection"_q, QJsonArray{
++				cursor.selectionStart(),
++				cursor.selectionEnd(),
++			} },
++			{ u"cursor"_q, cursor.position() },
++			{ u"rect"_q, QJsonArray{
++				qRound(at.x() * ratio),
++				qRound(at.y() * ratio),
++				qRound(_field->width() * ratio),
++				qRound(_field->height() * ratio),
++			} },
++			{ u"visible"_q, _field->isVisible() },
++		};
++		auto key = event;
++		key.remove(u"why"_q);
++		const auto bytes = QJsonDocument(key).toJson(QJsonDocument::Compact);
++		if (bytes == _last) {
++			return;
++		}
++		_last = bytes;
++		_log->write(std::move(event));
++	}
++
++	const not_null<StateLog*> _log;
++	const not_null<Ui::InputField*> _field;
++	const not_null<QWidget*> _top;
++	QByteArray _last;
++	rpl::lifetime _lifetime;
++
++};
++
+ class RectsDump final : public QObject {
+ public:
+ 	RectsDump(
+@@ -311,39 +628,199 @@ public:
+ 		QString path)
+ 	: QObject(parent)
+ 	, _responder(responder)
+-	, _path(std::move(path)) {
++	, _path(std::move(path))
++	, _log(GlobalLog) {
+ 		_timer.callOnTimeout([=] { write(); });
+ 		_timer.start(kRectsInterval);
+ 	}
+ 
+ private:
++	void watch(QWidget *top, const QList<QWidget*> &all) {
++		for (const auto widget : all) {
++			const auto child = dynamic_cast<Ui::InputField*>(widget);
++			if (!child || !child->isVisible()) {
++				continue;
++			}
++			const auto known = ranges::any_of(_watched, [&](const auto &f) {
++				return f.data() == child;
++			});
++			if (!known) {
++				_watched.emplace_back(child);
++				new FieldWatcher(_log, child, top);
++			}
++		}
++		const auto window = Core::App().activePrimaryWindow();
++		const auto controller = window ? window->sessionController() : nullptr;
++		if (controller && controller != _controller) {
++			_controller = controller;
++			_chatLifetime.destroy();
++			controller->activeChatValue(
++			) | rpl::on_next([=](Dialogs::Key key) {
++				chatOpened(controller, key.history());
++			}, _chatLifetime);
++		}
++	}
++
++	void chatOpened(
++			not_null<Window::SessionController*> controller,
++			History *history) {
++		const auto at = crl::now();
++		const auto peerKey = history
++			? _responder->keyOf(history->peer->id)
++			: QString();
++		_log->write(QJsonObject{
++			{ u"type"_q, u"chat"_q },
++			{ u"peer"_q, peerKey },
++		});
++		if (peerKey.isEmpty()) {
++			return;
++		}
++		_responder->trigger(u"open:"_q + peerKey, at);
++		const auto peerId = history->peer->id;
++		if (const auto target = _responder->takeScrollTarget(peerId)) {
++			const auto weak = base::make_weak(controller);
++			crl::on_main(this, [=] {
++				if (const auto strong = weak.get()) {
++					strong->showPeerHistory(
++						peerId,
++						Window::SectionShow(
++							Window::SectionShow::Way::ClearStack,
++							anim::type::instant,
++							anim::activation::background),
++						target);
++				}
++			});
++		}
++	}
++
+ 	void write() {
+ 		const auto top = MainWidget();
+ 		if (!top || !top->isVisible()) {
+ 			return;
+ 		}
+-		const auto data = QJsonDocument(collect(top)).toJson(
+-			QJsonDocument::Indented);
+-		if (data == _last) {
+-			return;
++		if (!_ready) {
++			_ready = true;
++			if (Invisible()) {
++				StartInvisibleIO(top);
++			}
++			const auto frames = qEnvironmentVariable("TIPS_FRAME_DIR");
++			if (Invisible() && !frames.isEmpty()) {
++				base::call_delayed(2500, top, [=] {
++					QGuiApplication::primaryScreen()->grabWindow(0).save(
++						frames + u"/ready.png"_q);
++				});
++			}
++			const auto &scenario = _responder->scenario();
++			_log->write(QJsonObject{
++				{ u"type"_q, u"ready"_q },
++				{ u"hwnd"_q, qint64(top->winId()) },
++				{ u"pid"_q, qint64(QCoreApplication::applicationPid()) },
++				{ u"seed"_q, scenario.seed
++					? QJsonValue(qint64(*scenario.seed))
++					: QJsonValue(QJsonValue::Null) },
++				{ u"clock"_q, scenario.clock.isEmpty()
++					? QJsonValue(QJsonValue::Null)
++					: QJsonValue(scenario.clock) },
++				{ u"unixtime"_q, qint64(base::unixtime::now()) },
++				{ u"timezone"_q, scenario.timezone },
++				{ u"locale"_q, QLocale().name() },
++			});
++			const auto &field = st::historyComposeField.style.font;
++			_log->write(QJsonObject{
++				{ u"type"_q, u"fonts"_q },
++				{ u"fontDir"_q, qEnvironmentVariable("QT_QPA_FONTDIR") },
++				{ u"plain"_q, FontReport(field) },
++				{ u"code"_q, FontReport(field->monospace()) },
++			});
+ 		}
+-		auto file = QSaveFile(_path);
+-		if (file.open(QIODevice::WriteOnly)) {
+-			file.write(data);
+-			if (file.commit()) {
++		const auto measured = MonotonicSeconds();
++		const auto all = top->findChildren<QWidget*>();
++		watch(top, all);
++		auto collected = collect(top, all);
++		const auto data = QJsonDocument(collected).toJson(
++			QJsonDocument::Indented);
++		if (data != _last) {
++			logRects(collected, measured);
++			if (_path.isEmpty()) {
+ 				_last = data;
++			} else {
++				collected.insert(u"session"_q, SessionId());
++				collected.insert(u"seq"_q, ++_writes);
++				collected.insert(u"t"_q, measured);
++				auto file = QSaveFile(_path);
++				if (file.open(QIODevice::WriteOnly)) {
++					file.write(QJsonDocument(collected).toJson(
++						QJsonDocument::Indented));
++					if (file.commit()) {
++						_last = data;
++					}
++				}
+ 			}
+ 		}
++		noteCost(MonotonicSeconds() - measured);
+ 	}
+ 
+-	[[nodiscard]] QJsonObject collect(QWidget *top) const {
++	void logRects(const QJsonObject &collected, double measured) {
++		const auto keys = std::array{
++			u"chat"_q,
++			u"chats"_q,
++			u"messages"_q,
++			u"field"_q,
++			u"send"_q,
++			u"rows"_q,
++			u"widgets"_q,
++			u"pending"_q,
++			u"initials"_q,
++			u"muted"_q,
++			u"menu"_q,
++		};
++		auto event = QJsonObject{ { u"type"_q, u"rects"_q } };
++		for (const auto &key : keys) {
++			if (const auto i = collected.find(key); i != collected.end()) {
++				event.insert(key, *i);
++			}
++		}
++		const auto line = QJsonDocument(event).toJson(QJsonDocument::Compact);
++		if (line == _lastLine) {
++			return;
++		}
++		_lastLine = line;
++		const auto pending = collected.value(u"pending"_q).toInt();
++		if (pending != _lastPending) {
++			_lastPending = pending;
++			_log->write(QJsonObject{
++				{ u"type"_q, u"assets"_q },
++				{ u"pending"_q, pending },
++			}, measured);
++		}
++		_log->write(std::move(event), measured);
++	}
++
++	void noteCost(double seconds) {
++		_cost += seconds;
++		_costMax = std::max(_costMax, seconds);
++		if (++_costTicks < kRectsCostReport) {
++			return;
++		}
++		LOG(("Tele Demo: rects %1 ticks, average %2 ms, max %3 ms."
++			).arg(_costTicks
++			).arg(_cost * 1000. / _costTicks, 0, 'f', 2
++			).arg(_costMax * 1000., 0, 'f', 2));
++		_cost = _costMax = 0.;
++		_costTicks = 0;
++	}
++
++	[[nodiscard]] QJsonObject collect(
++			QWidget *top,
++			const QList<QWidget*> &all) const {
+ 		const auto ratio = top->devicePixelRatioF();
++		const auto content = ContentRect(top);
+ 		auto result = QJsonObject{
+ 			{ u"hwnd"_q, qint64(top->winId()) },
+ 			{ u"dpr"_q, ratio },
+ 			{ u"size"_q, QJsonArray{
+-				qRound(top->width() * ratio),
+-				qRound(top->height() * ratio),
++				qRound(content.width() * ratio),
++				qRound(content.height() * ratio),
+ 			} },
+ 		};
+ 		const auto add = [&](
+@@ -357,9 +834,22 @@ private:
+ 		};
+ 		const auto peers = _responder->peers();
+ 
++		const auto session = _responder->session();
++		auto rowKeys = base::flat_map<quintptr, QString>();
++		if (session) {
++			for (const auto &peer : peers) {
++				if (const auto history = session->data().historyLoaded(peer.id)) {
++					const auto entry = static_cast<Dialogs::Entry*>(history);
++					const auto value = reinterpret_cast<quintptr>(entry);
++					// InnerWidget::accessibilityChildIdentity tags chat rows as kind 1.
++					rowKeys.emplace((value & ~quintptr(7)) | quintptr(1), peer.key);
++				}
++			}
++		}
++
+ 		auto chats = QJsonObject();
+ 		auto rows = QJsonArray();
+-		if (const auto list = FindVisible<Dialogs::InnerWidget>(top)) {
++		if (const auto list = FindVisible<Dialogs::InnerWidget>(all)) {
+ 			const auto widget = static_cast<Ui::RpWidget*>(list);
+ 			for (auto i = 0, count = widget->accessibilityChildCount()
+ 				; i != count
+@@ -374,29 +864,68 @@ private:
+ 					{ u"name"_q, name },
+ 					{ u"rect"_q, Pixels(*part, ratio) },
+ 				});
+-				for (const auto &peer : peers) {
+-					if (!chats.contains(peer.key)
+-						&& !peer.name.isEmpty()
+-						&& name.contains(peer.name)) {
+-						chats.insert(peer.key, Pixels(*part, ratio));
+-					}
++				const auto identity = widget->accessibilityChildIdentity(i);
++				const auto found = rowKeys.find(identity);
++				if (found != end(rowKeys) && !chats.contains(found->second)) {
++					chats.insert(found->second, Pixels(*part, ratio));
+ 				}
+ 			}
+ 		}
+ 		result.insert(u"chats"_q, chats);
+ 		result.insert(u"rows"_q, rows);
+ 
++		auto muted = QJsonArray();
++		if (session) {
++			auto &notify = session->data().notifySettings();
++			for (const auto &peer : peers) {
++				const auto history = session->data().historyLoaded(peer.id);
++				if (history && notify.isMuted(history)) {
++					muted.push_back(peer.key);
++				}
++			}
++		}
++		result.insert(u"muted"_q, muted);
++
++		auto menu = QJsonArray();
++		for (const auto widget : QApplication::topLevelWidgets()) {
++			const auto popup = dynamic_cast<Ui::PopupMenu*>(widget);
++			if (!popup || !popup->isVisible()) {
++				continue;
++			}
++			for (const auto &item : popup->menu()->items()) {
++				if (!item || !item->isVisible() || item->text().isEmpty()) {
++					continue;
++				}
++				const auto at = top->mapFromGlobal(item->mapToGlobal(QPoint()))
++					- content.topLeft();
++				menu.push_back(QJsonObject{
++					{ u"text"_q, item->text().section(QChar('\t'), 0, 0) },
++					{ u"submenu"_q, item->hasSubmenu() },
++					{ u"rect"_q, Pixels(QRect(at, item->size()), ratio) },
++				});
++			}
++		}
++		result.insert(u"menu"_q, menu);
++
+ 		const auto section = [&]() -> QWidget* {
+-			if (const auto chat = FindVisible<HistoryView::ChatWidget>(top)) {
++			if (const auto chat = FindVisible<HistoryView::ChatWidget>(all)) {
+ 				return chat;
+ 			}
+-			return FindVisible<HistoryWidget>(top);
++			return FindVisible<HistoryWidget>(all);
+ 		}();
+ 		if (section) {
+-			if (const auto field = FindVisible<Ui::InputField>(top, section)) {
++			if (const auto field = FindVisible<Ui::InputField>(all, section)) {
+ 				add(result, u"field"_q, field, field->rect());
++				const auto &value = field->getTextWithTags();
++				const auto cursor = field->textCursor();
++				result.insert(u"field_text"_q, value.text);
++				result.insert(u"field_tags"_q, TagsJson(value.tags));
++				result.insert(u"field_selection"_q, QJsonArray{
++					cursor.selectionStart(),
++					cursor.selectionEnd(),
++				});
+ 			}
+-			if (const auto send = FindVisible<Ui::SendButton>(top, section)) {
++			if (const auto send = FindVisible<Ui::SendButton>(all, section)) {
+ 				add(result, u"send"_q, send, send->rect());
+ 			}
+ 		}
+@@ -409,53 +938,143 @@ private:
+ 		const auto list = !section
+ 			? nullptr
+ 			: [&]() -> Ui::RpWidget* {
+-				if (const auto list = FindVisible<HistoryView::ListWidget>(
+-						top,
+-						section)) {
+-					return list;
++				if (const auto inner = FindVisible<HistoryInner>(all, section)) {
++					return inner;
+ 				}
+-				return FindVisible<HistoryInner>(top, section);
++				return FindVisible<HistoryView::ListWidget>(all, section);
+ 			}();
++		auto pending = 0;
+ 		auto messages = QJsonArray();
+ 		if (open && list) {
+-			auto known = _responder->messages(open->peer->id);
++			const auto known = _responder->messages(open->peer->id);
+ 			for (const auto &peer : peers) {
+ 				if (peer.id == open->peer->id) {
+ 					result.insert(u"chat"_q, peer.key);
+ 				}
+ 			}
+-			for (auto i = 0, count = list->accessibilityChildCount()
+-				; i != count
+-				; ++i) {
+-				const auto local = list->accessibilityChildRect(i);
+-				const auto part = VisiblePart(list, local, top);
++			const auto addMessage = [&](
++					const Responder::MessageInfo &message,
++					not_null<HistoryItem*> item,
++					QWidget *widget,
++					QRect local) {
++				const auto part = VisiblePart(widget, local, top);
+ 				if (!part) {
+-					continue;
++					return;
+ 				}
+-				const auto name = list->accessibilityChildName(i);
+-				auto entry = QJsonObject{
+-					{ u"name"_q, name },
++				if (!MediaPainted(item)) {
++					++pending;
++				}
++				messages.push_back(QJsonObject{
++					{ u"id"_q, qint64(message.id.bare) },
++					{ u"label"_q, message.label },
++					{ u"out"_q, message.out },
++					{ u"kind"_q, message.sticker
++						? u"sticker"_q
++						: message.photo
++						? u"photo"_q
++						: u"text"_q },
+ 					{ u"rect"_q, Pixels(*part, ratio) },
+ 					{ u"full"_q, (part->size() == local.size()) },
+-				};
+-				const auto match = ranges::find_if(known, [&](
+-						const Responder::MessageInfo &message) {
+-					const auto text = message.text.left(48).trimmed();
+-					return !text.isEmpty() && name.contains(text);
+ 				});
+-				if (match != end(known)) {
+-					entry.insert(u"id"_q, qint64(match->id.bare));
+-					entry.insert(u"label"_q, match->label);
+-					entry.insert(u"out"_q, match->out);
+-					known.erase(match);
++			};
++			const auto itemOf = [&](const Responder::MessageInfo &message) {
++				return session
++					? session->data().message(open->peer->id, message.id)
++					: nullptr;
++			};
++			if (const auto inner = dynamic_cast<HistoryInner*>(list)) {
++				for (const auto &message : known) {
++					const auto item = itemOf(message);
++					const auto view = item ? item->mainView() : nullptr;
++					const auto y = view ? inner->itemTop(view) : -1;
++					if (y >= 0) {
++						addMessage(
++							message,
++							item,
++							inner,
++							QRect(0, y, inner->width(), view->height()));
++					}
++				}
++			} else if (const auto widget
++					= dynamic_cast<HistoryView::ListWidget*>(list)) {
++				struct Placed {
++					const Responder::MessageInfo *message = nullptr;
++					HistoryItem *item = nullptr;
++					HistoryView::Element *view = nullptr;
++				};
++				auto placed = std::vector<Placed>();
++				for (const auto &message : known) {
++					const auto item = itemOf(message);
++					const auto view = item
++						? widget->viewByPosition(item->position())
++						: nullptr;
++					if (view) {
++						placed.push_back({ &message, item, view });
++					}
++				}
++				auto bottoms = base::flat_set<int>();
++				for (auto i = 0, count = widget->accessibilityChildCount()
++					; i != count
++					; ++i) {
++					const auto rect = widget->accessibilityChildRect(i);
++					if (!rect.isEmpty()) {
++						bottoms.emplace(rect.y() + rect.height());
++					}
++				}
++				const auto bottomOf = [](const Placed &p) {
++					return p.view->y() + p.view->height();
++				};
++				auto offset = std::optional<int>();
++				auto agreed = 0;
++				const auto probes = std::min(int(placed.size()), 3);
++				for (auto i = 0; i != probes; ++i) {
++					for (const auto bottom : bottoms) {
++						const auto candidate = bottom - bottomOf(placed[i]);
++						auto count = 0;
++						for (const auto &p : placed) {
++							count += bottoms.contains(candidate + bottomOf(p))
++								? 1
++								: 0;
++						}
++						if (count > agreed) {
++							agreed = count;
++							offset = candidate;
++						}
++					}
++				}
++				if (offset) {
++					for (const auto &p : placed) {
++						addMessage(*p.message, p.item, widget, QRect(
++							0,
++							*offset + p.view->y(),
++							widget->width(),
++							p.view->height()));
++					}
+ 				}
+-				messages.push_back(entry);
+ 			}
+ 		}
+ 		result.insert(u"messages"_q, messages);
+ 
++		auto initials = QJsonArray();
++		for (const auto &peer : peers) {
++			const auto shown = chats.contains(peer.key)
++				|| (open && open->peer->id == peer.id);
++			const auto data = (shown && session)
++				? session->data().peerLoaded(peer.id)
++				: nullptr;
++			if (!data) {
++				continue;
++			} else if (!data->hasUserpic()) {
++				initials.push_back(peer.key);
++			} else if (!UserpicPainted(data)) {
++				++pending;
++			}
++		}
++		result.insert(u"pending"_q, pending);
++		result.insert(u"initials"_q, initials);
++
+ 		auto widgets = QJsonArray();
+-		for (const auto child : top->findChildren<QWidget*>()) {
++		for (const auto child : all) {
+ 			const auto widget = dynamic_cast<Ui::RpWidget*>(child);
+ 			if (!widget || !child->isVisible()) {
+ 				continue;
+@@ -477,16 +1096,32 @@ private:
+ 
+ 	const not_null<Responder*> _responder;
+ 	const QString _path;
++	const not_null<StateLog*> _log;
+ 	QTimer _timer;
+ 	QByteArray _last;
++	QByteArray _lastLine;
++	std::vector<QPointer<Ui::InputField>> _watched;
++	Window::SessionController *_controller = nullptr;
++	rpl::lifetime _chatLifetime;
++	double _cost = 0.;
++	double _costMax = 0.;
++	int _costTicks = 0;
++	int _writes = 0;
++	int _lastPending = -1;
++	bool _ready = false;
+ 
+ };
+ 
+ } // namespace
+ 
+-void InstallInputHooks(bool hideCaretWhileTyping) {
++void InstallInputHooks(
++		bool hideCaretWhileTyping,
++		Fn<void(QString, crl::time)> cue) {
++	CueHandler = std::move(cue);
+ #ifdef Q_OS_WIN
+-	ReplaceUserImports();
++	const auto replaced = ReplaceImports("user32.dll", kUserReplacements);
++	LOG(("Tele Demo: %1 user32 imports replaced.").arg(replaced));
++	CueMessage = RegisterWindowMessageW(L"tele-demo-cue");
+ 	static auto filter = MouseLeaveFilter();
+ 	QCoreApplication::instance()->installNativeEventFilter(&filter);
+ #endif // Q_OS_WIN
+@@ -496,6 +1131,37 @@ void InstallInputHooks(bool hideCaretWhileTyping) {
+ 	}
+ }
+ 
++void InstallClock(qint64 utcMs) {
++#ifdef Q_OS_WIN
++	auto frequency = LARGE_INTEGER();
++	QueryPerformanceFrequency(&frequency);
++	QueryPerformanceCounter(&ClockOrigin);
++	ClockTicksPerCount = 10000000. / double(frequency.QuadPart);
++	ClockBase = kFileTimeUnixEpoch + ULONGLONG(utcMs) * 10000ULL;
++	const auto replaced = ReplaceImports("kernel32.dll", kClockReplacements);
++	base::unixtime::update(TimeId(utcMs / 1000), true);
++	LOG(("Tele Demo: clock at %1, %2 time imports replaced, unixtime %3."
++		).arg(utcMs / 1000
++		).arg(replaced
++		).arg(base::unixtime::now()));
++#else // Q_OS_WIN
++	base::unixtime::update(TimeId(utcMs / 1000), true);
++	LOG(("Tele Demo: clock only shifts unixtime on this platform."));
++#endif // Q_OS_WIN
++}
++
++void StartEventLog(const QString &path) {
++	if (!GlobalLog) {
++		GlobalLog = new StateLog(&Core::App(), path);
++	}
++}
++
++void WriteEvent(QJsonObject event) {
++	if (GlobalLog) {
++		GlobalLog->write(std::move(event));
++	}
++}
++
+ void KeepWindowInactive() {
+ 	if (const auto widget = MainWidget()) {
+ 		widget->setAttribute(Qt::WA_ShowWithoutActivating);
+@@ -531,8 +1197,23 @@ void ShowWindowBehind() {
+ #endif // Q_OS_WIN
+ }
+ 
++QRect ContentRect(not_null<QWidget*> top) {
++	const auto window = Invisible()
++		? dynamic_cast<Ui::RpWindow*>(top.get())
++		: nullptr;
++	if (!window) {
++		return top->rect();
++	}
++	const auto frame = window->frameMargins();
++	const auto title = frame.top() - frame.bottom();
++	return window->body()->geometry().marginsAdded(
++		QMargins(0, title, 0, 0)) & top->rect();
++}
++
+ void StartRectsDump(not_null<Responder*> responder, const QString &path) {
+-	new RectsDump(&Core::App(), responder, path);
++	if (GlobalLog) {
++		new RectsDump(&Core::App(), responder, path);
++	}
+ }
+ 
+ } // namespace Tele::Demo
+diff --git a/Telegram/SourceFiles/tele/tele_demo_window.h b/Telegram/SourceFiles/tele/tele_demo_window.h
+index e2365e629ad0cd8a381217469b6e6f94c498dd56..ae352d2c8e47581746d3318f6fed6d884f28e4f9 100644
+--- a/Telegram/SourceFiles/tele/tele_demo_window.h
++++ b/Telegram/SourceFiles/tele/tele_demo_window.h
+@@ -1,12 +1,20 @@
+ #pragma once
+ 
++class QJsonObject;
++
+ namespace Tele::Demo {
+ 
+ class Responder;
+ 
+-void InstallInputHooks(bool hideCaretWhileTyping);
++void InstallInputHooks(
++	bool hideCaretWhileTyping,
++	Fn<void(QString, crl::time)> cue);
++void InstallClock(qint64 utcMs);
+ void KeepWindowInactive();
+ void ShowWindowBehind();
++void StartEventLog(const QString &path);
++void WriteEvent(QJsonObject event);
+ void StartRectsDump(not_null<Responder*> responder, const QString &path);
++[[nodiscard]] QRect ContentRect(not_null<QWidget*> top);
+ 
+ } // namespace Tele::Demo

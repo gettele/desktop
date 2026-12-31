@@ -14,10 +14,10 @@ Subject: [PATCH] feat: turn off touchpad gestures
  7 files changed, 60 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index e890e726a1670bc211d2d4798d17c2957093b740..ad06c90bbf2fbabc8d85d86d721f59422ee0e722 100644
+index fd5437516c367b464b9878c59d27ed47b738c6b8..8e861c3220792bb8e8789e7459150429945b9cf7 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -767,6 +767,9 @@ void HistoryInner::setupSwipeReplyAndBack() {
+@@ -778,6 +778,9 @@ void HistoryInner::setupSwipeReplyAndBack() {
  		if (inSelectionMode().inSelectionMode) {
  			return result;
  		}
@@ -28,7 +28,7 @@ index e890e726a1670bc211d2d4798d17c2957093b740..ad06c90bbf2fbabc8d85d86d721f5942
  				not_null<Element*> view,
  				int itemtop,
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 2def58069c4757e0ea272f544ca2c08d8b990cae..683915ef5e3b2075d45dcb5d742dd5b2522ee02a 100644
+index 21bf66e5cdeced0e3fd5cb841f1811655779acbc..e6d1904d599a8b6dad8ddea200c098ba1cf83c24 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -132,6 +132,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -39,7 +39,7 @@ index 2def58069c4757e0ea272f544ca2c08d8b990cae..683915ef5e3b2075d45dcb5d742dd5b2
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_info.h"
-@@ -2010,6 +2011,9 @@ void ChatWidget::setupSwipeReplyAndBack() {
+@@ -2046,6 +2047,9 @@ void ChatWidget::setupSwipeReplyAndBack() {
  		if (_inner->elementInSelectionMode(nullptr).inSelectionMode) {
  			return result;
  		}
@@ -147,10 +147,10 @@ index 8e2930a8c9c38a610e7808a72e3b29f841360e33..0171c791b54ed17418be687300c61e04
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index eae5813f3fdced9d39d6c9a55c8c2bfef24167fa..50cb0df711ec66a6f9547100a869a92427437767 100644
+index 1d32a25c8d4357d48b0a27ba0696b6d6e3fc7299..ab22498f17b45456d3be0d0d6689917ed18553cf 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -142,6 +142,9 @@ struct Spec {
+@@ -146,6 +146,9 @@ struct Spec {
  		Toggle(kOptionCopyProtected),
  		Toggle(kOptionBookmarks),
  		Toggle(kOptionReturnPoint),
@@ -161,7 +161,7 @@ index eae5813f3fdced9d39d6c9a55c8c2bfef24167fa..50cb0df711ec66a6f9547100a869a924
  		Toggle(kOptionScreenshotSecretMedia),
  		Toggle(kOptionAllowScreenCapture),
 diff --git a/Telegram/SourceFiles/ui/controls/swipe_handler.cpp b/Telegram/SourceFiles/ui/controls/swipe_handler.cpp
-index d80dbb534caf4406c0d9fb381865ec1dadbf016d..0822aed99ebd3bead9bb811dc3fc5cf80de7fe4b 100644
+index 21ff2601dd53f6ffffcac7b5117ed1b8238afbcc..8f7339a90992f8c86ccd128c10d20136662b7995 100644
 --- a/Telegram/SourceFiles/ui/controls/swipe_handler.cpp
 +++ b/Telegram/SourceFiles/ui/controls/swipe_handler.cpp
 @@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -172,7 +172,7 @@ index d80dbb534caf4406c0d9fb381865ec1dadbf016d..0822aed99ebd3bead9bb811dc3fc5cf8
  #include "ui/painter.h"
  #include "ui/rect.h"
  #include "ui/ui_utility.h"
-@@ -253,7 +254,9 @@ void SetupSwipeHandler(SwipeHandlerArgs &&args) {
+@@ -258,7 +259,9 @@ void SetupSwipeHandler(SwipeHandlerArgs &&args) {
  				* state->finishByTopData.speedRatio;
  			if (!state->finishByTopData.callback
  				|| (state->finishByTopData.msgBareId == kMsgBareIdSwipeBack

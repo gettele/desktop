@@ -18,10 +18,10 @@ Subject: [PATCH] feat: set your own app and tray icons
  create mode 100644 Telegram/SourceFiles/tele/tele_app_icons.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d835fe9c307613b3ca2a4fdf466fdd5442714de8..c07fa92ce7abca5c98495fd85d7615c120169c6b 100644
+index 9026ef2c5d72b78d3d0bca992d63243cf0164c3f..304e44e2e94606be2b707d7832882c39fd69f59a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2974,6 +2974,8 @@ PRIVATE
+@@ -3146,6 +3146,8 @@ PRIVATE
      settings/settings_tele.h
      tele/tele_account_badges.cpp
      tele/tele_account_badges.h
@@ -31,7 +31,7 @@ index d835fe9c307613b3ca2a4fdf466fdd5442714de8..c07fa92ce7abca5c98495fd85d7615c1
      tele/tele_app_links.h
      tele/tele_app_name.cpp
 diff --git a/Telegram/SourceFiles/platform/linux/tray_linux.cpp b/Telegram/SourceFiles/platform/linux/tray_linux.cpp
-index 6b154a49ec2d35a86c14fd6a55ed6c66c8e846ab..830192b4f02ad3217fdb3bb7ae9110ba6016a463 100644
+index 523305d09c9e4e36fe98a0f84faf634e654621bc..d808d198e5b4c9e8397ec7fe9e59d0c52857b0a9 100644
 --- a/Telegram/SourceFiles/platform/linux/tray_linux.cpp
 +++ b/Telegram/SourceFiles/platform/linux/tray_linux.cpp
 @@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -40,8 +40,8 @@ index 6b154a49ec2d35a86c14fd6a55ed6c66c8e846ab..830192b4f02ad3217fdb3bb7ae9110ba
  #include "platform/platform_specific.h"
 +#include "tele/tele_app_icons.h"
  #include "tray.h"
- #include "ui/ui_utility.h"
  #include "ui/widgets/popup_menu.h"
+ #include "ui/ui_utility.h"
 @@ -80,6 +81,9 @@ IconGraphic::IconGraphic()
  IconGraphic::~IconGraphic() = default;
  
@@ -62,7 +62,7 @@ index 6b154a49ec2d35a86c14fd6a55ed6c66c8e846ab..830192b4f02ad3217fdb3bb7ae9110ba
  
  			if (dprSize(currentImageBack) != desiredSize) {
 diff --git a/Telegram/SourceFiles/platform/win/tray_win.cpp b/Telegram/SourceFiles/platform/win/tray_win.cpp
-index be54999ea3ad5d30d187ae2f9cd31a53b99f012b..5f20ce0c18f21995387a9de95cfcad7bf208068d 100644
+index 572c3c0bd8237becd38233eddc99803ec5f0a790..1b6e9f05185005f8fc9509b5344a812038f471b6 100644
 --- a/Telegram/SourceFiles/platform/win/tray_win.cpp
 +++ b/Telegram/SourceFiles/platform/win/tray_win.cpp
 @@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -71,9 +71,9 @@ index be54999ea3ad5d30d187ae2f9cd31a53b99f012b..5f20ce0c18f21995387a9de95cfcad7b
  #include "storage/localstorage.h"
 +#include "tele/tele_app_icons.h"
  #include "tray.h"
+ #include "ui/widgets/popup_menu.h"
  #include "ui/painter.h"
- #include "ui/ui_utility.h"
-@@ -110,6 +111,7 @@ bool DarkTasbarValueValid/* = false*/;
+@@ -111,6 +112,7 @@ bool DarkTasbarValueValid/* = false*/;
  	static auto ScaledLogoNoMargin = base::flat_map<int, QImage>();
  	static auto ScaledLogoDark = base::flat_map<int, QImage>();
  	static auto ScaledLogoLight = base::flat_map<int, QImage>();
@@ -81,7 +81,7 @@ index be54999ea3ad5d30d187ae2f9cd31a53b99f012b..5f20ce0c18f21995387a9de95cfcad7b
  
  	const auto darkMode = IsDarkTaskbar();
  	auto &scaled = (monochrome && darkMode)
-@@ -220,7 +222,7 @@ void Tray::updateIcon() {
+@@ -221,7 +223,7 @@ void Tray::updateIcon() {
  	// Force Qt to use right icon size, not the larger one.
  	QIcon forTrayIcon;
  	forTrayIcon.addPixmap(
@@ -580,7 +580,7 @@ index e54a94749195c2f5e0258644ea513dd32c7d84c9..bad61335f0e9a10c4f59bccbed3bf061
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
-index d411af0a5ef5683467c2facb6146746152e6bf2e..65eb88e326d37b2ba4297ab6d6da849793331f01 100644
+index e85f01e72a1c3a11d2cfc987dd51037b5a6a6855..ed4e80bca25f6b0f490b352144d582040ea40ea2 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
 +++ b/Telegram/SourceFiles/window/main_window.cpp
 @@ -47,6 +47,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

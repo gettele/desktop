@@ -19,10 +19,10 @@ Subject: [PATCH] feat: keep drafts on this device
  create mode 100644 Telegram/SourceFiles/tele/tele_local_drafts.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e35b4f082236c14fe4a2147e5ae2a797a7d109ec..be955d8a788bb1454155d52c60bacd4921bb9ae8 100644
+index 11b06531477ca4d0751e0e4a33bfa1b7226b0cdd..24d56e0f890e61b58c2a87d584724adfc8fa9128 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3038,6 +3038,8 @@ PRIVATE
+@@ -3210,6 +3210,8 @@ PRIVATE
      tele/tele_ignored.h
      tele/tele_inline_via.cpp
      tele/tele_inline_via.h
@@ -32,10 +32,10 @@ index e35b4f082236c14fe4a2147e5ae2a797a7d109ec..be955d8a788bb1454155d52c60bacd49
      tele/tele_local_names.h
      tele/tele_lowercase.cpp
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index 8e6c6894d7ea6b7e0bf5394df4ccc5ff04549c6d..18e4a8cda79e40224a390730bd7cd267230107f5 100644
+index 9a5ee0f89bf69f4588ef3fbcfaca8d4c19bb9a79..abb1e8eb67fe6ba342c364f03991239abdb598bd 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -127,6 +127,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -130,6 +130,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_links.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_username_aliases.h"
@@ -43,7 +43,7 @@ index 8e6c6894d7ea6b7e0bf5394df4ccc5ff04549c6d..18e4a8cda79e40224a390730bd7cd267
  
  namespace {
  
-@@ -2554,6 +2555,9 @@ mtpRequestId ApiWrap::savePreparedDraftToCloud(
+@@ -2631,6 +2632,9 @@ mtpRequestId ApiWrap::savePreparedDraftToCloud(
  		bool clearOnFail,
  		Fn<void()> done,
  		Fn<void(const MTP::Error &)> fail) {
@@ -54,10 +54,10 @@ index 8e6c6894d7ea6b7e0bf5394df4ccc5ff04549c6d..18e4a8cda79e40224a390730bd7cd267
  	const auto history = thread->owningHistory();
  	const auto topicRootId = thread->topicRootId();
 diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
-index 22917f3332463e6542df40bfbdc2faf18918c674..50b20e841503b941e916b8adce154e203747aca9 100644
+index 41bb28f4bf21d392e6eeb5260d97a80faf226106..53a3655fe78b291e92b2e80205c6e2d7b221fd2e 100644
 --- a/Telegram/SourceFiles/history/history.cpp
 +++ b/Telegram/SourceFiles/history/history.cpp
-@@ -81,6 +81,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -82,6 +82,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/notifications_manager.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_deleted.h"
@@ -66,7 +66,7 @@ index 22917f3332463e6542df40bfbdc2faf18918c674..50b20e841503b941e916b8adce154e20
  
  #include "styles/style_dialogs.h"
  
-@@ -457,6 +459,9 @@ bool History::skipCloudDraftUpdate(
+@@ -467,6 +469,9 @@ bool History::skipCloudDraftUpdate(
  		MsgId topicRootId,
  		PeerId monoforumPeerId,
  		TimeId date) const {
@@ -76,7 +76,7 @@ index 22917f3332463e6542df40bfbdc2faf18918c674..50b20e841503b941e916b8adce154e20
  	if (Iv::Editor::IsComposeBoxOpen(
  			&session(),
  			peer->id,
-@@ -3607,6 +3612,7 @@ void History::applyDialog(
+@@ -3670,6 +3675,7 @@ void History::applyDialog(
  			PeerId(), // monoforumPeerId
  			draft->c_draftMessage());
  	}
@@ -156,7 +156,7 @@ index beec743960b7c2c4ce3a421c8f71aa7106446bd0..a1ddd01eb447bd457394aee2ec2636fd
  	AddIgnoredUsers(builder);
  	AddOptionToggle(builder, ::Tele::kOptionHideIgnored);
 diff --git a/Telegram/SourceFiles/storage/storage_account.cpp b/Telegram/SourceFiles/storage/storage_account.cpp
-index 41733a3d858f6450ffc9b830ac7c025ee0cab892..0c95d1172597f13a8d322c479384413e1c7378a9 100644
+index 61f13b4c33ddeb984518802b09bb6f48aaa1c58f..b8cefc2cb9dfc992f8c37a37337f3e94917464b1 100644
 --- a/Telegram/SourceFiles/storage/storage_account.cpp
 +++ b/Telegram/SourceFiles/storage/storage_account.cpp
 @@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -167,17 +167,17 @@ index 41733a3d858f6450ffc9b830ac7c025ee0cab892..0c95d1172597f13a8d322c479384413e
  #include "export/export_settings.h"
  #include "history/history.h"
  #include "lang/lang_keys.h"
-@@ -1288,7 +1289,8 @@ void EnumerateDrafts(
- 					key.topicRootId(),
+@@ -1302,7 +1303,8 @@ void EnumerateDrafts(
  					key.monoforumPeerId()));
  			const auto cloud = (i != end(map)) ? i->second.get() : nullptr;
--			if (Data::DraftsAreEqual(draft.get(), cloud)) {
-+			if (Data::DraftsAreEqual(draft.get(), cloud)
+ 			if ((!cloud || !cloud->saveRequestId)
+-				&& Data::DraftsAreEqual(draft.get(), cloud)) {
++				&& Data::DraftsAreEqual(draft.get(), cloud)
 +				&& !Tele::LocalDrafts()) {
  				continue;
  			}
  		}
-@@ -1818,6 +1820,10 @@ bool Account::hasDraftCursors(PeerId peer) {
+@@ -1843,6 +1845,10 @@ bool Account::hasDraftCursors(PeerId peer) {
  	return _draftCursorsMap.contains(peer);
  }
  
@@ -189,10 +189,10 @@ index 41733a3d858f6450ffc9b830ac7c025ee0cab892..0c95d1172597f13a8d322c479384413e
  	if (local.fname.isEmpty()) {
  		return;
 diff --git a/Telegram/SourceFiles/storage/storage_account.h b/Telegram/SourceFiles/storage/storage_account.h
-index 542ac824cae78099540a4fd96f5b60020ed96fca..c823694f2e4b372bf08b00d33ff8dd943b42ecac 100644
+index c2d533edd7e0df2b7b03faf9a6eb5e91620617e2..16a93253810428c55665932b6d576cea512e6b69 100644
 --- a/Telegram/SourceFiles/storage/storage_account.h
 +++ b/Telegram/SourceFiles/storage/storage_account.h
-@@ -128,6 +128,7 @@ public:
+@@ -129,6 +129,7 @@ public:
  	void readDraftsWithCursors(not_null<History*> history);
  	void writeDraftCursors(not_null<History*> history);
  	[[nodiscard]] bool hasDraftCursors(PeerId peerId);

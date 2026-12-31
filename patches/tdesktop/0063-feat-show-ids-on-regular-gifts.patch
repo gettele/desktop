@@ -13,10 +13,10 @@ Subject: [PATCH] feat: show ids on regular gifts
  6 files changed, 38 insertions(+), 8 deletions(-)
 
 diff --git a/Telegram/SourceFiles/boxes/gift_premium_box.cpp b/Telegram/SourceFiles/boxes/gift_premium_box.cpp
-index efde32896add9e4de6c1f1cd35044fb9217c8467..c816e21718196660f73cc88baa7e6819dfe81314 100644
+index d6990a1ad7a152b049af22e88fa27407a8834c82..09c6c8d1698cde5d1f12e1b68b6c8a86a5ba6e9d 100644
 --- a/Telegram/SourceFiles/boxes/gift_premium_box.cpp
 +++ b/Telegram/SourceFiles/boxes/gift_premium_box.cpp
-@@ -1509,7 +1509,7 @@ void AddStarGiftTable(
+@@ -1593,7 +1593,7 @@ void AddStarGiftTable(
  		&& (entry.in || entry.bareGiftOwnerId == selfBareId);
  	const auto giftToChannel = entry.giftChannelSavedId
  		&& peerIsChannel(PeerId(entry.bareEntryOwnerId));

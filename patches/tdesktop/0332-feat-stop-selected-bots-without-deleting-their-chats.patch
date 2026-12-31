@@ -1,0 +1,178 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 10 Nov 2026 19:44:34 +0300
+Subject: [PATCH] feat: stop selected bots without deleting their chats
+
+---
+ Telegram/Resources/tele/translations/ru.json  |  6 ++
+ Telegram/Resources/tele/translations/uk.json  |  6 ++
+ .../SourceFiles/dialogs/dialogs_selection.cpp |  5 ++
+ .../SourceFiles/tele/tele_chats_selection.cpp | 57 +++++++++++++++++++
+ .../SourceFiles/tele/tele_chats_selection.h   |  9 +++
+ 5 files changed, 83 insertions(+)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index 373d6d4f83f57e9e82b68bbbd01e0ba201e52125..47b805028b52ffc5bc72b962164996254f12d395 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -2006,6 +2006,12 @@
+ 		"Still rendering the previous file.": "Предыдущий файл ещё создаётся.",
+ 		"Still uploading, a moment.": "Ещё загружается, подождите.",
+ 		"Stop": "Остановить",
++		"Stop %1 bots?": {
++			"one": "Остановить %1 бота?",
++			"few": "Остановить %1 ботов?",
++			"many": "Остановить %1 ботов?"
++		},
++		"Stop bots": "Остановить ботов",
+ 		"Stop ignoring this user": "Не игнорировать этого пользователя",
+ 		"Stop removing my messages": "Остановить удаление моих сообщений",
+ 		"Stopped after %1 of %2: %3": "Остановлено после %1 из %2: %3",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 8157c09264b28deea51dbe5023e6256f050fcddc..9e791f6566c7986af062d523de2c271ac229f19d 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -2006,6 +2006,12 @@
+ 		"Still rendering the previous file.": "Попередній файл ще створюється.",
+ 		"Still uploading, a moment.": "Ще завантажується, зачекайте.",
+ 		"Stop": "Зупинити",
++		"Stop %1 bots?": {
++			"one": "Зупинити %1 бота?",
++			"few": "Зупинити %1 ботів?",
++			"many": "Зупинити %1 ботів?"
++		},
++		"Stop bots": "Зупинити ботів",
+ 		"Stop ignoring this user": "Не ігнорувати цього користувача",
+ 		"Stop removing my messages": "Зупинити видалення моїх повідомлень",
+ 		"Stopped after %1 of %2: %3": "Зупинено після %1 з %2: %3",
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_selection.cpp b/Telegram/SourceFiles/dialogs/dialogs_selection.cpp
+index a29fce86b7dfc7411800a7c7f16701f8efa55e2d..06e9226920d503224ddac73217c33dc756a30f6c 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_selection.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_selection.cpp
+@@ -549,6 +549,11 @@ void Selection::showMenu(std::optional<QPoint> mousePosition) {
+ 		},
+ 		.submenuSt = &st::foldersMenu,
+ 	});
++	Tele::AddSelectedBotsStop(
++		add,
++		_controller,
++		{ _selected.begin(), _selected.end() },
++		crl::guard(_inner, [=] { clear(); }));
+ 	if (allowed(Operation::Clear)) {
+ 		add(
+ 			tr::lng_profile_clear_history(tr::now),
+diff --git a/Telegram/SourceFiles/tele/tele_chats_selection.cpp b/Telegram/SourceFiles/tele/tele_chats_selection.cpp
+index ba3b348344fb30807f576c2d47833b7e91276e60..3bc6ddf20c8d070682bd7ee0a0932f26ed336b72 100644
+--- a/Telegram/SourceFiles/tele/tele_chats_selection.cpp
++++ b/Telegram/SourceFiles/tele/tele_chats_selection.cpp
+@@ -1,15 +1,24 @@
+ #include "tele/tele_chats_selection.h"
+ 
++#include "api/api_blocked_peers.h"
++#include "apiwrap.h"
+ #include "data/data_session.h"
++#include "data/data_user.h"
+ #include "data/notify/data_notify_settings.h"
+ #include "data/notify/data_peer_notify_settings.h"
+ #include "history/history.h"
+ #include "lang/lang_keys.h"
++#include "main/main_session.h"
++#include "tele/tele_lowercase.h"
+ #include "tele/tele_options.h"
++#include "tele/tele_translations.h"
++#include "ui/boxes/confirm_box.h"
+ #include "ui/text/format_values.h"
+ #include "ui/widgets/menu/menu_add_action_callback.h"
+ #include "ui/widgets/popup_menu.h"
++#include "window/window_session_controller.h"
+ 
++#include "styles/style_layers.h"
+ #include "styles/style_menu_icons.h"
+ 
+ namespace Tele {
+@@ -18,6 +27,15 @@ namespace {
+ constexpr auto kHour = 3600;
+ constexpr auto kMutePeriods = std::array{ kHour, 8 * kHour, 48 * kHour };
+ 
++[[nodiscard]] bool CanStopBot(not_null<PeerData*> peer) {
++	const auto user = peer->asUser();
++	return user
++		&& user->isBot()
++		&& !user->isSelf()
++		&& !user->isInaccessible()
++		&& !user->isBlocked();
++}
++
+ } // namespace
+ 
+ bool StartsChatsSelection(Qt::KeyboardModifiers modifiers) {
+@@ -57,4 +75,43 @@ void AddSelectedChatsMute(
+ 	});
+ }
+ 
++void AddSelectedBotsStop(
++		const Ui::Menu::MenuCallback &addAction,
++		not_null<Window::SessionController*> controller,
++		const base::flat_set<not_null<History*>> &chats,
++		Fn<void()> done) {
++	auto bots = std::vector<not_null<PeerData*>>();
++	for (const auto &history : chats) {
++		if (CanStopBot(history->peer)) {
++			bots.push_back(history->peer);
++		}
++	}
++	if (bots.empty()) {
++		return;
++	}
++	addAction(Lower(u"Stop bots"_q), [=] {
++		if (controller->showFrozenError()) {
++			return;
++		}
++		const auto count = int(bots.size());
++		controller->show(Ui::MakeConfirmBox({
++			.text = Lower(Plural(
++				u"Stop %1 bot?"_q,
++				u"Stop %1 bots?"_q,
++				count)).arg(count),
++			.confirmed = [=](Fn<void()> close) {
++				for (const auto &bot : bots) {
++					if (CanStopBot(bot)) {
++						bot->session().api().blockedPeers().block(bot);
++					}
++				}
++				done();
++				close();
++			},
++			.confirmText = rpl::single(Lower(u"Stop bots"_q)),
++			.confirmStyle = &st::attentionBoxButton,
++		}));
++	}, &st::menuIconBlock);
++}
++
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_chats_selection.h b/Telegram/SourceFiles/tele/tele_chats_selection.h
+index 2070844069ecd27599458d8d0cf2b2e116811a70..eb4b97b366a98b28ae01fd89c47c3060854c112c 100644
+--- a/Telegram/SourceFiles/tele/tele_chats_selection.h
++++ b/Telegram/SourceFiles/tele/tele_chats_selection.h
+@@ -6,6 +6,10 @@ namespace Ui::Menu {
+ struct MenuCallback;
+ } // namespace Ui::Menu
+ 
++namespace Window {
++class SessionController;
++} // namespace Window
++
+ namespace Tele {
+ 
+ [[nodiscard]] bool StartsChatsSelection(Qt::KeyboardModifiers modifiers);
+@@ -14,5 +18,10 @@ void AddSelectedChatsMute(
+ 	const Ui::Menu::MenuCallback &addAction,
+ 	base::flat_set<not_null<History*>> chats,
+ 	Fn<void()> done);
++void AddSelectedBotsStop(
++	const Ui::Menu::MenuCallback &addAction,
++	not_null<Window::SessionController*> controller,
++	const base::flat_set<not_null<History*>> &chats,
++	Fn<void()> done);
+ 
+ } // namespace Tele

@@ -19,10 +19,10 @@ Subject: [PATCH] feat: bigger, faster chat export
  create mode 100644 Telegram/SourceFiles/tele/tele_export.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a3ed0031ec2a9b85a91367d9c902205c07bf3079..8b2fecad3ebb8e41dfe270f9eca33ac451b3fa92 100644
+index 79f180369b3400fe919d0e6aa1f52d5936d94a94..2cb9ddaed43b0277dcb8826bb1e4505767703196 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3070,6 +3070,8 @@ PRIVATE
+@@ -3242,6 +3242,8 @@ PRIVATE
      tele/tele_editor_eyedropper.h
      tele/tele_emoji_panel.cpp
      tele/tele_emoji_panel.h
@@ -32,18 +32,18 @@ index a3ed0031ec2a9b85a91367d9c902205c07bf3079..8b2fecad3ebb8e41dfe270f9eca33ac4
      tele/tele_edit_history_section.h
      tele/tele_failed_sends.cpp
 diff --git a/Telegram/SourceFiles/export/export_api_wrap.cpp b/Telegram/SourceFiles/export/export_api_wrap.cpp
-index eea3ff5e2bb243b403fe9f63bbd543f4daabd37d..d22b17295c8c306bff68551158bd2c1d84807dfd 100644
+index 4997ee8352e4fcbb1393169d0f08171f1a8f304f..1935dc6b80ca05568c8475ead0901d1b9bcff6e8 100644
 --- a/Telegram/SourceFiles/export/export_api_wrap.cpp
 +++ b/Telegram/SourceFiles/export/export_api_wrap.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/bytes.h"
- #include "base/options.h"
- #include "base/random.h"
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "export/output/export_output_result.h"
+ #include "export/export_settings.h"
+ #include "mtproto/mtproto_response.h"
 +#include "tele/tele_export.h"
  #include <set>
  #include <deque>
  
-@@ -531,6 +532,7 @@ struct ApiWrap::FileProcess {
+@@ -535,6 +536,7 @@ struct ApiWrap::FileProcess {
  	};
  	std::deque<Request> requests;
  	mtpRequestId requestId = 0;
@@ -51,7 +51,7 @@ index eea3ff5e2bb243b403fe9f63bbd543f4daabd37d..d22b17295c8c306bff68551158bd2c1d
  };
  
  struct ApiWrap::FileProgress {
-@@ -763,7 +765,7 @@ auto ApiWrap::fileRequest(const Data::FileLocation &location, int64 offset) {
+@@ -772,7 +774,7 @@ auto ApiWrap::fileRequest(const Data::FileLocation &location, int64 offset) {
  			MTP_flags(0),
  			location.data,
  			MTP_long(offset),
@@ -60,7 +60,7 @@ index eea3ff5e2bb243b403fe9f63bbd543f4daabd37d..d22b17295c8c306bff68551158bd2c1d
  	)).fail([=](const MTP::Error &result) {
  		_fileProcess->requestId = 0;
  		if (result.type() == u"TAKEOUT_FILE_EMPTY"_q
-@@ -3524,7 +3526,7 @@ void ApiWrap::loadFilePart() {
+@@ -3541,7 +3543,7 @@ void ApiWrap::loadFilePart() {
  		_fileProcess->requestId = 0;
  		filePartDone(offset, result);
  	}).send();
@@ -70,7 +70,7 @@ index eea3ff5e2bb243b403fe9f63bbd543f4daabd37d..d22b17295c8c306bff68551158bd2c1d
  	if (_fileProcess->size > 0
  		&& _fileProcess->requests.size() < kFileRequestsCount) {
 diff --git a/Telegram/SourceFiles/export/output/export_output_html.cpp b/Telegram/SourceFiles/export/output/export_output_html.cpp
-index f03211bdfb593aed539be25017ef8cf13237b077..6584ccf201157c0fffacbe960d937576197b588d 100644
+index 312cb02cc3d951eca3397f259e43874748b6125d..fe5e6637144c85e340018302173a0694e314d814 100644
 --- a/Telegram/SourceFiles/export/output/export_output_html.cpp
 +++ b/Telegram/SourceFiles/export/output/export_output_html.cpp
 @@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -81,7 +81,7 @@ index f03211bdfb593aed539be25017ef8cf13237b077..6584ccf201157c0fffacbe960d937576
  #include "ui/grouped_layout_geometry.h"
  #include "ui/text/format_values.h"
  
-@@ -6447,6 +6448,7 @@ Result HtmlWriter::writeDialogStart(const Data::DialogInfo &data) {
+@@ -6452,6 +6453,7 @@ Result HtmlWriter::writeDialogStart(const Data::DialogInfo &data) {
  	_chat = fileWithRelativePath(data.relativePath + messagesFile(0));
  	_chatFileEmpty = true;
  	_messagesCount = 0;
@@ -89,7 +89,7 @@ index f03211bdfb593aed539be25017ef8cf13237b077..6584ccf201157c0fffacbe960d937576
  	_dateMessageId = 0;
  	_lastMessageInfo = nullptr;
  	_lastMessageIdsPerFile.clear();
-@@ -6462,7 +6464,7 @@ Result HtmlWriter::writeDialogSlice(const Data::MessagesSlice &data) {
+@@ -6467,7 +6469,7 @@ Result HtmlWriter::writeDialogSlice(const Data::MessagesSlice &data) {
  		return wrapMessageLink(messageId, text);
  	};
  	auto oldIndex = (_messagesCount > 0)
@@ -98,7 +98,7 @@ index f03211bdfb593aed539be25017ef8cf13237b077..6584ccf201157c0fffacbe960d937576
  		: 0;
  	auto previous = _lastMessageInfo.get();
  	auto saved = std::optional<MessageInfo>();
-@@ -6471,7 +6473,7 @@ Result HtmlWriter::writeDialogSlice(const Data::MessagesSlice &data) {
+@@ -6476,7 +6478,7 @@ Result HtmlWriter::writeDialogSlice(const Data::MessagesSlice &data) {
  		if (Data::SkipMessageByDate(message, _settings)) {
  			continue;
  		}
@@ -176,7 +176,7 @@ index 0000000000000000000000000000000000000000..9fcb7c9fb64241f46543f5087a88fc16
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index f05b1627a9e284303c87647eb08d120a06936b50..402fb4d486d793306bc7867edc11aa68a94a5362 100644
+index 41f55c9dca3b359c8afecab7c16628c96367cc21..142c55d8217fb17ac47f4a9a0d8d92e336ddafc6 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -202,6 +202,7 @@ const char kOptionHideFolderCounters[] = "tele-hide-folder-counters";
@@ -201,7 +201,7 @@ index f05b1627a9e284303c87647eb08d120a06936b50..402fb4d486d793306bc7867edc11aa68
  base::options::option<QString> UncountedAccountsOption({
  	.id = kOptionUncountedAccounts,
  	.name = "Uncounted accounts",
-@@ -3087,6 +3095,10 @@ bool CounterAccounts() {
+@@ -3077,6 +3085,10 @@ bool CounterAccounts() {
  	return CounterAccountsOption.value();
  }
  
@@ -213,7 +213,7 @@ index f05b1627a9e284303c87647eb08d120a06936b50..402fb4d486d793306bc7867edc11aa68
  	return rpl::merge(
  		HideCountersOption.changes(),
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 08034bfe3c3fd4bce7eab4b12a8ac00f6b3c7b72..77a1541f02df2f21096a68582eb810d1ba184216 100644
+index 72ceaa297edd7117a8d0444230efc2474714d09b..6347313fe09afa004b2a059d8a8a32ea4739aa87 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -197,6 +197,7 @@ extern const char kOptionHideFolderCounters[];
@@ -224,7 +224,7 @@ index 08034bfe3c3fd4bce7eab4b12a8ac00f6b3c7b72..77a1541f02df2f21096a68582eb810d1
  extern const char kOptionUncountedAccounts[];
  extern const char kOptionViewerLoop[];
  extern const char kOptionTranslateOutTo[];
-@@ -519,6 +520,7 @@ void SetFieldHeight(int height);
+@@ -518,6 +519,7 @@ void SetFieldHeight(int height);
  [[nodiscard]] bool HideAppCounter();
  [[nodiscard]] bool CounterSkipArchive();
  [[nodiscard]] bool CounterAccounts();
@@ -233,10 +233,10 @@ index 08034bfe3c3fd4bce7eab4b12a8ac00f6b3c7b72..77a1541f02df2f21096a68582eb810d1
  [[nodiscard]] QString UncountedAccounts();
  void SetUncountedAccounts(const QString &value);
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 9b47a335eff81079457de6d309078ac2eb8522ce..74a175ed09494b505938697daa088ccd97506f5d 100644
+index 6e04a5f6df859763065e572ec5958966d7153ff3..83ba40621b4d9cf5f0501b3fecd3ba624b83c996 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -277,6 +277,7 @@ struct Spec {
+@@ -281,6 +281,7 @@ struct Spec {
  		Toggle(kOptionHideAppCounter),
  		Toggle(kOptionCounterSkipArchive),
  		Toggle(kOptionCounterAccounts),

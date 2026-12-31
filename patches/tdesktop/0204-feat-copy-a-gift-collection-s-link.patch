@@ -13,10 +13,10 @@ Subject: [PATCH] feat: copy a gift collection's link
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_collection_link.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index b0261092bd98ea0e2e9a17caa0e584309948978a..c80cb8365234e745b5b4d2324bc807dc10a508cb 100644
+index f3e625126d4423754733be1c9107b46f4fa1ff7b..ce74e36d8219f2a67914fd83bbf4bdf827e6f4c8 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3075,6 +3075,8 @@ PRIVATE
+@@ -3247,6 +3247,8 @@ PRIVATE
      tele/tele_full_preview.h
      tele/tele_gif_video.cpp
      tele/tele_gif_video.h
@@ -26,7 +26,7 @@ index b0261092bd98ea0e2e9a17caa0e584309948978a..c80cb8365234e745b5b4d2324bc807dc
      tele/tele_gift_fake_upgrade.h
      tele/tele_gift_grid.cpp
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index 4e9f10a886c0bd965e6560ee47f11b64c56e50db..2a8296e5903271bbb0a8341f6f0d865bc8b31e7b 100644
+index 75b88a1600cd52862e7d5870cfc977cd61c2a86d..1eff9f75bb04219cad46497737b3d5db09ac9bde 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 @@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -37,7 +37,7 @@ index 4e9f10a886c0bd965e6560ee47f11b64c56e50db..2a8296e5903271bbb0a8341f6f0d865b
  #include "tele/tele_gift_search.h"
  #include "tele/tele_list_dates.h"
  #include "ui/boxes/confirm_box.h"
-@@ -1133,6 +1134,7 @@ void InnerWidget::showMenuForCollection(int id) {
+@@ -1138,6 +1139,7 @@ void InnerWidget::showMenuForCollection(int id) {
  	addAction(tr::lng_gift_collection_add_button(tr::now), [=] {
  		editCollectionGifts(id);
  	}, &st::menuIconGiftPremium);
@@ -45,7 +45,7 @@ index 4e9f10a886c0bd965e6560ee47f11b64c56e50db..2a8296e5903271bbb0a8341f6f0d865b
  	if (const auto username = _peer->username(); !username.isEmpty()) {
  		addAction(tr::lng_gift_collection_share(tr::now), [=] {
  			shareCollectionLink(username, id);
-@@ -1699,6 +1701,7 @@ void InnerWidget::refreshCollectionsTabs() {
+@@ -1704,6 +1706,7 @@ void InnerWidget::refreshCollectionsTabs() {
  
  		_collectionsTabs->contextMenuRequests(
  		) | rpl::on_next([=](const QString &id) {

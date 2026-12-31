@@ -21,10 +21,10 @@ Subject: [PATCH] feat: set or remove chat backgrounds only for you
  create mode 100644 Telegram/SourceFiles/tele/tele_chat_backgrounds.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index dae524cffc58db636eb527ab6f972073de712bb3..d20b47ed907c2e17b249ecb57806bd54530937e3 100644
+index 7dd9c668fd51ce9a5dc3c71e2c961fb8e81b3d2d..c38e45df13d0de3da0b8664e7661919ff8d2713f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2992,6 +2992,8 @@ PRIVATE
+@@ -3164,6 +3164,8 @@ PRIVATE
      tele/tele_calls.h
      tele/tele_changelog.cpp
      tele/tele_changelog.h
@@ -34,10 +34,10 @@ index dae524cffc58db636eb527ab6f972073de712bb3..d20b47ed907c2e17b249ecb57806bd54
      tele/tele_crash.h
      tele/tele_deleted.cpp
 diff --git a/Telegram/SourceFiles/boxes/background_box.cpp b/Telegram/SourceFiles/boxes/background_box.cpp
-index cdc67ef8f0c3cc010174c4c227b3dbc9e38bb2a3..5371423051c513ba02f661261c5396f0e6dcfeac 100644
+index f221e51a2b474c1544fcce467b8a6be7424c3201..9d59bfea012e5eb5eb7d39a98eadaf8eb47fb4b2 100644
 --- a/Telegram/SourceFiles/boxes/background_box.cpp
 +++ b/Telegram/SourceFiles/boxes/background_box.cpp
-@@ -153,9 +153,11 @@ private:
+@@ -154,9 +154,11 @@ private:
  BackgroundBox::BackgroundBox(
  	QWidget*,
  	not_null<Window::SessionController*> controller,
@@ -51,7 +51,7 @@ index cdc67ef8f0c3cc010174c4c227b3dbc9e38bb2a3..5371423051c513ba02f661261c5396f0
  }
  
  void BackgroundBox::prepare() {
-@@ -223,7 +225,7 @@ void BackgroundBox::prepare() {
+@@ -224,7 +226,7 @@ void BackgroundBox::prepare() {
  }
  
  void BackgroundBox::chooseFromFile() {
@@ -60,7 +60,7 @@ index cdc67ef8f0c3cc010174c4c227b3dbc9e38bb2a3..5371423051c513ba02f661261c5396f0
  		? u"Image files (*"_q
  		: u"Theme files (*.tdesktop-theme *.tdesktop-palette *"_q;
  	auto filters = QStringList(
-@@ -236,7 +238,7 @@ void BackgroundBox::chooseFromFile() {
+@@ -237,7 +239,7 @@ void BackgroundBox::chooseFromFile() {
  			return;
  		}
  
@@ -69,7 +69,7 @@ index cdc67ef8f0c3cc010174c4c227b3dbc9e38bb2a3..5371423051c513ba02f661261c5396f0
  			const auto filePath = result.paths.front();
  			const auto hasExtension = [&](QLatin1String extension) {
  				return filePath.endsWith(extension, Qt::CaseInsensitive);
-@@ -262,7 +264,10 @@ void BackgroundBox::chooseFromFile() {
+@@ -263,7 +265,10 @@ void BackgroundBox::chooseFromFile() {
  		_controller->show(Box<BackgroundPreviewBox>(
  			_controller,
  			local,
@@ -81,7 +81,7 @@ index cdc67ef8f0c3cc010174c4c227b3dbc9e38bb2a3..5371423051c513ba02f661261c5396f0
  	};
  	FileDialog::GetOpenPath(
  		this,
-@@ -331,7 +336,10 @@ void BackgroundBox::chosen(const Data::WallPaper &paper) {
+@@ -332,7 +337,10 @@ void BackgroundBox::chosen(const Data::WallPaper &paper) {
  	_controller->show(Box<BackgroundPreviewBox>(
  		_controller,
  		paper,
@@ -115,7 +115,7 @@ index 8aa63ff9164ab80b4afda7d2efbd843e3638fe54..6b442d4d255958ce525c79f2f5701eaf
  
  };
 diff --git a/Telegram/SourceFiles/boxes/background_preview_box.cpp b/Telegram/SourceFiles/boxes/background_preview_box.cpp
-index 4461bef09836e63facfb952d2673d960ac89b91b..4574b157309626406f28201616c369bc1bd6aaec 100644
+index 6de19cc9191f4267a287bf2004140edf74d8e323..942d87092a8c825816203065e1167899f6f90df2 100644
 --- a/Telegram/SourceFiles/boxes/background_preview_box.cpp
 +++ b/Telegram/SourceFiles/boxes/background_preview_box.cpp
 @@ -190,6 +190,7 @@ BackgroundPreviewBox::BackgroundPreviewBox(
@@ -149,7 +149,7 @@ index 4461bef09836e63facfb952d2673d960ac89b91b..4574b157309626406f28201616c369bc
  	} else {
  		applyForEveryone();
 diff --git a/Telegram/SourceFiles/boxes/background_preview_box.h b/Telegram/SourceFiles/boxes/background_preview_box.h
-index f9576900b39a68a810ffc20e8d9e9ed888e89d24..8ca7880a9be782f898f30d856014bc82ac17e4d9 100644
+index b714d09030e95f142155001553b7018637d1b050..16875780cffef81e0b7fedc4f49c78f7d5173373 100644
 --- a/Telegram/SourceFiles/boxes/background_preview_box.h
 +++ b/Telegram/SourceFiles/boxes/background_preview_box.h
 @@ -38,6 +38,7 @@ class FadeWrap;
@@ -160,9 +160,9 @@ index f9576900b39a68a810ffc20e8d9e9ed888e89d24..8ca7880a9be782f898f30d856014bc82
  };
  
  class BackgroundPreviewBox
-@@ -109,6 +110,7 @@ private:
+@@ -108,6 +109,7 @@ private:
+ 	const not_null<Window::SessionController*> _controller;
  	PeerData * const _forPeer = nullptr;
- 	bool _forPeerLevelCheck = false;
  	FullMsgId _fromMessageId;
 +	Fn<bool(const Data::WallPaper &, const QImage &)> _teleApply;
  	std::unique_ptr<Ui::ChatStyle> _chatStyle;
@@ -990,10 +990,10 @@ index 3cccbad4bd0e81f3749f87f4c2e558ac8d58b03a..c0249a88e64197fafe076ea1f79852d2
  	) | rpl::map([=](
  			std::shared_ptr<Ui::ChatTheme> &&cloud,
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index af2b806482e0ebfdcbdeddd1b14deba66b55616d..f975c5f01e8c1b6b0ac048591ededbf539d254e8 100644
+index 7e4605eca3de253cd898a01fc5d03541136c862a..0245a78338f2d54318bf01379fddbd519351fd03 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -136,6 +136,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h"
  
  #include "styles/style_boxes.h"
@@ -1001,7 +1001,7 @@ index af2b806482e0ebfdcbdeddd1b14deba66b55616d..f975c5f01e8c1b6b0ac048591ededbf5
  #include "tele/tele_deleted_section.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_ignored.h"
-@@ -2015,6 +2016,7 @@ void Filler::fillHistoryActions() {
+@@ -2029,6 +2030,7 @@ void Filler::fillHistoryActions() {
  	addCreatePoll();
  	addCreateTodoList();
  	addThemeEdit();
@@ -1009,7 +1009,7 @@ index af2b806482e0ebfdcbdeddd1b14deba66b55616d..f975c5f01e8c1b6b0ac048591ededbf5
  	addToggleNoForwards();
  	addViewDiscussion();
  	addDirectMessages();
-@@ -2064,6 +2066,7 @@ void Filler::fillRepliesActions() {
+@@ -2078,6 +2080,7 @@ void Filler::fillRepliesActions() {
  		addInfo();
  		Tele::AddJumpToFirstAction(_controller, _topic, _addAction);
  		addManageTopic();

@@ -20,10 +20,10 @@ Subject: [PATCH] feat: show pending ghost-scheduled messages
  create mode 100644 Telegram/SourceFiles/tele/tele_ghost_pending.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index aa6908ac17a6d2055c4ef615941d2c3b2d33a4b3..168292568ae6464241534df8e8f36d531eeee426 100644
+index b0536c98d95e1ed7ca75e7dc02101d29819305d5..315e990b2804c3f17043b1c72499084ed08b6869 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3129,6 +3129,8 @@ PRIVATE
+@@ -3301,6 +3301,8 @@ PRIVATE
      tele/tele_gifts.h
      tele/tele_ghost.cpp
      tele/tele_ghost.h
@@ -33,10 +33,10 @@ index aa6908ac17a6d2055c4ef615941d2c3b2d33a4b3..168292568ae6464241534df8e8f36d53
      tele/tele_hidden_words.h
      tele/tele_ignored.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 0f051f6fb56672a1f1641478559b0caa2790ab91..2e17ac219dce905e14c4c4c6f97f7f03270182c5 100644
+index a59cdadcea27aa53e4bd0870dabce39c30632ef0..045c77411d6252ba13f164b634c54d467ea92464 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -140,6 +140,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -141,6 +141,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_edit_history.h"
  #include "tele/tele_failed_sends.h"
  #include "tele/tele_ghost.h"
@@ -44,7 +44,7 @@ index 0f051f6fb56672a1f1641478559b0caa2790ab91..2e17ac219dce905e14c4c4c6f97f7f03
  #include "tele/tele_gif_video.h"
  #include "tele/tele_ignored.h"
  #include "tele/tele_secret_media.h"
-@@ -4018,6 +4019,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4038,6 +4039,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  	Tele::AddSendHeldNowAction(
  		_menu.get(),
  		(isUponSelected != -2) ? _dragStateItem : nullptr);
@@ -55,7 +55,7 @@ index 0f051f6fb56672a1f1641478559b0caa2790ab91..2e17ac219dce905e14c4c4c6f97f7f03
  		_menu.get(),
  		controller->uiShow(),
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 449f5c5617edbcce1f97a8e4cb08fa22d83c5baa..eb93168cd262c92614bf6b289ee2d7576c09c255 100644
+index 10184cd17a59290eaa1c1de8062024aaa4520319..69fdd7a60e280be65f8cc19404f497a816db071d 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -130,6 +130,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -66,7 +66,7 @@ index 449f5c5617edbcce1f97a8e4cb08fa22d83c5baa..eb93168cd262c92614bf6b289ee2d757
  #include "tele/tele_protected.h"
  #include "tele/tele_read_log.h"
  #include "tele/tele_rich_quote.h"
-@@ -2134,6 +2135,7 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
+@@ -2130,6 +2131,7 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
  	Tele::AddRetryFailedActions(result.get(), item);
  	Tele::AddResendAsGifAction(result.get(), list->controller(), item);
  	Tele::AddSendHeldNowAction(result.get(), item);
@@ -783,7 +783,7 @@ index 0000000000000000000000000000000000000000..49f20d673a00a51c0108262b4c42e94c
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
-index d41a3f3c981390e3ebfda01222e7798776aa7702..3762709890abd8a154610e598b26179ca6119096 100644
+index 7b4f8eb2b82ce720469a26c416acec620186e7aa..41758722fbcc2c3855c5a9e9df20cb1bd445f08c 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 @@ -602,6 +602,11 @@ constexpr auto kFieldText = uint32(1 << 0);
@@ -829,7 +829,7 @@ index d41a3f3c981390e3ebfda01222e7798776aa7702..3762709890abd8a154610e598b26179c
  		"attached_stickers,send_as_gif,open_gif,save_gif,save_sound,"
  		"cancel_download,edit_caption,cancel_upload,download_selected,"
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index ea12ad762e63880ee8633f0872a703ad57bf31fd..c387e0768d1391a91621dd27825b8eca4020a60d 100644
+index 999edfabcee59c4213bc98acdc35bc237acdf629..25e74ad5b8bb87a0b62c0cf3c0a58f42095ae20d 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -14,6 +14,7 @@ const char kOptionGhostReadOnReply[] = "tele-ghost-read-on-reply";
@@ -872,7 +872,7 @@ index ea12ad762e63880ee8633f0872a703ad57bf31fd..c387e0768d1391a91621dd27825b8eca
  	GhostChatsOption.set(value);
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 9662353eab08894f6c05801cf02ee8a4ee3bbc62..75053c5ad5d7b0d7d476301680433ea76ca93267 100644
+index ef3d63c2e927237ecfa95c9100b618af24a9df90..85b9e8dfc5ab2f6f1f4d8824bc4a5f71c5972a1f 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -10,6 +10,7 @@ extern const char kOptionGhostReadOnReply[];
@@ -893,10 +893,10 @@ index 9662353eab08894f6c05801cf02ee8a4ee3bbc62..75053c5ad5d7b0d7d476301680433ea7
  [[nodiscard]] rpl::producer<QString> GhostChatsValue();
  [[nodiscard]] bool ButtonPayloads();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index f84c013a815fe74737c3390ecf64328036fbb341..edaa1bad175b397ac315c51da45471a4e55cc6cd 100644
+index f32bdd46e57450ba00c1e9c0bf13d152a67cf13e..9a868448fcf18035ec21f0de1334b997977ca1cf 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -103,6 +103,7 @@ struct Spec {
+@@ -107,6 +107,7 @@ struct Spec {
  		Toggle(kOptionGhostTyping),
  		Toggle(kOptionGhostOnline),
  		Toggle(kOptionGhostSchedule),

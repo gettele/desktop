@@ -59,5 +59,32 @@
     "Fix multiline translation in the media viewer.",
     "Fix the Always auto-download exception for files in channels.",
     "Decode AV1 video in calls."
+  ],
+  "7.5.4": [
+    "Select several chats in the list to archive, mute or delete together.",
+    "Export chat history of a whole forum or a topic from its menu.",
+    "Pause animated profile pictures in chats in Power Usage settings.",
+    "Ask for confirmation before making a public channel private.",
+    "Reconnect faster after sleep or a network change.",
+    "Fix missing messages that arrive while the chats list is loading.",
+    "Keep emoji, links and dates whole when changing their formatting.",
+    "Keep unsent text and drafts through restarts and failed sends.",
+    "Fix videos showing as GIFs after sending."
+  ],
+  "7.6": [
+    "Undo deleting chats and messages, archiving, unpinning, bans and more.",
+    "Show chats without bubbles using the Plain style in Chat Settings.",
+    "Record video messages in different shapes with Telegram Premium.",
+    "Link collectible usernames to your profile, channels, bots or wallet.",
+    "Connect your own AI provider key to AI agent bots and pick the model.",
+    "Craft with gifts stored in your wallet.",
+    "Choose a date range for chats when exporting all your data.",
+    "Add quotes with Markdown and replace media with a GIF when editing.",
+    "Mute the microphone or toggle the camera in calls by shortcuts.",
+    "Manage proxies, themes and notifications from the command line.",
+    "Video messages grow while they play.",
+    "Searchable language and power saving pages in Settings.",
+    "Fix Windows passkey prompts freezing the app.",
+    "Fix theme and accent color changes resetting chat backgrounds."
   ]
 }

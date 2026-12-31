@@ -5,26 +5,26 @@ Subject: [PATCH] feat: markdown renders as you type
 
 ---
  Telegram/CMakeLists.txt                       |   2 +
- .../SourceFiles/boxes/edit_caption_box.cpp    |   8 +-
+ .../SourceFiles/boxes/edit_caption_box.cpp    |   7 +-
  Telegram/SourceFiles/boxes/send_files_box.cpp |   7 +-
  .../chat_helpers/message_field.cpp            |   4 +
  .../SourceFiles/history/history_widget.cpp    |  16 +-
- .../history_view_compose_controls.cpp         |   4 +-
+ .../history_view_compose_controls.cpp         |   5 +-
  .../SourceFiles/settings/settings_tele.cpp    |   4 +
- .../SourceFiles/tele/tele_live_markdown.cpp   | 672 ++++++++++++++++++
- .../SourceFiles/tele/tele_live_markdown.h     |  24 +
+ .../SourceFiles/tele/tele_live_markdown.cpp   | 675 ++++++++++++++++++
+ .../SourceFiles/tele/tele_live_markdown.h     |  25 +
  Telegram/SourceFiles/tele/tele_options.cpp    |  19 +
  Telegram/SourceFiles/tele/tele_options.h      |   2 +
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
- 12 files changed, 750 insertions(+), 13 deletions(-)
+ 12 files changed, 755 insertions(+), 12 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_live_markdown.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_live_markdown.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 31c62de9366d2f88d9ef3977d5ac56de12276ab8..f94ecd4b0375351a2fd9a59299c252a78f2b0943 100644
+index 585b3ddcfbb2d52941d6f184238a067b26a36b52..229c41ad0e8b4507c44775a7a1f07d63982e225a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3221,6 +3221,8 @@ PRIVATE
+@@ -3393,6 +3393,8 @@ PRIVATE
      tele/tele_list_dates.h
      tele/tele_list_previews.cpp
      tele/tele_list_previews.h
@@ -34,10 +34,10 @@ index 31c62de9366d2f88d9ef3977d5ac56de12276ab8..f94ecd4b0375351a2fd9a59299c252a7
      tele/tele_name_badges.h
      tele/tele_options.cpp
 diff --git a/Telegram/SourceFiles/boxes/edit_caption_box.cpp b/Telegram/SourceFiles/boxes/edit_caption_box.cpp
-index 6ef3cd0af7120572d2099728426c59979ae3b24b..acbae161adbd475d813b070fc4b34bb9f0e5362c 100644
+index 922707e1d3a3e9c454ffddc9c7ed24030ea2a44f..caa25148298933e5b35f06aa03707531efd6df2a 100644
 --- a/Telegram/SourceFiles/boxes/edit_caption_box.cpp
 +++ b/Telegram/SourceFiles/boxes/edit_caption_box.cpp
-@@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -51,6 +51,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "menu/menu_send.h"
  #include "storage/localimageloader.h" // SendMediaType
  #include "storage/storage_media_prepare.h"
@@ -45,7 +45,7 @@ index 6ef3cd0af7120572d2099728426c59979ae3b24b..acbae161adbd475d813b070fc4b34bb9
  #include "ui/chat/attach/attach_item_single_file_preview.h"
  #include "ui/chat/attach/attach_item_single_media_preview.h"
  #include "ui/chat/attach/attach_single_file_preview.h"
-@@ -596,6 +597,7 @@ void EditCaptionBox::setupField() {
+@@ -602,6 +603,7 @@ void EditCaptionBox::setupField() {
  		},
  		.allowPremiumEmoji = allow,
  	});
@@ -53,38 +53,30 @@ index 6ef3cd0af7120572d2099728426c59979ae3b24b..acbae161adbd475d813b070fc4b34bb9
  	setupFieldAutocomplete();
  	Ui::Emoji::SuggestionsController::Init(
  		getDelegate()->outerContainer(),
-@@ -700,7 +702,7 @@ void EditCaptionBox::setInitialText() {
- 	_field->setTextCursor(cursor);
+@@ -707,7 +709,7 @@ void EditCaptionBox::setInitialText() {
  
  	_checkChangedTimer.setCallback([=] {
--		if (_field->getTextWithAppliedMarkdown() == _initialText
-+		if (Tele::LiveMarkdownText(_field.get()) == _initialText
- 			&& _preparedList.files.empty()) {
+ 		if (_preparedList.files.empty()
+-			&& _field->getTextWithAppliedMarkdown(_initialText.text)
++			&& Tele::LiveMarkdownText(_field.get(), _initialText.text)
+ 				== _initialText) {
  			setCloseByOutsideClick(true);
  		}
-@@ -1307,7 +1309,7 @@ void EditCaptionBox::save() {
+@@ -1250,7 +1252,8 @@ void EditCaptionBox::save(int starsApproved) {
  		return;
  	}
  
--	const auto textWithTags = _field->getTextWithAppliedMarkdown();
-+	const auto textWithTags = Tele::LiveMarkdownText(_field.get());
+-	auto textWithTags = _field->getTextWithAppliedMarkdown(
++	auto textWithTags = Tele::LiveMarkdownText(
++		_field.get(),
+ 		item->originalText().text);
  	if (!validateLength(textWithTags.text)) {
  		return;
- 	}
-@@ -1346,7 +1348,7 @@ void EditCaptionBox::save() {
- 		_controller->session().api().editMedia(
- 			std::move(_preparedList),
- 			(compressed ? SendMediaType::Photo : SendMediaType::File),
--			_field->getTextWithAppliedMarkdown(),
-+			Tele::LiveMarkdownText(_field.get()),
- 			action);
- 		closeAfterSave();
- 		return;
 diff --git a/Telegram/SourceFiles/boxes/send_files_box.cpp b/Telegram/SourceFiles/boxes/send_files_box.cpp
-index c701b345aa54dc296d824732708b6c5cd92b3c4a..bf65faa32d3da41ae8872f9ea973bd0c228c931f 100644
+index 40e74b2d244e45ab56c497a5e577de75a47e573b..5cd9f0ffa995ac4bbc09b870f9577c71ddeaf7a7 100644
 --- a/Telegram/SourceFiles/boxes/send_files_box.cpp
 +++ b/Telegram/SourceFiles/boxes/send_files_box.cpp
-@@ -52,6 +52,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "storage/storage_folder_archive.h"
  #include "storage/storage_media_prepare.h"
  #include "tele/tele_gif_video.h"
@@ -92,7 +84,7 @@ index c701b345aa54dc296d824732708b6c5cd92b3c4a..bf65faa32d3da41ae8872f9ea973bd0c
  #include "tele/tele_audio_voice.h"
  #include "tele/tele_drafts_compose.h"
  #include "tele/tele_link_rewrites.h"
-@@ -254,6 +255,7 @@ void EditFileCaptionBox(
+@@ -259,6 +260,7 @@ void EditFileCaptionBox(
  				.allowPremiumEmoji = allow,
  				.fieldStyle = &st.files.caption,
  			});
@@ -100,7 +92,7 @@ index c701b345aa54dc296d824732708b6c5cd92b3c4a..bf65faa32d3da41ae8872f9ea973bd0c
  			const auto aiButton = Ui::SetupCaptionAiButton({
  				.parent = field->parentWidget(),
  				.field = field,
-@@ -276,7 +278,7 @@ void EditFileCaptionBox(
+@@ -281,7 +283,7 @@ void EditFileCaptionBox(
  		field->setFocusFast();
  	});
  	const auto save = [=] {
@@ -109,7 +101,7 @@ index c701b345aa54dc296d824732708b6c5cd92b3c4a..bf65faa32d3da41ae8872f9ea973bd0c
  		if (!apply(text)) {
  			return;
  		}
-@@ -2359,6 +2361,7 @@ void SendFilesBox::setupCaption() {
+@@ -2413,6 +2415,7 @@ void SendFilesBox::setupCaption() {
  		.allowPremiumEmoji = allow,
  		.fieldStyle = &_st.files.caption,
  	});
@@ -117,7 +109,7 @@ index c701b345aa54dc296d824732708b6c5cd92b3c4a..bf65faa32d3da41ae8872f9ea973bd0c
  	setupCaptionAutocomplete();
  	Ui::Emoji::SuggestionsController::Init(
  		getDelegate()->outerContainer(),
-@@ -2485,7 +2488,7 @@ void SendFilesBox::setupCaptionAutocomplete() {
+@@ -2550,7 +2553,7 @@ void SendFilesBox::setupCaptionAutocomplete() {
  
  TextWithTags SendFilesBox::fieldText() const {
  	return !_caption->isHidden()
@@ -127,7 +119,7 @@ index c701b345aa54dc296d824732708b6c5cd92b3c4a..bf65faa32d3da41ae8872f9ea973bd0c
  }
  
 diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-index a7b49efbd9366b6558c8659f73a0f11ab40deb24..839b98b8cc5167fe1c0dc810ce097309a7fb07c6 100644
+index 47bdfc71c0e261a1593e98a79572f350889db1d9..0033de1a64bec735673c07683e6b37f384970a3e 100644
 --- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
 @@ -47,6 +47,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -138,7 +130,7 @@ index a7b49efbd9366b6558c8659f73a0f11ab40deb24..839b98b8cc5167fe1c0dc810ce097309
  #include "tele/tele_username_aliases.h"
  
  #include "styles/style_boxes.h"
-@@ -597,6 +598,9 @@ auto InitMessageFieldHandlers(MessageFieldHandlersArgs &&args)
+@@ -630,6 +631,9 @@ auto InitMessageFieldHandlers(MessageFieldHandlersArgs &&args)
  		const auto colorIndex = session->user()->colorIndex();
  		return style->coloredQuoteCache(false, colorIndex).get();
  	});
@@ -149,10 +141,10 @@ index a7b49efbd9366b6558c8659f73a0f11ab40deb24..839b98b8cc5167fe1c0dc810ce097309
  }
  
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 00ff201d14b7fcd6b3af0966fa0cb03c525ddf1c..728eb0a21846d4672f600ebcc65ae6f101e62956 100644
+index b41de1362c0dda11e23a777c93d041222db32c15..82a7a94d4fd95af5c5a88d18c59e4035bc155008 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -179,6 +179,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -181,6 +181,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_calcmula_preview.h"
  #include "tele/tele_calcmula_inline.h"
  #include "tele/tele_link_previews.h"
@@ -160,7 +152,7 @@ index 00ff201d14b7fcd6b3af0966fa0cb03c525ddf1c..728eb0a21846d4672f600ebcc65ae6f1
  #include "tele/tele_translate_out.h"
  #include "tele/tele_calls.h"
  #include "tele/tele_start_param.h"
-@@ -756,6 +757,7 @@ HistoryWidget::HistoryWidget(
+@@ -766,6 +767,7 @@ HistoryWidget::HistoryWidget(
  		showPremiumToast(document);
  		return false;
  	});
@@ -168,16 +160,16 @@ index 00ff201d14b7fcd6b3af0966fa0cb03c525ddf1c..728eb0a21846d4672f600ebcc65ae6f1
  	InitMessageFieldFade(_field, st::historyComposeField.textBg);
  
  	setupFastButtonMode();
-@@ -1796,7 +1798,7 @@ void HistoryWidget::showRichEditor() {
+@@ -1823,7 +1825,7 @@ void HistoryWidget::showRichEditor() {
  				window,
  				item,
  				prepareSendAction({}),
--				_field->getTextWithAppliedMarkdown(),
-+				Tele::LiveMarkdownText(_field),
+-				_field->getTextWithAppliedMarkdown(item->originalText().text),
++				Tele::LiveMarkdownText(_field, item->originalText().text),
  				crl::guard(this, [=] {
  					cancelEdit();
  				}));
-@@ -1818,7 +1820,7 @@ void HistoryWidget::showRichEditor() {
+@@ -1851,7 +1853,7 @@ void HistoryWidget::showRichEditor() {
  		_history->peer,
  		prepareSendAction({}),
  		sendMenuDetails(),
@@ -186,7 +178,7 @@ index 00ff201d14b7fcd6b3af0966fa0cb03c525ddf1c..728eb0a21846d4672f600ebcc65ae6f1
  		crl::guard(this, [=] {
  			if (support) {
  				migrateSupportFieldToRichEditor();
-@@ -4124,7 +4126,7 @@ void HistoryWidget::refreshAttachBotsMenu() {
+@@ -4238,7 +4240,7 @@ void HistoryWidget::refreshAttachBotsMenu() {
  		[=] { return sendMenuDetails(); },
  		[=](bool compress) { chooseAttach(compress); },
  		crl::guard(this, [=] {
@@ -195,16 +187,16 @@ index 00ff201d14b7fcd6b3af0966fa0cb03c525ddf1c..728eb0a21846d4672f600ebcc65ae6f1
  		}),
  		crl::guard(this, [=] {
  			migrateFieldToRichEditor();
-@@ -5866,7 +5868,7 @@ void HistoryWidget::windowIsVisibleChanged() {
- }
- 
- TextWithEntities HistoryWidget::prepareTextForEditMsg() const {
--	const auto textWithTags = _field->getTextWithAppliedMarkdown();
-+	const auto textWithTags = Tele::LiveMarkdownText(_field);
+@@ -6000,7 +6002,7 @@ TextWithEntities HistoryWidget::prepareTextForEditMsg() const {
+ 	const auto original = (_editMsgId && _replyEditMsg)
+ 		? QStringView(_replyEditMsg->originalText().text)
+ 		: QStringView();
+-	const auto textWithTags = _field->getTextWithAppliedMarkdown(original);
++	const auto textWithTags = Tele::LiveMarkdownText(_field, original);
  	const auto prepareFlags = Ui::ItemTextOptions(
  		_history,
  		session().user()).flags;
-@@ -6259,7 +6261,7 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
+@@ -6448,7 +6450,7 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
  		auto action = Api::SendAction(_history, options);
  		action.replyTo = replyTo();
  		auto message = Api::MessageToSend(std::move(action));
@@ -213,7 +205,7 @@ index 00ff201d14b7fcd6b3af0966fa0cb03c525ddf1c..728eb0a21846d4672f600ebcc65ae6f1
  		if (!session().ephemeralMessages().wouldSend(message)
  			&& showSlowmodeError()) {
  			return;
-@@ -6275,7 +6277,7 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
+@@ -6464,7 +6466,7 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
  		return;
  	}
  	sendTextWithTags(
@@ -222,7 +214,7 @@ index 00ff201d14b7fcd6b3af0966fa0cb03c525ddf1c..728eb0a21846d4672f600ebcc65ae6f1
  		true,
  		options,
  		nullptr,
-@@ -6526,7 +6528,7 @@ void HistoryWidget::sendScheduled(Api::SendOptions initialOptions) {
+@@ -6746,7 +6748,7 @@ void HistoryWidget::sendScheduled(Api::SendOptions initialOptions) {
  	if (shownRichMessage()
  		? showSendRichDraftError(ignoreSlowmodeCountdown)
  		: showSendMessageError(
@@ -232,10 +224,10 @@ index 00ff201d14b7fcd6b3af0966fa0cb03c525ddf1c..728eb0a21846d4672f600ebcc65ae6f1
  		return;
  	}
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 9a2e9e0f2a368b9586d97f0213831063fbeccc34..7a61af8806a9010433b4657598d2f146bea617b7 100644
+index 0bcfa54921ca4b8cae868651be12954be65abb93..ddfc7bce4fb4ea31bd27894cd97bda35c29a28f4 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -114,6 +114,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_calcmula_preview.h"
  #include "tele/tele_calcmula_inline.h"
  #include "tele/tele_link_previews.h"
@@ -243,16 +235,17 @@ index 9a2e9e0f2a368b9586d97f0213831063fbeccc34..7a61af8806a9010433b4657598d2f146
  #include "tele/tele_translate_out.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_rich_quote.h"
-@@ -2662,7 +2663,7 @@ bool ComposeControls::hasEmojiFromPack() const {
+@@ -2730,7 +2731,8 @@ TextWithTags ComposeControls::getTextWithAppliedMarkdown() const {
+ 	const auto item = (_history && _editingId)
+ 		? _history->owner().message(_editingId)
+ 		: nullptr;
+-	return _field->getTextWithAppliedMarkdown(
++	return Tele::LiveMarkdownText(
++		_field,
+ 		item ? QStringView(item->originalText().text) : QStringView());
  }
  
- TextWithTags ComposeControls::getTextWithAppliedMarkdown() const {
--	return _field->getTextWithAppliedMarkdown();
-+	return Tele::LiveMarkdownText(_field);
- }
- 
- void ComposeControls::clear(bool keepReply, const TextWithTags *sent) {
-@@ -3616,6 +3617,7 @@ void ComposeControls::initField() {
+@@ -3706,6 +3708,7 @@ void ComposeControls::initField() {
  		}
  		return false;
  	});
@@ -277,10 +270,10 @@ index 1a146f5fdee2d1d414087b4682663831902961b9..360a456b5ebcac3854cf3c26cf8922d4
  		::Tele::kOptionHideGiftButton,
 diff --git a/Telegram/SourceFiles/tele/tele_live_markdown.cpp b/Telegram/SourceFiles/tele/tele_live_markdown.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..cdbad6fbaae89167530052abeda42fa4965acdc5
+index 0000000000000000000000000000000000000000..253275488c92e0d738ade14c7d6deacad38454df
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_live_markdown.cpp
-@@ -0,0 +1,672 @@
+@@ -0,0 +1,675 @@
 +#include "tele/tele_live_markdown.h"
 +
 +#include "base/event_filter.h"
@@ -508,7 +501,11 @@ index 0000000000000000000000000000000000000000..cdbad6fbaae89167530052abeda42fa4
 +	return result;
 +}
 +
-+[[nodiscard]] TextWithTags WithQuotes(TextWithTags text) {
++[[nodiscard]] bool HasCollapsedQuote(QStringView text) {
++	return text.startsWith(u">! "_q) || text.contains(u"\n>! "_q);
++}
++
++[[nodiscard]] TextWithTags WithCollapsedQuotes(TextWithTags text) {
 +	struct Line {
 +		int from = 0;
 +		int till = 0;
@@ -524,7 +521,7 @@ index 0000000000000000000000000000000000000000..cdbad6fbaae89167530052abeda42fa4
 +		}
 +		const auto prefix = QuotePrefix(
 +			QStringView(original).mid(from, till - from));
-+		if (prefix && !Covered(text.tags, from, from + prefix)) {
++		if (prefix == 3 && !Covered(text.tags, from, from + prefix)) {
 +			lines.push_back({ from, till, prefix });
 +		}
 +		from = till + 1;
@@ -555,20 +552,15 @@ index 0000000000000000000000000000000000000000..cdbad6fbaae89167530052abeda42fa4
 +		tag.offset = shifted(tag.offset);
 +	}
 +	for (auto i = begin(lines); i != end(lines);) {
-+		const auto collapsed = (i->prefix == 3);
 +		auto j = i + 1;
-+		while (j != end(lines)
-+			&& j->from == (j - 1)->till + 1
-+			&& (j->prefix == 3) == collapsed) {
++		while (j != end(lines) && j->from == (j - 1)->till + 1) {
 +			++j;
 +		}
 +		result.tags = WithTagAdded(
 +			result.tags,
 +			shifted(i->from + i->prefix),
 +			shifted((j - 1)->till),
-+			(collapsed
-+				? Field::kTagBlockquoteCollapsed
-+				: Field::kTagBlockquote));
++			Field::kTagBlockquoteCollapsed);
 +		i = j;
 +	}
 +	result.tags = TextUtilities::SimplifyTags(std::move(result.tags));
@@ -944,21 +936,25 @@ index 0000000000000000000000000000000000000000..cdbad6fbaae89167530052abeda42fa4
 +	}
 +}
 +
-+TextWithTags LiveMarkdownText(not_null<const Ui::InputField*> field) {
-+	auto result = field->getTextWithAppliedMarkdown();
++TextWithTags LiveMarkdownText(
++		not_null<const Ui::InputField*> field,
++		QStringView original) {
++	auto result = field->getTextWithAppliedMarkdown(original);
 +	const auto i = Registry().find(field);
-+	return (i != end(Registry()) && i->second->quotes())
-+		? WithQuotes(std::move(result))
++	return (i != end(Registry())
++		&& i->second->quotes()
++		&& !HasCollapsedQuote(original))
++		? WithCollapsedQuotes(std::move(result))
 +		: result;
 +}
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_live_markdown.h b/Telegram/SourceFiles/tele/tele_live_markdown.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..2d61b77a24559954377247864b94f8552784d401
+index 0000000000000000000000000000000000000000..60066a58954cc0ef4e0bc249261c3f7e4fd1d679
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_live_markdown.h
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,25 @@
 +#pragma once
 +
 +struct TextWithTags;
@@ -980,11 +976,12 @@ index 0000000000000000000000000000000000000000..2d61b77a24559954377247864b94f855
 +	not_null<Main::Session*> session);
 +void SetupLiveQuotes(not_null<Ui::InputField*> field);
 +[[nodiscard]] TextWithTags LiveMarkdownText(
-+	not_null<const Ui::InputField*> field);
++	not_null<const Ui::InputField*> field,
++	QStringView original = {});
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 9ebe0265fae9170256a43c52433cf6d0a3eea1b5..6d497fcf0dcbb2d94f73e099f1ada9530feea10e 100644
+index 887566800bc9b5a6a8855af09eaf29f257d84da1..86cce0e3274ab9598503f41b62dd90507cd75736 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -137,6 +137,7 @@ const char kOptionStartParam[] = "tele-start-param";
@@ -1028,7 +1025,7 @@ index 9ebe0265fae9170256a43c52433cf6d0a3eea1b5..6d497fcf0dcbb2d94f73e099f1ada953
  	return HideGiftButtonOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 73747718f20fd3920b3c7af0828301bc838f2ef5..f37d1f00f28f5ed30103113fde0588f90810aad6 100644
+index d0f53ec592500bb6b5f2386a1be718203caa0e85..66438d00494ad3a4aa9a03d281ff20f2902d5aa1 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -132,6 +132,7 @@ extern const char kOptionStartParam[];
@@ -1048,10 +1045,10 @@ index 73747718f20fd3920b3c7af0828301bc838f2ef5..f37d1f00f28f5ed30103113fde0588f9
  [[nodiscard]] rpl::producer<> HideGiftButtonChanges();
  [[nodiscard]] bool SilentByDefault();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index b07cbfdf1f0765941cc1a807f490166c305fc73a..2d4d5c700832469d52ab5fb4ff87488aff3bd462 100644
+index 1ca143511701ea58f22e1d07a82416baa184085c..e46a4172989550e3224a2f064bf7e1531a646a8a 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -213,6 +213,7 @@ struct Spec {
+@@ -217,6 +217,7 @@ struct Spec {
  		Toggle(kOptionDoubleEnterSend),
  		Toggle(kOptionInlineWithoutVia),
  		Toggle(kOptionNoRichPastePrompt),

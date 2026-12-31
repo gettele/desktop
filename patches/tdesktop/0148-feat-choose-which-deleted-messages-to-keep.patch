@@ -168,10 +168,10 @@ index 0a88c9e9a0a50b953bf8f5890b09bc650200d590..dfec0714263d12714650d9285308f43c
  [[nodiscard]] rpl::producer<bool> DeletedTrashIconValue();
  [[nodiscard]] QString DeletedReply();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 79af425631e21583338b684bcf37d42c57fd5700..abbfc14b6db331a8b555a27cecb7f0b13942bca0 100644
+index 89981fa10f0d040684aa6fc1d49f7c43be472a89..536f86382be55b26a65fbf52c383dcc176178345 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -143,6 +143,9 @@ struct Spec {
+@@ -147,6 +147,9 @@ struct Spec {
  		Toggle(kOptionMessageSeconds),
  		Toggle(kOptionEditHistory),
  		Toggle(kOptionKeepDeleted),

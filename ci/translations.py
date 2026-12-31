@@ -24,6 +24,9 @@ PIECE = re.compile(r'"((?:[^"\\]|\\.)*)"')
 OPTION_TEXT = re.compile(r'\.(?:name|description)\s*=\s*((?:"(?:[^"\\]|\\.)*"\s*)+)')
 PLURAL = re.compile(r'Plural\(\s*' + LITERAL.pattern + r'\s*,\s*' + LITERAL.pattern)
 PAIR = re.compile(r'[(,]\s*' + LITERAL.pattern + r'\s*,\s*' + LITERAL.pattern)
+LOWERED = re.compile(r'\bLower\(((?:[^()"]|"(?:[^"\\]|\\.)*")*)\)')
+WORD = re.compile(r'^[a-z]+$')
+UPSTREAM_SHOWN = {'Show Peer IDs in Profile'}
 SKIP_LINE = re.compile(r'\b(?:LOG|DEBUG_LOG|TELE_LOG)\s*\(\(|\bqWarning\b|\bqDebug\b|\bQRegularExpression\s*\(')
 IDENTIFIER = re.compile(r'^[a-z0-9_.:/#?=&%{}\[\]$@*+\\-]+$')
 
@@ -88,6 +91,11 @@ def scan(text):
         value = joined(match.group(1), match.group(2))
         if looks_like_ui(value) and value not in plurals and value not in singulars:
             strings.add(value)
+    for match in LOWERED.finditer(body):
+        for literal in LITERAL.finditer(match.group(1)):
+            value = joined(literal.group(1), literal.group(2))
+            if WORD.match(value):
+                strings.add(value)
     for match in OPTION_TEXT.finditer(body):
         value = unescape(''.join(PIECE.findall(match.group(1))))
         if value:
@@ -120,6 +128,8 @@ def collect(tdesktop, upstream):
             strings.setdefault(value, short)
         for other, one in plural.items():
             plurals.setdefault(other, {'one': one, 'file': short})
+    for value in UPSTREAM_SHOWN:
+        strings.setdefault(value, 'settings/settings_tele.cpp')
     for other, plural in plurals.items():
         strings.pop(other, None)
         strings.pop(plural['one'], None)

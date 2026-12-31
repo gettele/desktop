@@ -14,10 +14,10 @@ Subject: [PATCH] feat: upload media in several chats at once
  create mode 100644 Telegram/SourceFiles/tele/tele_uploads.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 624759b7e9afa7d1fa207739ea5036f4a1107665..cacd8470a7bcd9af57aa07e4a500b61b2b2353fd 100644
+index a004392b53e6053edf7dca40ecfdd313e0f270f8..b33ca2b909746aceb71884e9233742f82baf1d7b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3024,6 +3024,7 @@ PRIVATE
+@@ -3196,6 +3196,7 @@ PRIVATE
      tele/tele_title_template.h
      tele/tele_updater.cpp
      tele/tele_updater.h
@@ -40,18 +40,18 @@ index 46b917be98d627067c1cbec9cc41c47b5a4a3d7e..b78a3d6ad94c720d920058ab93ab9a8c
  	AddOptionToggle(builder, ::Tele::kOptionKeepSecretMedia);
  	AddOptionToggle(builder, ::Tele::kOptionScreenshotSecretMedia);
 diff --git a/Telegram/SourceFiles/storage/file_upload.cpp b/Telegram/SourceFiles/storage/file_upload.cpp
-index c1f66f6c32223b017f72c3b76ce526b69fa0df7c..84a288ae5fb0988e5c45ec9f2baee7a05f8868fd 100644
+index 8913b0c8d4d616b13481dff00065a794320d50c2..6448fed7459743550a9072da125bfe7b291d1001 100644
 --- a/Telegram/SourceFiles/storage/file_upload.cpp
 +++ b/Telegram/SourceFiles/storage/file_upload.cpp
-@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/storage_folder_archive.h"
+@@ -32,6 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/image/image_location_factory.h"
+ #include "ui/text/format_values.h"
  #include "ui/toast/toast.h"
 +#include "tele/tele_uploads.h"
  
  #include <QtCore/QFileInfo>
  
-@@ -747,6 +748,10 @@ std::optional<uchar> Uploader::chooseDcIndexForNextRequest(
+@@ -762,6 +763,10 @@ std::optional<uchar> Uploader::chooseDcIndexForNextRequest(
  }
  
  Uploader::Entry *Uploader::chooseEntryForNextRequest() {
@@ -62,7 +62,7 @@ index c1f66f6c32223b017f72c3b76ce526b69fa0df7c..84a288ae5fb0988e5c45ec9f2baee7a0
  	for (auto i = begin(_queue); i != end(_queue); ++i) {
  		if (i->preparing) {
  			continue;
-@@ -1065,7 +1070,8 @@ void Uploader::partLoaded(const MTPBool &result, mtpRequestId requestId) {
+@@ -1080,7 +1085,8 @@ void Uploader::partLoaded(const MTPBool &result, mtpRequestId requestId) {
  		_nonPremiumDelays.fire_copy(itemId);
  	}
  
@@ -72,7 +72,7 @@ index c1f66f6c32223b017f72c3b76ce526b69fa0df7c..84a288ae5fb0988e5c45ec9f2baee7a0
  		maybeFinishFront();
  	}
  	maybeSend();
-@@ -1103,7 +1109,7 @@ void Uploader::maybeFinishFront() {
+@@ -1118,7 +1124,7 @@ void Uploader::maybeFinishFront() {
  			&& !entry.partsWaiting
  			&& !entry.docPartsWaiting) {
  			finishFront();

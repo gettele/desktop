@@ -14,10 +14,10 @@ Subject: [PATCH] feat: send replies to older messages past the queue
  7 files changed, 80 insertions(+), 6 deletions(-)
 
 diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
-index ca14fa17f3ebf65712b7f1a4da23f9ddc71cf696..f4f4960b6aa8e214defe20d53e1f689a785bcfb2 100644
+index 2cf31c2baaa3bcb17a5fa97d2df2e6410befaa95..a415161e245c563e2cf8f01a7c330b7dd7e74a39 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -1192,9 +1192,15 @@ int Histories::sendPreparedMessage(
+@@ -1272,9 +1272,15 @@ int Histories::sendPreparedMessage(
  		_creatingTopicRequests.emplace(id);
  		return id;
  	}
@@ -249,10 +249,10 @@ index 8e8c88a51e8f990b794394b0e6d030d48748267f..1aa68c75b576255ac3a096400d99222c
  	const Data::Histories::PreparedMessage &message,
  	Fn<void()> send);
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 80d240a4fc2fa18ed1b4ce41dc98611f99939f35..17b8c8b2a91c2bc85f1672a8944aa1acad3dff84 100644
+index 4b97eddf5fd1902857d6861d86c7857419290259..85d129c5940d47027a93b07fd3cb2ecbdd93499c 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -149,6 +149,7 @@ struct Spec {
+@@ -153,6 +153,7 @@ struct Spec {
  		Toggle(kOptionServerUsernames),
  		Toggle(kOptionSentToBottom),
  		Toggle(kOptionQueueBehindMedia),

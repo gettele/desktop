@@ -20,10 +20,10 @@ Subject: [PATCH] feat: never block screen capture
  create mode 100644 Telegram/SourceFiles/tele/tele_screen_capture.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 30a1e7443683cb5535c305e6c33ec0e22da43f31..94a6eabc5f69633105db5b2418641912941ee64a 100644
+index b7fc5e19861dca863d3139c7177c997a2734f130..9b65a89896a0c8aa0bd505c948cbd2470bd1d2ac 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3096,6 +3096,8 @@ PRIVATE
+@@ -3268,6 +3268,8 @@ PRIVATE
      tele/tele_punctual_scheduled.h
      tele/tele_rich_timestamps.cpp
      tele/tele_rich_timestamps.h
@@ -64,7 +64,7 @@ index c729d41aba3539bead688863092a38090716a350..1d8064d52c1a5dcbfd41d409e9b2f536
  };
  
 diff --git a/Telegram/SourceFiles/platform/mac/specific_mac.mm b/Telegram/SourceFiles/platform/mac/specific_mac.mm
-index 8f03f7ae9514eb0cebbf97c4c8dfbb80104ee595..6527c0d68f11747486130c4e14c57b66da63ca58 100644
+index ac9f0f37aacf2806db8e2193d6dde46fadbb397e..74b6a54bd61d876708f2e220fd42050c23268caf 100644
 --- a/Telegram/SourceFiles/platform/mac/specific_mac.mm
 +++ b/Telegram/SourceFiles/platform/mac/specific_mac.mm
 @@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -75,7 +75,7 @@ index 8f03f7ae9514eb0cebbf97c4c8dfbb80104ee595..6527c0d68f11747486130c4e14c57b66
  
  #include <QtCore/QDirIterator>
  #include <QtGui/QDesktopServices>
-@@ -519,6 +520,7 @@ bool AmbientScreenshotProtectionSupported() {
+@@ -524,6 +525,7 @@ bool AmbientScreenshotProtectionSupported() {
  }
  
  void SetWindowScreenshotProtection(not_null<QWidget*> window, bool enabled) {
@@ -84,18 +84,18 @@ index 8f03f7ae9514eb0cebbf97c4c8dfbb80104ee595..6527c0d68f11747486130c4e14c57b66
  	if (!handle) {
  		return;
 diff --git a/Telegram/SourceFiles/platform/win/specific_win.cpp b/Telegram/SourceFiles/platform/win/specific_win.cpp
-index 4817dd770b821997785faf937e05193b08f6e464..7a3851bb519b69e1a844b28c550cd46fff1aa122 100644
+index 49244d408de3f478fa36b9a48e2f57463fca79ed..aaeb40e773d360cc311a5aa40edb7b8cbf0370d0 100644
 --- a/Telegram/SourceFiles/platform/win/specific_win.cpp
 +++ b/Telegram/SourceFiles/platform/win/specific_win.cpp
-@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/version.h"
- #include "history/history_location_manager.h"
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/platform/win/base_windows_winrt.h"
+ #include "base/platform/base_platform_info.h"
  #include "core/crash_reports.h"
 +#include "tele/tele_screen_capture.h"
  #include "core/version.h"
- 
- #include <QtCore/QOperatingSystemVersion>
-@@ -512,6 +513,7 @@ bool AmbientScreenshotProtectionSupported() {
+ #include "history/history_location_manager.h"
+ #include "platform/win/main_window_win.h"
+@@ -511,6 +512,7 @@ bool AmbientScreenshotProtectionSupported() {
  }
  
  void SetWindowScreenshotProtection(not_null<QWidget*> window, bool enabled) {
@@ -234,10 +234,10 @@ index 0000000000000000000000000000000000000000..3d193625627d5781f7af6b6d892bec9e
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 68761756b44e543965a11903ea05868999ca2bf5..d61c4f4de8d3323504a7768506e38d22069548a2 100644
+index 19e771b1c1f4659cf41184e71adc73be55291ff7..a334354d69fc40222735e307af5c7780bf028bae 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -137,6 +137,7 @@ struct Spec {
+@@ -141,6 +141,7 @@ struct Spec {
  		Toggle(kOptionRevealSpoilers),
  		Toggle(kOptionKeepSecretMedia),
  		Toggle(kOptionScreenshotSecretMedia),

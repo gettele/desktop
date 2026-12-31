@@ -17,10 +17,10 @@ Subject: [PATCH] feat: record voice in higher quality
  create mode 100644 Telegram/SourceFiles/tele/tele_voice_quality.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index cf70cc141a1a6d1119d3fd0e16f4005eb97d9def..a42eeca5bbe93dd8f9b250495ba683c1e5467e8f 100644
+index 919577924621078e2b10754e5d19cf30d7735bc3..0c99169bad1f7aa97c1f083a528e7dd15f89ad50 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3338,6 +3338,8 @@ PRIVATE
+@@ -3510,6 +3510,8 @@ PRIVATE
      tele/tele_view_tl.h
      tele/tele_view_tl_window.cpp
      tele/tele_view_tl_window.h
@@ -66,7 +66,7 @@ index 20c5c900a744868b4e76d2d1cded222797f2e319..5511d57a7b5446b8f88a959924aa6b33
  		builder,
  		::Tele::kOptionCalcmula,
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index ff69b61404a5b02ea0c26706235a2c092da306b9..df1c71eaaf31307771665212a5ced5b00533e225 100644
+index 6eb7b3453c325efc6dcb8792e11d372f347c0ab5..fa28769470c2e80692112c843718023b8947c64e 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -154,6 +154,7 @@ const char kOptionNoticesCopies[] = "tele-notices-copies";
@@ -102,7 +102,7 @@ index ff69b61404a5b02ea0c26706235a2c092da306b9..df1c71eaaf31307771665212a5ced5b0
  	return ConfirmSendOption.value() && ConfirmStickersOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index ae943964f3615685534c4a227caaf8a4eaa75e66..a0c219b048c45a97dd39caf124eef31c1045d17d 100644
+index a80750bafec3e0a344eceecc3037d33e19c8d1dd..f8650b5d67b2ee95f4ae3e613c08c42dd1552ddc 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -149,6 +149,7 @@ extern const char kOptionNoticesCopies[];
@@ -122,10 +122,10 @@ index ae943964f3615685534c4a227caaf8a4eaa75e66..a0c219b048c45a97dd39caf124eef31c
  [[nodiscard]] bool ConfirmGifs();
  [[nodiscard]] bool ConfirmVoice();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index a032688a83006e57b80ac9bb0cb26b9d8541d585..072b0865d49ecd34b2c563c1ef2b8f6771f41f8a 100644
+index b9f70fc8d5062b6ac92d89b8d9b7bde5146376ce..d10115d1c30dc5fc19b93e3f00c4a3dc3a659134 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -231,6 +231,7 @@ struct Spec {
+@@ -235,6 +235,7 @@ struct Spec {
  		Toggle(kOptionNoticesMentions),
  		Toggle(kOptionSilenceChats),
  		Toggle(kOptionMuteFolders),

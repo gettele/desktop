@@ -5,27 +5,30 @@ Subject: [PATCH] feat: call the app tele everywhere
 
 ---
  Telegram/CMakeLists.txt                       |  2 +
- .../SourceFiles/core/crash_report_window.cpp  | 19 ++---
- .../SourceFiles/core/external_control.cpp     |  4 +-
+ Telegram/SourceFiles/core/cli/cli_folders.cpp |  4 +-
+ Telegram/SourceFiles/core/cli/cli_output.cpp  | 31 ++++----
+ .../SourceFiles/core/control/cli_control.cpp  |  2 +-
+ .../core/control/external_control.cpp         |  4 +-
+ .../SourceFiles/core/crash_report_window.cpp  | 24 +++---
  .../export/output/export_output_html.cpp      |  2 +-
  Telegram/SourceFiles/lang/lang_instance.cpp   |  3 +-
  .../mtproto/web_proxy/web_proxy_transport.cpp |  8 +-
  .../platform/linux/main_window_linux.cpp      |  4 +-
- .../platform/mac/global_menu_mac.mm           |  6 +-
+ .../platform/mac/global_menu_mac.mm           | 10 +--
  .../SourceFiles/platform/mac/specific_mac.mm  |  4 +-
  .../platform/mac/window_title_mac.mm          |  4 +-
  .../SourceFiles/platform/win/specific_win.cpp |  8 +-
  Telegram/SourceFiles/tele/tele_app_name.cpp   | 78 +++++++++++++++++++
  Telegram/SourceFiles/tele/tele_app_name.h     |  7 ++
- 13 files changed, 119 insertions(+), 30 deletions(-)
+ 16 files changed, 141 insertions(+), 54 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_app_name.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_app_name.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7a2d900a73e2116e1492847623e81aae9ba323a4..ce3f3cfb0ba6d22fc07efc0e6077214e9858e421 100644
+index bf75acc1aa446332c15b693d46744b85dd68c7ad..91e825ae947f8278550d6fbfce69be6d177476be 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2974,6 +2974,8 @@ PRIVATE
+@@ -3146,6 +3146,8 @@ PRIVATE
      settings/settings_tele.h
      tele/tele_account_badges.cpp
      tele/tele_account_badges.h
@@ -34,19 +37,153 @@ index 7a2d900a73e2116e1492847623e81aae9ba323a4..ce3f3cfb0ba6d22fc07efc0e6077214e
      tele/tele_badges.cpp
      tele/tele_badges.h
      tele/tele_build.cpp
+diff --git a/Telegram/SourceFiles/core/cli/cli_folders.cpp b/Telegram/SourceFiles/core/cli/cli_folders.cpp
+index 4cbc47d125fd1999d0638c3c72aa289bd1f96307..536a668201df6553eadd3adbcc8a32bb59028d71 100644
+--- a/Telegram/SourceFiles/core/cli/cli_folders.cpp
++++ b/Telegram/SourceFiles/core/cli/cli_folders.cpp
+@@ -59,8 +59,8 @@ namespace {
+ } // namespace
+ 
+ int PrintFoldersHelp() {
+-	const auto help = R"(Telegram --folders ACTION [--account ID] [--json]
+-                          [--workdir PATH]
++	const auto help = R"(tele --folders ACTION [--account ID] [--json]
++                      [--workdir PATH]
+ 
+   list [--full]       Show folders in tab order
+   get ID              Show rules, chat IDs and title entities
+diff --git a/Telegram/SourceFiles/core/cli/cli_output.cpp b/Telegram/SourceFiles/core/cli/cli_output.cpp
+index 5002fd51deaf95411f7397f38282c22a116a0a5f..e2badd59adb8862d8a3dc6239ad0bf2fddf50008 100644
+--- a/Telegram/SourceFiles/core/cli/cli_output.cpp
++++ b/Telegram/SourceFiles/core/cli/cli_output.cpp
+@@ -91,7 +91,7 @@ namespace {
+ 	};
+ 	if (topic == Help::Notifications) {
+ 		heading("Manage desktop notifications");
+-		text += "\n  Telegram --notifications [ACTION] [--json]"
++		text += "\n  tele --notifications [ACTION] [--json]"
+ 			" [--workdir DIR]\n\n"
+ 			"With no action, print 'enabled' or 'disabled' as in the tray.\n"
+ 			"Use --json to include sound and flashing settings.\n\n";
+@@ -101,7 +101,7 @@ namespace {
+ 		row("toggle", "", "Switch notifications on or off");
+ 	} else if (topic == Help::Theme) {
+ 		heading("Manage desktop themes");
+-		text += "\n  Telegram --theme [ACTION] [--json] [--workdir DIR]\n\n"
++		text += "\n  tele --theme [ACTION] [--json] [--workdir DIR]\n\n"
+ 			"With no action, print the current theme path or 'default'.\n\n";
+ 		heading("Actions");
+ 		row("apply", "FILE", "Load a .tdesktop-theme or .tdesktop-palette");
+@@ -115,7 +115,7 @@ namespace {
+ 	}
+ 	if (topic == Help::Proxy) {
+ 		heading("Manage Telegram proxies");
+-		text += "\n  Telegram --proxy ACTION [ARG] [--json]"
++		text += "\n  tele --proxy ACTION [ARG] [--json]"
+ 			" [--workdir DIR]\n\n";
+ 		heading("Proxies");
+ 		row("list", "", "List saved proxies");
+@@ -134,10 +134,10 @@ namespace {
+ 		section("Options", { Key::Json, Key::WorkDir });
+ 		text += '\n';
+ 		heading("Examples");
+-		text += "  Telegram --proxy check all --json\n"
+-			"  Telegram --proxy list --json\n"
+-			"  Telegram --proxy use 0\n"
+-			"  Telegram --proxy add - < proxy.txt\n"
++		text += "  tele --proxy check all --json\n"
++			"  tele --proxy list --json\n"
++			"  tele --proxy use 0\n"
++			"  tele --proxy add - < proxy.txt\n"
+ 			"\nRequires a running instance with local automation enabled.\n"
+ 			"IDs are positions in the current list, starting at 0.\n"
+ 			"Use '-' for LINK to keep secrets out of the command line.\n";
+@@ -150,7 +150,7 @@ namespace {
+ 		return text;
+ 	}
+ 	heading(AppName.utf8());
+-	text += "\n  Telegram [options] [--] [FILE ... | URL ...]\n";
++	text += "\n  tele [options] [--] [FILE ... | URL ...]\n";
+ 	section("General", { Key::Help, Key::Version });
+ 	section(
+ 		"Startup",
+@@ -178,12 +178,12 @@ namespace {
+ 		{ Key::Theme, Key::Notifications, Key::Json });
+ 	text += '\n';
+ 	heading("Examples");
+-	text += "  Telegram --start-in-tray\n"
+-		"  Telegram --workdir ./TelegramWork\n"
+-		"  Telegram --proxy next\n"
+-		"  Telegram --check-for-updates --json\n"
+-		"  Telegram --theme apply ./night.tdesktop-theme\n"
+-		"\nFor details, run e.g. 'Telegram --theme --help'.\n";
++	text += "  tele --start-in-tray\n"
++		"  tele --workdir ./TelegramWork\n"
++		"  tele --proxy next\n"
++		"  tele --check-for-updates --json\n"
++		"  tele --theme apply ./night.tdesktop-theme\n"
++		"\nFor details, run e.g. 'tele --theme --help'.\n";
+ 	return text;
+ }
+ 
+@@ -294,8 +294,7 @@ template <Help Topic>
+ #endif
+ 		auto file = QFile(u":/gui/art/version.bin"_q);
+ 		if (file.open(QIODevice::ReadOnly)) {
+-			return "\033[38;2;245;251;255mTelegram "
+-				"\033[38;2;72;204;255mDesktop\033[0m "
++			return "\033[38;2;245;251;255mtele\033[0m "
+ 				+ version
+ 				+ '\n'
+ 				+ "\033[38;2;130;148;174m"
+diff --git a/Telegram/SourceFiles/core/control/cli_control.cpp b/Telegram/SourceFiles/core/control/cli_control.cpp
+index b5e94d02cb957bdbb47a89b875fabb201ca9fb12..5ffdc435594b2e9cef195e797a1e4388a999929a 100644
+--- a/Telegram/SourceFiles/core/control/cli_control.cpp
++++ b/Telegram/SourceFiles/core/control/cli_control.cpp
+@@ -52,7 +52,7 @@ int RunControl(
+ 	socket.setReadBufferSize(kMaxRequestSize);
+ 	socket.connectToServer(name);
+ 	if (!socket.waitForConnected(kTimeout)) {
+-		return PrintFailure(u"Could not connect to running Telegram."_q);
++		return PrintFailure(u"Could not connect to running tele."_q);
+ 	} else if (!Platform::LocalSocketPeerAllowed(socket.socketDescriptor())) {
+ 		return PrintFailure(u"Untrusted socket peer."_q);
+ 	}
+diff --git a/Telegram/SourceFiles/core/control/external_control.cpp b/Telegram/SourceFiles/core/control/external_control.cpp
+index 383271cc1787e87dbdf5cfcef7da2888d5237c1f..bda0916b58e654c8398cf8e50c6e8707ac52f5f1 100644
+--- a/Telegram/SourceFiles/core/control/external_control.cpp
++++ b/Telegram/SourceFiles/core/control/external_control.cpp
+@@ -133,7 +133,7 @@ void RequestEnableAutomation() {
+ 		FillAutomationConfirmBox(
+ 			box,
+ 			u"An external program is trying to control "
+-			u"Telegram Desktop over the local socket — read open "
++			u"tele over the local socket — read open "
+ 			u"windows and activate them, change the proxy and theme, "
+ 			u"turn notifications on or off, lock the app, read chat IDs "
+ 			u"and edit synced chat folders.\n\n"
+@@ -868,7 +868,7 @@ QByteArray HandleExternalControl(
+ 		}
+ 		RequestEnableAutomation();
+ 		return Error(u"local automation is disabled — confirm in the "
+-			u"Telegram window to enable"_q);
++			u"tele window to enable"_q);
+ 	} else if (command == u"automation-off"_q) { // TEMP test helper.
+ 		Core::App().settings().writePref<bool>(kAutomationKey, false);
+ 		auto object = QJsonObject();
 diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
-index a0468be48a2fadac17a98b2cd987caa06d614e99..ec3510cbe86afd9f889f87ce32f6672f8b90404b 100644
+index eb160dd81e792381b114d46b7ac8de227e3cadec..691b945a0eeaf75ff03f6b67c0223034534be6aa 100644
 --- a/Telegram/SourceFiles/core/crash_report_window.cpp
 +++ b/Telegram/SourceFiles/core/crash_report_window.cpp
 @@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "platform/platform_specific.h"
- #include "base/zlib_help.h"
+ #include "window/main_window.h"
  #include "tele/tele_crash.h"
 +#include "tele/tele_lowercase.h"
  
- #include <QtWidgets/QFileDialog>
- #include <QtWidgets/QMenu>
-@@ -41,7 +42,7 @@ PreLaunchWindow::PreLaunchWindow(QString title) {
+ #include <QtCore/QStandardPaths>
+ #include <QtGui/QClipboard>
+@@ -40,7 +41,7 @@ PreLaunchWindow::PreLaunchWindow(QString title) {
  	setWindowIcon(Window::CreateIcon());
  	setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
  
@@ -55,16 +192,21 @@ index a0468be48a2fadac17a98b2cd987caa06d614e99..ec3510cbe86afd9f889f87ce32f6672f
  
  	QPalette p(palette());
  	p.setColor(QPalette::Window, QColor(255, 255, 255));
-@@ -246,7 +247,7 @@ NotStartedWindow::NotStartedWindow()
- : _label(this)
+@@ -246,10 +247,9 @@ NotStartedWindow::NotStartedWindow()
  , _log(this)
  , _close(this) {
--	_label.setText(u"Could not start Telegram Desktop!\nYou can see complete log below:"_q);
-+	_label.setText(Tele::Lower(u"Could not start tele!\nYou can see complete log below:"_q));
+ 	const auto log = Logs::full();
+-	_label.setText(log.isEmpty()
+-		? u"Could not start Telegram Desktop!"_q
+-		: u"Could not start Telegram Desktop!\n"
+-			"You can see complete log below:"_q);
++	_label.setText(Tele::Lower(log.isEmpty()
++		? u"Could not start tele!"_q
++		: u"Could not start tele!\nYou can see complete log below:"_q));
+ 	_log.setPlainText(log.isEmpty() ? CrashReports::OpenError() : log);
  
- 	_log.setPlainText(Logs::full());
- 
-@@ -394,9 +395,9 @@ LastCrashedWindow::LastCrashedWindow(
+ 	connect(&_close, &QPushButton::clicked, [=] { close(); });
+@@ -396,9 +396,9 @@ LastCrashedWindow::LastCrashedWindow(
  		[=] { networkSettings(); });
  
  	if (_sendingState == SendingNoReport) {
@@ -76,7 +218,7 @@ index a0468be48a2fadac17a98b2cd987caa06d614e99..ec3510cbe86afd9f889f87ce32f6672f
  	}
  
  	if (_updaterData) {
-@@ -487,9 +488,9 @@ LastCrashedWindow::LastCrashedWindow(
+@@ -489,9 +489,9 @@ LastCrashedWindow::LastCrashedWindow(
  	});
  	_saveReport.setText(u"SAVE TO FILE"_q);
  	connect(&_saveReport, &QPushButton::clicked, [=] { saveReport(); });
@@ -88,7 +230,7 @@ index a0468be48a2fadac17a98b2cd987caa06d614e99..ec3510cbe86afd9f889f87ce32f6672f
  	});
  
  	_send.setText(u"SEND CRASH REPORT"_q);
-@@ -507,7 +508,7 @@ LastCrashedWindow::LastCrashedWindow(
+@@ -509,7 +509,7 @@ LastCrashedWindow::LastCrashedWindow(
  }
  
  void LastCrashedWindow::saveReport() {
@@ -97,7 +239,7 @@ index a0468be48a2fadac17a98b2cd987caa06d614e99..ec3510cbe86afd9f889f87ce32f6672f
  	if (!to.isEmpty()) {
  		QFile file(to);
  		if (file.open(QIODevice::WriteOnly)) {
-@@ -629,12 +630,12 @@ void LastCrashedWindow::checkingFinished() {
+@@ -631,12 +631,12 @@ void LastCrashedWindow::checkingFinished() {
  	LOG(("Crash report check for sending done, result: %1").arg(QString::fromUtf8(result)));
  
  	if (result == "Old") {
@@ -112,33 +254,11 @@ index a0468be48a2fadac17a98b2cd987caa06d614e99..ec3510cbe86afd9f889f87ce32f6672f
  		_sendingState = SendingUnofficial;
  		updateControls();
  		return;
-diff --git a/Telegram/SourceFiles/core/external_control.cpp b/Telegram/SourceFiles/core/external_control.cpp
-index 94195ca8e14518afd808fbcba32cad94a42eafbf..56df95b2196d2b60a6887ce19ca984fc90673594 100644
---- a/Telegram/SourceFiles/core/external_control.cpp
-+++ b/Telegram/SourceFiles/core/external_control.cpp
-@@ -117,7 +117,7 @@ void RequestEnableAutomation() {
- 		FillAutomationConfirmBox(
- 			box,
- 			u"An external program is trying to control "
--			u"Telegram Desktop over the local socket — read open "
-+			u"tele over the local socket — read open "
- 			u"windows and activate them, change the proxy, the theme "
- 			u"and lock the app.\n\nEnable local "
- 			u"automation? While it is on, anything running under your "
-@@ -596,7 +596,7 @@ QByteArray HandleExternalControl(const QString &command) {
- 		}
- 		RequestEnableAutomation();
- 		return Error(u"local automation is disabled — confirm in the "
--			u"Telegram window to enable"_q);
-+			u"tele window to enable"_q);
- 	} else if (command == u"automation-off"_q) { // TEMP test helper.
- 		Core::App().settings().writePref<bool>(kAutomationKey, false);
- 		auto object = QJsonObject();
 diff --git a/Telegram/SourceFiles/export/output/export_output_html.cpp b/Telegram/SourceFiles/export/output/export_output_html.cpp
-index d6f2fa36632abfdcb389fa5d9df71a35db20dcf1..f03211bdfb593aed539be25017ef8cf13237b077 100644
+index 73a380ec247624c1caf2cfc6ffeb3ee4214ceba6..312cb02cc3d951eca3397f259e43874748b6125d 100644
 --- a/Telegram/SourceFiles/export/output/export_output_html.cpp
 +++ b/Telegram/SourceFiles/export/output/export_output_html.cpp
-@@ -3933,7 +3933,7 @@ auto HtmlWriter::Wrap::pushMessage(
+@@ -3932,7 +3932,7 @@ auto HtmlWriter::Wrap::pushMessage(
  			dialog,
  			basePath,
  			"This message is not supported by this version "
@@ -169,10 +289,10 @@ index 98a5e43c9b58bc84b95d7fd0334b860072b9cff5..340b3bdc175070221307ed8f8829fbb4
  
  rpl::producer<QString> Value(ushort key) {
 diff --git a/Telegram/SourceFiles/mtproto/web_proxy/web_proxy_transport.cpp b/Telegram/SourceFiles/mtproto/web_proxy/web_proxy_transport.cpp
-index e25ad970e84686e9aca061d02c274048793b5ad4..8c73ef820d75a3047c566da96fdb60e02473ec21 100644
+index fb7bbe2148c7e3435e8131e4ab06e02b53a2f0e4..4a46b22c6d3b07197bd782c33aa5c33ca8717187 100644
 --- a/Telegram/SourceFiles/mtproto/web_proxy/web_proxy_transport.cpp
 +++ b/Telegram/SourceFiles/mtproto/web_proxy/web_proxy_transport.cpp
-@@ -1617,7 +1617,7 @@ QByteArray Transport::Private::page(const QString &nonce) const {
+@@ -1623,7 +1623,7 @@ QByteArray Transport::Private::page(const QString &nonce) const {
  body{font:16px system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6f8;color:#17212b}
  main{width:min(34rem,calc(100% - 4rem));padding:2rem;text-align:center}h1{font-size:1.5rem}#state{color:#5288c1}.traffic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:1.5rem 0;text-align:left}.traffic div{padding:1rem;border:1px solid #dce3e9;border-radius:.75rem;background:#fff}.traffic dt{font-size:.8rem;color:#6c7883}.traffic dd{margin:.35rem 0 0;font-size:1.1rem;font-weight:600}.traffic small{display:block;margin-top:.25rem;color:#5288c1;font-size:.8rem;font-weight:400}.note{font-size:.8rem;color:#6c7883}iframe{display:none}
  </style>
@@ -181,7 +301,7 @@ index e25ad970e84686e9aca061d02c274048793b5ad4..8c73ef820d75a3047c566da96fdb60e0
  <script nonce="%2">
  (()=>{
  const relayOrigin=%1,relayBase=%3,state=document.getElementById('state');
-@@ -1665,15 +1665,15 @@ uR"HTML(
+@@ -1671,15 +1671,15 @@ uR"HTML(
    guard.channel.addEventListener('close',check,{once:true});guard.first.addEventListener('connectionstatechange',check);guard.second.addEventListener('connectionstatechange',check);
   }catch(error){restartRtc(guard)}};
  local.onopen=()=>{local.send(JSON.stringify({t:'auth',token,browser}));startRtc()};
@@ -223,41 +343,59 @@ index b2c548ecf5c70b6f8d51141260a673effdd172d1..9063123c07c0f49ba1565bd5ac252a52
  			ensureWindowShown();
  			controller().show(Box(AboutBox));
 diff --git a/Telegram/SourceFiles/platform/mac/global_menu_mac.mm b/Telegram/SourceFiles/platform/mac/global_menu_mac.mm
-index c740d7b08ddd02d4445ccfe1a06eec8c7e17af43..bbf374f6d3eb9b77626da820ed7bf270cbe4cbee 100644
+index 242d5f245d0ab9f85ad7ddd386d02be1e0b9cab5..c4b37deee7bb71be805baa424a5d367cde1fb1b8 100644
 --- a/Telegram/SourceFiles/platform/mac/global_menu_mac.mm
 +++ b/Telegram/SourceFiles/platform/mac/global_menu_mac.mm
-@@ -426,7 +426,7 @@ void Manager::buildAppleMenu(QMenu *main) {
- 			});
- 		};
- 		_about = main->addAction(
--			u"About Telegram"_q,
-+			u"About tele"_q,
- 			std::move(callback));
- 		_about->setMenuRole(QAction::AboutQtRole);
- 	}
-@@ -660,7 +660,7 @@ void Manager::buildWindowMenu(QMenu *window) {
- 	}
- 	window->addSeparator();
- 	_showTelegram = window->addAction(
--		u"Show Telegram"_q,
-+		u"Show tele"_q,
- 		receiver,
- 		[this] {
- 			if (const auto w = resolveActiveWindow()) {
-@@ -672,7 +672,7 @@ void Manager::buildWindowMenu(QMenu *window) {
+@@ -193,7 +193,7 @@ void SendKeySequence(
+ 		objectForInfoDictionaryKey:@"CFBundleName"];
+ 	return [name isKindOfClass:[NSString class]]
+ 		? QString::fromNSString(name)
+-		: u"Telegram"_q;
++		: u"tele"_q;
  }
  
- void Manager::buildMenu() {
--	buildAppleMenu(_menuBar->addMenu(u"Telegram"_q));
-+	buildAppleMenu(_menuBar->addMenu(u"tele"_q));
- 	_file = _menuBar->addMenu(u"File"_q);
- 	buildFileMenu(_file);
- 	_edit = _menuBar->addMenu(u"Edit"_q);
+ [[nodiscard]] NSMenu *AddSubmenu(NSMenu *menu, NSString *title) {
+@@ -437,7 +437,7 @@ void Manager::checkForUpdates(not_null<Window::Controller*> window) {
+ }
+ 
+ void Manager::buildAppleMenu(NSMenu *main) {
+-	_about = AddMenuAction(main, @"About Telegram", [this] {
++	_about = AddMenuAction(main, @"About tele", [this] {
+ 		withActiveWindow([](not_null<Window::Controller*> window) {
+ 			window->show(Box(AboutBox));
+ 		});
+@@ -474,7 +474,7 @@ void Manager::buildAppleMenu(NSMenu *main) {
+ 		NSApp.servicesMenu = _services.submenu;
+ 	}
+ 	[main addItem:[NSMenuItem separatorItem]];
+-	_hide = [main addItemWithTitle:@"Hide Telegram"
++	_hide = [main addItemWithTitle:@"Hide tele"
+ 		action:@selector(hide:)
+ 		keyEquivalent:@"h"];
+ 	_hideOthers = [main addItemWithTitle:@"Hide Others"
+@@ -486,7 +486,7 @@ void Manager::buildAppleMenu(NSMenu *main) {
+ 		action:@selector(unhideAllApplications:)
+ 		keyEquivalent:@""];
+ 	[main addItem:[NSMenuItem separatorItem]];
+-	_quit = [main addItemWithTitle:@"Quit Telegram"
++	_quit = [main addItemWithTitle:@"Quit tele"
+ 		action:@selector(terminate:)
+ 		keyEquivalent:@"q"];
+ }
+@@ -577,7 +577,7 @@ void Manager::buildWindowMenu(NSMenu *window) {
+ 	_newGroup = add(@"New Group", [](auto sc) { sc->showNewGroup(); });
+ 	_newChannel = add(@"New Channel", [](auto sc) { sc->showNewChannel(); });
+ 	[window addItem:[NSMenuItem separatorItem]];
+-	_showTelegram = AddMenuAction(window, @"Show Telegram", [this] {
++	_showTelegram = AddMenuAction(window, @"Show tele", [this] {
+ 		if (const auto w = resolveActiveWindow()) {
+ 			w->widget()->showFromTray();
+ 		}
 diff --git a/Telegram/SourceFiles/platform/mac/specific_mac.mm b/Telegram/SourceFiles/platform/mac/specific_mac.mm
-index 948a6b576ffde00671367d270829dd9eebdb0b39..8f03f7ae9514eb0cebbf97c4c8dfbb80104ee595 100644
+index e998fa86c979e5b01ead700d78b0ba0cda1b08d8..ac9f0f37aacf2806db8e2193d6dde46fadbb397e 100644
 --- a/Telegram/SourceFiles/platform/mac/specific_mac.mm
 +++ b/Telegram/SourceFiles/platform/mac/specific_mac.mm
-@@ -251,8 +251,8 @@ void ShowTranslocationError() {
+@@ -256,8 +256,8 @@ void ShowTranslocationError() {
  
  	NSAlert *alert = [[NSAlert alloc] init];
  	alert.alertStyle = NSAlertStyleCritical;
@@ -286,10 +424,10 @@ index 09b3f8c9c1735b7d082bb4c63be5686b2b0ce99c..555289ef29cda4e14cf3c113530fc05a
  
  	auto isGraphite = ([NSColor currentControlTint] == NSGraphiteControlTint);
 diff --git a/Telegram/SourceFiles/platform/win/specific_win.cpp b/Telegram/SourceFiles/platform/win/specific_win.cpp
-index 3672cfa8612fb4605a2ffc463f90383e9c146cd3..4817dd770b821997785faf937e05193b08f6e464 100644
+index 2ab29b7f869f171dd4af3bc736e5407e4bfbecb3..49244d408de3f478fa36b9a48e2f57463fca79ed 100644
 --- a/Telegram/SourceFiles/platform/win/specific_win.cpp
 +++ b/Telegram/SourceFiles/platform/win/specific_win.cpp
-@@ -461,8 +461,8 @@ void AutostartToggle(bool enabled, Fn<void(bool)> done) {
+@@ -460,8 +460,8 @@ void AutostartToggle(bool enabled, Fn<void(bool)> done) {
  		silent,
  		FOLDERID_Startup,
  		L"-autostart",
@@ -300,7 +438,7 @@ index 3672cfa8612fb4605a2ffc463f90383e9c146cd3..4817dd770b821997785faf937e05193b
  	if (done) {
  		done(enabled && success);
  	}
-@@ -837,8 +837,8 @@ void psSendToMenu(bool send, bool silent) {
+@@ -836,8 +836,8 @@ void psSendToMenu(bool send, bool silent) {
  		silent,
  		FOLDERID_SendTo,
  		L"--",

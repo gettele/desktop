@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 24 Dec 2026 14:26:21 +0300
+Subject: [PATCH] fix: kept auto-delete messages no longer use up windows
+ timers
+
+---
+ Telegram/SourceFiles/history/history_item.h |  3 +--
+ Telegram/SourceFiles/tele/tele_deleted.cpp  | 21 +--------------------
+ 2 files changed, 2 insertions(+), 22 deletions(-)
+
+diff --git a/Telegram/SourceFiles/history/history_item.h b/Telegram/SourceFiles/history/history_item.h
+index f5358842dc367f6ac010f4c418d9621870f70810..186179a782bfd9f180d2246885f79229617cd1ab 100644
+--- a/Telegram/SourceFiles/history/history_item.h
++++ b/Telegram/SourceFiles/history/history_item.h
+@@ -684,6 +684,7 @@ public:
+ 	[[nodiscard]] TimeId ttlDestroyAt() const {
+ 		return _ttlDestroyAt;
+ 	}
++	void applyTTL(TimeId destroyAt);
+ 
+ 	[[nodiscard]] int boostsApplied() const {
+ 		return _boostsApplied;
+@@ -793,8 +794,6 @@ private:
+ 	void applyTTL(const MTPDmessage &data);
+ 	void applyTTL(const MTPDmessageService &data);
+ 
+-	void applyTTL(TimeId destroyAt);
+-
+ 	// For an invoice button we replace the button text with a "Receipt" key.
+ 	// It should show the receipt for the payed invoice. Still let mobile apps do that.
+ 	void replaceBuyWithReceiptInMarkup();
+diff --git a/Telegram/SourceFiles/tele/tele_deleted.cpp b/Telegram/SourceFiles/tele/tele_deleted.cpp
+index bfd8821012766cc99453d006a37574f5e54c0cdc..cc97c59b5d714c31cee39813a62679e24a94b809 100644
+--- a/Telegram/SourceFiles/tele/tele_deleted.cpp
++++ b/Telegram/SourceFiles/tele/tele_deleted.cpp
+@@ -1,6 +1,5 @@
+ #include "tele/tele_deleted.h"
+ 
+-#include "base/call_delayed.h"
+ #include "base/unixtime.h"
+ #include "core/application.h"
+ #include "data/data_channel.h"
+@@ -37,7 +36,6 @@ namespace {
+ 
+ constexpr auto kFadeOpacity = 0.5;
+ constexpr auto kExpiryMargin = TimeId(60);
+-constexpr auto kExpiryCheckLimit = TimeId(86400);
+ 
+ using Items = base::flat_map<MsgId, not_null<HistoryItem*>>;
+ using Marks = base::flat_map<
+@@ -323,23 +321,6 @@ void Forget(
+ 		&& !(media && media->ttlSeconds());
+ }
+ 
+-void ScheduleExpiry(
+-		not_null<Main::Session*> session,
+-		FullMsgId id,
+-		TimeId expires) {
+-	const auto left = expires - base::unixtime::now();
+-	const auto wait = std::clamp(left, TimeId(1), kExpiryCheckLimit);
+-	base::call_delayed(crl::time(wait) * 1000, session, [=] {
+-		if (expires > base::unixtime::now()) {
+-			ScheduleExpiry(session, id, expires);
+-		} else if (const auto item = session->data().message(id)) {
+-			if (IsKeptDeleted(item)) {
+-				session->data().destroyMessageWithCacheCleanup(item);
+-			}
+-		}
+-	});
+-}
+-
+ [[nodiscard]] bool WantedIn(not_null<History*> history) {
+ 	const auto peer = history->peer;
+ 	if (peer->isSelf()) {
+@@ -455,7 +436,7 @@ void Restore(not_null<History*> history) {
+ 			Get().inferred[session][history].emplace(item->id);
+ 		}
+ 		if (expires) {
+-			ScheduleExpiry(session, item->fullId(), expires);
++			item->applyTTL(expires);
+ 		}
+ 	}
+ 	Get().changes.fire_copy(history);

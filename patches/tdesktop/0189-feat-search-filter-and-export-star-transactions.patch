@@ -17,10 +17,10 @@ Subject: [PATCH] feat: search, filter and export star transactions
  create mode 100644 Telegram/SourceFiles/tele/tele_stars_tools.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 48b5102d898f265116c66f9f6dc389d71341df8c..909f156d3377bb0d0bebddf9837a12e57c02c83f 100644
+index 63fc236e91e5e968c29c26e331877964747f8685..2f18299e49390d5cb28935c8e359196c49dc2fe0 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3198,6 +3198,8 @@ PRIVATE
+@@ -3370,6 +3370,8 @@ PRIVATE
      tele/tele_silent.h
      tele/tele_spoilers.cpp
      tele/tele_spoilers.h
@@ -30,7 +30,7 @@ index 48b5102d898f265116c66f9f6dc389d71341df8c..909f156d3377bb0d0bebddf9837a12e5
      tele/tele_sticker_captions.h
      tele/tele_streamer_mode.cpp
 diff --git a/Telegram/SourceFiles/info/statistics/info_statistics_list_controllers.cpp b/Telegram/SourceFiles/info/statistics/info_statistics_list_controllers.cpp
-index 18ad0d94b21e7de7c755a0d98b4c0a4cb41aca93..093ef69b63f52aabce51ac6dec620019a6504ae4 100644
+index 0b6bccb0d61b8efa8f781ca97f3c8916ff258859..ce7368ab675fd1c616c7e82c21689309bf744725 100644
 --- a/Telegram/SourceFiles/info/statistics/info_statistics_list_controllers.cpp
 +++ b/Telegram/SourceFiles/info/statistics/info_statistics_list_controllers.cpp
 @@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -41,7 +41,7 @@ index 18ad0d94b21e7de7c755a0d98b4c0a4cb41aca93..093ef69b63f52aabce51ac6dec620019
  #include "ui/effects/credits_graphics.h"
  #include "ui/effects/outline_segments.h" // Ui::UnreadStoryOutlineGradient.
  #include "ui/effects/toggle_arrow.h"
-@@ -1215,6 +1216,9 @@ public:
+@@ -1218,6 +1219,9 @@ public:
  	void requestNext(int limit = 0);
  
  	[[nodiscard]] rpl::producer<bool> showMoreShownValue() const;
@@ -51,15 +51,15 @@ index 18ad0d94b21e7de7c755a0d98b4c0a4cb41aca93..093ef69b63f52aabce51ac6dec620019
  
  private:
  	struct IconCache {
-@@ -1242,6 +1246,7 @@ private:
- 	rpl::variable<bool> _allLoaded = false;
+@@ -1246,6 +1250,7 @@ private:
  	rpl::variable<int> _loadedCount = 0;
+ 	rpl::variable<bool> _loadFailed = false;
  	bool _requesting = false;
 +	rpl::event_stream<bool> _teleSliceApplied;
  
  };
  
-@@ -1377,6 +1382,7 @@ void CreditsController::applySlice(const Data::CreditsStatusSlice &slice) {
+@@ -1389,6 +1394,7 @@ void CreditsController::applySlice(const Data::CreditsStatusSlice &slice) {
  		delegate()->peerListAppendRow(create({}, item));
  	}
  	delegate()->peerListRefreshRows();
@@ -67,7 +67,7 @@ index 18ad0d94b21e7de7c755a0d98b4c0a4cb41aca93..093ef69b63f52aabce51ac6dec620019
  }
  
  QImage CreditsController::tonIcon() {
-@@ -1585,6 +1591,21 @@ void AddCreditsHistoryList(
+@@ -1598,6 +1604,21 @@ void AddCreditsHistoryList(
  			object_ptr<PeerListWidgets>(container, &state->controller)));
  		state->controller.setDelegate(&(*state->subscriptionDelegate));
  	} else {
@@ -107,7 +107,7 @@ index 004154dea513dbb9546d27ba60bc02b7534a951d..b3e1f684937520fd627da8447ad69250
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 007a897cbcf4e86ff4ed030db33f3c5748bb352e..9ec7c72080a38838234a9ca904b98d2ab27a079f 100644
+index 082ceb1ed468cc24661a8170b684e78aaf5beb55..8725eb023d8124b57b9a307d55279d0d39faa3ea 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -65,6 +65,7 @@ const char kOptionShowRegularGiftIds[] = "tele-show-regular-gift-ids";
@@ -143,7 +143,7 @@ index 007a897cbcf4e86ff4ed030db33f3c5748bb352e..9ec7c72080a38838234a9ca904b98d2a
  	return NoCollectibleTooltipOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 27a6cb875ea4f1fb250e48ebc8ab943ce482cf40..bb5f171e272769b4a1af20a54fb1ecf9959c3fd0 100644
+index f8f328ea9f3c246c3ab9ff44dfba70bdf400707d..634d2eb84156d17f3bb67331949a6f06731887b2 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -60,6 +60,7 @@ extern const char kOptionShowRegularGiftIds[];
@@ -163,10 +163,10 @@ index 27a6cb875ea4f1fb250e48ebc8ab943ce482cf40..bb5f171e272769b4a1af20a54fb1ecf9
  [[nodiscard]] bool GiftHiddenDim();
  [[nodiscard]] bool GiftSelect();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 94c218306e44d2cc5af9bdd791cfa214a7ee55f5..9bee3e8c6a8336bdf467451cab51b940d2a47be5 100644
+index 1d01c101304b6553af514f70bd29635e797509ff..5cf7257c5a6727a139f0872d6618ad519e12241d 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -146,6 +146,7 @@ struct Spec {
+@@ -150,6 +150,7 @@ struct Spec {
  		Toggle(kOptionGiftQuantity),
  		Toggle(kOptionSeeTgButton),
  		Toggle(kOptionGiftSearch),

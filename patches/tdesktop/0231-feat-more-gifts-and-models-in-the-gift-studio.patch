@@ -26,10 +26,10 @@ Subject: [PATCH] feat: more gifts and models in the gift studio
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_studio_emoji.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 347157dfe89126c10dde2bffc59ff58a9ad6f1c3..edbdb0c32846f5da6c065d1a5a1dbb3a85b290ff 100644
+index 327e733e1184fbb3a0c25605275efaca29cae049..f8015e73df36dbbce39c6503b8ded0d21f290d71 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3103,6 +3103,8 @@ PRIVATE
+@@ -3275,6 +3275,8 @@ PRIVATE
      tele/tele_gift_studio.h
      tele/tele_gift_studio_data.cpp
      tele/tele_gift_studio_data.h

@@ -16,10 +16,10 @@ Subject: [PATCH] fix: gif frame timing and same-name downloads
  create mode 100644 Telegram/SourceFiles/tele/tele_download_paths.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 8beb15ae3cf1ea5c14b68455ad00b4b2d160d72b..c7afc87dd09955b64055943ffdcdd5e0cf1e6b34 100644
+index 6e44be13cbbac77bb9e65434cf99792ae016e690..c8410f7aea1723fae89f5782dac3f17203b25efa 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3034,6 +3034,8 @@ PRIVATE
+@@ -3206,6 +3206,8 @@ PRIVATE
      tele/tele_docked_media.h
      tele/tele_download_folders.cpp
      tele/tele_download_folders.h
@@ -29,18 +29,18 @@ index 8beb15ae3cf1ea5c14b68455ad00b4b2d160d72b..c7afc87dd09955b64055943ffdcdd5e0
      tele/tele_drafts.h
      tele/tele_drafts_box.cpp
 diff --git a/Telegram/SourceFiles/core/file_utilities.cpp b/Telegram/SourceFiles/core/file_utilities.cpp
-index af33e8e1dcec494db5a3f42e1f470bb89b2d0915..5c7e8cf32d9d37adcdd70cb98a34621a66d1c15b 100644
+index 7930f6bde4d738eb35e2386755330c0e862fcb44..f70a4f56dc91059b738487bf056b8fc1ecbe5b48 100644
 --- a/Telegram/SourceFiles/core/file_utilities.cpp
 +++ b/Telegram/SourceFiles/core/file_utilities.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/chat/attach/attach_extensions.h"
  #include "ui/toast/toast.h"
  #include "ui/delayed_activation.h"
- #include "mainwindow.h"
 +#include "tele/tele_download_paths.h"
  
  #include <QtCore/QCoreApplication>
  #include <QtCore/QStandardPaths>
-@@ -105,7 +106,7 @@ QString filedialogDefaultName(
+@@ -106,7 +107,7 @@ QString filedialogDefaultName(
  		const auto nameBase = (dir.endsWith('/') ? dir : (dir + '/'))
  			+ base;
  		name = nameBase + extension;
@@ -50,7 +50,7 @@ index af33e8e1dcec494db5a3f42e1f470bb89b2d0915..5c7e8cf32d9d37adcdd70cb98a34621a
  		}
  	}
 diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/data/data_document.cpp
-index b7637118910599f526fd680acb1e1a9852b25ff8..8c50335cef766f06acebbed04fa6e5ae8f04fe18 100644
+index 70bccf1b4946d6dbea91618e6950613e7ce88d41..609016587b3c1e193dd27a1e65492a9c40673d88 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
 @@ -42,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -61,7 +61,7 @@ index b7637118910599f526fd680acb1e1a9852b25ff8..8c50335cef766f06acebbed04fa6e5ae
  
  #include <QtCore/QBuffer>
  #include <QtCore/QMimeType>
-@@ -205,7 +206,7 @@ QString FileNameUnsafe(
+@@ -359,7 +360,7 @@ QString FileNameUnsafe(
  	}
  	QString nameBase = path + nameStart;
  	name = nameBase + extension;
@@ -71,10 +71,10 @@ index b7637118910599f526fd680acb1e1a9852b25ff8..8c50335cef766f06acebbed04fa6e5ae
  	}
  
 diff --git a/Telegram/SourceFiles/media/streaming/media_streaming_video_track.cpp b/Telegram/SourceFiles/media/streaming/media_streaming_video_track.cpp
-index 01f761497f5368300b55ed6acde622b81ebc40f9..a9a5a6b6e57f4c2c9949d0c6a0285419dae1d08a 100644
+index f1666691cf77e220f1af19756eead2ef19d650a3..2dc4679c33038f2d48d8fd382bc78863f7841cdb 100644
 --- a/Telegram/SourceFiles/media/streaming/media_streaming_video_track.cpp
 +++ b/Telegram/SourceFiles/media/streaming/media_streaming_video_track.cpp
-@@ -1162,8 +1162,11 @@ not_null<VideoTrack::Frame*> VideoTrack::Shared::frameForPaint() {
+@@ -1164,8 +1164,11 @@ not_null<VideoTrack::Frame*> VideoTrack::Shared::frameForPaint() {
  }
  
  VideoTrack::FrameWithIndex VideoTrack::Shared::frameForPaintWithIndex() {

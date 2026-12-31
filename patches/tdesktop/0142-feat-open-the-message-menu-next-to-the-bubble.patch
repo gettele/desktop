@@ -18,10 +18,10 @@ Subject: [PATCH] feat: open the message menu next to the bubble
  create mode 100644 Telegram/SourceFiles/tele/tele_rmb_beside_bubble.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index cd5c642d79b0ec183952655dfa29832156b6a59f..a003eaf22d397b8ef66dc035b210c4782bde4eab 100644
+index 25e1b836e689276453478858446e9afdd93d3080..a9e7bcdecaf20b69234a7ab18a9e54ddd27eb47b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3126,6 +3126,8 @@ PRIVATE
+@@ -3298,6 +3298,8 @@ PRIVATE
      tele/tele_recent_emoji.h
      tele/tele_rich_timestamps.cpp
      tele/tele_rich_timestamps.h
@@ -31,10 +31,10 @@ index cd5c642d79b0ec183952655dfa29832156b6a59f..a003eaf22d397b8ef66dc035b210c478
      tele/tele_screen_capture.h
      tele/tele_secret_media.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 44aa4acb25a0806fc7f84861ffa20e1d5741b1e7..09940b44841114c93165a4f035064e4bbc79be80 100644
+index 915c1ccb6720f72b069777d4ac103d4f171d8fd5..f09adc7f6458f61078537392bbbbaa1a3023fa29 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -146,6 +146,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -147,6 +147,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_message_menu.h"
  #include "tele/tele_options.h"
  #include "tele/tele_protected.h"
@@ -42,7 +42,7 @@ index 44aa4acb25a0806fc7f84861ffa20e1d5741b1e7..09940b44841114c93165a4f035064e4b
  
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
-@@ -2929,6 +2930,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -2942,6 +2943,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			return;
  		}
  	}
@@ -54,7 +54,7 @@ index 44aa4acb25a0806fc7f84861ffa20e1d5741b1e7..09940b44841114c93165a4f035064e4b
  	auto selectedState = getSelectionState();
  
  	// -2 - has full selected items, but not over, -1 - has selection, but no over, 0 - no selection, 1 - over text, 2 - over full selected items
-@@ -3634,8 +3640,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3645,8 +3651,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				&& _dragStateItem) {
  				return groupLeaderOrSelf(_dragStateItem);
  			}
@@ -65,7 +65,7 @@ index 44aa4acb25a0806fc7f84861ffa20e1d5741b1e7..09940b44841114c93165a4f035064e4b
  				: Element::HoveredLink()
  				? Element::HoveredLink()->data().get()
  				: nullptr;
-@@ -4042,8 +4048,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4062,8 +4068,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  	}
  	using namespace HistoryView::Reactions;
  	const auto desiredPosition = e->globalPos();
@@ -77,10 +77,10 @@ index 44aa4acb25a0806fc7f84861ffa20e1d5741b1e7..09940b44841114c93165a4f035064e4b
  	const auto attached = reactItem
  		? AttachSelectorToMenu(
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-index afdb455775659835a52ae5cbefc1d801856653e9..f1ad5903ea189527fe0879154a139ade510dfa5b 100644
+index cdbc72ecbaefd79a4c6f9dea16b0a991e4d98542..1212d7b7d412bc1dee28e4625677d8eefa4ca4d2 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-@@ -107,6 +107,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -108,6 +108,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_options.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_protected.h"
@@ -88,7 +88,7 @@ index afdb455775659835a52ae5cbefc1d801856653e9..f1ad5903ea189527fe0879154a139ade
  
  #include "styles/style_chat.h"
  
-@@ -4755,7 +4756,11 @@ void ListWidget::showContextMenu(
+@@ -4834,7 +4835,11 @@ void ListWidget::showContextMenu(
  		request.link = link;
  		request.view = _overElement;
  		request.item = overItem;
@@ -101,7 +101,7 @@ index afdb455775659835a52ae5cbefc1d801856653e9..f1ad5903ea189527fe0879154a139ade
  		request.point = _overState.point;
  		request.quote = (_overElement
  			&& _selectedTextItem == _overElement->data())
-@@ -4779,7 +4784,7 @@ void ListWidget::showContextMenu(
+@@ -4858,7 +4863,7 @@ void ListWidget::showContextMenu(
  	using namespace HistoryView::Reactions;
  	const auto desiredPosition = e->globalPos();
  	const auto reactItem = highlighted ? overItem : (_overElement
@@ -263,10 +263,10 @@ index 0000000000000000000000000000000000000000..e2a954bd328b769513b771fd54a5521d
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 847ecc03091cf95c9f89c4de3640429057b7303b..03360c81d03db00bd43be2dd4057fb355d38f5f7 100644
+index c1e400d68bfd66362a361edd98597444073bcd1f..a56b963acd63e79e77058ea1d78f21df395b4dbd 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -161,6 +161,7 @@ struct Spec {
+@@ -165,6 +165,7 @@ struct Spec {
  		Toggle(kOptionCalcmulaPreview),
  		Toggle(kOptionCopyEmojiId),
  		Toggle(kOptionCopyMarkdown),

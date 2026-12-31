@@ -11,10 +11,10 @@ Subject: [PATCH] feat: move chats instantly in the chat list
  4 files changed, 17 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-index 50827e683853412f1f8b881da9b646e709cbc488..39abd187a167a7edcdeb620a9f553baaf4555657 100644
+index 10e4988789d1cad4eabfc9f39c4e7ab0a31646c0..be76581d940d1a0fba6adb00b2ea7f7dbc853464 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -2301,7 +2301,8 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
+@@ -2390,7 +2390,8 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
  }
  
  bool InnerWidget::skipChatsListFreeze() const {

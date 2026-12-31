@@ -30,10 +30,10 @@ Subject: [PATCH] feat: add ghost mode
  create mode 100644 Telegram/SourceFiles/tele/tele_ghost.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 95df9b65e20e8bee807f38f5307e1c0a18042ad2..f118a3b31056f550c6922ec1c47851dfe58b0fca 100644
+index a973eaf3b67a8ded9fe3c7d9a910a01a875c68fa..43bf4fa3aeb39a277c5397afef98fa93027ed72b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2992,6 +2992,8 @@ PRIVATE
+@@ -3164,6 +3164,8 @@ PRIVATE
      tele/tele_folders.h
      tele/tele_gifts.cpp
      tele/tele_gifts.h
@@ -65,10 +65,10 @@ index 5bf904a8c9655ab42d2fc52d5ef3ce389586418a..4c7e30274b21b065ee961be3023e3e20
  	if (!user) {
  		return false;
 diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api/api_sending.cpp
-index f6b6152fb5f89f4ddf6e25b0973bbcbb9a1ec4a2..59aa08437bab6a44b376c1a018004b0a34022adc 100644
+index 7b6b1bc16ae827945125e2c4ec07e7311f63de80..722fba531945b7f05a1f3620397a5599741d970c 100644
 --- a/Telegram/SourceFiles/api/api_sending.cpp
 +++ b/Telegram/SourceFiles/api/api_sending.cpp
-@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/text/text_entity.h" // TextWithEntities.
  #include "ui/item_text_options.h" // Ui::ItemTextOptions.
@@ -76,7 +76,7 @@ index f6b6152fb5f89f4ddf6e25b0973bbcbb9a1ec4a2..59aa08437bab6a44b376c1a018004b0a
  
  namespace Api {
  namespace {
-@@ -213,6 +214,7 @@ void SendExistingMedia(
+@@ -226,6 +227,7 @@ void SendExistingMedia(
  
  	message.action.clearDraft = false;
  	message.action.generateLocal = true;
@@ -85,10 +85,10 @@ index f6b6152fb5f89f4ddf6e25b0973bbcbb9a1ec4a2..59aa08437bab6a44b376c1a018004b0a
  
  	const auto newId = FullMsgId(
 diff --git a/Telegram/SourceFiles/api/api_updates.cpp b/Telegram/SourceFiles/api/api_updates.cpp
-index d38e2179d070c63655dc2433887f847410c2e4bf..81aeb58789095d7ec9355c7ff605f8c1b404845c 100644
+index b5e7fee264d5126fba2558dedca84567e15b8074..72fbb6319339218c6cafa112600e2fc0dc0e1059 100644
 --- a/Telegram/SourceFiles/api/api_updates.cpp
 +++ b/Telegram/SourceFiles/api/api_updates.cpp
-@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -84,6 +84,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "wallet/wallet_transfer_messages.h"
  #include "window/window_controller.h"
  #include "window/window_session_controller.h"
@@ -96,7 +96,7 @@ index d38e2179d070c63655dc2433887f847410c2e4bf..81aeb58789095d7ec9355c7ff605f8c1
  
  namespace Api {
  namespace {
-@@ -1085,7 +1086,8 @@ void Updates::updateOnline(crl::time lastNonIdleTime, bool gotOtherOffline) {
+@@ -1203,7 +1204,8 @@ void Updates::updateOnline(crl::time lastNonIdleTime, bool gotOtherOffline) {
  	});
  
  	const auto &config = _session->serverConfig();
@@ -107,10 +107,10 @@ index d38e2179d070c63655dc2433887f847410c2e4bf..81aeb58789095d7ec9355c7ff605f8c1
  	Assert(updateIn >= 0);
  	if (isOnline) {
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index b10a0da84a4893ab6474cf7603a3eea180db1459..291ebde84786d6db1106f35685b467552a8699f7 100644
+index 8eb887396851ef89f7ef9215eeb0bb25935d1086..291856a0f6104dd9f83f1cd5f75066e720047bcb 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -120,6 +120,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -123,6 +123,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_lock_widgets.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_secret_media.h"
@@ -118,7 +118,7 @@ index b10a0da84a4893ab6474cf7603a3eea180db1459..291ebde84786d6db1106f35685b46755
  
  namespace {
  
-@@ -1536,7 +1537,8 @@ void ApiWrap::markContentsRead(
+@@ -1623,7 +1624,8 @@ void ApiWrap::markContentsRead(
  	for (const auto &item : items) {
  		if (Tele::KeepsSecretMedia(item)
  			|| !item->markContentsRead(true)
@@ -128,7 +128,7 @@ index b10a0da84a4893ab6474cf7603a3eea180db1459..291ebde84786d6db1106f35685b46755
  			continue;
  		}
  		if (const auto channel = item->history()->peer->asChannel()) {
-@@ -1563,7 +1565,8 @@ void ApiWrap::markContentsRead(
+@@ -1650,7 +1652,8 @@ void ApiWrap::markContentsRead(
  void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {
  	if (Tele::KeepsSecretMedia(item)
  		|| !item->markContentsRead(true)
@@ -138,7 +138,7 @@ index b10a0da84a4893ab6474cf7603a3eea180db1459..291ebde84786d6db1106f35685b46755
  		return;
  	}
  	const auto ids = MTP_vector<MTPint>(1, MTP_int(item->id));
-@@ -4052,7 +4055,7 @@ mtpRequestId ApiWrap::requestGlobalMedia(
+@@ -4144,7 +4147,7 @@ mtpRequestId ApiWrap::requestGlobalMedia(
  }
  
  void ApiWrap::sendAction(const SendAction &action) {
@@ -147,7 +147,7 @@ index b10a0da84a4893ab6474cf7603a3eea180db1459..291ebde84786d6db1106f35685b46755
  		&& !action.options.shortcutId
  		&& !action.replaceMediaOf) {
  		const auto topicRootId = action.replyTo.topicRootId;
-@@ -4070,6 +4073,7 @@ void ApiWrap::sendAction(const SendAction &action) {
+@@ -4162,6 +4165,7 @@ void ApiWrap::sendAction(const SendAction &action) {
  		} else {
  			_session->data().histories().readInbox(action.history);
  		}
@@ -155,7 +155,7 @@ index b10a0da84a4893ab6474cf7603a3eea180db1459..291ebde84786d6db1106f35685b46755
  		action.history->getReadyFor(ShowAtTheEndMsgId);
  	}
  	_sendActions.fire_copy(action);
-@@ -4169,6 +4173,7 @@ FullMsgId ApiWrap::forwardMessages(
+@@ -4245,6 +4249,7 @@ FullMsgId ApiWrap::forwardMessages(
  	if (!action.options.scheduled && !action.options.shortcutId) {
  		histories.readInbox(history);
  	}
@@ -163,16 +163,16 @@ index b10a0da84a4893ab6474cf7603a3eea180db1459..291ebde84786d6db1106f35685b46755
  	const auto sendAs = action.options.sendAs;
  	const auto silentPost = ShouldSendSilent(peer, action.options);
  
-@@ -4525,7 +4530,7 @@ void ApiWrap::sendVoiceMessage(
- 		std::shared_ptr<Media::Encode::VideoSource> videoSource,
- 		const SendAction &action) {
- 	const auto caption = TextWithTags();
+@@ -4633,7 +4638,7 @@ void ApiWrap::sendVoiceMessage(
+ 		});
+ 		return;
+ 	}
 -	const auto to = FileLoadTaskOptions(action);
 +	const auto to = FileLoadTaskOptions(Tele::WithGhostSchedule(action));
- 	_fileLoader->addTask(
- 		std::make_unique<FileLoadTask>(FileLoadTask::VoiceArgs{
- 			.session = &session(),
-@@ -4605,6 +4610,7 @@ void ApiWrap::sendFiles(
+ 	_transcribes->whenSent(std::move(transcription), action, [=](
+ 			HistoryTranscription transcription) {
+ 		_fileLoader->addTask(
+@@ -4726,6 +4731,7 @@ void ApiWrap::sendFiles(
  				&Ui::PreparedFile::sendAsVoice))) {
  		album = nullptr;
  	}
@@ -180,7 +180,7 @@ index b10a0da84a4893ab6474cf7603a3eea180db1459..291ebde84786d6db1106f35685b46755
  	const auto to = FileLoadTaskOptions(action);
  	const auto animationAsGif = !Data::RestrictionError(
  		action.history->peer,
-@@ -5015,6 +5021,7 @@ void ApiWrap::sendMessage(
+@@ -5193,6 +5199,7 @@ void ApiWrap::sendMessage(
  
  	auto action = message.action;
  	action.generateLocal = true;
@@ -188,23 +188,23 @@ index b10a0da84a4893ab6474cf7603a3eea180db1459..291ebde84786d6db1106f35685b46755
  	if (!commandOnly) {
  		sendAction(action);
  	}
-@@ -5389,6 +5396,7 @@ void ApiWrap::sendInlineResult(
+@@ -5609,6 +5616,7 @@ void ApiWrap::sendInlineResult(
  		std::optional<MsgId> localMessageId,
  		Fn<void(bool)> done) {
- 	StripEphemeralReply(_session, action.replyTo);
+ 	StripEphemeralReply(action);
 +	Tele::ApplyGhostSchedule(action);
  	sendAction(action);
  
  	const auto history = action.history;
-@@ -5641,6 +5649,7 @@ void ApiWrap::sendMediaWithRandomId(
+@@ -5878,6 +5886,7 @@ void ApiWrap::sendMediaWithRandomId(
  	const auto history = item->history();
  	const auto replyTo = item->replyTo();
  	const auto peer = history->peer;
 +	Tele::RefreshGhostSchedule(peer, options);
  
- 	if (_session->ephemeralMessages().sendMedia(item, media)) {
- 		if (done) {
-@@ -5917,6 +5926,7 @@ void ApiWrap::sendAlbumIfReady(not_null<SendingAlbum*> album) {
+ 	const auto scheduledCommand = options.scheduled
+ 		&& options.groupEphemeralFileCommand.value_or(false)
+@@ -6177,6 +6186,7 @@ void ApiWrap::sendAlbumIfReady(not_null<SendingAlbum*> album) {
  		return;
  	}
  	const auto history = sample->history();
@@ -246,7 +246,7 @@ index b71aa69879925353076f9ad6630d1b1747f380d9..fe0f4c4e4a757884c82467566818e791
  		MTP_flags(0),
  		peer->input(),
 diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
-index 2278b76cda2f89fa58ebb4751c1b1e0769a8f260..552fc73a70d9f2ddef872fb07a2671976d738be2 100644
+index 4dfe9a9c9d61ae7707b49f5e7c440d66be6db347..171443e310117deec04549fa9237d9554410737c 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
 @@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -257,7 +257,7 @@ index 2278b76cda2f89fa58ebb4751c1b1e0769a8f260..552fc73a70d9f2ddef872fb07a267197
  
  namespace Data {
  namespace {
-@@ -754,6 +755,10 @@ void Histories::sendReadRequests() {
+@@ -796,6 +797,10 @@ void Histories::sendReadRequests() {
  void Histories::sendReadRequest(not_null<History*> history, State &state) {
  	Expects(state.willReadTill > state.sentReadTill);
  
@@ -269,7 +269,7 @@ index 2278b76cda2f89fa58ebb4751c1b1e0769a8f260..552fc73a70d9f2ddef872fb07a267197
  	state.willReadWhen = 0;
  	state.sentReadDone = false;
 diff --git a/Telegram/SourceFiles/data/data_replies_list.cpp b/Telegram/SourceFiles/data/data_replies_list.cpp
-index 4da4d103f7c821199a9fbaaa6cfdc8314c0d21d9..24691207a3d8577058d36e5a6e7f8a11ef25a2ce 100644
+index fd3ff0743393814d7870a4b0984cb6df06a015ee..1b94835e5fe09b72cb0fee3c6e66ff1e5cabf98e 100644
 --- a/Telegram/SourceFiles/data/data_replies_list.cpp
 +++ b/Telegram/SourceFiles/data/data_replies_list.cpp
 @@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -313,10 +313,10 @@ index 10885fce642784961d2bbcfb20ec9e7234a79317..2927f08ce8b74f82e2b7b6b9085ea287
  	_sentReadTill = computeInboxReadTillFull();
  	_readRequestId = api->request(MTPmessages_ReadSavedHistory(
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 552c1527e32052a074fe9ad2f6714b4da24c6341..b5ffef7cfa473f94b98dfafd4459ba9f1e3a5761 100644
+index 81ee27473aea8095dea2fcaa3758a93b892dbf66..e40fd839d948d73f32d2db03ca4f9cf92072c0b0 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -136,6 +136,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_button_payload.h"
  #include "tele/tele_deleted.h"
  #include "tele/tele_edit_history.h"
@@ -324,7 +324,7 @@ index 552c1527e32052a074fe9ad2f6714b4da24c6341..b5ffef7cfa473f94b98dfafd4459ba9f
  #include "tele/tele_ignored.h"
  #include "tele/tele_secret_media.h"
  #include "tele/tele_message_menu.h"
-@@ -3128,6 +3129,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3141,6 +3142,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			controller,
  			albumPartItem ? albumPartItem : item);
  		Tele::AddMarkViewedAction(_menu.get(), item);
@@ -333,10 +333,10 @@ index 552c1527e32052a074fe9ad2f6714b4da24c6341..b5ffef7cfa473f94b98dfafd4459ba9f
  			const auto text = item->factcheckText();
  			const auto phrase = text.empty()
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 2ed48febdafb351ecd62d4b70b425f076562a2e3..d1a789c43ce822f857b603414b01dfced37b65ce 100644
+index 6c5850bc1ca9dd08a90dc7713fd998d21d7ab915..75941e0c9a799c2aa454747f0566a0413ef74ca1 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -176,6 +176,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -178,6 +178,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "support/support_preload.h"
  #include "tgw/tgw_scroll.h"
  #include "ui/boxes/confirm_box.h"
@@ -344,18 +344,18 @@ index 2ed48febdafb351ecd62d4b70b425f076562a2e3..d1a789c43ce822f857b603414b01dfce
  #include "tele/tele_shortcuts.h"
  #include "ui/boxes/report_box_graphics.h"
  #include "ui/chat/attach/attach_prepare.h"
-@@ -1241,7 +1242,8 @@ HistoryWidget::HistoryWidget(
- 		const auto lastKeyboardUsed = lastForceReplyReplied(
- 			action.replyTo.messageId);
+@@ -1261,7 +1262,8 @@ HistoryWidget::HistoryWidget(
+ 			return cancelledReply || cancelledSuggest;
+ 		};
  		if (action.replaceMediaOf) {
 -		} else if (action.options.scheduled) {
 +		} else if (action.options.scheduled
 +			&& !Tele::IsGhostScheduled(action)) {
- 			cancelReplyOrSuggest(lastKeyboardUsed);
- 			crl::on_main(this, [=, history = action.history] {
- 				controller->showSection(
+ 			if (!action.keepReply) {
+ 				cancelSent();
+ 			}
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 0636017ef94f11b01fa7b8321746792a3ab42554..dd4c238a294a3e4c01c5d9ab99afea8d84758385 100644
+index eb5c87e5536926fe1e10c458f237b387f570831c..c96f82450ee0f03f0fd838d74dbd0c797671b820 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -128,6 +128,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -366,7 +366,7 @@ index 0636017ef94f11b01fa7b8321746792a3ab42554..dd4c238a294a3e4c01c5d9ab99afea8d
  #include "tele/tele_shortcuts.h"
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -783,7 +784,8 @@ ChatWidget::ChatWidget(
+@@ -799,7 +800,8 @@ ChatWidget::ChatWidget(
  					cancelledSuggest = cancelSuggestPost();
  				}
  			}
@@ -377,7 +377,7 @@ index 0636017ef94f11b01fa7b8321746792a3ab42554..dd4c238a294a3e4c01c5d9ab99afea8d
  					crl::on_main(this, [=, t = _topic] {
  						controller->showSection(
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index e1759025b59a60fbe63cbeeb556099ec2bbd7646..94f84ca1adc6f3188d393605d5a7469eda243abd 100644
+index 1e388ea70fe919fa43c2a2534d5b1cc605bfebff..b3124f181b275c09e2a82abae85317609e6efa99 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -121,6 +121,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -388,7 +388,7 @@ index e1759025b59a60fbe63cbeeb556099ec2bbd7646..94f84ca1adc6f3188d393605d5a7469e
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -1396,6 +1397,7 @@ void AddTopMessageActions(
+@@ -1399,6 +1400,7 @@ void AddTopMessageActions(
  	AddEditMessageAction(menu, request, list);
  	Tele::AddEditHistoryAction(menu, request.navigation, request.item);
  	Tele::AddMarkViewedAction(menu, request.item);
@@ -397,7 +397,7 @@ index e1759025b59a60fbe63cbeeb556099ec2bbd7646..94f84ca1adc6f3188d393605d5a7469e
  	AddPinMessageAction(menu, request, list);
  	AddViewStatisticsAction(menu, request, list);
 diff --git a/Telegram/SourceFiles/menu/menu_send.cpp b/Telegram/SourceFiles/menu/menu_send.cpp
-index 5a19d335674709b94e1c1fdf2623f659bb8a6524..56dc674a53066bf0f94cd06d9aad17301c17b8ee 100644
+index d18a5ea2fe3b1fad12f4182466e823027bce89fb..879870657f9ec61676aacc2232b502d6a0d2b7f7 100644
 --- a/Telegram/SourceFiles/menu/menu_send.cpp
 +++ b/Telegram/SourceFiles/menu/menu_send.cpp
 @@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -408,7 +408,7 @@ index 5a19d335674709b94e1c1fdf2623f659bb8a6524..56dc674a53066bf0f94cd06d9aad1730
  #include "window/themes/window_theme.h"
  #include "window/section_widget.h"
  
-@@ -1019,6 +1020,11 @@ void SetupUnreadMentionsMenu(
+@@ -1077,6 +1078,11 @@ void SetupUnreadMentionsMenu(
  		const auto peer = thread->peer();
  		const auto topic = thread->asTopic();
  		const auto rootId = topic ? topic->rootId() : 0;
@@ -420,7 +420,7 @@ index 5a19d335674709b94e1c1fdf2623f659bb8a6524..56dc674a53066bf0f94cd06d9aad1730
  		using Flag = MTPmessages_ReadMentions::Flag;
  		peer->session().api().request(MTPmessages_ReadMentions(
  			MTP_flags(rootId ? Flag::f_top_msg_id : Flag()),
-@@ -1061,6 +1067,13 @@ void SetupUnreadReactionsMenu(
+@@ -1119,6 +1125,13 @@ void SetupUnreadReactionsMenu(
  		const auto sublist = thread->asSublist();
  		const auto peer = thread->peer();
  		const auto rootId = topic ? topic->rootId() : 0;
@@ -1370,7 +1370,7 @@ index db0fc99215c2a3c9dd163d3a98de82cdfc03061c..86987aef83f3e594f44f0871e657b8c5
  [[nodiscard]] bool AutoUpdate();
  [[nodiscard]] rpl::producer<bool> AutoUpdateValue();
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 3bf9b9c5aa5ea1b22680bb2449cec7c6ec33cd60..1cbd26000d649ff58842ce194591167a46475f94 100644
+index 17c802451eed41076f2568fbff9e7940163985fe..fbc31efd49c6cfb91222bd52089f06883e76a296 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -1381,7 +1381,7 @@ index 3bf9b9c5aa5ea1b22680bb2449cec7c6ec33cd60..1cbd26000d649ff58842ce194591167a
  
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
  #include "styles/style_menu_icons.h"
-@@ -859,6 +860,8 @@ void MainMenu::setupMenu() {
+@@ -865,6 +866,8 @@ void MainMenu::setupMenu() {
  			_nightThemeSwitches.fire_copy(*darkMode);
  		}
  	}, _nightThemeToggle->lifetime());
@@ -1391,10 +1391,10 @@ index 3bf9b9c5aa5ea1b22680bb2449cec7c6ec33cd60..1cbd26000d649ff58842ce194591167a
  
  void MainMenu::resizeEvent(QResizeEvent *e) {
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 9b22b31c7e830c3e6011db3ff6c96f70d355c4c2..ac90586ae8a6cfcfa98b2f6726466b77d1ebdb0f 100644
+index 0b2e80f36ff93098d327f4e1030b9499357c1c0a..4a5197d7e5aa5a6edf904305cf3642ae4485daaf 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -134,6 +134,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
  #include "styles/style_boxes.h"
  #include "tele/tele_deleted_section.h"
@@ -1402,7 +1402,7 @@ index 9b22b31c7e830c3e6011db3ff6c96f70d355c4c2..ac90586ae8a6cfcfa98b2f6726466b77
  #include "tele/tele_ignored.h"
  #include "tele/tele_jump_to_first.h"
  #include "styles/style_chat.h"
-@@ -1999,6 +2000,7 @@ void Filler::fillSearchResultMenuActions() {
+@@ -2013,6 +2014,7 @@ void Filler::fillSearchResultMenuActions() {
  
  void Filler::fillHistoryActions() {
  	addToggleMuteSubmenu(true);

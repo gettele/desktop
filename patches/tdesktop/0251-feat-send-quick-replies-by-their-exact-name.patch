@@ -16,7 +16,7 @@ Subject: [PATCH] feat: send quick replies by their exact name
  9 files changed, 147 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
-index a4336642028867387b28ad5db0aa6dc7ba6c8de9..ca7db8346a280b588e8cb68811d7130dc25f960c 100644
+index 5ba25c7c55cbaef08d70e9bcdd0ae4646d7699a3..098f126f6c16ce1a37264e39587ef1f6d48c8c37 100644
 --- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
 @@ -832,6 +832,7 @@ void FieldAutocomplete::updateFiltered(bool resetScroll) {
@@ -27,7 +27,7 @@ index a4336642028867387b28ad5db0aa6dc7ba6c8de9..ca7db8346a280b588e8cb68811d7130d
  			}
  		}
  	}
-@@ -2113,7 +2114,7 @@ void InitFieldAutocomplete(
+@@ -2100,7 +2101,7 @@ void InitFieldAutocomplete(
  		? &peer->owner().shortcutMessages()
  		: nullptr;
  	if (processShortcut) {
@@ -37,10 +37,10 @@ index a4336642028867387b28ad5db0aa6dc7ba6c8de9..ca7db8346a280b588e8cb68811d7130d
  	raw->botCommandChosen(
  	) | rpl::on_next([=](FieldAutocomplete::BotCommandChosen data) {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 728eb0a21846d4672f600ebcc65ae6f101e62956..551487c29b47b0d0b046629dacbaec9a0d312027 100644
+index 82a7a94d4fd95af5c5a88d18c59e4035bc155008..f22e724bebede789097783c8f26e87ab2c1d63d9 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -6256,6 +6256,8 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
+@@ -6445,6 +6445,8 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
  	} else if (const auto page = shownRichMessage()) {
  		sendRichDraft(page, options);
  		return;
@@ -50,10 +50,10 @@ index 728eb0a21846d4672f600ebcc65ae6f101e62956..551487c29b47b0d0b046629dacbaec9a
  	if (!options.scheduled) {
  		auto action = Api::SendAction(_history, options);
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index cf0b2eccf0b8ba237e1000965fc542ec0e2d771e..3338bb72f5b6af1ea64b35febd34a6d7ae3eb3f3 100644
+index 72b44d48baa219ba6bb8ab5ed81409e644c02b86..43b70c7a88915abcafddc69acf95096d50c5bb84 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -2523,6 +2523,11 @@ void ChatWidget::send(Api::SendOptions options) {
+@@ -2609,6 +2609,11 @@ void ChatWidget::send(Api::SendOptions options) {
  	} else if (const auto page = _composeControls->shownRichMessage()) {
  		sendRichDraft(page, options);
  		return;
@@ -81,7 +81,7 @@ index 3db65b10e2f1760da4bfead5719b7da9e6afad68..fb31d179f640cb12f1a5757150b790c3
  		builder,
  		::Tele::kOptionRegexSearch,
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 6f12fdad52c6cbcbd465c8a2d761b0567caff386..e6bf91e23177249f19e41374e0845c3bb2d7b3da 100644
+index 5ead1fe4b86c6056e4117b0d425d7ed7e0134d26..51ea7f23046b4738ea8afb9655f003d350d23aa7 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -25,6 +25,7 @@ const char kOptionChangelogShown[] = "tele-changelog-shown";
@@ -117,7 +117,7 @@ index 6f12fdad52c6cbcbd465c8a2d761b0567caff386..e6bf91e23177249f19e41374e0845c3b
  	return RegexSearchOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 71c11d9b8f7753ec5e8c3545e84d4510d5498a8e..f9a2414f00f41a64f7f781c318113456f8c91703 100644
+index d905219c08d0b8baf62b2dd6d1cc0becb54c5a77..26c12dddb8b2784c7fd47d56b962bef3fa4a02ac 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -21,6 +21,7 @@ extern const char kOptionChangelogShown[];
@@ -137,10 +137,10 @@ index 71c11d9b8f7753ec5e8c3545e84d4510d5498a8e..f9a2414f00f41a64f7f781c318113456
  [[nodiscard]] rpl::producer<bool> RegexSearchInChatsValue();
  [[nodiscard]] bool BubbleBadges();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 3a578e3fe688069c09a45d87ed9394e3946b31f5..4fbb0d337952e8e0562ccdec51f62fb50dcea417 100644
+index 2bd0b4c6fc5d96bb63dc5e466f7ec58bd0022fe8..a056b685c8b8dd391ee9516b6b478b6d3288790d 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -116,6 +116,7 @@ struct Spec {
+@@ -120,6 +120,7 @@ struct Spec {
  		Toggle(kOptionAutoUpdate),
  		Toggle(kOptionShowChangelog),
  		Toggle(kOptionGroupQuickReplies),
@@ -149,7 +149,7 @@ index 3a578e3fe688069c09a45d87ed9394e3946b31f5..4fbb0d337952e8e0562ccdec51f62fb5
  		Toggle(kOptionBubbleBadges),
  		Toggle(kOptionLowercase),
 diff --git a/Telegram/SourceFiles/tele/tele_shortcuts.cpp b/Telegram/SourceFiles/tele/tele_shortcuts.cpp
-index 6abf6e0dfaff8eb7f6378f884c110060203d1141..4d9cc6e35a2a127e612b1960b3f868b8675e48b6 100644
+index cb81d6bc46d03d35ab195ae991324f88a9647683..55b9e9e5830841e22581255f1774adf74c58f381 100644
 --- a/Telegram/SourceFiles/tele/tele_shortcuts.cpp
 +++ b/Telegram/SourceFiles/tele/tele_shortcuts.cpp
 @@ -22,6 +22,7 @@
@@ -168,7 +168,7 @@ index 6abf6e0dfaff8eb7f6378f884c110060203d1141..4d9cc6e35a2a127e612b1960b3f868b8
  
  namespace Tele {
  namespace {
-@@ -568,10 +570,65 @@ void SendItems(
+@@ -574,10 +576,65 @@ void SendItems(
  		&& !channel->starsPerMessageChecked();
  }
  
@@ -235,7 +235,7 @@ index 6abf6e0dfaff8eb7f6378f884c110060203d1141..4d9cc6e35a2a127e612b1960b3f868b8
  }
  
  bool ShortcutsInChat(
-@@ -582,6 +639,34 @@ bool ShortcutsInChat(
+@@ -588,6 +645,34 @@ bool ShortcutsInChat(
  		&& GroupShortcutsAllowed(chat, channel);
  }
  

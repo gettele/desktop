@@ -279,10 +279,10 @@ index 6f96117b15c9922f3b0071ebcf32ff7353f17668..2cffba746d316ea726a7b9a2684bb5a9
  [[nodiscard]] rpl::producer<QString> LocalNamesValue();
  [[nodiscard]] QString AppIcon();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 9e06e370c295c4dac4d7b244f1f9f1f03e11f152..847ecc03091cf95c9f89c4de3640429057b7303b 100644
+index a9fa936e4ff89ae66ac6950cbeb2eacd0b79c37f..c1e400d68bfd66362a361edd98597444073bcd1f 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -111,6 +111,7 @@ struct Spec {
+@@ -115,6 +115,7 @@ struct Spec {
  		Toggle(kOptionNoLinkWarning),
  		Toggle(kOptionCleanOpenedLinks),
  		Toggle(kOptionCleanSentLinks),

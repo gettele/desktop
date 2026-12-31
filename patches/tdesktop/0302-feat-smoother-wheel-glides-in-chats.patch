@@ -26,10 +26,10 @@ Subject: [PATCH] feat: smoother wheel glides in chats
  create mode 100644 Telegram/SourceFiles/tele/tele_scroll_stats.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 08bf78017f89d77a81be48c2db469c52c7c97d3f..5b35f0424bf5b50e52f67a6222ec8821457796d6 100644
+index 174b908517f4220006bb90d9e1148c2b03c007e6..40c65e5ee4a27ca4ae6bebc11a191a33c76034b5 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3404,6 +3404,10 @@ PRIVATE
+@@ -3576,6 +3576,10 @@ PRIVATE
      tele/tele_rmb_beside_bubble.h
      tele/tele_screen_capture.cpp
      tele/tele_screen_capture.h
@@ -3238,10 +3238,10 @@ index d230bd04377109c51e64b69a8655a32cf4e24d6a..e9abfd45d7163b5ac148ff49ff2375ab
  			]
  		}
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-index e5b2487c0cc8009271710ef849723f054f8ad9dd..8d9f39d45c4f5eed51fdb224d361fdac834f960d 100644
+index 17d44b4ba82fba686fd9c3c9c496f9ec75c49f00..dde7ea70789b4c5f66b711c8b2141b85e400a591 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -106,6 +106,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -110,6 +110,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_local_pins.h"
  #include "tele/tele_options.h"
  #include "tele/tele_search_types.h"
@@ -3249,7 +3249,7 @@ index e5b2487c0cc8009271710ef849723f054f8ad9dd..8d9f39d45c4f5eed51fdb224d361fdac
  #include "tele/tele_unsorted_folder.h"
  #include "tele/tele_username_aliases.h"
  
-@@ -402,11 +403,10 @@ InnerWidget::InnerWidget(
+@@ -457,11 +458,10 @@ InnerWidget::InnerWidget(
  		refreshListViews();
  	}, lifetime());
  
@@ -3263,7 +3263,7 @@ index e5b2487c0cc8009271710ef849723f054f8ad9dd..8d9f39d45c4f5eed51fdb224d361fdac
  
  	Core::App().notifications().settingsChanged(
  	) | rpl::on_next([=](Window::Notifications::ChangeType change) {
-@@ -1526,6 +1526,15 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+@@ -1595,6 +1595,15 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
  				p.translate(0, removedHeight);
  				removedPainted = true;
  			};
@@ -3279,7 +3279,7 @@ index e5b2487c0cc8009271710ef849723f054f8ad9dd..8d9f39d45c4f5eed51fdb224d361fdac
  			auto i = list.findByY(dialogsClip.top() - skip - removedHeight);
  			if (_skipTopDialog && i != list.cend() && !(*i)->index()) {
  				++i;
-@@ -1550,7 +1559,8 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+@@ -1619,7 +1628,8 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
  					}
  
  					// Skip currently dragged chat to paint it above others after.
@@ -3290,10 +3290,10 @@ index e5b2487c0cc8009271710ef849723f054f8ad9dd..8d9f39d45c4f5eed51fdb224d361fdac
  					}
  
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994f492839c 100644
+index c736a21533ec2e7be3815acb2ed0bffd6f44c348..4e5e4b04eb7b547d58f1d84e2b8f39e2753f9171 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -125,6 +125,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -126,6 +126,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/widgets/popup_menu.h"
  #include "ui/delayed_activation.h"
  #include "ui/inactive_press.h"
@@ -3301,7 +3301,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  #include "ui/power_saving.h"
  #include "ui/rect.h"
  #include "ui/screen_reader_mode.h"
-@@ -152,6 +153,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -153,6 +154,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_protected.h"
  #include "tele/tele_rich_quote.h"
  #include "tele/tele_rmb_beside_bubble.h"
@@ -3309,7 +3309,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  #include "tele/tele_select_service.h"
  #include "tele/tele_send_order.h"
  #include "tele/tele_wallet_links.h"
-@@ -418,7 +420,12 @@ HistoryInner::HistoryInner(
+@@ -424,7 +426,12 @@ HistoryInner::HistoryInner(
  , _pathGradient(
  	HistoryView::MakePathShiftGradient(
  		controller->chatStyle(),
@@ -3323,7 +3323,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  , _reactionsManager(
  	std::make_unique<HistoryView::Reactions::Manager>(
  		this,
-@@ -437,8 +444,20 @@ HistoryInner::HistoryInner(
+@@ -443,12 +450,24 @@ HistoryInner::HistoryInner(
  	[=] { mouseActionUpdate(QCursor::pos()); setCursor(_cursor); },
  	[=] { return window()->isActiveWindow(); })
  , _scrollDateCheck([this] { scrollDateCheck(); })
@@ -3336,6 +3336,10 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
 +		paintChat(p, clip, ChatPaint::Messages);
 +	})) {
  	hide();
+ 	HistoryView::BotThreadButton::TrackLastTopic(
+ 		_history,
+ 		[=] { _widget->updateHistoryGeometry(); },
+ 		lifetime());
 +	rpl::merge(
 +		style::PaletteChanged(),
 +		controller->chatStyle()->paletteChanged()
@@ -3345,7 +3349,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  	_history->delegateMixin()->setCurrent(this);
  	if (_migrated) {
  		_migrated->delegateMixin()->setCurrent(this);
-@@ -468,6 +487,7 @@ HistoryInner::HistoryInner(
+@@ -478,6 +497,7 @@ HistoryInner::HistoryInner(
  	_controller->gifPauseLevelChanged(
  	) | rpl::on_next([=] {
  		if (!elementAnimationsPaused()) {
@@ -3353,7 +3357,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  			update();
  		}
  	}, lifetime());
-@@ -499,6 +519,7 @@ HistoryInner::HistoryInner(
+@@ -510,6 +530,7 @@ HistoryInner::HistoryInner(
  
  	session().data().peerDecorationsUpdated(
  	) | rpl::on_next([=] {
@@ -3361,7 +3365,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  		update();
  	}, lifetime());
  	session().data().itemRemoved(
-@@ -534,6 +555,10 @@ HistoryInner::HistoryInner(
+@@ -545,6 +566,10 @@ HistoryInner::HistoryInner(
  	) | rpl::filter([=](not_null<const Element*> view) {
  		return (view == viewByItem(view->data()));
  	}) | rpl::on_next([=](not_null<const Element*> view) {
@@ -3372,7 +3376,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  		markReadMetricsStale();
  		if (view->isUnderCursor()) {
  			mouseActionUpdate();
-@@ -552,6 +577,7 @@ HistoryInner::HistoryInner(
+@@ -563,6 +588,7 @@ HistoryInner::HistoryInner(
  		(Data::HistoryUpdate::Flag::OutboxRead
  			| Data::HistoryUpdate::Flag::TranslatedTo)
  	) | rpl::on_next([=] {
@@ -3380,7 +3384,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  		update();
  	}, lifetime());
  
-@@ -1467,15 +1493,94 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+@@ -1480,15 +1506,94 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
  	const auto pendingResized = hasPendingResizedItems();
  	refreshReadMetricsScreen();
  	if (overlapped || pendingResized) {
@@ -3476,7 +3480,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  	auto context = preparePaintContext(clip);
  	context.gestureHorizontal = _gestureHorizontal;
  	context.highlightPathCache = &_highlightPathCache;
-@@ -1486,34 +1591,48 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+@@ -1499,34 +1604,48 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
  
  	const auto historyDisplayedEmpty = _history->isDisplayedEmpty()
  		&& (!_migrated || _migrated->isDisplayedEmpty());
@@ -3543,7 +3547,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  	if (metricsStale) {
  		_readMetricsTracker->startBatch(_visibleAreaTop, _visibleAreaBottom);
  	}
-@@ -1547,7 +1666,9 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+@@ -1560,7 +1679,9 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
  		if (markingAsViewed && !readContents.empty()) {
  			session().api().markContentsRead(readContents);
  		}
@@ -3554,7 +3558,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  	});
  
  	const auto processPainted = [&](
-@@ -1766,7 +1887,15 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+@@ -1779,7 +1900,15 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
  		context.translate(0, top);
  		p.translate(0, -top);
  	}
@@ -3570,7 +3574,7 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  	enumerateUserpics([&](not_null<Element*> view, int userpicTop) {
  		// stop the enumeration if the userpic is below the painted rect
  		if (userpicTop >= clip.top() + clip.height()) {
-@@ -5021,6 +5150,7 @@ void HistoryInner::updateSize() {
+@@ -5054,6 +5183,7 @@ void HistoryInner::updateSize() {
  			mouseActionUpdate(QCursor::pos());
  		}
  	} else {
@@ -3579,10 +3583,10 @@ index 1dd20931cc9b90703d5b0dce9e02667c731aa67f..fe89ab742c53694dfce70c16315e7994
  	}
  
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.h b/Telegram/SourceFiles/history/history_inner_widget.h
-index 299664fda2965de0f88553504fd80fa3a45cc4a9..44280747e5a954c1727377d41e5eda62d457dddf 100644
+index 2594bd974cb32e121931b737bdf2d0ba0d8ff0ba..736ea6228c9bd0990d482c9cf28a6c604a6d2f18 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.h
 +++ b/Telegram/SourceFiles/history/history_inner_widget.h
-@@ -95,6 +95,10 @@ using namespace ::Ui;
+@@ -96,6 +96,10 @@ using namespace ::Ui;
  class VideoUserpic;
  } // namespace Dialogs::Ui
  
@@ -3593,7 +3597,7 @@ index 299664fda2965de0f88553504fd80fa3a45cc4a9..44280747e5a954c1727377d41e5eda62
  class HistoryInner;
  class HistoryMainElementDelegate;
  class HistoryMainElementDelegateMixin {
-@@ -448,6 +452,17 @@ private:
+@@ -454,6 +458,17 @@ private:
  		not_null<const Ui::ChatStyle*> st,
  		int width,
  		int height);
@@ -3611,7 +3615,7 @@ index 299664fda2965de0f88553504fd80fa3a45cc4a9..44280747e5a954c1727377d41e5eda62
  
  	QPoint mapPointToItem(QPoint p, const Element *view) const;
  	QPoint mapPointToItem(QPoint p, const HistoryItem *item) const;
-@@ -751,6 +766,8 @@ private:
+@@ -757,6 +772,8 @@ private:
  
  	std::unique_ptr<Ui::ThanosEffectController> _thanosController;
  
@@ -3636,7 +3640,7 @@ index 1fbb4d91221ae7c900ce4457aabf1719a3f16396..b97232ac354c62e74d1e0e7393809f44
  	AddGroupTitle(builder, u"MTProto"_q);
  	AddMtpInspector(builder);
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index a02f2343d8f8947be17f05be0e826e159083405b..afaec08d1adeb67f0abf07fd4082098f6a6a78c0 100644
+index 085070cc217c3b177ee96847f34f80fb96728a8c..e9a34ec1ccec96e4037f5192a6824067cdf6f849 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -63,6 +63,7 @@ const char kOptionReduceMotion[] = "tele-reduce-motion";
@@ -3672,7 +3676,7 @@ index a02f2343d8f8947be17f05be0e826e159083405b..afaec08d1adeb67f0abf07fd4082098f
  	return StaticUserpicsChatsOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 4bc9bd418150fc86705cee3eadf617fb6ace44a8..6ad22992bc6a93bb98ebb2b9b23ea8dc7330e26b 100644
+index 299f91027313bad90f9ba4a3e46bb95f364031ef..4f539782c124abd9d0ac9d04a96d3954941933ce 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -57,6 +57,7 @@ extern const char kOptionReduceMotion[];
@@ -4445,10 +4449,10 @@ index 0000000000000000000000000000000000000000..8d06de83b3a63f9f95bdd0dba2f49cbc
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index a11f6a883471ae69feb9050c57fec96c64425ef7..ba0e6f0d5cc1e3adc341db53ae4e93dd20b3bdf6 100644
+index a20f1db32c1e3db94826c36422e1453eeaaf9ce9..1f195ac59f7c0a2b7b18c3c2b892975e017147a9 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -147,6 +147,7 @@ struct Spec {
+@@ -151,6 +151,7 @@ struct Spec {
  		Toggle(kOptionReduceMotion),
  		Toggle(kOptionListKeys),
  		Toggle(kOptionSmoothScroll),

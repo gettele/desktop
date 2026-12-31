@@ -1,0 +1,174 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Fri, 25 Dec 2026 17:20:50 +0300
+Subject: [PATCH] feat: show notifications right away
+
+---
+ Telegram/Resources/tele/translations/ru.json         |  3 +++
+ Telegram/Resources/tele/translations/uk.json         |  3 +++
+ Telegram/SourceFiles/settings/settings_tele.cpp      |  6 ++++++
+ Telegram/SourceFiles/tele/tele_options.cpp           | 12 ++++++++++++
+ Telegram/SourceFiles/tele/tele_options.h             |  2 ++
+ Telegram/SourceFiles/tele/tele_settings_io.cpp       |  1 +
+ .../SourceFiles/window/notifications_manager.cpp     |  6 ++++++
+ 7 files changed, 33 insertions(+)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index 5504c21bba533d9a16ff778e520f4efdca7dc320..4d73a5810d20fd400f543d2f6dde85282a6324b8 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -1558,6 +1558,7 @@
+ 		"New grants:": "Новые разрешения:",
+ 		"New in %1": "Новое в %1",
+ 		"New line": "Новая строка",
++		"New messages": "Новые сообщения",
+ 		"New pages": "Новые страницы",
+ 		"New password": "Новый пароль",
+ 		"New rule": "Новое правило",
+@@ -2176,6 +2177,7 @@
+ 		"Show more": "Показать больше",
+ 		"Show more opens": "«Показать больше» открывает",
+ 		"Show mutual contacts in profiles": "Показывать взаимные контакты в профилях",
++		"Show notifications right away": "Показывать уведомления сразу",
+ 		"Show notifications.": "Показывать уведомления.",
+ 		"Show online members in big groups": "Показывать участников в сети в больших группах",
+ 		"Show or hide pinned messages": "Показать или скрыть закреплённые сообщения",
+@@ -2325,6 +2327,7 @@
+ 		"Telegram settings are skipped, they can't be read.": "Настройки Telegram пропущены: их не удалось прочитать.",
+ 		"Telegram settings are skipped, they're from a newer Telegram.": "Настройки Telegram пропущены: они из более новой версии Telegram.",
+ 		"Telegram settings will change after a restart.": "Настройки Telegram изменятся после перезапуска.",
++		"Telegram waits up to 30 seconds when you're online on another device.": "Telegram ждёт до 30 секунд, если вы в сети на другом устройстве.",
+ 		"Telegram's name": "имя Telegram",
+ 		"Telegram's own names": "Имена Telegram",
+ 		"Telegram.lnk": "Telegram.lnk",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index cb93dd65e1752e42c58dd7e6b5b23b575ccb9929..629248d502427b7eff7c0f8748dce2e3193a2df5 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -1558,6 +1558,7 @@
+ 		"New grants:": "Нові дозволи:",
+ 		"New in %1": "Нове в %1",
+ 		"New line": "Новий рядок",
++		"New messages": "Нові повідомлення",
+ 		"New pages": "Нові сторінки",
+ 		"New password": "Новий пароль",
+ 		"New rule": "Нове правило",
+@@ -2176,6 +2177,7 @@
+ 		"Show more": "Показати більше",
+ 		"Show more opens": "«Показати більше» відкриває",
+ 		"Show mutual contacts in profiles": "Показувати взаємні контакти в профілях",
++		"Show notifications right away": "Показувати сповіщення одразу",
+ 		"Show notifications.": "Показувати сповіщення.",
+ 		"Show online members in big groups": "Показувати учасників у мережі у великих групах",
+ 		"Show or hide pinned messages": "Показати або приховати закріплені",
+@@ -2325,6 +2327,7 @@
+ 		"Telegram settings are skipped, they can't be read.": "Налаштування Telegram пропущено: їх не вдалося прочитати.",
+ 		"Telegram settings are skipped, they're from a newer Telegram.": "Налаштування Telegram пропущено: вони з новішої версії Telegram.",
+ 		"Telegram settings will change after a restart.": "Налаштування Telegram зміняться після перезапуску.",
++		"Telegram waits up to 30 seconds when you're online on another device.": "Telegram чекає до 30 секунд, якщо ви в мережі на іншому пристрої.",
+ 		"Telegram's name": "ім’я Telegram",
+ 		"Telegram's own names": "Імена Telegram",
+ 		"Telegram.lnk": "Telegram.lnk",
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 63bc604dc5e3e0bbb58be5a64fb4e8207d6a2f8c..0368c7229b9bda06b76f930c95b20b1b88f0b0f9 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -4037,6 +4037,12 @@ void FillNotifications(SectionBuilder &builder) {
+ 	AddGroupTitle(builder, u"Online notifications"_q);
+ 	AddOnlineNotify(builder);
+ 	AddGroupDivider(builder);
++	AddGroupTitle(builder, u"New messages"_q);
++	AddOptionToggle(
++		builder,
++		::Tele::kOptionInstantNotifications,
++		{ u"delay"_q, u"wait"_q, u"instant"_q, u"phone"_q });
++	AddGroupDivider(builder);
+ 	AddGroupTitle(builder, u"Muting"_q);
+ 	AddOptionToggle(
+ 		builder,
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index 1b2657bc4d30f2b0f544e9c379861919deb60dd2..e8df066de9063cd351938b7777cefb63fece43e2 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -292,6 +292,7 @@ const char kOptionHideFolderCounters[] = "tele-hide-folder-counters";
+ const char kOptionHideAppCounter[] = "tele-hide-app-counter";
+ const char kOptionCounterSkipArchive[] = "tele-counter-skip-archive";
+ const char kOptionCounterAccounts[] = "tele-counter-accounts";
++const char kOptionInstantNotifications[] = "tele-instant-notifications";
+ const char kOptionBigExport[] = "tele-big-export";
+ const char kOptionUncountedAccounts[] = "tele-uncounted-accounts";
+ const char kOptionViewerLoop[] = "tele-viewer-loop";
+@@ -2078,6 +2079,13 @@ base::options::toggle CounterAccountsOption({
+ 	.defaultValue = true,
+ });
+ 
++base::options::toggle InstantNotificationsOption({
++	.id = kOptionInstantNotifications,
++	.name = "Show notifications right away",
++	.description = "Telegram waits up to 30 seconds when you're online on "
++		"another device.",
++});
++
+ base::options::toggle BigExportOption({
+ 	.id = kOptionBigExport,
+ 	.name = "Bigger, faster chat export",
+@@ -4547,6 +4555,10 @@ bool CounterAccounts() {
+ 	return CounterAccountsOption.value();
+ }
+ 
++bool InstantNotifications() {
++	return InstantNotificationsOption.value();
++}
++
+ bool BigExport() {
+ 	return BigExportOption.value();
+ }
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index 607f7cda691dd891cd04d11234807ba239e182c6..86f9c79a69c081b18abdff5b19bf116fca5ce4ae 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -287,6 +287,7 @@ extern const char kOptionHideFolderCounters[];
+ extern const char kOptionHideAppCounter[];
+ extern const char kOptionCounterSkipArchive[];
+ extern const char kOptionCounterAccounts[];
++extern const char kOptionInstantNotifications[];
+ extern const char kOptionBigExport[];
+ extern const char kOptionUncountedAccounts[];
+ extern const char kOptionViewerLoop[];
+@@ -754,6 +755,7 @@ void SetFieldHeight(int height);
+ [[nodiscard]] bool HideAppCounter();
+ [[nodiscard]] bool CounterSkipArchive();
+ [[nodiscard]] bool CounterAccounts();
++[[nodiscard]] bool InstantNotifications();
+ [[nodiscard]] bool BigExport();
+ [[nodiscard]] rpl::producer<> CountersChanges();
+ [[nodiscard]] QString UncountedAccounts();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index 3204dbe048bfe150e84231f89c6a37b833cff80a..94ff133590fdb1ed9734c72d2adb405777f3cac5 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -418,6 +418,7 @@ struct Spec {
+ 		Toggle(kOptionHideAppCounter),
+ 		Toggle(kOptionCounterSkipArchive),
+ 		Toggle(kOptionCounterAccounts),
++		Toggle(kOptionInstantNotifications),
+ 		Toggle(kOptionBigExport),
+ 		Spec{
+ 			.id = kOptionCallButton,
+diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/SourceFiles/window/notifications_manager.cpp
+index 0fbb7355cb15035e4b35dce9b676c7e08916e34c..5f7a230b2c721b45fa19ff457414edb2a1c0e177 100644
+--- a/Telegram/SourceFiles/window/notifications_manager.cpp
++++ b/Telegram/SourceFiles/window/notifications_manager.cpp
+@@ -440,6 +440,12 @@ System::SkipState System::computeSkipState(
+ System::Timing System::countTiming(
+ 		not_null<Data::Thread*> thread,
+ 		crl::time minimalDelay) const {
++	if (Tele::InstantNotifications()) {
++		return {
++			.delay = minimalDelay,
++			.when = crl::now() + minimalDelay,
++		};
++	}
+ 	auto delay = minimalDelay;
+ 	const auto t = base::unixtime::now();
+ 	const auto ms = crl::now();

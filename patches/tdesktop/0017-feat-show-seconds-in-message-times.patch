@@ -18,10 +18,10 @@ Subject: [PATCH] feat: show seconds in message times
  create mode 100644 Telegram/SourceFiles/tele/tele_time.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 619723c1c63a971b056a25af234d685324f1539e..3550ec5de9a1c1707f2d3840a505f1e80e78923b 100644
+index 6aa863ecdc4c5ea7199bcb0c7e1ca969ae63c322..5ae56a46557ca19a4126302507c3cdcc068f2872 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2992,6 +2992,8 @@ PRIVATE
+@@ -3164,6 +3164,8 @@ PRIVATE
      tele/tele_peer_id.h
      tele/tele_shortcuts.cpp
      tele/tele_shortcuts.h
@@ -31,7 +31,7 @@ index 619723c1c63a971b056a25af234d685324f1539e..3550ec5de9a1c1707f2d3840a505f1e8
      tele/tele_title.h
      tele/tele_updater.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
-index 548898b003ea4190234a2af612fc33bf0405df4a..c4e30b20b5c4573ae28aea201eb24fc9db8ef829 100644
+index 785141d28207c738568cc0d87bec9aa091a0e40f..769245011a1bee86b5326d5e9bb9ed017f852672 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 @@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -51,22 +51,22 @@ index 548898b003ea4190234a2af612fc33bf0405df4a..c4e30b20b5c4573ae28aea201eb24fc9
  	if (sent.date() == today && edited.date() == today) {
  		return tr::lng_edited_at(tr::now, lt_time, time);
  	}
-@@ -535,8 +536,8 @@ void BottomInfo::layoutDateText() {
- 		? FormatEditedDate(_data.date, _data.editedDate)
- 		: edited + ((_data.flags
- 			& (Data::Flag::ForwardedDate | Data::Flag::FullDate))
--		? Ui::FormatDateTimeSavedFrom(_data.date)
--		: QLocale().toString(_data.date.time(), QLocale::ShortFormat));
-+		? Tele::FormatMessageSavedFromDate(_data.date)
-+		: Tele::FormatMessageTime(_data.date.time()));
- 	const auto afterAuthor = prefix + date;
- 	const auto afterAuthorWidth = st::msgDateFont->width(afterAuthor);
- 	const auto authorWidth = st::msgDateFont->width(author);
+@@ -645,8 +646,8 @@ QString BottomInfo::dateText(bool compact) const {
+ 		: QString();
+ 	const auto &shown = editedPrimary ? _data.editedDate : _data.date;
+ 	return mark + ((_data.showsLongDate() && !compact)
+-		? Ui::FormatDateTimeSavedFrom(shown)
+-		: QLocale().toString(shown.time(), QLocale::ShortFormat));
++		? Tele::FormatMessageSavedFromDate(shown)
++		: Tele::FormatMessageTime(shown.time()));
+ }
+ 
+ void BottomInfo::layoutDateText() {
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index e8c4c7e3d1be10d46a06a66987b74e1291e97f27..b81df1e4b652220b218c14219d7edb42f986287e 100644
+index 703de7336850d627f8ed05964ddd6803cabc3d61..aab0b0738e6c70cb3fc1d080fd5c4b452b072fb2 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -79,6 +79,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/section_widget.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_ignored.h"
@@ -74,7 +74,7 @@ index e8c4c7e3d1be10d46a06a66987b74e1291e97f27..b81df1e4b652220b218c14219d7edb42
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_style.h"
-@@ -2291,7 +2292,7 @@ void Element::validateText() {
+@@ -2359,7 +2360,7 @@ void Element::validateText() {
  		const auto &customLinks = contextDependentText.text.empty()
  			? _textItem->customTextLinks()
  			: contextDependentText.links;

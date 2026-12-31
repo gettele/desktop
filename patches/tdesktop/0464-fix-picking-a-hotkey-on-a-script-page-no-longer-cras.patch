@@ -1,0 +1,134 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 29 Dec 2026 23:42:24 +0300
+Subject: [PATCH] fix: picking a hotkey on a script page no longer crashes
+
+---
+ .../tele/scripting/tele_script_ui.cpp         | 42 +++++++++++--------
+ 1 file changed, 25 insertions(+), 17 deletions(-)
+
+diff --git a/Telegram/SourceFiles/tele/scripting/tele_script_ui.cpp b/Telegram/SourceFiles/tele/scripting/tele_script_ui.cpp
+index 0bfda612f90bc8654c512bdc89da255aa6312682..0c65c5008c6ba4cec385552d909bc244da424877 100644
+--- a/Telegram/SourceFiles/tele/scripting/tele_script_ui.cpp
++++ b/Telegram/SourceFiles/tele/scripting/tele_script_ui.cpp
+@@ -157,14 +157,15 @@ void AddPageRow(
+ 		button->setClickedCallback([=] { event(QVariant()); });
+ 		addSubtitle();
+ 	} else if (row.type == u"color"_q) {
+-		Settings::AddButtonWithLabel(
++		const auto button = Settings::AddButtonWithLabel(
+ 			inner,
+ 			rpl::duplicate(text),
+ 			state->value() | rpl::map([](const PageRow &row) {
+ 				return row.value;
+ 			}),
+-			st::settingsButtonNoIcon
+-		)->setClickedCallback([=] {
++			st::settingsButtonNoIcon);
++		const auto weak = base::make_weak(button);
++		button->setClickedCallback([=] {
+ 			const auto now = state->current();
+ 			const auto current = ParseScriptColor(now.value).value_or(
+ 				st::windowFg->c);
+@@ -179,7 +180,7 @@ void AddPageRow(
+ 				const auto save = [=] {
+ 					const auto value = ScriptColorText(editor->color());
+ 					box->closeBox();
+-					if (value != state->current().value) {
++					if (weak && value != state->current().value) {
+ 						event(value);
+ 					}
+ 				};
+@@ -195,14 +196,15 @@ void AddPageRow(
+ 		});
+ 		addSubtitle();
+ 	} else if (row.type == u"keybind"_q) {
+-		Settings::AddButtonWithLabel(
++		const auto button = Settings::AddButtonWithLabel(
+ 			inner,
+ 			rpl::duplicate(text),
+ 			state->value() | rpl::map([](const PageRow &row) {
+ 				return row.value.isEmpty() ? Lower(u"Not set"_q) : row.value;
+ 			}),
+-			st::settingsButtonNoIcon
+-		)->setClickedCallback([=] {
++			st::settingsButtonNoIcon);
++		const auto weak = base::make_weak(button);
++		button->setClickedCallback([=] {
+ 			const auto now = state->current();
+ 			show->show(Box([=](not_null<Ui::GenericBox*> box) {
+ 				box->setTitle(rpl::single(now.text.isEmpty()
+@@ -234,9 +236,12 @@ void AddPageRow(
+ 						: QKeySequence(
+ 							int(key->modifiers()) | code).toString(
+ 								QKeySequence::PortableText);
++					const auto changed = weak
++						&& (value != state->current().value);
++					const auto callback = event;
+ 					box->closeBox();
+-					if (value != state->current().value) {
+-						event(value);
++					if (changed) {
++						callback(value);
+ 					}
+ 					return base::EventFilterResult::Cancel;
+ 				});
+@@ -260,7 +265,7 @@ void AddPageRow(
+ 		}, button->lifetime());
+ 		addSubtitle();
+ 	} else if (row.type == u"select"_q) {
+-		Settings::AddButtonWithLabel(
++		const auto button = Settings::AddButtonWithLabel(
+ 			inner,
+ 			rpl::duplicate(text),
+ 			state->value() | rpl::map([](const PageRow &row) {
+@@ -269,8 +274,9 @@ void AddPageRow(
+ 					? row.options[index]
+ 					: QString();
+ 			}),
+-			st::settingsButtonNoIcon
+-		)->setClickedCallback([=] {
++			st::settingsButtonNoIcon);
++		const auto weak = base::make_weak(button);
++		button->setClickedCallback([=] {
+ 			const auto now = state->current();
+ 			ShowScriptChooser(show, {
+ 				.script = script,
+@@ -280,7 +286,8 @@ void AddPageRow(
+ 					? std::vector<int>{ now.selected }
+ 					: std::vector<int>(),
+ 			}, [=](std::optional<std::vector<int>> result) {
+-				if (result
++				if (weak
++					&& result
+ 					&& !result->empty()
+ 					&& result->front() != state->current().selected) {
+ 					event(result->front());
+@@ -289,14 +296,15 @@ void AddPageRow(
+ 		});
+ 		addSubtitle();
+ 	} else if (row.type == u"input"_q) {
+-		Settings::AddButtonWithLabel(
++		const auto button = Settings::AddButtonWithLabel(
+ 			inner,
+ 			rpl::duplicate(text),
+ 			state->value() | rpl::map([](const PageRow &row) {
+ 				return row.value.isEmpty() ? row.placeholder : row.value;
+ 			}),
+-			st::settingsButtonNoIcon
+-		)->setClickedCallback([=] {
++			st::settingsButtonNoIcon);
++		const auto weak = base::make_weak(button);
++		button->setClickedCallback([=] {
+ 			const auto now = state->current();
+ 			ShowScriptPrompt(show, {
+ 				.script = script,
+@@ -306,7 +314,7 @@ void AddPageRow(
+ 				.maxLength = now.maxLength,
+ 				.multiline = now.multiline,
+ 			}, [=](std::optional<QString> result) {
+-				if (result && *result != state->current().value) {
++				if (weak && result && *result != state->current().value) {
+ 					event(*result);
+ 				}
+ 			});

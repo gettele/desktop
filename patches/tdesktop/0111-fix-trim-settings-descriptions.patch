@@ -271,10 +271,10 @@ index e51d8c85a8f123b1f8698885be6a4d3730915ee9..2752168739bd5e9d9680422457a36187
  	return Lower(result);
  }
 diff --git a/Telegram/SourceFiles/tele/tele_drafts_box.cpp b/Telegram/SourceFiles/tele/tele_drafts_box.cpp
-index 2709ae723375222cf66a2a6c75f1c39ffa1b0967..a6a4f3eae1cfbd7549ab2820034608628f731106 100644
+index 1d71d3ec8fafbaf42ce7da00c67493da2d130ee6..7a9ee51bd00b3c3d29056b08a1f23174a262b6dc 100644
 --- a/Telegram/SourceFiles/tele/tele_drafts_box.cpp
 +++ b/Telegram/SourceFiles/tele/tele_drafts_box.cpp
-@@ -611,8 +611,8 @@ void ChatsController::refreshRows() {
+@@ -615,8 +615,8 @@ void ChatsController::refreshRows() {
  		delegate()->peerListAppendRow(std::move(row));
  	}
  	setDescriptionText(!id

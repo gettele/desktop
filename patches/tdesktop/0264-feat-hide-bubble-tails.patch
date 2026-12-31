@@ -17,10 +17,10 @@ Subject: [PATCH] feat: hide bubble tails
  10 files changed, 63 insertions(+), 9 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 8c47425919b9bce5b28317dd25676a179926b3be..50eda7ffceca0dfa8b8ed184f7ba03b192916684 100644
+index 475764d04a2a128482c672c3be9d258d9f1959e9..d0ee25bffa763f436816588d1dfa50ff3dc29923 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -6791,7 +6791,8 @@ Ui::BubbleRounding Message::countMessageRounding() const {
+@@ -6885,7 +6885,8 @@ Ui::BubbleRounding Message::countMessageRounding() const {
  		|| (rich && richMediaAtBottom())
  		|| (keyboard != nullptr)
  		|| item->isFakeAboutView()
@@ -106,7 +106,7 @@ index 198ac13071d4b25d7d0ecd05fd8c694423c7f8ae..273f98d2cd4ccce52a4fc6ff28cea465
  
  [[nodiscard]] bool Applies(Context context) {
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index e575e4848ffe146f9fbfdf685a2467d2b31f12f6..8dfd8dc792d198ed36f005d2034ba53def8a54a5 100644
+index 6fa9b0068ec9ab19051ac0c3b51adcd8f140c912..9df9a544b48d8de40e4acb1b94b4053819b8eb6a 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -105,6 +105,7 @@ const char kOptionDeletedQuoteName[] = "tele-deleted-quote-name";
@@ -145,7 +145,7 @@ index e575e4848ffe146f9fbfdf685a2467d2b31f12f6..8dfd8dc792d198ed36f005d2034ba53d
  	return CopyProtectedOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 6c6f055ebfe0adc59829f4eaec2a3608b7c29fff..9c42638a5a652153fc156f00e83411c181bd5084 100644
+index 8c2aa56e766cbe50391af71d61a7dbda8338d5c1..0361ab3a5feb43009285a8060c960b90ff08a62d 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -100,6 +100,7 @@ extern const char kOptionDeletedQuoteName[];
@@ -166,10 +166,10 @@ index 6c6f055ebfe0adc59829f4eaec2a3608b7c29fff..9c42638a5a652153fc156f00e83411c1
  [[nodiscard]] bool CopyProtected();
  [[nodiscard]] bool RichQuote();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index ec29214de79d0887adeba303d9c81207b7332b40..2d789325e11b90658255cf81a4cb435dd1531431 100644
+index fde3d560ace51c1143efd0d472cc6c1e26d944f5..8092dfe7d217fcd6d2149627a04f9b0d996a418e 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -188,6 +188,7 @@ struct Spec {
+@@ -192,6 +192,7 @@ struct Spec {
  		Toggle(kOptionDeletedOutOfLists),
  		Toggle(kOptionRevealSpoilers),
  		Toggle(kOptionCodeLineNumbers),

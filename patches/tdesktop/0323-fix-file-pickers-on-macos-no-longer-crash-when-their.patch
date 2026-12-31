@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Sun, 25 Oct 2026 04:17:01 +0300
+Subject: [PATCH] fix: file pickers on macos no longer crash when their window
+ closes
+
+---
+ Telegram/SourceFiles/core/file_utilities.cpp | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/SourceFiles/core/file_utilities.cpp b/Telegram/SourceFiles/core/file_utilities.cpp
+index f70a4f56dc91059b738487bf056b8fc1ecbe5b48..4aa9a137702bf73dfd6d3b1aae0a5202d201326a 100644
+--- a/Telegram/SourceFiles/core/file_utilities.cpp
++++ b/Telegram/SourceFiles/core/file_utilities.cpp
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/localstorage.h"
+ #include "storage/storage_account.h"
+ #include "test/test_agent.h"
++#include "base/platform/base_platform_info.h"
+ #include "ui/chat/attach/attach_extensions.h"
+ #include "ui/toast/toast.h"
+ #include "ui/delayed_activation.h"
+@@ -498,7 +499,11 @@ bool GetDefault(
+ 	}
+ 	QString file;
+ 
+-	const auto resolvedParent = (parent && parent->window()->isVisible())
++	// macOS panels run app-modal either way, and Qt crashes after runModal
++	// when the parent was destroyed while the panel was open.
++	const auto resolvedParent = Platform::IsMac()
++		? nullptr
++		: (parent && parent->window()->isVisible())
+ 		? parent->window()
+ 		: Core::App().getFileDialogParent();
+ 	Core::App().notifyFileDialogShown(true);

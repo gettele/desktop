@@ -12,7 +12,7 @@ Subject: [PATCH] feat: open links without confirmation
  5 files changed, 22 insertions(+), 2 deletions(-)
 
 diff --git a/Telegram/SourceFiles/core/click_handler_types.cpp b/Telegram/SourceFiles/core/click_handler_types.cpp
-index 630dfa495abfee28511b100d8b6d7253a763bb45..361a01888b1e7b750305f40fb2a55343211a409a 100644
+index 0b81bd54f9df438a2d141a23a61b6a850897b957..99b73e6a2766cfcc69a45c4fc69c98999df40a4a 100644
 --- a/Telegram/SourceFiles/core/click_handler_types.cpp
 +++ b/Telegram/SourceFiles/core/click_handler_types.cpp
 @@ -45,6 +45,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -23,7 +23,7 @@ index 630dfa495abfee28511b100d8b6d7253a763bb45..361a01888b1e7b750305f40fb2a55343
  #include "window/window_session_controller_link_info.h"
  
  #include "styles/style_calls.h" // groupCallBoxLabel
-@@ -547,7 +548,8 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
+@@ -548,7 +549,8 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
  		auto openContext = context;
  		const auto forceConfirmation = my.forceExternalUrlConfirmation
  			&& my.ignoreIv;
@@ -34,7 +34,7 @@ index 630dfa495abfee28511b100d8b6d7253a763bb45..361a01888b1e7b750305f40fb2a55343
  			my.forceExternalUrlConfirmation = false;
  			openContext = QVariant::fromValue(my);
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp b/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
-index d4c8aa0b2adc37006b2032865a815182f85f7da0..4a646b5b4062e2de39675534ca9fa49d19ac9275 100644
+index 71fcb57d65dc0709b50876d97d721d627da5060a..5caa728719c6bcfb90d6d8193075863e9539c5f4 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
 @@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -44,8 +44,8 @@ index d4c8aa0b2adc37006b2032865a815182f85f7da0..4a646b5b4062e2de39675534ca9fa49d
 +#include "tele/tele_options.h"
  #include "history/view/controls/history_view_webpage_processor.h"
  #include "history/view/media/menu/history_view_poll_menu.h"
- #include "history/view/media/history_view_location.h"
-@@ -597,7 +598,8 @@ struct PollThumbnailData {
+ #include "history/view/media/history_view_document.h"
+@@ -598,7 +599,8 @@ struct PollThumbnailData {
  						ClickHandlerContext>();
  					const auto controller = my.sessionWindow.get();
  					if (!controller

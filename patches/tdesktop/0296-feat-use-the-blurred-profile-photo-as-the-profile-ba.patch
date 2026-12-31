@@ -18,10 +18,10 @@ Subject: [PATCH] feat: use the blurred profile photo as the profile background
  create mode 100644 Telegram/SourceFiles/tele/tele_profile_photo_bg.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 4e61828cd885bf23a5d31485799deef99fe36ac3..a70132f3479f10e47bfb4ebc39956903fb5b6c96 100644
+index 783f4531a3df86804b262ca1e1f94c9e4f1be3fa..2c4d6a2c724d8e576f54f0a14fb98caee4074258 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3274,6 +3274,8 @@ PRIVATE
+@@ -3446,6 +3446,8 @@ PRIVATE
      tele/tele_phones.h
      tele/tele_pin_sets.cpp
      tele/tele_pin_sets.h
@@ -31,10 +31,10 @@ index 4e61828cd885bf23a5d31485799deef99fe36ac3..a70132f3479f10e47bfb4ebc39956903
      tele/tele_profile_preview.h
      tele/tele_protected.cpp
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb97671d8a 100644
+index 7afc7837a73b44811954d903e3ed57c8ffa18734..014a861b480dd0d1f7859085be469ca0db3744e2 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -113,6 +113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -115,6 +115,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_calls.h"
  #include "tele/tele_options.h"
  #include "tele/tele_onlines.h"
@@ -42,7 +42,7 @@ index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb
  #include "tele/tele_verify_details.h"
  
  #include "styles/style_chat.h"
-@@ -497,6 +498,9 @@ TopBar::TopBar(
+@@ -499,6 +500,9 @@ TopBar::TopBar(
  		broadcast->updateFull();
  	}
  	const auto controller = descriptor.controller;
@@ -52,15 +52,15 @@ index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb
  
  	if (_peer->isMegagroup() || _peer->isChat()) {
  		_statusLabel->setMembersLinkCallback([=, peer = _peer] {
-@@ -629,6 +633,7 @@ TopBar::TopBar(
+@@ -637,6 +641,7 @@ TopBar::TopBar(
+ 	) | rpl::on_next([=] { updateCollectibleStatus(); }, lifetime());
  
  	rpl::merge(
- 		style::PaletteChanged(),
 +		Tele::ProfilePhotoBgChanges(_photoBg.get()),
  		_peer->session().data().giftUpdates() | rpl::filter([=](
  				const Data::GiftUpdate &update) {
  			if (update.action == Data::GiftUpdate::Action::Pin) {
-@@ -817,9 +822,11 @@ void TopBar::adjustColors(const std::optional<QColor> &edgeColor) {
+@@ -825,9 +830,11 @@ void TopBar::adjustColors(const std::optional<QColor> &edgeColor) {
  }
  
  void TopBar::updateCollectibleStatus() {
@@ -73,7 +73,7 @@ index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb
  		|| (colorProfile && colorProfile->bg.size() > 1);
  	_solidBg = (colorProfile && colorProfile->bg.size() == 1)
  		? std::make_optional(colorProfile->bg.front())
-@@ -833,7 +840,7 @@ void TopBar::updateCollectibleStatus() {
+@@ -841,7 +848,7 @@ void TopBar::updateCollectibleStatus() {
  		: collectible && collectible->patternDocumentId
  		? collectible->patternDocumentId
  		: _peer->profileBackgroundEmojiId();
@@ -82,8 +82,8 @@ index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb
  		const auto document = _peer->owner().document(patternEmojiId);
  		if (!_patternEmoji
  			|| _patternEmoji->entityData()
-@@ -853,7 +860,9 @@ void TopBar::updateCollectibleStatus() {
- 		_pinnedToTopGifts.clear();
+@@ -860,7 +867,9 @@ void TopBar::updateCollectibleStatus() {
+ 		_animatedPoints.clear();
  	}
  	const auto verifiedFg = [&]() -> std::optional<QColor> {
 -		if (collectible) {
@@ -93,7 +93,7 @@ index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb
  			return Ui::BlendColors(
  				collectible->edgeColor,
  				collectible->centerColor,
-@@ -897,7 +906,9 @@ void TopBar::updateCollectibleStatus() {
+@@ -904,7 +913,9 @@ void TopBar::updateCollectibleStatus() {
  		_verifiedSt = nullptr;
  	}
  	update();
@@ -104,7 +104,7 @@ index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb
  		? std::optional<QColor>(collectible->edgeColor)
  		: (colorProfile && !colorProfile->bg.empty())
  		? std::optional<QColor>(colorProfile->bg.front())
-@@ -2108,7 +2119,9 @@ void TopBar::setLocalEmojiStatusId(EmojiStatusId emojiStatusId) {
+@@ -2119,7 +2130,9 @@ void TopBar::setLocalEmojiStatusId(EmojiStatusId emojiStatusId) {
  }
  
  std::optional<Data::ColorProfileSet> TopBar::effectiveColorProfile() const {
@@ -115,7 +115,7 @@ index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb
  		? _peer->session().api().peerColors().colorProfileFor(
  			*_localColorProfileIndex)
  		: _source == Source::Preview
-@@ -2118,7 +2131,9 @@ std::optional<Data::ColorProfileSet> TopBar::effectiveColorProfile() const {
+@@ -2129,7 +2142,9 @@ std::optional<Data::ColorProfileSet> TopBar::effectiveColorProfile() const {
  
  auto TopBar::effectiveCollectible() const
  -> std::shared_ptr<Data::EmojiStatusCollectible> {
@@ -126,7 +126,7 @@ index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb
  		? _localCollectible
  		: _localColorProfileIndex
  		? nullptr
-@@ -3133,6 +3148,9 @@ void TopBar::paintEvent(QPaintEvent *e) {
+@@ -3135,6 +3150,9 @@ void TopBar::paintEvent(QPaintEvent *e) {
  				colorProfile->bg[0],
  				false,
  				offset);
@@ -137,7 +137,7 @@ index 2fb682376e9a85c98137a9594de79e24560d07b6..1f9dc1d94f4e605193df61b39af317eb
  	}
  	if (!_hasGradientBg) {
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
-index 56a4fec1b4b6f266f1df63b153bcc0aeeb6506de..6a4b31f9da4c88fd7b3bddaf75026d20984128ce 100644
+index 23dc94f387592825b49b40330ca9d1abb745bb0a..6fdea88acb2b7a535776888afd064268562296b4 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.h
 @@ -88,6 +88,10 @@ namespace Ui::Menu {
@@ -151,7 +151,7 @@ index 56a4fec1b4b6f266f1df63b153bcc0aeeb6506de..6a4b31f9da4c88fd7b3bddaf75026d20
  namespace Info::Profile {
  
  class Badge;
-@@ -417,6 +421,7 @@ private:
+@@ -420,6 +424,7 @@ private:
  	std::optional<uint8> _localColorProfileIndex;
  	std::optional<DocumentId> _localPatternEmojiId;
  	std::shared_ptr<Data::EmojiStatusCollectible> _localCollectible;
@@ -177,7 +177,7 @@ index 55cacc12f7351a09d557fb63ca88be68ed76fc2c..f3d7f87358b81bda6186fae454decdec
  	AddOptionToggle(builder, ::Tele::kOptionShowGiftIds);
  	AddOptionToggle(builder, ::Tele::kOptionShowRegularGiftIds);
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index be0538f339d39d18910b9de3920b710e875fecee..8d50e54b13eb54e82230363840d0c80f69067b03 100644
+index 6789dd613e24db581b5364e47a5383ac45645233..62bee67674f467e4a3196f35f8b4508935af6cf4 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -246,6 +246,7 @@ const char kOptionInvisibleNamesFallback[] = "tele-invisible-names-fallback";
@@ -200,7 +200,7 @@ index be0538f339d39d18910b9de3920b710e875fecee..8d50e54b13eb54e82230363840d0c80f
  void MigrateHideCalls() {
  	if (!HideCallsOption.value()) {
  		return;
-@@ -3539,4 +3545,12 @@ bool ForwardOneByOne() {
+@@ -3529,4 +3535,12 @@ bool ForwardOneByOne() {
  	return ForwardOneByOneOption.value();
  }
  
@@ -214,7 +214,7 @@ index be0538f339d39d18910b9de3920b710e875fecee..8d50e54b13eb54e82230363840d0c80f
 +
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index ab7290fd8a4b7e00be817bde1e175c2037752b69..3b8859ce05a970ac2add5b64c6885d0c52c30184 100644
+index 1b6b436afc5d1503090f0d1996174bed14152b5d..63d2cf3efcf3be21588f3ade81779ce8d4fe15a0 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -241,6 +241,7 @@ extern const char kOptionInvisibleNamesFallback[];
@@ -225,7 +225,7 @@ index ab7290fd8a4b7e00be817bde1e175c2037752b69..3b8859ce05a970ac2add5b64c6885d0c
  
  [[nodiscard]] bool HideStories();
  [[nodiscard]] bool WatchStoriesInvisibly();
-@@ -596,5 +597,7 @@ void SetInvisibleNamesPhrase(const QString &value);
+@@ -595,5 +596,7 @@ void SetInvisibleNamesPhrase(const QString &value);
  [[nodiscard]] bool ShowHiddenChars();
  [[nodiscard]] rpl::producer<bool> ShowHiddenCharsValue();
  [[nodiscard]] bool ForwardOneByOne();
@@ -501,10 +501,10 @@ index 0000000000000000000000000000000000000000..a2c91e2ed6225c7eb4fb4bc926e9a73a
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 6a16ec12625bac1f466d63b79566e547abee4c79..9cf1381d18f2995c950f3edd8a77f8cbbe9fb4b7 100644
+index 40a8edb0eaded81fc1597150b321b17f47087dbd..84fd5a0b6f25d5c7706868b452d06064ae8a906a 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -266,6 +266,7 @@ struct Spec {
+@@ -270,6 +270,7 @@ struct Spec {
  		Toggle(kOptionResizableField),
  		Toggle(kOptionNoPhoneInHeader),
  		Toggle(kOptionHidePhoneInProfile),

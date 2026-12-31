@@ -28,7 +28,7 @@ index 85cedfe834fc1b8be1928f717396f03e1b3a3633..699dd4a0f3f4740d75618bf0a0cb7d50
  	AddOptionToggle(
  		builder,
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index b2822dfd0483f20303c56b5583aca3e241820e1a..5db52e3344502afe56e4c793546a429f09d0a8d0 100644
+index 6ec57ab7bda2c8f97c1c499bee80c1ca453a8387..ad84d5c2b3f66de53b89357630e2cbecaff79c91 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -74,6 +74,7 @@ const char kOptionReactionsStripCount[] = "tele-reactions-strip-count";
@@ -83,7 +83,7 @@ index b2822dfd0483f20303c56b5583aca3e241820e1a..5db52e3344502afe56e4c793546a429f
  	return NoAiOption.changes();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 45f33b9b76637c98bf38cf11f4a90bcfd0ee2a6e..a168cd8b064f4f522967657ee116c9439e80193d 100644
+index dc1bcf295a38e484b5824a1a9553a8aac0bed20c..2b45d86461ed49c93e8c9ce41e23f1eafe04d446 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -69,6 +69,7 @@ extern const char kOptionReactionsStripCount[];
@@ -106,10 +106,10 @@ index 45f33b9b76637c98bf38cf11f4a90bcfd0ee2a6e..a168cd8b064f4f522967657ee116c943
  [[nodiscard]] bool EmojiPanelClick();
  [[nodiscard]] bool AttachMenuClick();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 04bff2c4c1c85a881a34a1fea32118a6cd538e0d..140a70dc9bd2b1e9a8790fb49e3104b1ee7643a0 100644
+index ae87f86f01a1f06bd8ca52e5b9d72cf007869776..a4338211930f10c4995982b5c15f3772ada0326c 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -162,6 +162,7 @@ struct Spec {
+@@ -166,6 +166,7 @@ struct Spec {
  		Toggle(kOptionHideReactionsButton),
  		Toggle(kOptionNoAi),
  		Toggle(kOptionNoMoney),
@@ -118,10 +118,10 @@ index 04bff2c4c1c85a881a34a1fea32118a6cd538e0d..140a70dc9bd2b1e9a8790fb49e3104b1
  		Toggle(kOptionAttachMenuClick),
  		Toggle(kOptionPinSets),
 diff --git a/Telegram/SourceFiles/wallet/wallet_content.cpp b/Telegram/SourceFiles/wallet/wallet_content.cpp
-index cdb1b2e6d4bc2c8340084e44e2c81476fbc4bd10..694580f7844d92e5fc56c4037b532c8db9c2a600 100644
+index 35d490ad119cc8d315039fd4f02d93cb1d0335d4..b8946fd194b505a5dceb473af479ae88816f327c 100644
 --- a/Telegram/SourceFiles/wallet/wallet_content.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_content.cpp
-@@ -15327,10 +15327,11 @@ void Content::setupWaltEntry(not_null<InfoIsland*> island) {
+@@ -15317,10 +15317,11 @@ void Content::setupWaltEntry(not_null<InfoIsland*> island) {
  			OpenWalletUrl(session, _show, url);
  		}
  	});
@@ -137,7 +137,7 @@ index cdb1b2e6d4bc2c8340084e44e2c81476fbc4bd10..694580f7844d92e5fc56c4037b532c8d
  }
  
  void Content::setupEarningsEntry(not_null<InfoIsland*> island) {
-@@ -15361,10 +15362,11 @@ void Content::setupEarningsEntry(not_null<InfoIsland*> island) {
+@@ -15351,10 +15352,11 @@ void Content::setupEarningsEntry(not_null<InfoIsland*> island) {
  	});
  
  	session->credits().tonLoad();
@@ -153,7 +153,7 @@ index cdb1b2e6d4bc2c8340084e44e2c81476fbc4bd10..694580f7844d92e5fc56c4037b532c8d
  }
  
  void Content::setupProtectRow() {
-@@ -15912,12 +15914,12 @@ void Content::setupOldWalletEntry(not_null<InfoIsland*> island) {
+@@ -15903,12 +15905,12 @@ void Content::setupOldWalletEntry(not_null<InfoIsland*> island) {
  		_show->showBox(Box(WalletConflictBox, _show, nullptr));
  	});
  

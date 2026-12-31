@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 29 Dec 2026 23:41:29 +0300
+Subject: [PATCH] build: development builds don't register link schemes
+
+---
+ Telegram/SourceFiles/core/application.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
+index 95bdd3f7316c3aaf777234dd0e3a77ce8dc3fabb..58538d0305c9a38bc77ade5022faa8382bef3867 100644
+--- a/Telegram/SourceFiles/core/application.cpp
++++ b/Telegram/SourceFiles/core/application.cpp
+@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_updater.h"
+ #include "tele/tele_changelog.h"
+ #include "tele/tele_badges.h"
++#include "tele/tele_build.h"
+ #include "tele/tele_reduce_motion.h"
+ #include "tele/tele_list_keys.h"
+ #include "tele/tele_mtp_console.h"
+@@ -548,7 +549,8 @@ void Application::run() {
+ }
+ 
+ void Application::autoRegisterUrlScheme() {
+-	if (!OptionSkipUrlSchemeRegister.value()
++	if (Tele::BuildNumber() > 0
++		&& !OptionSkipUrlSchemeRegister.value()
+ 		&& Test::AllowAutomaticUrlRegistration()) {
+ 		InvokeQueued(this, [] { RegisterUrlScheme(); });
+ 	}

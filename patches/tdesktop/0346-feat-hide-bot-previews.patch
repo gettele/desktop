@@ -1,0 +1,160 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 24 Nov 2026 10:26:03 +0300
+Subject: [PATCH] feat: hide bot previews
+
+---
+ Telegram/Resources/tele/translations/ru.json          |  2 ++
+ Telegram/Resources/tele/translations/uk.json          |  2 ++
+ .../info/profile/info_profile_inner_widget.cpp        |  4 ++--
+ Telegram/SourceFiles/settings/settings_tele.cpp       |  4 ++++
+ Telegram/SourceFiles/tele/tele_options.cpp            | 11 +++++++++++
+ Telegram/SourceFiles/tele/tele_options.h              |  2 ++
+ Telegram/SourceFiles/tele/tele_settings_io.cpp        |  1 +
+ 7 files changed, 24 insertions(+), 2 deletions(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index eb314619e67098e4b2b4c99810a453635d0a9152..c4998b7aa853cf4e524d8df75ac9b4501e407a26 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -1132,6 +1132,7 @@
+ 		"Hide": "Скрыть",
+ 		"Hide and show the pinned bar": "Скрывать и показывать панель закреплённых сообщений",
+ 		"Hide birthday banners and effects": "Скрывать баннеры и эффекты дней рождения",
++		"Hide bot previews": "Скрывать превью ботов",
+ 		"Hide bubble tails": "Скрывать хвостики облачков",
+ 		"Hide communities": "Скрывать сообщества",
+ 		"Hide ignored messages completely": "Полностью скрывать игнорируемые сообщения",
+@@ -2147,6 +2148,7 @@
+ 		"The request is malformed.": "Некорректный запрос.",
+ 		"The rich message can't be read": "Не удаётся прочитать расширенное сообщение",
+ 		"The same passcode as tele's local passcode. It locks tele at startup only if Lock Telegram with passcode is on in its settings.": "Тот же код-пароль, что и локальный код-пароль tele. Он блокирует tele при запуске, только если в настройках код-пароля включено «Использовать для Telegram».",
++		"The screenshots and videos bots show on their profile.": "Скриншоты и видео, которые боты показывают в профиле.",
+ 		"The script isn't running.": "Скрипт не запущен.",
+ 		"The secret chat answer is invalid.": "Неверный ответ на запрос создания секретного чата.",
+ 		"The secret chat ended.": "Секретный чат завершён.",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 350cbf468da06808706dd6b694391b5b9ce22fe7..ab219d7a989c5b6d1a5eebdfe2179cfcb991575a 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -1132,6 +1132,7 @@
+ 		"Hide": "Приховувати",
+ 		"Hide and show the pinned bar": "Приховувати й показувати панель закріплених",
+ 		"Hide birthday banners and effects": "Приховати банери й ефекти днів народження",
++		"Hide bot previews": "Приховувати прев’ю ботів",
+ 		"Hide bubble tails": "Приховати хвостики бульбашок",
+ 		"Hide communities": "Приховати спільноти",
+ 		"Hide ignored messages completely": "Повністю приховувати ігноровані повідомлення",
+@@ -2147,6 +2148,7 @@
+ 		"The request is malformed.": "Некоректний запит.",
+ 		"The rich message can't be read": "Не вдається прочитати розширене повідомлення",
+ 		"The same passcode as tele's local passcode. It locks tele at startup only if Lock Telegram with passcode is on in its settings.": "Той самий код доступу, що й локальний код доступу tele. Він блокує tele під час запуску, лише якщо в налаштуваннях коду доступу ввімкнено «Блокувати Telegram кодом доступу».",
++		"The screenshots and videos bots show on their profile.": "Знімки екрана й відео, які боти показують у профілі.",
+ 		"The script isn't running.": "Скрипт не запущений.",
+ 		"The secret chat answer is invalid.": "Некоректна відповідь секретного чату.",
+ 		"The secret chat ended.": "Секретний чат завершено.",
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
+index c90452f78fbd4eb07bfa827315a089893bc6e768..a53831034b008920cda903eff55b84dca4915008 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
+@@ -298,7 +298,7 @@ object_ptr<Ui::RpWidget> InnerWidget::setupContent(
+ 	};
+ 	const auto addTabsHost = [&] {
+ 		auto descriptors = std::vector<MediaTabDescriptor>();
+-		if (bot) {
++		if (bot && !Tele::HideBotPreviews()) {
+ 			descriptors.push_back(MakeBotMediaPreviewsTab(bot));
+ 		}
+ 		if (tabs) {
+@@ -364,7 +364,7 @@ object_ptr<Ui::RpWidget> InnerWidget::setupContent(
+ 		blocks.addSeparator();
+ 		blocks.add(makeMembersPart(result.data(), std::move(shown)));
+ 	}
+-	if (tabs || bot) {
++	if (tabs || (bot && !Tele::HideBotPreviews())) {
+ 		addTabsHost();
+ 	}
+ 	Ui::AddSkip(result.data(), skip);
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index e26ddf2961e684868db3c6d60bc01cefe8429602..f3e3a8cad75389ec255e316992df7b02fd67d670 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -3895,6 +3895,10 @@ void FillPrivacy(SectionBuilder &builder) {
+ 		::Tele::kOptionInvisibleStories,
+ 		{},
+ 		{ Off(::Tele::kOptionHideStories) });
++	AddOptionToggle(
++		builder,
++		::Tele::kOptionHideBotPreviews,
++		{ u"bots"_q, u"screenshots"_q });
+ 	AddGroupDivider(builder);
+ 	AddGroupTitle(builder, u"Drafts"_q);
+ 	AddLocalDrafts(builder);
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index 63cad05a5011eb4521b5cf94237a5aaa5c02830c..a56ace254b1f798df36c1148f962488f4970c4ab 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -7,6 +7,7 @@ namespace Tele {
+ 
+ const char kOptionHideStories[] = "tele-hide-stories";
+ const char kOptionInvisibleStories[] = "tele-invisible-stories";
++const char kOptionHideBotPreviews[] = "tele-hide-bot-previews";
+ const char kOptionGhost[] = "tele-ghost";
+ const char kOptionGhostInMenu[] = "tele-ghost-in-menu";
+ const char kOptionGhostRead[] = "tele-ghost-read";
+@@ -291,6 +292,12 @@ base::options::toggle InvisibleStoriesOption({
+ 	.description = "Reactions, replies and live stories still reveal you.",
+ });
+ 
++base::options::toggle HideBotPreviewsOption({
++	.id = kOptionHideBotPreviews,
++	.name = "Hide bot previews",
++	.description = "The screenshots and videos bots show on their profile.",
++});
++
+ base::options::toggle GhostOption({
+ 	.id = kOptionGhost,
+ 	.name = "Ghost mode",
+@@ -1968,6 +1975,10 @@ bool WatchStoriesInvisibly() {
+ 	return InvisibleStoriesOption.value();
+ }
+ 
++bool HideBotPreviews() {
++	return HideBotPreviewsOption.value();
++}
++
+ bool GhostStories() {
+ 	return GhostStoriesOption.value();
+ }
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index 3183ef9faee63fe6513ff31f2c37e8d74ff4e852..55050b789263511529cfb4e72654882df8d53c4c 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -4,6 +4,7 @@ namespace Tele {
+ 
+ extern const char kOptionHideStories[];
+ extern const char kOptionInvisibleStories[];
++extern const char kOptionHideBotPreviews[];
+ extern const char kOptionGhost[];
+ extern const char kOptionGhostRead[];
+ extern const char kOptionGhostReadOnReply[];
+@@ -274,6 +275,7 @@ extern const char kOptionRemoveMyMessages[];
+ 
+ [[nodiscard]] bool HideStories();
+ [[nodiscard]] bool WatchStoriesInvisibly();
++[[nodiscard]] bool HideBotPreviews();
+ [[nodiscard]] bool GhostStories();
+ [[nodiscard]] rpl::producer<> InvisibleStoriesChanges();
+ [[nodiscard]] bool Ghost();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index 509c14c0a53826fc284b65cca6af7527d0d3f941..35168ebcb19a248fa4171ab8c9bfe7689e2119ba 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -115,6 +115,7 @@ struct Spec {
+ 	static const auto result = std::vector<Spec>{
+ 		Toggle(kOptionHideStories),
+ 		Toggle(kOptionInvisibleStories),
++		Toggle(kOptionHideBotPreviews),
+ 		Toggle(kOptionGhost),
+ 		Toggle(kOptionGhostInMenu),
+ 		Toggle(kOptionGhostRead),

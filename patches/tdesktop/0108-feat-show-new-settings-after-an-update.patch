@@ -19,10 +19,10 @@ Subject: [PATCH] feat: show new settings after an update
  create mode 100644 Telegram/SourceFiles/tele/tele_new_settings.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 90947cf0d08c345ba1a2e3a0bd6e2b1b528bf479..30a1e7443683cb5535c305e6c33ec0e22da43f31 100644
+index 3d314b6045be32b2fb8d63bfd7fa417e804586ad..b7fc5e19861dca863d3139c7177c997a2734f130 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3070,6 +3070,8 @@ PRIVATE
+@@ -3242,6 +3242,8 @@ PRIVATE
      tele/tele_mtp_inspector.h
      tele/tele_mtp_log.cpp
      tele/tele_mtp_log.h
@@ -1257,10 +1257,10 @@ index b57429624c36d3066c9abf137a3e34722710483b..cb76e9192ba92a31e79ce1311b9dd172
  [[nodiscard]] bool BubbleBadges();
  [[nodiscard]] bool LowercaseStrings();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 1c26258c258928a1db23ed18d628787b3dc39d7c..68761756b44e543965a11903ea05868999ca2bf5 100644
+index 73dafd6e5a628619d61cdeb54aacef123fae51c0..19e771b1c1f4659cf41184e71adc73be55291ff7 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -184,6 +184,7 @@ struct Spec {
+@@ -188,6 +188,7 @@ struct Spec {
  		Device(kOptionTrayIcon, Kind::TrayIcon),
  		Internal(kOptionChangelogShown),
  		Internal(kOptionChangelogAccounts),
@@ -1268,7 +1268,7 @@ index 1c26258c258928a1db23ed18d628787b3dc39d7c..68761756b44e543965a11903ea058689
  		Internal("tele-hide-calls"),
  		Internal("tele-open-links-in-apps"),
  	};
-@@ -895,4 +896,14 @@ QString SettingName(const QString &id) {
+@@ -899,4 +900,14 @@ QString SettingName(const QString &id) {
  	return name.isEmpty() ? id : Lower(name);
  }
  

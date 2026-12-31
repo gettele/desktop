@@ -17,10 +17,10 @@ Subject: [PATCH] feat: thinner brush in the photo editor
  create mode 100644 Telegram/SourceFiles/tele/tele_editor_brush.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a42eeca5bbe93dd8f9b250495ba683c1e5467e8f..a3ed0031ec2a9b85a91367d9c902205c07bf3079 100644
+index 0c99169bad1f7aa97c1f083a528e7dd15f89ad50..79f180369b3400fe919d0e6aa1f52d5936d94a94 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3064,6 +3064,8 @@ PRIVATE
+@@ -3236,6 +3236,8 @@ PRIVATE
      tele/tele_deleted_section.h
      tele/tele_edit_history.cpp
      tele/tele_edit_history.h
@@ -112,7 +112,7 @@ index 0000000000000000000000000000000000000000..2a1d4d3927ce4248154e948cbc9faab9
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 854a7b5bb77069a119e2daf551dd4d6cf87188b0..f05b1627a9e284303c87647eb08d120a06936b50 100644
+index 9b4cb991d921cc2e9ea8757d431f11ed09e4c721..41f55c9dca3b359c8afecab7c16628c96367cc21 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -162,6 +162,7 @@ const char kOptionConfirmVoice[] = "tele-confirm-voice";
@@ -148,7 +148,7 @@ index 854a7b5bb77069a119e2daf551dd4d6cf87188b0..f05b1627a9e284303c87647eb08d120a
  	return GifVideoOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index df574a22796932275b1aa2add6885493bea7877d..08034bfe3c3fd4bce7eab4b12a8ac00f6b3c7b72 100644
+index 6f83341ca7674cba7dbbcc029ea870e67be89de3..72ceaa297edd7117a8d0444230efc2474714d09b 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -157,6 +157,7 @@ extern const char kOptionConfirmVoice[];
@@ -168,10 +168,10 @@ index df574a22796932275b1aa2add6885493bea7877d..08034bfe3c3fd4bce7eab4b12a8ac00f
  [[nodiscard]] QString SilentVideoAs();
  void SetSilentVideoAs(const QString &value);
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index f283ca4b214e2ebe92f4eafc16d1ffe1d34fcdd1..9b47a335eff81079457de6d309078ac2eb8522ce 100644
+index d90a7b39811f8b1d81c5dbaf6e0e2833582c0d8d..6e04a5f6df859763065e572ec5958966d7153ff3 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -239,6 +239,7 @@ struct Spec {
+@@ -243,6 +243,7 @@ struct Spec {
  		Toggle(kOptionPunctualScheduled),
  		Toggle(kOptionHdPhotos),
  		Toggle(kOptionPhotoQuality),

@@ -15,10 +15,10 @@ Subject: [PATCH] feat: copy file paths from the message menu
  8 files changed, 56 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index eb93168cd262c92614bf6b289ee2d7576c09c255..dadc76d1b3789d4a1229cbd0f2f3a50f3f1aaecc 100644
+index 69fdd7a60e280be65f8cc19404f497a816db071d..d0671083b57754502b1e66ad3431566eab9ab676 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -2904,6 +2904,10 @@ void AddCopyFilename(
+@@ -2934,6 +2934,10 @@ void AddCopyFilename(
  			}
  		}, &st::menuIconCopy);
  	}
@@ -45,7 +45,7 @@ index fb31d179f640cb12f1a5757150b790c368dafa33..a6769076719df3d43e6be7d4bb92236b
  	AddOptionToggle(
  		builder,
 diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
-index eef9d903fd0f7b037ee614dbc3eb2942fdfb460f..4b4094b2c981108a643085126d8692c481bcccb1 100644
+index 59346ba725df8e6ee5e8d4a038cbf7d1fa0f8872..2b7120872500e3d56251c1f76a25f3730748ef72 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 @@ -484,6 +484,10 @@ constexpr auto kFieldText = uint32(1 << 0);
@@ -140,7 +140,7 @@ index f92a71e61899387aee80d91840c1ea1a3677c0e7..cdb419c338e5162893d7595ae1c00f5b
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index e6bf91e23177249f19e41374e0845c3bb2d7b3da..b5ab59831bcd45c3dafa1a8770f871d8d8f8110b 100644
+index 51ea7f23046b4738ea8afb9655f003d350d23aa7..3d9d6d1edc3d7278c995163b6e29234b8139cfcf 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -116,6 +116,7 @@ const char kOptionCalcmulaPreview[] = "tele-calcmula-preview";
@@ -176,7 +176,7 @@ index e6bf91e23177249f19e41374e0845c3bb2d7b3da..b5ab59831bcd45c3dafa1a8770f871d8
  	return CopyMarkdownOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index f9a2414f00f41a64f7f781c318113456f8c91703..e9bd509847f8dd701c8fc654e2a301a56ff5fb0e 100644
+index 26c12dddb8b2784c7fd47d56b962bef3fa4a02ac..d2eb4a10457f565349f5e1bc4d53e13556763dfd 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -111,6 +111,7 @@ extern const char kOptionCalcmulaPreview[];
@@ -196,10 +196,10 @@ index f9a2414f00f41a64f7f781c318113456f8c91703..e9bd509847f8dd701c8fc654e2a301a5
  [[nodiscard]] bool RmbBesideBubble();
  [[nodiscard]] bool ShotInMenu();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 4fbb0d337952e8e0562ccdec51f62fb50dcea417..80aeb5e5be37b889d2782f9607c0c8d52f1c8b82 100644
+index a056b685c8b8dd391ee9516b6b478b6d3288790d..5aa11f790fee6da784332c0a63325e8f65841715 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -204,6 +204,7 @@ struct Spec {
+@@ -208,6 +208,7 @@ struct Spec {
  		Toggle(kOptionCalcmulaInline),
  		Toggle(kOptionTranslateOut),
  		Toggle(kOptionCopyEmojiId),

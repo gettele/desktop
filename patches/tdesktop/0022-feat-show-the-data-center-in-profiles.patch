@@ -13,10 +13,10 @@ Subject: [PATCH] feat: show the data center in profiles
  6 files changed, 118 insertions(+), 6 deletions(-)
 
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index bb33d28f460e5391dde0b0ce42d95872503be831..5e98e6f83b3d464be2e05790a74aaf06c7eed51f 100644
+index ae7a67d8fc26637a6f4835d2636f3313de5dc58f..3ffc1d3e1334369002495c8004765571902676b6 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -79,6 +79,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -80,6 +80,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "menu/menu_mute.h"
  #include "settings/settings_common.h"
  #include "support/support_helper.h"

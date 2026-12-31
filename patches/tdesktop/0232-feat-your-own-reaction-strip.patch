@@ -28,10 +28,10 @@ Subject: [PATCH] feat: your own reaction strip
  create mode 100644 Telegram/SourceFiles/tele/tele_reaction_strip.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index edbdb0c32846f5da6c065d1a5a1dbb3a85b290ff..ba3006aa098767db355f5c6ff06b87237e73c44f 100644
+index f8015e73df36dbbce39c6503b8ded0d21f290d71..ba039f1f8730304508f954cf0e3b80d7abd00e75 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3235,6 +3235,12 @@ PRIVATE
+@@ -3407,6 +3407,12 @@ PRIVATE
      tele/tele_punctual_scheduled.h
      tele/tele_rate_limits.cpp
      tele/tele_rate_limits.h
@@ -448,7 +448,7 @@ index e81cfbe505aa13a97c672fd2176f78f53715fd5d..7bfd79db567cba90b95497a668e39593
  	AddOptionToggle(
  		builder,
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index dafca8ef3f6c77e54cd23810cc2d5f2231067388..37ceb50645ddc28fecc1e0ef911facf81b0fbf2a 100644
+index 28a49a730e33b6ed1449289b488ca1565de94459..b1500e6d7c0a4bbace289a16569db76020accf21 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -56,6 +56,8 @@ const char kOptionListKeys[] = "tele-list-keys";
@@ -525,7 +525,7 @@ index dafca8ef3f6c77e54cd23810cc2d5f2231067388..37ceb50645ddc28fecc1e0ef911facf8
  	return NoAiOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index d1c25dde212ecc6c3290370f146ee1515501bb4b..02fe4a674eea992767e6eacaddddc1af7268fbed 100644
+index b0e07c28ac05275ddb485322f9708c2b0b9d6436..105eaee417d34548defb7aa24f74012a2308e7d3 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -51,6 +51,8 @@ extern const char kOptionGhostInMenu[];
@@ -1729,7 +1729,7 @@ index 0000000000000000000000000000000000000000..df7620f03725166dacf39f8b3f3198bc
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 0a165adfb78aa01d43869c360faaee215ffe5276..8850d327c9d0b52f1a999de7fc6c3f1219a14c8b 100644
+index a4e0edd2abcd4a34b05137347106169d92308edf..f8777244eec74c9d30953b22bd88d87bbb4e679f 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
 @@ -18,6 +18,7 @@
@@ -1740,7 +1740,7 @@ index 0a165adfb78aa01d43869c360faaee215ffe5276..8850d327c9d0b52f1a999de7fc6c3f12
  #include "tele/tele_title_template.h"
  #include "tele/tele_username_aliases.h"
  
-@@ -250,6 +251,11 @@ struct Spec {
+@@ -254,6 +255,11 @@ struct Spec {
  			.kind = Kind::Plain,
  			.normalize = NormalizeInvisibleNamesPhrase,
  		},
@@ -1752,7 +1752,7 @@ index 0a165adfb78aa01d43869c360faaee215ffe5276..8850d327c9d0b52f1a999de7fc6c3f12
  		Toggle(kOptionShowHiddenChars),
  		Toggle(kOptionLinkPreviewMenu),
  		Toggle(kOptionLocalDrafts),
-@@ -271,6 +277,20 @@ struct Spec {
+@@ -275,6 +281,20 @@ struct Spec {
  			kOptionGroupCallButton,
  			{ QString(), u"hide"_q, u"confirm"_q }),
  		Choice(kOptionDeletedReply, { QString(), u"quote"_q }),

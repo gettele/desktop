@@ -19,10 +19,10 @@ Subject: [PATCH] feat: mentions and replies in the notification centre
  create mode 100644 Telegram/SourceFiles/tele/tele_notices_mentions.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index bf6460cd596445303e84984de41b9f3c1955814c..13fd407eabf590584c0c0571678de383e39b2afa 100644
+index 0d6c761e79a48e7a9f91bff6b694338388a8d35b..f063d6372d6fe89caab29bec6d1ed56561afbe51 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3191,6 +3191,8 @@ PRIVATE
+@@ -3363,6 +3363,8 @@ PRIVATE
      tele/tele_no_ai.h
      tele/tele_notices.cpp
      tele/tele_notices.h
@@ -787,7 +787,7 @@ index cba2d6fa02281c3479aa7977fd7b28882c83cba0..582a0fa810172be3eec8e27be023b2e7
  			std::pair{ Filter::Server, u"Server"_q },
  			std::pair{ Filter::Tele, u"tele"_q } }) {
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index ffa3c91738f223e7eb006b3d9f72976af6d5a61a..5ed13defc7ff9650fefc8d48e8beadb3b5859222 100644
+index 6d45a6d2bedc57d507cc0a964bd5d5f9735035a2..c9efdbd2a037847fee281dc537d1f9014c68ea0f 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -141,6 +141,7 @@ const char kOptionNotices[] = "tele-notices";
@@ -824,7 +824,7 @@ index ffa3c91738f223e7eb006b3d9f72976af6d5a61a..5ed13defc7ff9650fefc8d48e8beadb3
  	return SilenceChatsOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 6aa72aa8f3590a844a80c6aa4dbeea6dd1162d3a..954e8b054a2e7565f27614a3414ac39442b9cb92 100644
+index f84bf8cb0d3149ab9fbf024353d331c21f2aa012..7fdd183dce78bc7239dccf81d3282e0546e49a82 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -136,6 +136,7 @@ extern const char kOptionNotices[];
@@ -844,10 +844,10 @@ index 6aa72aa8f3590a844a80c6aa4dbeea6dd1162d3a..954e8b054a2e7565f27614a3414ac394
  [[nodiscard]] bool MuteFolders();
  [[nodiscard]] rpl::producer<> MuteFoldersChanges();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 712cf439c810c6501c3f64876698d0edde63f5db..89723eeae25ec4fabc5d78835d409c8a729a6a38 100644
+index dedf26d4e82045100e4ae65ada877be5e34c13bf..8b862d0fedf7eb69f878985324f0476d33debbec 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -218,6 +218,7 @@ struct Spec {
+@@ -222,6 +222,7 @@ struct Spec {
  		Toggle(kOptionNoticesLimits),
  		Toggle(kOptionNoticesLogLimits),
  		Toggle(kOptionNoticesTeleToasts),

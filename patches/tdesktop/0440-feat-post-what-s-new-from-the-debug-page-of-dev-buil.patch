@@ -1,0 +1,246 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Sun, 13 Dec 2026 04:20:35 +0300
+Subject: [PATCH] feat: post what's new from the debug page of dev builds
+
+---
+ Telegram/Resources/tele/translations/ru.json  |  3 +
+ Telegram/Resources/tele/translations/uk.json  |  3 +
+ .../SourceFiles/settings/settings_tele.cpp    | 19 +++++
+ Telegram/SourceFiles/tele/tele_changelog.cpp  | 72 +++++++++++++++++--
+ Telegram/SourceFiles/tele/tele_changelog.h    |  2 +
+ 5 files changed, 94 insertions(+), 5 deletions(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index 3c80e10bbb70535a8efdbc22cca6f7fd8ea652b3..d4f013d4a1346e6d47498de7a4cb8032da984e3e 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -914,6 +914,7 @@
+ 		"Couldn't read the animation in this .tgs file.": "Не удалось прочитать анимацию в этом файле .tgs.",
+ 		"Couldn't read the file.": "Не удалось прочитать файл.",
+ 		"Couldn't read the files of this draft.": "Не удалось прочитать файлы этого черновика.",
++		"Couldn't read the release notes.": "Не удалось прочитать список изменений.",
+ 		"Couldn't read these files.": "Не удалось прочитать эти файлы.",
+ 		"Couldn't read this GIF as a video.": "Не удалось прочитать этот GIF как видео.",
+ 		"Couldn't read this image.": "Не удалось прочитать изображение.",
+@@ -1746,6 +1747,7 @@
+ 		"Play": "Воспроизвести",
+ 		"Playback": "Воспроизведение",
+ 		"Point": "Точка",
++		"Post what's new": "Опубликовать «Что нового»",
+ 		"Posted to a local tele chat when you open each account, gone after a restart.": "Появляется в локальном чате tele при открытии каждого аккаунта и исчезает после перезапуска.",
+ 		"Power user": "Для опытных",
+ 		"Prepare Failed": "Prepare Failed",
+@@ -2981,6 +2983,7 @@
+ 		"read receipt": "отметка о прочтении",
+ 		"recovery phrase": "фраза восстановления",
+ 		"regular expression": "регулярное выражение",
++		"release notes": "список изменений",
+ 		"replying (it reads the chat)": "ответ (отмечает чат прочитанным)",
+ 		"request timed out": "время ожидания запроса истекло",
+ 		"requests a chat": "запрашивает чат",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 117e206d399ef21aafd00eb2641b7749a96ff8c2..6406ec6300d8dee28ed38c0e1484826af79167c3 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -914,6 +914,7 @@
+ 		"Couldn't read the animation in this .tgs file.": "Не вдалося прочитати анімацію в цьому файлі .tgs.",
+ 		"Couldn't read the file.": "Не вдалося прочитати файл.",
+ 		"Couldn't read the files of this draft.": "Не вдалося прочитати файли цієї чернетки.",
++		"Couldn't read the release notes.": "Не вдалося прочитати список змін.",
+ 		"Couldn't read these files.": "Не вдалося прочитати ці файли.",
+ 		"Couldn't read this GIF as a video.": "Не вдалося прочитати цей GIF як відео.",
+ 		"Couldn't read this image.": "Не вдалося прочитати зображення.",
+@@ -1746,6 +1747,7 @@
+ 		"Play": "Відтворити",
+ 		"Playback": "Відтворення",
+ 		"Point": "Точка",
++		"Post what's new": "Опублікувати «Що нового»",
+ 		"Posted to a local tele chat when you open each account, gone after a restart.": "З'являється в локальному чаті tele, коли ви відкриваєте кожен акаунт; зникає після перезапуску.",
+ 		"Power user": "Для досвідчених",
+ 		"Prepare Failed": "Prepare Failed",
+@@ -2981,6 +2983,7 @@
+ 		"read receipt": "позначка про прочитання",
+ 		"recovery phrase": "фраза відновлення",
+ 		"regular expression": "регулярний вираз",
++		"release notes": "список змін",
+ 		"replying (it reads the chat)": "відповідь (позначає чат прочитаним)",
+ 		"request timed out": "час очікування запиту минув",
+ 		"requests a chat": "запитує чат",
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 0a8f56a4edbe9703dfffaed253f785f952ac7874..d0ce243fd2cb71a2932261b5e3f5cb946f70ad7f 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -28,6 +28,7 @@
+ #include "tele/tele_app_links_box.h"
+ #include "tele/tele_badges.h"
+ #include "tele/tele_build.h"
++#include "tele/tele_changelog.h"
+ #include "tele/tele_changelog_history.h"
+ #include "tele/tele_chat_backgrounds.h"
+ #include "tele/tele_debug_logs.h"
+@@ -4734,6 +4735,19 @@ void AddScripts(SectionBuilder &builder) {
+ 	}
+ }
+ 
++void AddPostChangelogPreview(SectionBuilder &builder) {
++	const auto controller = builder.controller();
++	AddButton(builder, {
++		.id = u"tele-post-whats-new"_q,
++		.title = rpl::single(::Tele::Lower(u"Post what's new"_q)),
++		.st = &st::settingsButtonNoIcon,
++		.onClick = [=] {
++			::Tele::PostChangelogPreview(controller);
++		},
++		.keywords = { u"changelog"_q, u"release notes"_q, u"test"_q },
++	});
++}
++
+ void FillDebug(SectionBuilder &builder) {
+ 	AddSkip(builder);
+ 	AddGroupTitle(builder, u"Logs"_q);
+@@ -4749,6 +4763,11 @@ void FillDebug(SectionBuilder &builder) {
+ 	AddMtpInspector(builder);
+ 	AddMtpConsole(builder);
+ 	AddGroupDivider(builder);
++	if (::Tele::CanPostChangelogPreview()) {
++		AddGroupTitle(builder, u"What's new"_q);
++		AddPostChangelogPreview(builder);
++		AddGroupDivider(builder);
++	}
+ 	AddGroupTitle(builder, u"Fonts"_q);
+ 	AddOptionToggle(
+ 		builder,
+diff --git a/Telegram/SourceFiles/tele/tele_changelog.cpp b/Telegram/SourceFiles/tele/tele_changelog.cpp
+index a2c6a4cbe29ad84de74e353b6801e12b26a356dd..7bd3938c392361094f31e14dcc2281a0a6eb6792 100644
+--- a/Telegram/SourceFiles/tele/tele_changelog.cpp
++++ b/Telegram/SourceFiles/tele/tele_changelog.cpp
+@@ -10,6 +10,7 @@
+ #include "main/main_account.h"
+ #include "main/main_domain.h"
+ #include "main/main_session.h"
++#include "settings.h"
+ #include "settings/settings_tele.h"
+ #include "tele/tele_build.h"
+ #include "tele/tele_changelog_chat.h"
+@@ -29,6 +30,7 @@
+ #include "styles/style_layers.h"
+ 
+ #include <QtCore/QCoreApplication>
++#include <QtCore/QFile>
+ #include <QtCore/QJsonArray>
+ #include <QtCore/QJsonDocument>
+ #include <QtCore/QJsonObject>
+@@ -208,7 +210,9 @@ void ShowFallback(
+ 		: result;
+ }
+ 
+-[[nodiscard]] std::optional<Notes> Parse(const QByteArray &data) {
++[[nodiscard]] std::optional<Notes> Parse(
++		const QByteArray &data,
++		bool anyTag = false) {
+ 	auto error = QJsonParseError();
+ 	const auto document = QJsonDocument::fromJson(data, &error);
+ 	if (error.error != QJsonParseError::NoError || !document.isObject()) {
+@@ -216,7 +220,8 @@ void ShowFallback(
+ 	}
+ 	const auto object = document.object();
+ 	const auto items = object.value(u"items"_q);
+-	if (object.value(u"tag"_q).toString() != Tag() || !items.isArray()) {
++	if ((!anyTag && object.value(u"tag"_q).toString() != Tag())
++		|| !items.isArray()) {
+ 		return std::nullopt;
+ 	}
+ 	auto result = Notes();
+@@ -226,9 +231,9 @@ void ShowFallback(
+ 	}
+ 	result.url = object.value(u"url"_q).toString();
+ 	if (!IsRepoUrl(result.url, u"releases/")) {
+-		result.url = QString::fromLatin1(kReleasesPrefix)
+-			+ u"tag/"_q
+-			+ Tag();
++		result.url = anyTag
++			? QString::fromLatin1(kReleasesUrl)
++			: (QString::fromLatin1(kReleasesPrefix) + u"tag/"_q + Tag());
+ 	}
+ 	const auto group = [&](const QString &name) -> Group& {
+ 		const auto i = ranges::find(result.groups, name, &Group::name);
+@@ -718,8 +723,65 @@ void Changelog::post(not_null<Main::Session*> session) {
+ 	}
+ }
+ 
++void PostPreview(
++		not_null<Window::SessionController*> controller,
++		const QByteArray &data) {
++	const auto notes = Parse(data, true);
++	if (!notes) {
++		controller->showToast(Lower(u"Couldn't read the release notes."_q));
++		return;
++	}
++	const auto session = &controller->session();
++	PostChangelog(session, Messages(session, *notes));
++	ShowChangelogHistory(controller, Window::SectionShow());
++}
++
+ } // namespace
+ 
++bool CanPostChangelogPreview() {
++	return BuildNumber() <= 0;
++}
++
++void PostChangelogPreview(
++		not_null<Window::SessionController*> controller) {
++	auto file = QFile(cExeDir() + u"tele-changelog.json"_q);
++	if (file.exists()) {
++		if (file.size() > kMaxSize || !file.open(QIODevice::ReadOnly)) {
++			controller->showToast(
++				Lower(u"Couldn't read the release notes."_q));
++		} else {
++			PostPreview(controller, file.readAll());
++		}
++		return;
++	} else if (UpdatesOffForLaunch()) {
++		controller->showToast(Lower(MissingText(Missing::Offline)));
++		return;
++	}
++	const auto manager = new QNetworkAccessManager(
++		QCoreApplication::instance());
++	auto request = QNetworkRequest(QUrl(QString::fromLatin1(kReleasesPrefix)
++		+ u"latest/download/tele-changelog.json"_q));
++	request.setAttribute(
++		QNetworkRequest::RedirectPolicyAttribute,
++		QNetworkRequest::NoLessSafeRedirectPolicy);
++	request.setTransferTimeout(std::chrono::milliseconds(kTransferTimeout));
++	const auto reply = manager->get(request);
++	const auto weak = base::make_weak(controller);
++	QObject::connect(reply, &QNetworkReply::finished, manager, [=] {
++		manager->deleteLater();
++		const auto ok = (reply->error() == QNetworkReply::NoError)
++			&& (reply->bytesAvailable() <= kMaxSize);
++		const auto data = ok ? reply->readAll() : QByteArray();
++		if (const auto strong = weak.get()) {
++			if (ok) {
++				PostPreview(strong, data);
++			} else {
++				strong->showToast(Lower(MissingText(Missing::Failed)));
++			}
++		}
++	});
++}
++
+ void StartChangelog() {
+ 	StartNewSettings();
+ 	StartChangelogHistory();
+diff --git a/Telegram/SourceFiles/tele/tele_changelog.h b/Telegram/SourceFiles/tele/tele_changelog.h
+index 166660493d9bb564ce5787354ea6ef3f6b0e4083..85187e6c8477eb0fc9c14dce2f069baa2d53e340 100644
+--- a/Telegram/SourceFiles/tele/tele_changelog.h
++++ b/Telegram/SourceFiles/tele/tele_changelog.h
+@@ -8,6 +8,8 @@ struct SectionShow;
+ namespace Tele {
+ 
+ void StartChangelog();
++[[nodiscard]] bool CanPostChangelogPreview();
++void PostChangelogPreview(not_null<Window::SessionController*> controller);
+ void OpenChangelog(
+ 	not_null<Window::SessionController*> controller,
+ 	const Window::SectionShow &params);

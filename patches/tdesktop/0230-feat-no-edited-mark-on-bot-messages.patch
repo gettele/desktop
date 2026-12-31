@@ -17,10 +17,10 @@ Subject: [PATCH] feat: no edited mark on bot messages
  create mode 100644 Telegram/SourceFiles/tele/tele_bot_edited.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 13fd407eabf590584c0c0571678de383e39b2afa..347157dfe89126c10dde2bffc59ff58a9ad6f1c3 100644
+index f063d6372d6fe89caab29bec6d1ed56561afbe51..327e733e1184fbb3a0c25605275efaca29cae049 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2990,6 +2990,8 @@ PRIVATE
+@@ -3162,6 +3162,8 @@ PRIVATE
      tele/tele_bookmarks.h
      tele/tele_bookmarks_box.cpp
      tele/tele_bookmarks_box.h
@@ -30,10 +30,10 @@ index 13fd407eabf590584c0c0571678de383e39b2afa..347157dfe89126c10dde2bffc59ff58a
      tele/tele_build.h
      tele/tele_bubble_badges.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 231debde3cc0ae78c04926a128fd7d9e60a20e95..3322ca23fe01c959c402926655a08c1bd66dc0d9 100644
+index 28814d336261b70c172c2511332fc5aad6aaa4a8..5c419de3b5e7da845b631dcaa109e20c3567d329 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -66,6 +66,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/painter.h"
  #include "ui/unread_badge.h"
  #include "window/window_session_controller.h"
@@ -41,7 +41,7 @@ index 231debde3cc0ae78c04926a128fd7d9e60a20e95..3322ca23fe01c959c402926655a08c1b
  #include "tele/tele_bubble_badges.h"
  #include "tele/tele_code_lines.h"
  #include "tele/tele_deleted.h"
-@@ -7486,7 +7487,8 @@ void Message::refreshInfoSkipBlock(HistoryItem *textItem) {
+@@ -7615,7 +7616,8 @@ void Message::refreshInfoSkipBlock(HistoryItem *textItem) {
  TimeId Message::displayedEditDate() const {
  	const auto item = data();
  	const auto overrided = media() && media()->overrideEditedDate();
@@ -138,7 +138,7 @@ index 0000000000000000000000000000000000000000..9b3b40abb67b8f5a704e660fd0ffa765
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 5ed13defc7ff9650fefc8d48e8beadb3b5859222..dafca8ef3f6c77e54cd23810cc2d5f2231067388 100644
+index c9efdbd2a037847fee281dc537d1f9014c68ea0f..28a49a730e33b6ed1449289b488ca1565de94459 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -132,6 +132,7 @@ const char kOptionDoubleEnterSend[] = "tele-double-enter-send";
@@ -178,7 +178,7 @@ index 5ed13defc7ff9650fefc8d48e8beadb3b5859222..dafca8ef3f6c77e54cd23810cc2d5f22
  	return NoRichPastePromptOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 954e8b054a2e7565f27614a3414ac39442b9cb92..d1c25dde212ecc6c3290370f146ee1515501bb4b 100644
+index 7fdd183dce78bc7239dccf81d3282e0546e49a82..b0e07c28ac05275ddb485322f9708c2b0b9d6436 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -127,6 +127,7 @@ extern const char kOptionDoubleEnterSend[];
@@ -199,10 +199,10 @@ index 954e8b054a2e7565f27614a3414ac39442b9cb92..d1c25dde212ecc6c3290370f146ee151
  [[nodiscard]] bool HideGiftButton();
  [[nodiscard]] rpl::producer<> HideGiftButtonChanges();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 89723eeae25ec4fabc5d78835d409c8a729a6a38..0a165adfb78aa01d43869c360faaee215ffe5276 100644
+index 8b862d0fedf7eb69f878985324f0476d33debbec..a4e0edd2abcd4a34b05137347106169d92308edf 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -109,6 +109,7 @@ struct Spec {
+@@ -113,6 +113,7 @@ struct Spec {
  		Toggle(kOptionCopyButtonData),
  		Toggle(kOptionInlineAsText),
  		Toggle(kOptionStartParam),

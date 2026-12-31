@@ -172,10 +172,10 @@ index b05e1141e345eed9303b71444307076e88577d11..5f2ff1ff25aecbd6a0ee46842cdf1e14
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_audio_voice.cpp b/Telegram/SourceFiles/tele/tele_audio_voice.cpp
-index eb67f8996522b59f7b262883aa049710ff4863ff..cc8324b14a22a97d4b0ef45452f5e7293877a25b 100644
+index 2c8149c8c9d9d696fb850aa3a8b20bdd416b81e3..bb0fcce9b25018913b75d8c7d135e3b8aa01cd00 100644
 --- a/Telegram/SourceFiles/tele/tele_audio_voice.cpp
 +++ b/Telegram/SourceFiles/tele/tele_audio_voice.cpp
-@@ -22,6 +22,7 @@
+@@ -24,6 +24,7 @@
  #include "media/audio/media_audio.h"
  #include "menu/menu_send.h"
  #include "tele/tele_lowercase.h"
@@ -183,7 +183,7 @@ index eb67f8996522b59f7b262883aa049710ff4863ff..cc8324b14a22a97d4b0ef45452f5e729
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/toast/toast.h"
  #include "ui/widgets/fields/input_field.h"
-@@ -735,7 +736,9 @@ void AddSendAsVoiceAction(
+@@ -738,7 +739,9 @@ void AddSendAsVoiceAction(
  		not_null<SendFilesBox*> box,
  		not_null<Ui::PopupMenu*> menu,
  		int index) {
@@ -194,7 +194,7 @@ index eb67f8996522b59f7b262883aa049710ff4863ff..cc8324b14a22a97d4b0ef45452f5e729
  }
  
  void AddDockedVoiceAction(
-@@ -745,7 +748,7 @@ void AddDockedVoiceAction(
+@@ -748,7 +751,7 @@ void AddDockedVoiceAction(
  		Fn<Data::Thread*()> thread,
  		const Ui::PreparedFile &file,
  		Fn<void()> sent) {
@@ -550,7 +550,7 @@ index 778b1fb2a2f4b70105b496268a3a5d96ef1dcf1c..995facd6e76135c8687ec0913501dd12
  	}
  	const auto session = &history->session();
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index d207e82c540fd94d280b45f35e702b42b3e0d9e2..a337de3691d2d8c8b64847871c75c11f96b43dd8 100644
+index dfa13ad9909508da618a4e98bad163c0cf5ba123..5ac57ee899541e79498a9abc9deb2ccf06b35746 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -17,6 +17,7 @@ const char kOptionGhostSchedule[] = "tele-ghost-schedule";
@@ -979,7 +979,7 @@ index d207e82c540fd94d280b45f35e702b42b3e0d9e2..a337de3691d2d8c8b64847871c75c11f
  bool LocalPins() {
  	return LocalPinsOption.value();
  }
-@@ -2101,12 +2289,17 @@ bool CounterSkipArchive() {
+@@ -2091,12 +2279,17 @@ bool CounterSkipArchive() {
  	return HideCountersOption.value() && CounterSkipArchiveOption.value();
  }
  
@@ -999,7 +999,7 @@ index d207e82c540fd94d280b45f35e702b42b3e0d9e2..a337de3691d2d8c8b64847871c75c11f
  
  QString UncountedAccounts() {
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index ae0b19f230aa612d4d66d2b78aa63642c6b94e51..af1d9530f3bd00409b43594339147090a432babe 100644
+index 33581f33e3474a62a7c6d25fb5d61a816c7d3d1a..4fc0cfa4938e1e0998ae47b2651530505c755d23 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -13,6 +13,7 @@ extern const char kOptionGhostSchedule[];
@@ -1176,7 +1176,7 @@ index ae0b19f230aa612d4d66d2b78aa63642c6b94e51..af1d9530f3bd00409b43594339147090
  [[nodiscard]] bool LocalPins();
  [[nodiscard]] rpl::producer<> LocalPinsChanges();
  [[nodiscard]] bool DockedAttachments();
-@@ -357,6 +389,7 @@ void SetFieldHeight(int height);
+@@ -356,6 +388,7 @@ void SetFieldHeight(int height);
  [[nodiscard]] bool HideFolderCounters();
  [[nodiscard]] bool HideAppCounter();
  [[nodiscard]] bool CounterSkipArchive();
@@ -1214,10 +1214,10 @@ index bbb41a8ebd4b4502cacc90cb7cca618b3e6ff9fe..45627c95edd8d6a16d3bab65c6b989ff
  		|| !item->isRegular()
  		|| item->unread(history)) {
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 18357079711a0558d44b78f5df0a0c2738670337..f3da7d13f9dc0e133f14ef7a052f8f4f9b5a590d 100644
+index 4cc1f42acd4e0ee3bfff27cdcaf6c1ea490a2170..4aa55d6e8445cebb5329d8c8c2e6acb7a1e64c23 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -103,6 +103,8 @@ struct Spec {
+@@ -107,6 +107,8 @@ struct Spec {
  		Toggle(kOptionGhostSchedule),
  		Toggle(kOptionGhostStories),
  		Toggle(kOptionButtonPayloads),
@@ -1226,7 +1226,7 @@ index 18357079711a0558d44b78f5df0a0c2738670337..f3da7d13f9dc0e133f14ef7a052f8f4f
  		Toggle(kOptionAutoUpdate),
  		Toggle(kOptionShowChangelog),
  		Toggle(kOptionGroupQuickReplies),
-@@ -147,8 +149,10 @@ struct Spec {
+@@ -151,8 +153,10 @@ struct Spec {
  		Toggle(kOptionMergeIdDc),
  		Toggle(kOptionMessageIdMenu),
  		Toggle(kOptionHideIgnored),
@@ -1237,7 +1237,7 @@ index 18357079711a0558d44b78f5df0a0c2738670337..f3da7d13f9dc0e133f14ef7a052f8f4f
  		Toggle(kOptionKeepDeleted),
  		Toggle(kOptionKeepDeletedBots),
  		Toggle(kOptionKeepDeletedSaved),
-@@ -171,6 +175,7 @@ struct Spec {
+@@ -175,6 +179,7 @@ struct Spec {
  		Toggle(kOptionParallelUploads),
  		Toggle(kOptionCalcmula),
  		Toggle(kOptionCalcmulaPreview),
@@ -1245,7 +1245,7 @@ index 18357079711a0558d44b78f5df0a0c2738670337..f3da7d13f9dc0e133f14ef7a052f8f4f
  		Toggle(kOptionCopyEmojiId),
  		Toggle(kOptionCopyMarkdown),
  		Toggle(kOptionRmbBesideBubble),
-@@ -186,24 +191,35 @@ struct Spec {
+@@ -190,24 +195,35 @@ struct Spec {
  		Toggle(kOptionSilentByDefault),
  		Toggle(kOptionSilentPerChat),
  		Toggle(kOptionOnlineNotify),
@@ -1303,7 +1303,7 @@ index c6387ac1a852ab8507ba47a02f881d5b0b7ccdd3..74c1dce3a1240e2ce3fa32ab1cf82958
  		: PinnedBarState::None;
  	if (state == PinnedBarState::None) {
 diff --git a/Telegram/SourceFiles/tele/tele_translate_out.cpp b/Telegram/SourceFiles/tele/tele_translate_out.cpp
-index 371c09fad85e4be9309c572bd68bb1357b3768f8..21b654107a3942005c0542fb4ff0010633404142 100644
+index 0f49487aacec5039f2f84fc3f6b1e4a9cd7448ce..c44e6087068c1ae56160034e0321f57d8994de25 100644
 --- a/Telegram/SourceFiles/tele/tele_translate_out.cpp
 +++ b/Telegram/SourceFiles/tele/tele_translate_out.cpp
 @@ -53,7 +53,7 @@ Translator::Translator(

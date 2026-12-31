@@ -8,7 +8,7 @@ Subject: [PATCH] fix: retry loading gift collections
  1 file changed, 15 insertions(+)
 
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index 2a8296e5903271bbb0a8341f6f0d865bc8b31e7b..faa6d956ad0a8e5e4ae037c1b13c66d79a5aee31 100644
+index 1eff9f75bb04219cad46497737b3d5db09ac9bde..4b2414bae2e7fc17c60dc00268b48ce4cde488a9 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 @@ -63,6 +63,7 @@ constexpr auto kPreloadPages = 2;
@@ -71,7 +71,7 @@ index 2a8296e5903271bbb0a8341f6f0d865bc8b31e7b..faa6d956ad0a8e5e4ae037c1b13c66d7
  void InnerWidget::subscribeToUpdates() {
  	_peer->owner().giftUpdates(
  	) | rpl::on_next([=](const Data::GiftUpdate &update) {
-@@ -719,6 +733,7 @@ void InnerWidget::markUnpinned(std::vector<Entry>::iterator i) {
+@@ -720,6 +734,7 @@ void InnerWidget::markUnpinned(std::vector<Entry>::iterator i) {
  void InnerWidget::visibleTopBottomUpdated(
  		int visibleTop,
  		int visibleBottom) {

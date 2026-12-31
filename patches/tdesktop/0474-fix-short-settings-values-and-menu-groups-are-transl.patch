@@ -1,0 +1,303 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:18 +0300
+Subject: [PATCH] fix: short settings values and menu groups are translated too
+
+---
+ Telegram/Resources/tele/translations/ru.json   | 15 +++++++++++++++
+ Telegram/Resources/tele/translations/uk.json   | 15 +++++++++++++++
+ Telegram/SourceFiles/tele/tele_menu_apply.cpp  |  2 +-
+ Telegram/SourceFiles/tele/tele_menu_editor.cpp |  2 +-
+ Telegram/SourceFiles/tele/tele_menu_layout.cpp | 13 +++++++++++++
+ Telegram/SourceFiles/tele/tele_menu_layout.h   |  2 ++
+ 6 files changed, 47 insertions(+), 2 deletions(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index fcfed146843c2986de2b9f9fd72f793b2817d530..b3b5860bc7c38b755e760ba07f9e000f5d39698c 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -1195,6 +1195,7 @@
+ 		"For files saved on this computer.": "Для файлов, сохранённых на этом компьютере.",
+ 		"For fonts that come out shifted or cut off.": "Для шрифтов, которые смещены или обрезаны.",
+ 		"For group admins, without deleting the message.": "Для админов групп, без удаления сообщения.",
++		"For me": "Для меня",
+ 		"For non-contacts who shared their number, the profile still shows it.": "Для тех, кто не в контактах, но поделился номером; в профиле номер по-прежнему виден.",
+ 		"For those who come after": "Ради тех, кто придёт после нас",
+ 		"Forever": "Навсегда",
+@@ -2179,6 +2180,7 @@
+ 		"Shot in the message menu": "Снимок в меню сообщения",
+ 		"Shot view": "Вид снимка",
+ 		"Show": "Показать",
++		"Show Peer IDs in Profile": "Показывать ID в профиле",
+ 		"Show Private Key": "Показать приватный ключ",
+ 		"Show as a strip": "Показать лентой",
+ 		"Show as the album will look": "Показать, как будет выглядеть альбом",
+@@ -2510,6 +2512,7 @@
+ 			"few": "Не помещается в одно изображение: вошли только первые %1 из %2 сообщений.",
+ 			"many": "Не помещается в одно изображение: вошли только первые %1 из %2 сообщений."
+ 		},
++		"Tools": "Инструменты",
+ 		"Top-ups": "Пополнения",
+ 		"Topic": "Тема",
+ 		"Topic %1": "Topic %1",
+@@ -2754,6 +2757,7 @@
+ 		"asks for your password": "запрашивает ваш пароль",
+ 		"async code": "асинхронный код",
+ 		"avcodec_open2 %1 %2": "avcodec_open2 %1 %2",
++		"backdrop": "фон",
+ 		"bad argon2 params": "неверные параметры argon2",
+ 		"bad entry %1": "неверная запись %1",
+ 		"bad feed signature: %1": "неверная подпись фида: %1",
+@@ -2845,6 +2849,7 @@
+ 		"downloaded archive doesn't match the feed": "скачанный архив не совпадает с фидом",
+ 		"earlier messages": "более ранние сообщения",
+ 		"edit messages": "изменять сообщения",
++		"edited": "изменено",
+ 		"emoji is a string": "emoji — строка",
+ 		"emoji status": "эмодзи-статус",
+ 		"empty file": "пустой файл",
+@@ -2885,6 +2890,7 @@
+ 		"has no width or height": "нет width или height",
+ 		"has username": "с именем пользователя",
+ 		"hex, %1 bytes: %2": "hex, %1 байт: %2",
++		"hidden": "скрыт",
+ 		"hidden is a boolean": "hidden должен быть boolean",
+ 		"hidden words": "скрытые слова",
+ 		"icon can't be empty": "значок не может быть пустым",
+@@ -2976,13 +2982,17 @@
+ 		"no document": "нет документа",
+ 		"no dump was written": "дамп не был записан",
+ 		"no username": "нет имени пользователя",
++		"none": "нет",
+ 		"not published": "не опубликован",
+ 		"not responding for %1 s": "не отвечает %1 с",
+ 		"not sent from this quick reply: ": "не отправлено из этого быстрого ответа: ",
+ 		"not used": "not used",
++		"number": "номер",
+ 		"odd mp4 size %1": "odd mp4 size %1",
++		"off": "выкл.",
+ 		"off for this launch": "отключено на этот запуск",
+ 		"old wallet": "старый кошелёк",
++		"on": "вкл.",
+ 		"onUpdate %1": "onUpdate %1",
+ 		"one of ": "одним из ",
+ 		"only relative imports, 'tele' and packages from node_modules work, not '": "работают только относительные импорты, 'tele' и пакеты из node_modules, а не '",
+@@ -3006,6 +3016,7 @@
+ 		"promise jobs took too long": "задачи промисов выполнялись слишком долго",
+ 		"quick action": "быстрое действие",
+ 		"raw %1 > %2": "дамп %1 > %2",
++		"reactions": "реакции",
+ 		"read error": "ошибка чтения",
+ 		"read receipt": "отметка о прочтении",
+ 		"recovery phrase": "фраза восстановления",
+@@ -3024,6 +3035,7 @@
+ 		"response is too large": "ответ слишком большой",
+ 		"returned nothing without calling next()": "ничего не вернул и не вызвал next()",
+ 		"returned null": "вернул null",
++		"revoke": "отозвать",
+ 		"rgba(%1,%2,%3,%4)": "rgba(%1,%2,%3,%4)",
+ 		"rich messages": "расширенные сообщения",
+ 		"right click": "правый клик",
+@@ -3069,6 +3081,7 @@
+ 		"sticker doesn't fit %1 bytes": "sticker doesn't fit %1 bytes",
+ 		"story replies": "ответы на истории",
+ 		"struct ": "struct ",
++		"subtitle": "подзаголовок",
+ 		"suggested name: ": "предложенное имя: ",
+ 		"suggested username: @": "предложенное имя пользователя: @",
+ 		"switch now": "переключить сейчас",
+@@ -3155,6 +3168,7 @@
+ 		"this local message was removed": "это локальное сообщение удалено",
+ 		"this page was disposed": "эта страница уже закрыта",
+ 		"timed out": "время ожидания истекло",
++		"title": "заголовок",
+ 		"title can't be empty": "title не может быть пустым",
+ 		"title is a string": "title — строка",
+ 		"toast button": "кнопка всплывающего уведомления",
+@@ -3172,6 +3186,7 @@
+ 		"ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]": "ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]",
+ 		"turn off the account protection: log in, change the password and sessions, see login codes": "отключать защиту аккаунта: входить в аккаунт, менять пароль и сеансы, видеть коды входа",
+ 		"unanswered quizzes": "викторины без ответа",
++		"uncertain": "неточно",
+ 		"unexpected %1 in the archive": "неожиданный %1 в архиве",
+ 		"unexpected http status %1": "неожиданный HTTP-статус %1",
+ 		"unhandled promise rejection: ": "необработанное отклонение промиса: ",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 550efcb357935edc9a27868704e75ca2bd5e014c..b3a2d980ef5027c13d8bc13ceb29c31137728c69 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -1195,6 +1195,7 @@
+ 		"For files saved on this computer.": "Для файлів, збережених на цьому комп'ютері.",
+ 		"For fonts that come out shifted or cut off.": "Для шрифтів, які з'їжджають або обрізаються.",
+ 		"For group admins, without deleting the message.": "Для адмінів груп, без видалення повідомлення.",
++		"For me": "Для мене",
+ 		"For non-contacts who shared their number, the profile still shows it.": "Якщо номером поділився хтось не з ваших контактів, профіль однаково його показує.",
+ 		"For those who come after": "Заради тих, хто прийде після нас",
+ 		"Forever": "Назавжди",
+@@ -2179,6 +2180,7 @@
+ 		"Shot in the message menu": "Знімок у меню повідомлення",
+ 		"Shot view": "Вигляд знімка",
+ 		"Show": "Показувати",
++		"Show Peer IDs in Profile": "Показувати ID у профілі",
+ 		"Show Private Key": "Показати приватний ключ",
+ 		"Show as a strip": "Показувати стрічкою",
+ 		"Show as the album will look": "Показувати, як виглядатиме альбом",
+@@ -2510,6 +2512,7 @@
+ 			"few": "Забагато для одного зображення: вмістилися лише перші %1 з %2 повідомлень.",
+ 			"many": "Забагато для одного зображення: вмістилися лише перші %1 з %2 повідомлень."
+ 		},
++		"Tools": "Інструменти",
+ 		"Top-ups": "Поповнення",
+ 		"Topic": "Тема",
+ 		"Topic %1": "Topic %1",
+@@ -2754,6 +2757,7 @@
+ 		"asks for your password": "запитує ваш пароль",
+ 		"async code": "асинхронний код",
+ 		"avcodec_open2 %1 %2": "avcodec_open2 %1 %2",
++		"backdrop": "фон",
+ 		"bad argon2 params": "некоректні параметри argon2",
+ 		"bad entry %1": "некоректний запис %1",
+ 		"bad feed signature: %1": "неправильний підпис фіду: %1",
+@@ -2845,6 +2849,7 @@
+ 		"downloaded archive doesn't match the feed": "завантажений архів не збігається з фідом",
+ 		"earlier messages": "давніші повідомлення",
+ 		"edit messages": "редагувати повідомлення",
++		"edited": "змінено",
+ 		"emoji is a string": "emoji — рядок",
+ 		"emoji status": "емодзі-статус",
+ 		"empty file": "порожній файл",
+@@ -2885,6 +2890,7 @@
+ 		"has no width or height": "немає width або height",
+ 		"has username": "має ім'я користувача",
+ 		"hex, %1 bytes: %2": "hex, %1 байт: %2",
++		"hidden": "прихований",
+ 		"hidden is a boolean": "hidden — це boolean",
+ 		"hidden words": "приховані слова",
+ 		"icon can't be empty": "значок не може бути порожнім",
+@@ -2976,13 +2982,17 @@
+ 		"no document": "немає документа",
+ 		"no dump was written": "дамп не було записано",
+ 		"no username": "немає імені користувача",
++		"none": "немає",
+ 		"not published": "не опубліковано",
+ 		"not responding for %1 s": "не відповідає %1 с",
+ 		"not sent from this quick reply: ": "не надіслано з цієї швидкої відповіді: ",
+ 		"not used": "not used",
++		"number": "номер",
+ 		"odd mp4 size %1": "odd mp4 size %1",
++		"off": "вимкнено",
+ 		"off for this launch": "вимкнено на цей запуск",
+ 		"old wallet": "старий гаманець",
++		"on": "увімкнено",
+ 		"onUpdate %1": "onUpdate %1",
+ 		"one of ": "одним із ",
+ 		"only relative imports, 'tele' and packages from node_modules work, not '": "працюють лише відносні імпорти, 'tele' і пакети з node_modules, а не '",
+@@ -3006,6 +3016,7 @@
+ 		"promise jobs took too long": "завдання промісів виконувалися надто довго",
+ 		"quick action": "швидка дія",
+ 		"raw %1 > %2": "дамп %1 > %2",
++		"reactions": "реакції",
+ 		"read error": "помилка читання",
+ 		"read receipt": "позначка про прочитання",
+ 		"recovery phrase": "фраза відновлення",
+@@ -3024,6 +3035,7 @@
+ 		"response is too large": "відповідь завелика",
+ 		"returned nothing without calling next()": "нічого не повернув і не викликав next()",
+ 		"returned null": "повернув null",
++		"revoke": "відкликати",
+ 		"rgba(%1,%2,%3,%4)": "rgba(%1,%2,%3,%4)",
+ 		"rich messages": "розширені повідомлення",
+ 		"right click": "правий клік",
+@@ -3069,6 +3081,7 @@
+ 		"sticker doesn't fit %1 bytes": "sticker doesn't fit %1 bytes",
+ 		"story replies": "відповіді на історії",
+ 		"struct ": "struct ",
++		"subtitle": "підзаголовок",
+ 		"suggested name: ": "запропоноване ім'я: ",
+ 		"suggested username: @": "запропоноване ім'я користувача: @",
+ 		"switch now": "перемкнути зараз",
+@@ -3155,6 +3168,7 @@
+ 		"this local message was removed": "це локальне повідомлення видалено",
+ 		"this page was disposed": "ця сторінка вже закрита",
+ 		"timed out": "час очікування вичерпано",
++		"title": "заголовок",
+ 		"title can't be empty": "title не може бути порожнім",
+ 		"title is a string": "title — рядок",
+ 		"toast button": "кнопка спливного повідомлення",
+@@ -3172,6 +3186,7 @@
+ 		"ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]": "ttl,|,add_contact,share_contact,edit_contact,secret_start,send_gift,send_money,bot_to_group,add_members,|,online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,local_name,hidden_words,background,download_folder],|,manage,statistics,boosts,earn,story_archive,personal_channel,add_to_folder,export,no_forwards,discussion,direct_messages,topic_link,manage_topic,close_topic,support_info,|,block,ban,report,leave,delete_contact,delete_topic,|,[Tools#tools:view_as_tl,copy_tl_link,mtp_inspector]",
+ 		"turn off the account protection: log in, change the password and sessions, see login codes": "вимикати захист акаунта: входити в акаунт, змінювати пароль і сеанси, бачити коди входу",
+ 		"unanswered quizzes": "вікторини без відповіді",
++		"uncertain": "неточно",
+ 		"unexpected %1 in the archive": "неочікуваний %1 в архіві",
+ 		"unexpected http status %1": "неочікуваний HTTP-статус %1",
+ 		"unhandled promise rejection: ": "необроблене відхилення промісу: ",
+diff --git a/Telegram/SourceFiles/tele/tele_menu_apply.cpp b/Telegram/SourceFiles/tele/tele_menu_apply.cpp
+index 169b50c2b2c7788642926608e7b366bc0c509bbc..d80b326be14c06073bd8cd329df97da753864222 100644
+--- a/Telegram/SourceFiles/tele/tele_menu_apply.cpp
++++ b/Telegram/SourceFiles/tele/tele_menu_apply.cpp
+@@ -596,7 +596,7 @@ void FitToggleNow(not_null<Ui::Menu::Toggle*> item) {
+ 	return base::make_unique_q<Ui::Menu::Action>(
+ 		parent,
+ 		st,
+-		(node.title == u"Submenu"_q) ? Lower(node.title) : LowerOnly(node.title),
++		MenuGroupTitle(node.title),
+ 		nullptr,
+ 		node.icon,
+ 		node.icon);
+diff --git a/Telegram/SourceFiles/tele/tele_menu_editor.cpp b/Telegram/SourceFiles/tele/tele_menu_editor.cpp
+index 4b3a96ab7f472aa5587f51c4478ba30cb224a54e..e66ea63ada60dd653f440c167735372d082ca671 100644
+--- a/Telegram/SourceFiles/tele/tele_menu_editor.cpp
++++ b/Telegram/SourceFiles/tele/tele_menu_editor.cpp
+@@ -293,7 +293,7 @@ void CollectSubmenus(
+ 	} else if (entry.type == Type::Submenu) {
+ 		return (entry.title.isEmpty() || entry.title == u"Submenu"_q)
+ 			? DefaultTitle()
+-			: LowerOnly(entry.title);
++			: MenuGroupTitle(entry.title);
+ 	} else if (entry.type == Type::Item) {
+ 		if (const auto item = LookupMenuItem(kind, entry.key)) {
+ 			return MenuItemLabel(*item);
+diff --git a/Telegram/SourceFiles/tele/tele_menu_layout.cpp b/Telegram/SourceFiles/tele/tele_menu_layout.cpp
+index 42afc1b18da4ff6db9ca7d5e08ac46e8c7a6bda4..89e2c895eb23d7797307fd54f7030d507741c4b2 100644
+--- a/Telegram/SourceFiles/tele/tele_menu_layout.cpp
++++ b/Telegram/SourceFiles/tele/tele_menu_layout.cpp
+@@ -1,5 +1,6 @@
+ #include "tele/tele_menu_layout.h"
+ 
++#include "tele/tele_lowercase.h"
+ #include "tele/tele_menu_registry.h"
+ #include "tele/tele_options.h"
+ #include "tele/tele_side_menu.h"
+@@ -634,6 +635,18 @@ void ExplicitSeparators(MenuKind kind, MenuLayout &layout, bool top) {
+ 
+ } // namespace
+ 
++QString MenuGroupTitle(const QString &title) {
++	const auto builtin = {
++		u"Submenu"_q,
++		u"Copy"_q,
++		u"Bookmark"_q,
++		u"Tools"_q,
++		u"For me"_q,
++		u"Drafts"_q,
++	};
++	return ranges::contains(builtin, title) ? Lower(title) : LowerOnly(title);
++}
++
+ std::optional<MenuLayout> ParseMenuLayout(const QString &text) {
+ 	return Parser(text).parse();
+ }
+diff --git a/Telegram/SourceFiles/tele/tele_menu_layout.h b/Telegram/SourceFiles/tele/tele_menu_layout.h
+index e9897cd7e2f8d2fe3b1f4eba0db37cc6710e4dc9..45b5c93a9baebeee33d109b0c7cf2c25f10cfe73 100644
+--- a/Telegram/SourceFiles/tele/tele_menu_layout.h
++++ b/Telegram/SourceFiles/tele/tele_menu_layout.h
+@@ -54,6 +54,8 @@ enum class MenuPreset : uchar {
+ 	Power,
+ };
+ 
++[[nodiscard]] QString MenuGroupTitle(const QString &title);
++
+ [[nodiscard]] std::optional<MenuLayout> ParseMenuLayout(const QString &text);
+ [[nodiscard]] QString SerializeMenuLayout(const MenuLayout &layout);
+ 

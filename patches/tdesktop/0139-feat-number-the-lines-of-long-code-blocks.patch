@@ -21,10 +21,10 @@ Subject: [PATCH] feat: number the lines of long code blocks
  create mode 100644 Telegram/SourceFiles/tele/tele_code_lines.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e51dcc2b03d5278cf6b894d18a8cf79bdd6d85d1..cd5c642d79b0ec183952655dfa29832156b6a59f 100644
+index e3b38338950fcd17a96abca3cf0d5a8fc8a48bb4..25e1b836e689276453478858446e9afdd93d3080 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3008,6 +3008,8 @@ PRIVATE
+@@ -3180,6 +3180,8 @@ PRIVATE
      tele/tele_changelog_section.h
      tele/tele_chat_backgrounds.cpp
      tele/tele_chat_backgrounds.h
@@ -34,10 +34,10 @@ index e51dcc2b03d5278cf6b894d18a8cf79bdd6d85d1..cd5c642d79b0ec183952655dfa298321
      tele/tele_collectible_price.h
      tele/tele_confirm_send.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index e317fa8df29b5b547a959b04bb672c6e2dc6a1a6..779e94808f438f7d7fd15774eda4b01082a4e2d7 100644
+index df6fa15b8a778e6fc3c30366726119a30d12501d..6b343ab689c89a0abff1bdbeb7514e7d1f44eaf9 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -75,6 +75,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/themes/window_theme.h" // IsNightMode.
  #include "window/section_widget.h"
  #include "window/window_session_controller.h"
@@ -45,7 +45,7 @@ index e317fa8df29b5b547a959b04bb672c6e2dc6a1a6..779e94808f438f7d7fd15774eda4b010
  #include "tele/tele_communities.h"
  #include "tele/tele_ignored.h"
  #include "tele/tele_options.h"
-@@ -2208,6 +2209,7 @@ void Element::validateText() {
+@@ -2275,6 +2276,7 @@ void Element::validateText() {
  		}
  		ClickHandler::clearActive(this);
  		runtime->article.setContent(std::move(prepared.content));
@@ -53,7 +53,7 @@ index e317fa8df29b5b547a959b04bb672c6e2dc6a1a6..779e94808f438f7d7fd15774eda4b010
  		runtime->hasUnsupportedBlocks
  			= runtime->article.hasUnsupportedNotices();
  		if (!runtime->hasUnsupportedBlocks) {
-@@ -2351,7 +2353,11 @@ void Element::setTextWithLinks(
+@@ -2418,7 +2420,11 @@ void Element::setTextWithLinks(
  		const auto item = data();
  		const auto &options = Ui::ItemTextOptions(item);
  		clearSpecialOnlyEmoji();
@@ -67,10 +67,10 @@ index e317fa8df29b5b547a959b04bb672c6e2dc6a1a6..779e94808f438f7d7fd15774eda4b010
  			// If server has allowed some text that we've trim-ed entirely,
  			// just replace it with something so that UI won't look buggy.
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index a3464bd4f4894c60587da6fa11ab810498c3e50a..b93fdac62a0dab450193ddada150437ad084e955 100644
+index 701083018f25ce9590ecc080de606736e32a8152..48bc365e3b6cb7b4535e4ee963b1446aaaf5f7c8 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/unread_badge.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_bubble_badges.h"
@@ -78,8 +78,8 @@ index a3464bd4f4894c60587da6fa11ab810498c3e50a..b93fdac62a0dab450193ddada150437a
  #include "tele/tele_deleted.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_ignored.h"
-@@ -3269,6 +3270,13 @@ void Message::paintText(
- 			: nullptr,
+@@ -3279,6 +3280,13 @@ void Message::paintText(
+ 		.layoutCache = useLayoutCache ? _textLayoutCache.get() : nullptr,
  	};
  	text().draw(p, textContext);
 +	Tele::PaintCodeLineNumbers(
@@ -93,7 +93,7 @@ index a3464bd4f4894c60587da6fa11ab810498c3e50a..b93fdac62a0dab450193ddada150437a
  		createLinkRippleMask(
  			ripplePath,
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp
-index 82e36354cd5de8f1d9cffef4d8191a29cfd51534..45846a8dc1bb8f87e659c5a6982ee81360949740 100644
+index c02b145545c60e0a6286e996ef9c8742a993b09b..8cfff8b0d7f87bcabbb5e45189da6faf4ba31292 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp
 @@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -104,7 +104,7 @@ index 82e36354cd5de8f1d9cffef4d8191a29cfd51534..45846a8dc1bb8f87e659c5a6982ee813
  
  #include "styles/style_chat.h"
  #include "styles/style_iv.h"
-@@ -1715,7 +1716,8 @@ int CodeBlockPreferredWidth(
+@@ -1742,7 +1743,8 @@ int CodeBlockPreferredWidth(
  		const PreparedBlock &prepared,
  		const style::Markdown &st,
  		LayoutContext context) {
@@ -114,7 +114,7 @@ index 82e36354cd5de8f1d9cffef4d8191a29cfd51534..45846a8dc1bb8f87e659c5a6982ee813
  	const auto usePlaceholder = prepared.text.text.isEmpty()
  		&& !prepared.editPlaceholderText.isEmpty();
  	if (usePlaceholder) {
-@@ -3692,7 +3694,8 @@ LaidOutBlock LayoutGroupedMediaBlock(
+@@ -3708,7 +3710,8 @@ LaidOutBlock LayoutGroupedMediaBlock(
  	}
  	ClearBlockGeometry(block);
  	const auto &pre = st.code.pre;
@@ -125,7 +125,7 @@ index 82e36354cd5de8f1d9cffef4d8191a29cfd51534..45846a8dc1bb8f87e659c5a6982ee813
  		width,
  		padding.left() + padding.right() + 1);
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp
-index c57254b2b6dbab839bcdc592f645deed1d526bd2..f1e926a3eb368d9324001801c4f89221c6bd287e 100644
+index 76b08f271c8c8101236463d0e18df560c4728caf..2bdbd03edfcecca6d303db6a985a2cfd66ac78b7 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp
 @@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -725,10 +725,10 @@ index f479bf9c0762c7edacee53f2491b4688accedd08..8cc90d310a8dfdb5238da81fb0298259
  [[nodiscard]] bool KeepSecretMedia();
  [[nodiscard]] bool ScreenshotSecretMedia();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 11f1688351be85b2428dda3140e9a86c90fe8c6d..cedc551f72a2de890188335b1dfe66c9a46c839e 100644
+index ff930990ddb9e8463debfb7a33dbeb57866a18d0..aa836693c0f3396c4565abd529f9c371103629d6 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -143,6 +143,7 @@ struct Spec {
+@@ -147,6 +147,7 @@ struct Spec {
  		Toggle(kOptionKeepDeleted),
  		Toggle(kOptionDeletedIcon),
  		Toggle(kOptionRevealSpoilers),

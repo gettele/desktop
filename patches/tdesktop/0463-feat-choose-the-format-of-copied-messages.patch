@@ -1,0 +1,1802 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 29 Dec 2026 23:41:30 +0300
+Subject: [PATCH] feat: choose the format of copied messages
+
+---
+ Telegram/CMakeLists.txt                       |   2 +
+ Telegram/Resources/tele/translations/ru.json  |  18 +
+ Telegram/Resources/tele/translations/uk.json  |  18 +
+ .../history/history_inner_widget.cpp          |   7 +-
+ .../history/history_inner_widget.h            |   3 +-
+ .../SourceFiles/history/history_item_text.cpp |  65 +-
+ .../SourceFiles/history/history_item_text.h   |   7 +-
+ .../history/view/history_view_list_widget.cpp |   7 +-
+ .../history/view/history_view_list_widget.h   |   3 +-
+ .../SourceFiles/settings/settings_tele.cpp    |  34 +
+ .../SourceFiles/tele/tele_copy_template.cpp   | 688 ++++++++++++++++++
+ .../SourceFiles/tele/tele_copy_template.h     |  41 ++
+ Telegram/SourceFiles/tele/tele_options.cpp    |  21 +
+ Telegram/SourceFiles/tele/tele_options.h      |   3 +
+ .../SourceFiles/tele/tele_settings_io.cpp     |  11 +-
+ Telegram/SourceFiles/tele/tele_title_box.cpp  | 103 ++-
+ Telegram/SourceFiles/tele/tele_title_box.h    |   4 +
+ .../SourceFiles/tele/tele_title_template.cpp  |  68 +-
+ .../SourceFiles/tele/tele_title_template.h    |   8 +
+ 19 files changed, 1080 insertions(+), 31 deletions(-)
+ create mode 100644 Telegram/SourceFiles/tele/tele_copy_template.cpp
+ create mode 100644 Telegram/SourceFiles/tele/tele_copy_template.h
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 2b600241e3abb2ca2a48ea1e6f0191ba0e171ab6..80b353c6aa7a638901ef9f3291af35d6c4d73f6e 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3333,6 +3333,8 @@ PRIVATE
+     tele/tele_compact_folders.h
+     tele/tele_copy_markdown.cpp
+     tele/tele_copy_markdown.h
++    tele/tele_copy_template.cpp
++    tele/tele_copy_template.h
+     tele/tele_corner_buttons.cpp
+     tele/tele_corner_buttons.h
+     tele/tele_counters.cpp
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index e51715cbf5aab0b5705467997f989836eefb6abf..c10375c3927590fcee51476e23f4183f36f5d4bf 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -624,6 +624,7 @@
+ 		"Applies to deleted messages and edit history kept after restart.": "Для удалённых сообщений и истории изменений, которые сохраняются после перезапуска.",
+ 		"Applies to links you paste into a message.": "Для ссылок, которые вы вставляете в сообщение.",
+ 		"Applies when folders show icons only.": "Действует, когда папки показаны только значками.",
++		"Applies when you copy two or more messages.": "Применяется при копировании двух и более сообщений.",
+ 		"Apply media settings to stories": "Применять настройки медиа к историям",
+ 		"Archive": "Архивировать",
+ 		"Archive %1 sets? You can add them back from Archived.": {
+@@ -632,6 +633,7 @@
+ 			"many": "Архивировать %1 наборов? Их можно вернуть из архива."
+ 		},
+ 		"Archived chats don't add to the taskbar and tray count.": "Архивные чаты не учитываются в счётчике на панели задач и в трее.",
++		"Artist": "Исполнитель",
+ 		"As file": "Как файл",
+ 		"Ask before calling": "Спрашивать перед звонком",
+ 		"Ask before joining": "Спрашивать перед входом",
+@@ -663,6 +665,7 @@
+ 		"Blocks": "Блоков",
+ 		"Bluesky": "Bluesky",
+ 		"Blurred photo as profile background": "Размытое фото как фон профиля",
++		"Bob": "Bob",
+ 		"Bold": "Жирный",
+ 		"Bookmark": "Добавить в закладки",
+ 		"Bookmarks": "Закладки",
+@@ -795,6 +798,7 @@
+ 		"Click a variable to insert it, right-click it for other forms. A / makes a subfolder of the download folder. Without an extension the file's own one is added. [ … ] hides its part when a variable inside is empty, doubled brackets are literal. Size is in bytes.": "Нажмите на переменную, чтобы вставить её, правой кнопкой — другие формы. Символ / создаёт вложенную папку в папке загрузок. Если расширения нет, добавится расширение самого файла. [ … ] скрывает свою часть, если переменная внутри пуста, двойные скобки — это сами скобки. Размер указан в байтах.",
+ 		"Click a variable to insert it, right-click it for other forms. Modifiers go after |, left to right: lower, upper, title, cap, short, first, last, max:20, pad:2, k, default:text. [ … ] hides its part when a variable inside is empty or 0, doubled brackets are literal.": "Нажмите на переменную, чтобы вставить её, правой кнопкой — другие формы. Модификаторы пишутся после | и применяются слева направо: lower, upper, title, cap, short, first, last, max:20, pad:2, k, default:text. Часть в [ … ] скрывается, если переменная внутри пуста или равна 0, двойные скобки выводятся как есть.",
+ 		"Click a variable to insert it, right-click it for other forms. The extension is added automatically. [ … ] hides its part when a variable inside is empty, doubled brackets are literal.": "Нажмите на переменную, чтобы вставить её, правой кнопкой — другие формы. Расширение добавляется само. [ … ] скрывает свою часть, если переменная внутри пуста, двойные скобки — это сами скобки.",
++		"Click a variable to insert it, right-click it for other forms. [ … ] hides its part when a variable inside is empty, doubled brackets are literal. A line break at the end leaves an empty line between messages.": "Нажмите на переменную, чтобы вставить её, правой кнопкой — другие формы. [ … ] скрывает свою часть, если переменная внутри пуста, двойные скобки — это сами скобки. Перенос строки в конце оставляет пустую строку между сообщениями.",
+ 		"Click again to send": "Нажмите ещё раз, чтобы отправить",
+ 		"Click it to copy.": "Нажмите, чтобы скопировать.",
+ 		"Click to copy.": "Нажмите, чтобы скопировать.",
+@@ -822,6 +826,7 @@
+ 		"Connect to any server on the internet.": "Подключаться к любому серверу в интернете.",
+ 		"Connect to these servers: %1.": "Подключаться к этим серверам: %1.",
+ 		"Contact": "Контакт",
++		"Content": "Содержимое",
+ 		"Content Too Long": "Content Too Long",
+ 		"Continue": "Продолжить",
+ 		"Control tele: the theme and colors, the window title and badge, the music player.": "Управлять tele: темой и цветами, заголовком и значком окна, музыкальным плеером.",
+@@ -835,6 +840,7 @@
+ 		"Converting gifts to stars": "Обмен подарков на звёзды",
+ 		"Converting…": "Конвертация…",
+ 		"Copied": "Скопированное",
++		"Copied messages": "Скопированные сообщения",
+ 		"Copied to clipboard.": "Скопировано в буфер обмена.",
+ 		"Copied to the clipboard.": "Скопировано в буфер обмена.",
+ 		"Copied.": "Скопировано.",
+@@ -873,6 +879,7 @@
+ 		"Copy the owner ID of sticker sets": "Копировать ID владельца наборов стикеров",
+ 		"Copy user ID": "Копировать ID пользователя",
+ 		"Copy web app URL": "Копировать ссылку мини-приложения",
++		"Copying": "Копирование",
+ 		"Could not start tele!": "Не удалось запустить tele!",
+ 		"Could not start tele!\nYou can see complete log below:": "Не удалось запустить tele!\nПолный журнал ниже:",
+ 		"Could not start the webview.": "Не удалось запустить встроенный браузер.",
+@@ -1040,8 +1047,10 @@
+ 		"Deleted messages (%1)": "Удалённые сообщения (%1)",
+ 		"Deleted messages can't be replied to, so they can be quoted instead.": "На удалённые сообщения нельзя ответить, поэтому вместо ответа их можно процитировать.",
+ 		"Deleting gifts": "Удаление подарков",
++		"Detailed": "Подробный",
+ 		"Different icon for the dark theme": "Другой значок для тёмной темы",
+ 		"Dim hidden gifts": "Затемнять скрытые подарки",
++		"Dinner at seven?": "Ужинаем в семь?",
+ 		"Disappearing media": "Исчезающие медиа",
+ 		"Discord": "Discord",
+ 		"Discord Canary": "Discord Canary",
+@@ -1281,6 +1290,7 @@
+ 		"Hold to view": "Удерживайте для просмотра",
+ 		"Hover a bot button to see its callback data or link.": "Наведите курсор на кнопку бота, чтобы увидеть её callback-данные или ссылку.",
+ 		"How many reactions sit above the message menu and which come first.": "Количество и порядок реакций над меню сообщения.",
++		"I'll be there": "Я приду",
+ 		"ID %1": "ID %1",
+ 		"ID and DC in one row": "ID и DC в одной строке",
+ 		"ID copied to clipboard.": "ID скопирован в буфер обмена.",
+@@ -1896,6 +1906,7 @@
+ 		"Replaces the send box; attachments stay in the chat until sent.": "Заменяет окно отправки; вложения остаются в чате до отправки.",
+ 		"Replies and quotes": "Ответы и цитаты",
+ 		"Replies to deleted messages": "Ответы на удалённые сообщения",
++		"Reply": "Ответ",
+ 		"Reply to: %1": "Ответ на: %1",
+ 		"Rescan the scripts folder": "Обновить список скриптов",
+ 		"Rescanned the scripts folder.": "Список скриптов обновлён.",
+@@ -2130,6 +2141,7 @@
+ 		"Send without calculating": "Отправить без вычисления",
+ 		"Send without sound": "Отправить без звука",
+ 		"Send without sound and remove draft": "Отправить без звука и удалить черновик",
++		"Sender": "Отправитель",
+ 		"Sending": "Отправка",
+ 		"Sending %1 of %2…": "Отправка %1 из %2…",
+ 		"Sending Grams": "Отправка Gram",
+@@ -2160,6 +2172,7 @@
+ 		"Settings": "Настройки",
+ 		"Settings link previews": "Карточки ссылок на настройки",
+ 		"Settings page": "Раздел настроек",
++		"Short": "Короткий",
+ 		"Shot": "Снимок",
+ 		"Shot copied to clipboard.": "Снимок скопирован в буфер обмена.",
+ 		"Shot in the message menu": "Снимок в меню сообщения",
+@@ -2228,6 +2241,7 @@
+ 		"Some files of this draft are missing.": "Некоторые файлы этого черновика отсутствуют.",
+ 		"Some messages could not be received.": "Некоторые сообщения не удалось получить.",
+ 		"Some of them need a restart.": "Некоторые из них требуют перезапуска.",
++		"Song title": "Название песни",
+ 		"Sort: %1": "Сортировка: %1",
+ 		"Sound in the video editor": "Звук в редакторе видео",
+ 		"Source of checkmarks and custom verification, empty turns it off.": "Сервер галочек и особых значков верификации; оставьте пустым, чтобы отключить.",
+@@ -2414,6 +2428,7 @@
+ 		"The update link points to a different kind of script.": "Ссылка обновления ведёт на скрипт другого типа.",
+ 		"The video chat ended before joining.": "Видеочат завершился до присоединения.",
+ 		"The video chat ended right after joining.": "Видеочат завершился сразу после присоединения.",
++		"The view from here": "Вид отсюда",
+ 		"The wallet's history is still being searched.": "Поиск по истории кошелька ещё идёт.",
+ 		"Their chats stay in the list as regular chats.": "Их чаты остаются в списке как обычные.",
+ 		"Their story": "История друга",
+@@ -2631,6 +2646,7 @@
+ 		"WebM stickers can be up to %1 KB, this one is %2 KB": "WebM-стикеры могут весить до %1 КБ, этот — %2 КБ",
+ 		"WebSocket": "WebSocket",
+ 		"WebSocket: TLS is not available in this build": "WebSocket: TLS недоступен в этой сборке",
++		"Weekend plans": "Планы на выходные",
+ 		"Weighted by rarity": "С учётом редкости",
+ 		"Welcome to tele, a Telegram Desktop fork.\nIt's fast and secure.": "Добро пожаловать в tele, форк Telegram Desktop.\nОн быстрый и безопасный.",
+ 		"What doesn't fit the server limit stays on this device.": "То, что не помещается в лимит сервера, остаётся на этом устройстве.",
+@@ -2699,6 +2715,7 @@
+ 		"[({unread|k}) ]{name|short} – tele": "[({unread|k}) ]{name|short} – tele",
+ 		"[This file couldn't be verified]": "[Не удалось проверить этот файл]",
+ 		"[This media isn't supported in tele yet]": "[Этот медиафайл пока не поддерживается в tele]",
++		"[[{date:dd/MM/yyyy} {time:HH:mm:ss}]] {sender}:[\n{media|lower}][ {details}][\n{caption}]\n": "[[{date:dd/MM/yyyy} {time:HH:mm:ss}]] {sender}:[\n{media|lower}][ {details}][\n{caption}]\n",
+ 		"[worker ": "[worker ",
+ 		"[{sender} - ]{name}": "[{sender} - ]{name}",
+ 		"[{status} · ]{chat|max:30}": "[{status} · ]{chat|max:30}",
+@@ -3197,6 +3214,7 @@
+ 		"{name}[ · {unread} unread]": "{name}[ · {unread} непрочитанных]",
+ 		"{number} {emojis}": "{number} {emojis}",
+ 		"{number} {emoji}": "{number} {emoji}",
++		"{sender}: {text}": "{sender}: {text}",
+ 		"{time:HH:mm} · {weekday|short}": "{time:HH:mm} · {weekday|short}",
+ 		"{title} {number}": "{title} {number}",
+ 		"{weekday|short|lower} {day} {month|short|lower} · {time}": "{weekday|short|lower} {day} {month|short|lower} · {time}"
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 5afd6936fa437e876d2991596a1072a93262135f..fa7f1b74ffedf9de8acfba2bcc0e0e296d1feb2e 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -624,6 +624,7 @@
+ 		"Applies to deleted messages and edit history kept after restart.": "Для видалених повідомлень та історії змін, збережених після перезапуску.",
+ 		"Applies to links you paste into a message.": "Для посилань, які ви вставляєте в повідомлення.",
+ 		"Applies when folders show icons only.": "Діє, коли папки показано лише значками.",
++		"Applies when you copy two or more messages.": "Застосовується під час копіювання двох і більше повідомлень.",
+ 		"Apply media settings to stories": "Застосовувати налаштування медіа до історій",
+ 		"Archive": "Архівувати",
+ 		"Archive %1 sets? You can add them back from Archived.": {
+@@ -632,6 +633,7 @@
+ 			"many": "Архівувати %1 наборів? Їх можна повернути з архіву."
+ 		},
+ 		"Archived chats don't add to the taskbar and tray count.": "Архівні чати не враховуються в лічильнику на панелі завдань і в треї.",
++		"Artist": "Виконавець",
+ 		"As file": "Як файл",
+ 		"Ask before calling": "Питати перед дзвінком",
+ 		"Ask before joining": "Питати перед входом",
+@@ -663,6 +665,7 @@
+ 		"Blocks": "Блоків",
+ 		"Bluesky": "Bluesky",
+ 		"Blurred photo as profile background": "Розмите фото як фон профілю",
++		"Bob": "Bob",
+ 		"Bold": "Жирний",
+ 		"Bookmark": "Додати в закладки",
+ 		"Bookmarks": "Закладки",
+@@ -795,6 +798,7 @@
+ 		"Click a variable to insert it, right-click it for other forms. A / makes a subfolder of the download folder. Without an extension the file's own one is added. [ … ] hides its part when a variable inside is empty, doubled brackets are literal. Size is in bytes.": "Натисніть на змінну, щоб вставити її, правою кнопкою — інші форми. Символ / створює вкладену теку в теці завантажень. Якщо розширення немає, додасться розширення самого файлу. [ … ] ховає свою частину, якщо змінна всередині порожня, подвоєні дужки — це самі дужки. Розмір указано в байтах.",
+ 		"Click a variable to insert it, right-click it for other forms. Modifiers go after |, left to right: lower, upper, title, cap, short, first, last, max:20, pad:2, k, default:text. [ … ] hides its part when a variable inside is empty or 0, doubled brackets are literal.": "Натисніть на змінну, щоб вставити її, правою кнопкою — інші форми. Модифікатори йдуть після |, зліва направо: lower, upper, title, cap, short, first, last, max:20, pad:2, k, default:text. [ … ] приховує свою частину, якщо змінна всередині порожня або дорівнює 0, подвійні дужки виводяться як є.",
+ 		"Click a variable to insert it, right-click it for other forms. The extension is added automatically. [ … ] hides its part when a variable inside is empty, doubled brackets are literal.": "Натисніть на змінну, щоб вставити її, правою кнопкою — інші форми. Розширення додається саме. [ … ] ховає свою частину, якщо змінна всередині порожня, подвоєні дужки — це самі дужки.",
++		"Click a variable to insert it, right-click it for other forms. [ … ] hides its part when a variable inside is empty, doubled brackets are literal. A line break at the end leaves an empty line between messages.": "Натисніть на змінну, щоб вставити її, правою кнопкою — інші форми. [ … ] ховає свою частину, якщо змінна всередині порожня, подвоєні дужки — це самі дужки. Перенесення рядка в кінці залишає порожній рядок між повідомленнями.",
+ 		"Click again to send": "Натисніть ще раз, щоб надіслати",
+ 		"Click it to copy.": "Натисніть, щоб скопіювати.",
+ 		"Click to copy.": "Натисніть, щоб скопіювати.",
+@@ -822,6 +826,7 @@
+ 		"Connect to any server on the internet.": "Підключатися до будь-якого сервера в інтернеті.",
+ 		"Connect to these servers: %1.": "Підключатися до цих серверів: %1.",
+ 		"Contact": "Контакт",
++		"Content": "Вміст",
+ 		"Content Too Long": "Content Too Long",
+ 		"Continue": "Продовжити",
+ 		"Control tele: the theme and colors, the window title and badge, the music player.": "Керувати tele: тема й кольори, заголовок і значок вікна, музичний плеєр.",
+@@ -835,6 +840,7 @@
+ 		"Converting gifts to stars": "Обмін подарунків на зірки",
+ 		"Converting…": "Перетворення…",
+ 		"Copied": "Скопійоване",
++		"Copied messages": "Скопійовані повідомлення",
+ 		"Copied to clipboard.": "Скопійовано в буфер обміну.",
+ 		"Copied to the clipboard.": "Скопійовано в буфер обміну.",
+ 		"Copied.": "Скопійовано.",
+@@ -873,6 +879,7 @@
+ 		"Copy the owner ID of sticker sets": "Копіювати ID власника наборів стікерів",
+ 		"Copy user ID": "Копіювати ID користувача",
+ 		"Copy web app URL": "Копіювати посилання міні-застосунку",
++		"Copying": "Копіювання",
+ 		"Could not start tele!": "Не вдалося запустити tele!",
+ 		"Could not start tele!\nYou can see complete log below:": "Не вдалося запустити tele!\nПовний журнал нижче:",
+ 		"Could not start the webview.": "Не вдалося запустити webview.",
+@@ -1040,8 +1047,10 @@
+ 		"Deleted messages (%1)": "Видалені повідомлення (%1)",
+ 		"Deleted messages can't be replied to, so they can be quoted instead.": "На видалені повідомлення не можна відповісти, тож замість цього їх можна процитувати.",
+ 		"Deleting gifts": "Видалення подарунків",
++		"Detailed": "Докладний",
+ 		"Different icon for the dark theme": "Інший значок для темної теми",
+ 		"Dim hidden gifts": "Затемнювати приховані подарунки",
++		"Dinner at seven?": "Вечеряємо о сьомій?",
+ 		"Disappearing media": "Зникаючі медіа",
+ 		"Discord": "Discord",
+ 		"Discord Canary": "Discord Canary",
+@@ -1281,6 +1290,7 @@
+ 		"Hold to view": "Утримуйте для перегляду",
+ 		"Hover a bot button to see its callback data or link.": "Наведіть курсор на кнопку бота, щоб побачити її дані callback або посилання.",
+ 		"How many reactions sit above the message menu and which come first.": "Скільки реакцій показувати над меню повідомлення і які з них першими.",
++		"I'll be there": "Я прийду",
+ 		"ID %1": "ID %1",
+ 		"ID and DC in one row": "ID і DC в одному рядку",
+ 		"ID copied to clipboard.": "ID скопійовано в буфер обміну.",
+@@ -1896,6 +1906,7 @@
+ 		"Replaces the send box; attachments stay in the chat until sent.": "Замінює вікно надсилання; вкладення залишаються в чаті до надсилання.",
+ 		"Replies and quotes": "Відповіді та цитати",
+ 		"Replies to deleted messages": "Відповіді на видалені повідомлення",
++		"Reply": "Відповідь",
+ 		"Reply to: %1": "Відповідь на: %1",
+ 		"Rescan the scripts folder": "Пересканувати папку скриптів",
+ 		"Rescanned the scripts folder.": "Папку скриптів проскановано повторно.",
+@@ -2130,6 +2141,7 @@
+ 		"Send without calculating": "Надіслати без обчислення",
+ 		"Send without sound": "Надіслати без звуку",
+ 		"Send without sound and remove draft": "Надіслати без звуку й видалити чернетку",
++		"Sender": "Відправник",
+ 		"Sending": "Надсилання",
+ 		"Sending %1 of %2…": "Надсилання %1 з %2…",
+ 		"Sending Grams": "Надсилання Gram",
+@@ -2160,6 +2172,7 @@
+ 		"Settings": "Налаштування",
+ 		"Settings link previews": "Картки посилань на налаштування",
+ 		"Settings page": "Розділ налаштувань",
++		"Short": "Короткий",
+ 		"Shot": "Знімок",
+ 		"Shot copied to clipboard.": "Знімок скопійовано в буфер обміну.",
+ 		"Shot in the message menu": "Знімок у меню повідомлення",
+@@ -2228,6 +2241,7 @@
+ 		"Some files of this draft are missing.": "Деякі файли цієї чернетки відсутні.",
+ 		"Some messages could not be received.": "Деякі повідомлення не вдалося отримати.",
+ 		"Some of them need a restart.": "Деякі з них потребують перезапуску.",
++		"Song title": "Назва пісні",
+ 		"Sort: %1": "Сортування: %1",
+ 		"Sound in the video editor": "Звук у редакторі відео",
+ 		"Source of checkmarks and custom verification, empty turns it off.": "Джерело галочок і власної верифікації; порожнє поле вимикає їх.",
+@@ -2414,6 +2428,7 @@
+ 		"The update link points to a different kind of script.": "Посилання для оновлення веде на скрипт іншого типу.",
+ 		"The video chat ended before joining.": "Відеочат завершився до приєднання.",
+ 		"The video chat ended right after joining.": "Відеочат завершився одразу після приєднання.",
++		"The view from here": "Краєвид звідси",
+ 		"The wallet's history is still being searched.": "Пошук в історії гаманця ще триває.",
+ 		"Their chats stay in the list as regular chats.": "Їхні чати лишаються в списку як звичайні.",
+ 		"Their story": "Їхня історія",
+@@ -2631,6 +2646,7 @@
+ 		"WebM stickers can be up to %1 KB, this one is %2 KB": "WebM-стікери можуть важити до %1 КБ, цей — %2 КБ",
+ 		"WebSocket": "WebSocket",
+ 		"WebSocket: TLS is not available in this build": "WebSocket: TLS недоступний у цій збірці",
++		"Weekend plans": "Плани на вихідні",
+ 		"Weighted by rarity": "З урахуванням рідкості",
+ 		"Welcome to tele, a Telegram Desktop fork.\nIt's fast and secure.": "Ласкаво просимо до tele, форку Telegram Desktop.\nВін швидкий і безпечний.",
+ 		"What doesn't fit the server limit stays on this device.": "Те, що не вміщується в ліміт сервера, лишається на цьому пристрої.",
+@@ -2699,6 +2715,7 @@
+ 		"[({unread|k}) ]{name|short} – tele": "[({unread|k}) ]{name|short} – tele",
+ 		"[This file couldn't be verified]": "[Не вдалося перевірити цей файл]",
+ 		"[This media isn't supported in tele yet]": "[Цей медіафайл поки не підтримується в tele]",
++		"[[{date:dd/MM/yyyy} {time:HH:mm:ss}]] {sender}:[\n{media|lower}][ {details}][\n{caption}]\n": "[[{date:dd/MM/yyyy} {time:HH:mm:ss}]] {sender}:[\n{media|lower}][ {details}][\n{caption}]\n",
+ 		"[worker ": "[worker ",
+ 		"[{sender} - ]{name}": "[{sender} - ]{name}",
+ 		"[{status} · ]{chat|max:30}": "[{status} · ]{chat|max:30}",
+@@ -3197,6 +3214,7 @@
+ 		"{name}[ · {unread} unread]": "{name}[ · {unread} непрочитаних]",
+ 		"{number} {emojis}": "{number} {emojis}",
+ 		"{number} {emoji}": "{number} {emoji}",
++		"{sender}: {text}": "{sender}: {text}",
+ 		"{time:HH:mm} · {weekday|short}": "{time:HH:mm} · {weekday|short}",
+ 		"{title} {number}": "{title} {number}",
+ 		"{weekday|short|lower} {day} {month|short|lower} · {time}": "{weekday|short|lower} {day} {month|short|lower} · {time}"
+diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
+index 671a3ffd079f96417e07a0fddd477e768656f819..7ab618a8d82dcafb6d0feab021250e1742b28bce 100644
+--- a/Telegram/SourceFiles/history/history_inner_widget.cpp
++++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
+@@ -4362,7 +4362,7 @@ void HistoryInner::copySelectedText(bool withImageText) {
+ 	if (showCopyRestrictionForSelected()) {
+ 		return;
+ 	}
+-	auto text = getSelectedTextParts();
++	auto text = getSelectedTextParts(true);
+ 	if (text.empty() && (!withImageText || text.images.empty())) {
+ 		return;
+ 	}
+@@ -4503,7 +4503,8 @@ TextForMimeData HistoryInner::getSelectedText() const {
+ 	return getSelectedTextParts().composed();
+ }
+ 
+-HistorySelectedTextParts HistoryInner::getSelectedTextParts() const {
++HistorySelectedTextParts HistoryInner::getSelectedTextParts(
++		bool forCopy) const {
+ 	auto selected = _selected;
+ 
+ 	if (_mouseAction == MouseAction::Selecting && _dragSelFrom && _dragSelTo) {
+@@ -4565,7 +4566,7 @@ HistorySelectedTextParts HistoryInner::getSelectedTextParts() const {
+ 	for (const auto &entry : texts) {
+ 		entries.push_back(entry.second);
+ 	}
+-	return HistorySelectedItemsTextParts(entries, richContext);
++	return HistorySelectedItemsTextParts(entries, richContext, forCopy);
+ }
+ 
+ Iv::RichPageBlocksSlice HistoryInner::getSelectedRichBlocks() const {
+diff --git a/Telegram/SourceFiles/history/history_inner_widget.h b/Telegram/SourceFiles/history/history_inner_widget.h
+index 736ea6228c9bd0990d482c9cf28a6c604a6d2f18..5d9be7362f666a8b35a005dae5542480e7676296 100644
+--- a/Telegram/SourceFiles/history/history_inner_widget.h
++++ b/Telegram/SourceFiles/history/history_inner_widget.h
+@@ -511,7 +511,8 @@ private:
+ 		not_null<HistoryItem*> item) const;
+ 	[[nodiscard]] MessageSelection getSelectedTextSelection(
+ 		not_null<HistoryItem*> item) const;
+-	[[nodiscard]] HistorySelectedTextParts getSelectedTextParts() const;
++	[[nodiscard]] HistorySelectedTextParts getSelectedTextParts(
++		bool forCopy = false) const;
+ 	[[nodiscard]] bool isPressInSelectedText(
+ 		not_null<const Element*> view,
+ 		TextState state) const;
+diff --git a/Telegram/SourceFiles/history/history_item_text.cpp b/Telegram/SourceFiles/history/history_item_text.cpp
+index 12397635d116cbaffad4536fe2e68018c2799e5f..c55f91ab00dcf41c072c090cd1a10b26c91470e2 100644
+--- a/Telegram/SourceFiles/history/history_item_text.cpp
++++ b/Telegram/SourceFiles/history/history_item_text.cpp
+@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item_components.h"
+ #include "history/history_item_helpers.h"
+ #include "lang/lang_keys.h"
++#include "tele/tele_copy_template.h"
+ #include "ui/text/text.h"
+ #include "ui/text/text_entity.h"
+ #include "ui/text/text_options.h"
+@@ -86,6 +87,8 @@ HistorySelectedTextParts TextParts(TextForMimeData &&text) {
+ 	return result;
+ }
+ 
++} // namespace
++
+ void AppendParts(
+ 		HistorySelectedTextParts &to,
+ 		HistorySelectedTextParts &&parts) {
+@@ -101,6 +104,8 @@ void AppendParts(
+ 		std::make_move_iterator(end(texts)));
+ }
+ 
++namespace {
++
+ void PrependText(HistorySelectedTextParts &to, TextForMimeData &&prefix) {
+ 	prefix.append(std::move(to.texts.front()));
+ 	to.texts.front() = std::move(prefix);
+@@ -811,11 +816,47 @@ HistorySelectedTextParts HistorySelectedItemWrappedText(
+ 	return std::move(body);
+ }
+ 
++[[nodiscard]] Tele::CopySource CopyTemplateSource(
++		const HistorySelectedTextEntry &entry,
++		HistorySelectedTextParts &&body) {
++	const auto item = entry.item;
++	const auto first = entry.group ? entry.group->items.front() : item;
++	const auto forwarded = !ForwardedLineForSelectedCopy(first).isEmpty();
++	const auto media = item->media();
++	auto label = TextForMimeData();
++	if (entry.group) {
++		const auto counts = CountSelectedCopyAlbumMedia(entry.group);
++		if (counts.photos || counts.videos || counts.audios || counts.files) {
++			label = SelectedCopyAlbumLabel(counts);
++		}
++	} else if (media
++		&& item->computeUnavailableReason().isEmpty()
++		&& UsesSelectedCopyPlaceholder(media)) {
++		label = SelectedCopyMediaLabel(media);
++	}
++	auto context = ReplyContextForSelectedCopy(item);
++	return {
++		.entry = entry,
++		.text = std::move(body),
++		.caption = (entry.group
++			? HistoryGroupText(entry.group)
++			: HistoryItemText(item)),
++		.label = label.rich.text,
++		.sender = (forwarded
++			? item->author()->name()
++			: SelectedCopyAuthorName(item)),
++		.forwarded = forwarded ? SelectedCopyAuthorName(first) : QString(),
++		.reply = context ? context->senderName : QString(),
++		.quote = context ? std::move(context->quote) : TextForMimeData(),
++	};
++}
++
+ } // namespace
+ 
+ HistorySelectedTextParts HistorySelectedItemsTextParts(
+ 		const std::vector<HistorySelectedTextEntry> &entries,
+-		bool richContext) {
++		bool richContext,
++		bool forCopy) {
+ 	if (!richContext && entries.size() == 1) {
+ 		const auto &part = entries.front();
+ 		if (part.group) {
+@@ -824,7 +865,12 @@ HistorySelectedTextParts HistorySelectedItemsTextParts(
+ 		}
+ 		return HistoryItemTextParts(part.item);
+ 	}
+-	const auto topics = TopicsForSelectedCopy(entries);
++	const auto custom = (richContext && forCopy)
++		? Tele::ActiveCopyTemplate()
++		: std::nullopt;
++	const auto topics = (custom && custom->uses(u"topic"_q))
++		? std::vector<not_null<Data::ForumTopic*>>()
++		: TopicsForSelectedCopy(entries);
+ 	auto result = TextParts(TextForMimeData());
+ 	const auto separator = u"\n"_q;
+ 	for (auto i = 0, count = int(entries.size()); i != count; ++i) {
+@@ -852,13 +898,20 @@ HistorySelectedTextParts HistorySelectedItemsTextParts(
+ 		}
+ 		AppendParts(
+ 			result,
+-			HistorySelectedItemWrappedText(
+-				entry,
+-				std::move(body),
+-				richContext));
++			(custom
++				? custom->render(
++					CopyTemplateSource(entry, std::move(body)),
++					i + 1)
++				: HistorySelectedItemWrappedText(
++					entry,
++					std::move(body),
++					richContext)));
+ 		if (i + 1 != count) {
+ 			result.texts.back().append(separator);
+ 		}
+ 	}
++	if (custom) {
++		Tele::TrimCopiedEnd(result);
++	}
+ 	return result;
+ }
+diff --git a/Telegram/SourceFiles/history/history_item_text.h b/Telegram/SourceFiles/history/history_item_text.h
+index c6826a8042f48242d228b10683c88bb3ce576018..ad20c8b3e2019f82ec68203e8ec5939fa6eeb334 100644
+--- a/Telegram/SourceFiles/history/history_item_text.h
++++ b/Telegram/SourceFiles/history/history_item_text.h
+@@ -36,10 +36,15 @@ struct HistorySelectedTextParts {
+ 		const base::flat_map<not_null<PhotoData*>, QString> &blocks = {}) const;
+ };
+ 
++void AppendParts(
++	HistorySelectedTextParts &to,
++	HistorySelectedTextParts &&parts);
++
+ TextForMimeData HistoryItemText(not_null<HistoryItem*> item);
+ [[nodiscard]] Iv::RichPageBlocksSlice HistoryItemRichBlocks(
+ 	not_null<HistoryItem*> item);
+ TextForMimeData HistoryGroupText(not_null<const Data::Group*> group);
+ [[nodiscard]] HistorySelectedTextParts HistorySelectedItemsTextParts(
+ 	const std::vector<HistorySelectedTextEntry> &entries,
+-	bool richContext);
++	bool richContext,
++	bool forCopy = false);
+diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
+index 78ca4bd82e0a094ad44e216dc9b8f8aaf4029e10..882566eda412bf37c4c54f0302a10a7675a242bd 100644
+--- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
+@@ -4145,7 +4145,8 @@ TextForMimeData ListWidget::getSelectedText() const {
+ 	return getSelectedTextParts().composed();
+ }
+ 
+-HistorySelectedTextParts ListWidget::getSelectedTextParts() const {
++HistorySelectedTextParts ListWidget::getSelectedTextParts(
++		bool forCopy) const {
+ 	auto selected = _selected;
+ 
+ 	if (_mouseAction == MouseAction::Selecting && !_dragSelected.empty()) {
+@@ -4200,7 +4201,7 @@ HistorySelectedTextParts ListWidget::getSelectedTextParts() const {
+ 			const HistorySelectedTextEntry &b) {
+ 			return _delegate->listIsLessInOrder(a.item, b.item);
+ 		});
+-	return HistorySelectedItemsTextParts(entries, richContext);
++	return HistorySelectedItemsTextParts(entries, richContext, forCopy);
+ }
+ 
+ Iv::RichPageBlocksSlice ListWidget::getSelectedRichBlocks() const {
+@@ -4228,7 +4229,7 @@ void ListWidget::copySelectedText(bool withImageText) {
+ 	if (showCopyRestrictionForSelected()) {
+ 		return;
+ 	}
+-	auto text = getSelectedTextParts();
++	auto text = getSelectedTextParts(true);
+ 	if (text.empty() && (!withImageText || text.images.empty())) {
+ 		return;
+ 	}
+diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.h b/Telegram/SourceFiles/history/view/history_view_list_widget.h
+index c76814798435a02dd71df225d77212a851ecc091..8db3a12df112fc8fe4ef4845bd4f8060ab6e27ae 100644
+--- a/Telegram/SourceFiles/history/view/history_view_list_widget.h
++++ b/Telegram/SourceFiles/history/view/history_view_list_widget.h
+@@ -961,7 +961,8 @@ private:
+ 		const SelectedMap::const_iterator &i);
+ 	bool hasSelectedText() const;
+ 	bool hasSelectedItems() const;
+-	[[nodiscard]] HistorySelectedTextParts getSelectedTextParts() const;
++	[[nodiscard]] HistorySelectedTextParts getSelectedTextParts(
++		bool forCopy = false) const;
+ 	SelectionModeResult inSelectionMode() const;
+ 	bool overSelectedItems() const;
+ 	void setTextSelection(
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 5fde25f532cf9ed76e249b442208f4e819277cb8..43a125a1405c88e0f3b9589b3915ea7f3806da88 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -31,6 +31,7 @@
+ #include "tele/tele_changelog.h"
+ #include "tele/tele_changelog_history.h"
+ #include "tele/tele_chat_backgrounds.h"
++#include "tele/tele_copy_template.h"
+ #include "tele/tele_debug_logs.h"
+ #include "tele/tele_download_cleanup.h"
+ #include "tele/tele_drafts.h"
+@@ -3524,6 +3525,36 @@ void AddRichMessageLength(SectionBuilder &builder) {
+ 	}
+ }
+ 
++void AddCopiedMessages(SectionBuilder &builder) {
++	const auto &option = base::options::lookup<QString>(
++		::Tele::kOptionCopiedMessagesTemplate);
++	const auto controller = builder.controller();
++	const auto description = ::Tele::Lower(option.description());
++	const auto button = AddButton(builder, {
++		.id = option.id(),
++		.title = rpl::single(::Tele::Lower(option.name())),
++		.st = &st::settingsButtonNoIcon,
++		.label = ::Tele::CopiedMessagesTemplateValue(
++		) | rpl::map(::Tele::CopyTemplateName),
++		.onClick = [=] {
++			controller->show(Box(::Tele::CopiedMessagesTemplateBox));
++		},
++		.keywords = {
++			description,
++			option.name(),
++			u"copy"_q,
++			u"clipboard"_q,
++			u"format"_q,
++			u"template"_q,
++			u"date"_q,
++		},
++	});
++	if (button) {
++		SetupLink(button, option.id());
++	}
++	AddAbout(builder, option.id(), description);
++}
++
+ void FillMessages(SectionBuilder &builder) {
+ 	AddSkip(builder);
+ 	AddGroupTitle(builder, u"Messages"_q);
+@@ -3755,6 +3786,9 @@ void FillMessages(SectionBuilder &builder) {
+ 	AddGroupTitle(builder, u"Disappearing media"_q);
+ 	AddOptionToggle(builder, ::Tele::kOptionKeepSecretMedia);
+ 	AddGroupDivider(builder);
++	AddGroupTitle(builder, u"Copying"_q);
++	AddCopiedMessages(builder);
++	AddGroupDivider(builder);
+ 	AddGroupTitle(builder, u"Links"_q);
+ 	AddOptionToggle(builder, ::Tele::kOptionNoLinkWarning);
+ 	AddOptionToggle(builder, ::Tele::kOptionCleanOpenedLinks);
+diff --git a/Telegram/SourceFiles/tele/tele_copy_template.cpp b/Telegram/SourceFiles/tele/tele_copy_template.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..69daf18bc5c93e5c1ca60b1555b50c70f95194e3
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_copy_template.cpp
+@@ -0,0 +1,688 @@
++#include "tele/tele_copy_template.h"
++
++#include "base/unixtime.h"
++#include "data/data_document.h"
++#include "data/data_forum_topic.h"
++#include "data/data_groups.h"
++#include "data/data_media_types.h"
++#include "data/data_peer.h"
++#include "data/data_user.h"
++#include "history/history.h"
++#include "history/history_item.h"
++#include "history/history_item_components.h"
++#include "history/history_item_helpers.h"
++#include "lang/lang_keys.h"
++#include "main/main_session.h"
++#include "tele/tele_lowercase.h"
++#include "tele/tele_options.h"
++#include "tele/tele_translations.h"
++#include "ui/text/format_song_document_name.h"
++#include "ui/text/format_values.h"
++#include "ui/text/text_entity.h"
++
++#include <QtCore/QLocale>
++
++namespace Tele {
++namespace {
++
++const auto kDetailedTemplate = u"[[{date:dd/MM/yyyy} {time:HH:mm:ss}]] "
++	"{sender}:[\n{media|lower}][ {details}][\n{caption}]\n"_q;
++const auto kShortTemplate = u"{sender}: {text}"_q;
++
++struct Message {
++	HistorySelectedTextParts text;
++	TextForMimeData caption;
++	TextForMimeData quote;
++	QString media;
++	QString details;
++	QString sender;
++	QString senderShort;
++	QString username;
++	QString forwarded;
++	QString reply;
++	QString chat;
++	QString topic;
++	QString id;
++	QString link;
++	QDateTime date;
++	QDateTime edited;
++	int number = 0;
++};
++
++[[nodiscard]] HistorySelectedTextParts Parts(TextForMimeData text) {
++	auto result = HistorySelectedTextParts();
++	result.texts.push_back(std::move(text));
++	return result;
++}
++
++[[nodiscard]] TextForMimeData WithPlainText(TextForMimeData text) {
++	if (text.expanded.isEmpty()) {
++		text.expanded = text.rich.text;
++	}
++	return text;
++}
++
++[[nodiscard]] QString WithoutIsolation(QString text) {
++	constexpr auto kIsolationStart = QChar(0x2068);
++	constexpr auto kIsolationEnd = QChar(0x2069);
++	constexpr auto kLeftToRight = QChar(0x200E);
++	constexpr auto kRightToLeft = QChar(0x200F);
++	if (text.size() > 2
++		&& (text[0] == kLeftToRight || text[0] == kRightToLeft)
++		&& text[1] == kIsolationStart) {
++		text.remove(0, 2);
++		const auto end = text.lastIndexOf(kIsolationEnd);
++		if (end >= 0) {
++			text.remove(end, 1);
++		}
++	}
++	return text;
++}
++
++[[nodiscard]] QString MediaType(
++		not_null<Data::Media*> media,
++		const QString &label) {
++	const auto ttl = (media->ttlSeconds() > 0);
++	const auto document = media->document();
++	if (media->invoice()) {
++		return label;
++	} else if (media->photo()) {
++		return ttl
++			? tr::lng_in_dlg_photo_ttl(tr::now)
++			: tr::lng_in_dlg_photo(tr::now);
++	} else if (!document) {
++		return label;
++	} else if (document->sticker()) {
++		return tr::lng_in_dlg_sticker(tr::now);
++	} else if (document->isVideoMessage()) {
++		return ttl
++			? tr::lng_in_dlg_video_message_ttl(tr::now)
++			: tr::lng_in_dlg_video_message(tr::now);
++	} else if (document->isAnimation()) {
++		return u"GIF"_q;
++	} else if (document->isVideoFile()) {
++		return ttl
++			? tr::lng_in_dlg_video_ttl(tr::now)
++			: tr::lng_in_dlg_video(tr::now);
++	} else if (document->isVoiceMessage()) {
++		return ttl
++			? tr::lng_in_dlg_voice_message_ttl(tr::now)
++			: tr::lng_in_dlg_audio(tr::now);
++	} else if (document->isSong() || document->isAudioFile()) {
++		return tr::lng_in_dlg_audio_file(tr::now);
++	}
++	return tr::lng_in_dlg_file(tr::now);
++}
++
++[[nodiscard]] QString MediaDetails(not_null<Data::Media*> media) {
++	const auto document = media->document();
++	if (!document || media->invoice() || media->ttlSeconds() > 0) {
++		return QString();
++	} else if (const auto sticker = document->sticker()) {
++		return sticker->alt;
++	} else if (document->isAnimation() && !document->isVideoMessage()) {
++		return QString();
++	} else if (document->isVideoMessage()
++		|| document->isVideoFile()
++		|| document->isVoiceMessage()) {
++		const auto seconds = document->duration() / 1000;
++		return (seconds > 0) ? Ui::FormatDurationText(seconds) : QString();
++	} else if (document->isSong() || document->isAudioFile()) {
++		return Ui::Text::FormatSongNameFor(document).string();
++	}
++	auto result = QStringList();
++	if (const auto name = document->filename(); !name.isEmpty()) {
++		result.push_back(name);
++	}
++	if (document->size > 0) {
++		result.push_back(Ui::FormatSizeText(document->size));
++	}
++	return result.join(u", "_q);
++}
++
++[[nodiscard]] QString MessageLink(not_null<HistoryItem*> item) {
++	if (!item->hasDirectLink()) {
++		return QString();
++	}
++	const auto channel = item->history()->peer;
++	const auto username = channel->username();
++	return channel->session().createInternalLinkFull(
++		(username.isEmpty()
++			? (u"c/"_q + QString::number(peerToChannel(channel->id).bare))
++			: username)
++		+ '/'
++		+ QString::number(item->id.bare));
++}
++
++[[nodiscard]] PeerData *SenderPeer(
++		not_null<HistoryItem*> item,
++		bool forwarded) {
++	const auto original = forwarded
++		? nullptr
++		: item->Get<HistoryMessageForwarded>();
++	return original ? original->originalSender : item->author().get();
++}
++
++[[nodiscard]] const HistoryMessageEdited *EditedIn(
++		const HistorySelectedTextEntry &entry) {
++	const auto edited = [](not_null<HistoryItem*> item) {
++		return item->hideEditedBadge()
++			? nullptr
++			: item->Get<HistoryMessageEdited>();
++	};
++	if (!entry.group) {
++		return edited(entry.item);
++	}
++	for (const auto &item : entry.group->items) {
++		if (const auto result = edited(item)) {
++			return result;
++		}
++	}
++	return nullptr;
++}
++
++[[nodiscard]] Message MessageFrom(CopySource &&source, int number) {
++	const auto item = source.entry.item;
++	const auto peer = item->history()->peer;
++	const auto from = SenderPeer(item, !source.forwarded.isEmpty());
++	const auto user = from ? from->asUser() : nullptr;
++	const auto topic = item->topic();
++	const auto edited = EditedIn(source.entry);
++	auto label = source.label;
++	if (label.startsWith(u"[ "_q) && label.endsWith(u" ]"_q)) {
++		label = label.mid(2, label.size() - 4);
++	}
++	auto type = label;
++	auto details = QString();
++	if (const auto media = item->media()
++		; media && !label.isEmpty() && !source.entry.group) {
++		type = MediaType(media, label);
++		details = MediaDetails(media);
++	}
++	for (auto &text : source.text.texts) {
++		text = WithPlainText(std::move(text));
++	}
++	return {
++		.text = std::move(source.text),
++		.caption = WithPlainText(std::move(source.caption)),
++		.quote = std::move(source.quote),
++		.media = type.isEmpty() ? QString() : ('[' + type + ']'),
++		.details = details,
++		.sender = source.sender,
++		.senderShort = ((user && !user->firstName.isEmpty())
++			? user->firstName
++			: source.sender),
++		.username = from ? from->username() : QString(),
++		.forwarded = source.forwarded,
++		.reply = source.reply,
++		.chat = (peer->isSelf()
++			? tr::lng_saved_messages(tr::now)
++			: peer->name()),
++		.topic = topic ? topic->title() : QString(),
++		.id = (item->isRegular()
++			? QString::number(item->id.bare)
++			: QString()),
++		.link = MessageLink(item),
++		.date = ItemDateTime(item),
++		.edited = edited ? base::unixtime::parse(edited->date) : QDateTime(),
++		.number = number,
++	};
++}
++
++[[nodiscard]] QString Resolve(
++		const Message &message,
++		const Titles::Token &token) {
++	const auto &name = token.name;
++	const auto &format = token.format;
++	if (name == u"media"_q) {
++		return message.media;
++	} else if (name == u"details"_q) {
++		return message.details;
++	} else if (name == u"quote"_q) {
++		return WithoutIsolation(message.quote.rich.text);
++	} else if (name == u"date"_q) {
++		return format.isEmpty()
++			? QLocale().toString(message.date.date(), QLocale::ShortFormat)
++			: QLocale().toString(message.date, format);
++	} else if (name == u"time"_q) {
++		return format.isEmpty()
++			? QLocale().toString(message.date.time(), QLocale::ShortFormat)
++			: QLocale().toString(message.date, format);
++	} else if (name == u"edited"_q) {
++		return !message.edited.isValid()
++			? QString()
++			: format.isEmpty()
++			? tr::lng_edited(tr::now)
++			: QLocale().toString(message.edited, format);
++	} else if (name == u"sender"_q) {
++		return token.brief ? message.senderShort : message.sender;
++	} else if (name == u"username"_q) {
++		return message.username;
++	} else if (name == u"forwarded"_q) {
++		return message.forwarded;
++	} else if (name == u"reply"_q) {
++		return message.reply;
++	} else if (name == u"chat"_q) {
++		return message.chat;
++	} else if (name == u"topic"_q) {
++		return message.topic;
++	} else if (name == u"id"_q) {
++		return message.id;
++	} else if (name == u"link"_q) {
++		return message.link;
++	} else if (name == u"n"_q) {
++		return QString::number(message.number);
++	}
++	return QString();
++}
++
++[[nodiscard]] bool Uses(
++		const std::vector<Titles::Token> &tokens,
++		const QString &name) {
++	return ranges::any_of(tokens, [&](const Titles::Token &token) {
++		return token.optional
++			? Uses(token.group, name)
++			: (token.variable && !token.broken && token.name == name);
++	});
++}
++
++[[nodiscard]] QString KeepLinks(
++		QString changed,
++		const TextWithEntities &original) {
++	for (const auto &entity : original.entities) {
++		if (entity.type() == EntityType::Url
++			&& entity.validForText(changed.size())) {
++			changed.replace(
++				entity.offset(),
++				entity.length(),
++				original.text.mid(entity.offset(), entity.length()));
++		}
++	}
++	return changed;
++}
++
++[[nodiscard]] bool ApplyToRich(
++		const std::vector<Titles::Modifier> &modifiers,
++		HistorySelectedTextParts &parts) {
++	auto filled = false;
++	for (const auto &modifier : modifiers) {
++		if (modifier.name == u"default"_q) {
++			if (parts.empty()) {
++				parts.texts.front() = TextForMimeData::Simple(
++					modifier.argument);
++				filled = true;
++			}
++			continue;
++		}
++		for (auto &text : parts.texts) {
++			auto changed = text.rich.text;
++			if (changed.isEmpty()) {
++				continue;
++			} else if (!Titles::ApplyKeepingLength(modifier, changed)) {
++				break;
++			}
++			const auto plain = (text.expanded == text.rich.text);
++			text.rich.text = KeepLinks(std::move(changed), text.rich);
++			text.expanded = plain
++				? text.rich.text
++				: TextForMimeData::WithExpandedLinks(text.rich).expanded;
++			if (modifier.name == u"cap"_q) {
++				break;
++			}
++		}
++	}
++	return filled;
++}
++
++class Renderer final {
++public:
++	Renderer(
++		const Message &message,
++		const std::vector<Titles::Token> &tokens);
++
++	[[nodiscard]] HistorySelectedTextParts render();
++
++private:
++	struct Value {
++		HistorySelectedTextParts parts;
++		bool empty = false;
++	};
++
++	[[nodiscard]] std::optional<HistorySelectedTextParts> renderTokens(
++		const std::vector<Titles::Token> &tokens,
++		bool optional);
++	[[nodiscard]] Value value(const Titles::Token &token);
++	[[nodiscard]] Value textValue(const Titles::Token &token);
++	[[nodiscard]] Value captionValue(const Titles::Token &token);
++	[[nodiscard]] Value quoteValue(const Titles::Token &token) const;
++	[[nodiscard]] Value plainValue(const Titles::Token &token) const;
++	[[nodiscard]] bool takeImages();
++	void appendLeftImages(HistorySelectedTextParts &parts);
++
++	const Message &_message;
++	const std::vector<Titles::Token> &_tokens;
++	bool _imagesLeft = false;
++
++};
++
++Renderer::Renderer(
++	const Message &message,
++	const std::vector<Titles::Token> &tokens)
++: _message(message)
++, _tokens(tokens)
++, _imagesLeft(!message.text.images.empty()
++	&& (Uses(tokens, u"text"_q)
++		|| Uses(tokens, u"media"_q)
++		|| Uses(tokens, u"caption"_q))) {
++}
++
++HistorySelectedTextParts Renderer::render() {
++	auto result = renderTokens(_tokens, false).value_or(Parts({}));
++	if (takeImages()) {
++		appendLeftImages(result);
++	}
++	return result;
++}
++
++std::optional<HistorySelectedTextParts> Renderer::renderTokens(
++		const std::vector<Titles::Token> &tokens,
++		bool optional) {
++	auto result = Parts({});
++	for (const auto &token : tokens) {
++		if (token.optional) {
++			const auto left = _imagesLeft;
++			if (auto group = renderTokens(token.group, true)) {
++				AppendParts(result, std::move(*group));
++			} else {
++				_imagesLeft = left;
++			}
++		} else if (!token.variable || token.broken) {
++			result.texts.back().append(token.text);
++		} else {
++			auto rendered = value(token);
++			if (optional && rendered.empty) {
++				return std::nullopt;
++			}
++			AppendParts(result, std::move(rendered.parts));
++		}
++	}
++	return result;
++}
++
++Renderer::Value Renderer::value(const Titles::Token &token) {
++	const auto &name = token.name;
++	if (name == u"text"_q) {
++		return textValue(token);
++	} else if (name == u"caption"_q) {
++		return captionValue(token);
++	} else if (name == u"quote"_q
++		&& ranges::none_of(token.modifiers, Titles::ChangesLength)) {
++		return quoteValue(token);
++	}
++	auto result = plainValue(token);
++	if (name == u"media"_q && takeImages()) {
++		for (const auto &image : _message.text.images) {
++			result.parts.images.push_back({
++				.photo = image.photo,
++				.before = u"\n"_q,
++			});
++			result.parts.texts.emplace_back();
++		}
++	}
++	return result;
++}
++
++Renderer::Value Renderer::textValue(const Titles::Token &token) {
++	auto parts = takeImages()
++		? _message.text
++		: Parts(_message.text.composed());
++	const auto empty = parts.empty();
++	const auto filled = ApplyToRich(token.modifiers, parts);
++	return { .parts = std::move(parts), .empty = empty && !filled };
++}
++
++Renderer::Value Renderer::captionValue(const Titles::Token &token) {
++	auto text = Parts(_message.caption);
++	const auto empty = text.empty();
++	const auto filled = ApplyToRich(token.modifiers, text);
++	auto parts = Parts({});
++	if (takeImages()) {
++		const auto count = int(_message.text.images.size());
++		for (auto i = 0; i != count; ++i) {
++			const auto last = (i + 1 == count);
++			parts.images.push_back({
++				.photo = _message.text.images[i].photo,
++				.after = (last && text.empty()) ? QString() : u"\n"_q,
++			});
++			parts.texts.emplace_back();
++		}
++	}
++	AppendParts(parts, std::move(text));
++	return { .parts = std::move(parts), .empty = empty && !filled };
++}
++
++Renderer::Value Renderer::quoteValue(const Titles::Token &token) const {
++	auto parts = Parts(_message.quote);
++	const auto empty = parts.empty();
++	const auto filled = ApplyToRich(token.modifiers, parts);
++	return { .parts = std::move(parts), .empty = empty && !filled };
++}
++
++Renderer::Value Renderer::plainValue(const Titles::Token &token) const {
++	auto text = Resolve(_message, token);
++	const auto empty = text.isEmpty();
++	const auto filled = Titles::ApplyModifiers(token.modifiers, text);
++	return {
++		.parts = Parts(TextForMimeData::Simple(text)),
++		.empty = empty && !filled,
++	};
++}
++
++bool Renderer::takeImages() {
++	return base::take(_imagesLeft);
++}
++
++void Renderer::appendLeftImages(HistorySelectedTextParts &parts) {
++	const auto newline = parts.texts.back().expanded.endsWith('\n');
++	for (const auto &image : _message.text.images) {
++		parts.images.push_back({
++			.photo = image.photo,
++			.before = newline ? QString() : u"\n"_q,
++			.after = newline ? u"\n"_q : QString(),
++		});
++		parts.texts.emplace_back();
++	}
++}
++
++[[nodiscard]] Message SampleText() {
++	const auto text = TextForMimeData::Simple(
++		Translate(u"Dinner at seven?"_q));
++	return {
++		.text = Parts(text),
++		.caption = text,
++		.sender = u"Alice"_q,
++		.senderShort = u"Alice"_q,
++		.username = u"alice"_q,
++		.chat = u"Friends"_q,
++		.id = u"12345"_q,
++		.date = QDateTime::currentDateTime(),
++		.number = 1,
++	};
++}
++
++[[nodiscard]] Message SamplePhoto() {
++	const auto type = tr::lng_in_dlg_photo(tr::now);
++	const auto caption = Translate(u"The view from here"_q);
++	auto result = SampleText();
++	result.date = result.date.addSecs(36);
++	result.text = Parts(TextForMimeData::Simple(
++		u"[ "_q + type + u" ]\n\n"_q + caption));
++	result.caption = TextForMimeData::Simple(caption);
++	result.media = '[' + type + ']';
++	result.number = 2;
++	return result;
++}
++
++[[nodiscard]] Message SampleTrack() {
++	const auto name = Translate(u"Artist"_q)
++		+ u" \u2013 "_q
++		+ Translate(u"Song title"_q);
++	auto result = SampleText();
++	result.date = result.date.addSecs(67);
++	result.text = Parts(TextForMimeData::Simple(
++		u"[ "_q + name + u" ]"_q));
++	result.caption = TextForMimeData();
++	result.media = '[' + tr::lng_in_dlg_audio_file(tr::now) + ']';
++	result.details = name;
++	result.number = 3;
++	return result;
++}
++
++[[nodiscard]] Message SampleReply() {
++	const auto quoted = SampleText();
++	const auto text = TextForMimeData::Simple(Translate(u"I'll be there"_q));
++	auto result = SampleText();
++	result.date = result.date.addSecs(95);
++	result.text = Parts(text);
++	result.caption = text;
++	result.sender = result.senderShort = u"Bob"_q;
++	result.username = u"bob"_q;
++	result.reply = quoted.sender;
++	result.quote = quoted.caption;
++	result.number = 4;
++	return result;
++}
++
++[[nodiscard]] Message SampleForVariables() {
++	const auto reply = SampleReply();
++	auto result = SamplePhoto();
++	result.details = SampleTrack().details;
++	result.reply = reply.sender;
++	result.quote = reply.caption;
++	result.forwarded = reply.sender;
++	result.topic = Translate(u"Weekend plans"_q);
++	result.link = u"https://t.me/friends/12345"_q;
++	result.edited = result.date;
++	return result;
++}
++
++[[nodiscard]] QString TelegramLine(const Message &message) {
++	const auto body = message.text.composed().expanded;
++	const auto header = u"[%1] "_q.arg(
++		QLocale().toString(message.date, QLocale::ShortFormat));
++	return message.reply.isEmpty()
++		? (header + message.sender + u": "_q + body)
++		: (header
++			+ message.sender
++			+ ' '
++			+ tr::lng_context_copy_in_reply_to(
++				tr::now,
++				lt_name,
++				message.reply)
++			+ u":\n> "_q
++			+ message.quote.expanded
++			+ '\n'
++			+ body);
++}
++
++} // namespace
++
++CopyTemplate::CopyTemplate(Titles::Template parsed)
++: _parsed(std::move(parsed)) {
++}
++
++bool CopyTemplate::uses(const QString &name) const {
++	return Uses(_parsed.tokens, name);
++}
++
++HistorySelectedTextParts CopyTemplate::render(
++		CopySource &&source,
++		int number) const {
++	const auto message = MessageFrom(std::move(source), number);
++	return Renderer(message, _parsed.tokens).render();
++}
++
++std::optional<CopyTemplate> ActiveCopyTemplate() {
++	const auto source = CopiedMessagesTemplate();
++	if (source.trimmed().isEmpty()) {
++		return std::nullopt;
++	}
++	auto parsed = Titles::Parse(source, Titles::Mode::Copying);
++	return parsed.errors.isEmpty()
++		? std::make_optional<CopyTemplate>(std::move(parsed))
++		: std::nullopt;
++}
++
++void TrimCopiedEnd(HistorySelectedTextParts &parts) {
++	auto &text = parts.texts.back();
++	while (text.expanded.endsWith('\n')) {
++		text.expanded.chop(1);
++	}
++	auto &rich = text.rich;
++	while (rich.text.endsWith('\n')) {
++		rich.text.chop(1);
++	}
++	const auto size = int(rich.text.size());
++	for (auto &tag : text.tags) {
++		tag.length = std::min(tag.length, std::max(size - tag.offset, 0));
++	}
++	for (auto &entity : rich.entities) {
++		entity.updateTextEnd(size);
++	}
++	rich.entities.erase(
++		ranges::remove_if(rich.entities, [](const EntityInText &entity) {
++			return (entity.length() <= 0);
++		}),
++		rich.entities.end());
++}
++
++std::vector<QString> CopyTemplatePresets() {
++	return { QString(), kDetailedTemplate, kShortTemplate };
++}
++
++QString CopyTemplateName(const QString &source) {
++	return source.trimmed().isEmpty()
++		? Lower(u"Telegram"_q)
++		: (source == kDetailedTemplate)
++		? Lower(u"Detailed"_q)
++		: (source == kShortTemplate)
++		? Lower(u"Short"_q)
++		: Lower(u"Custom"_q);
++}
++
++QString PreviewCopyTemplate(const QString &source) {
++	const auto messages = std::array{
++		SampleText(),
++		SamplePhoto(),
++		SampleTrack(),
++		SampleReply(),
++	};
++	if (source.trimmed().isEmpty()) {
++		auto lines = QStringList();
++		for (const auto &message : messages) {
++			lines.push_back(TelegramLine(message));
++		}
++		return lines.join('\n');
++	}
++	const auto parsed = Titles::Parse(source, Titles::Mode::Copying);
++	auto result = Parts({});
++	for (const auto &message : messages) {
++		if (message.number > 1) {
++			result.texts.back().append('\n');
++		}
++		AppendParts(result, Renderer(message, parsed.tokens).render());
++	}
++	TrimCopiedEnd(result);
++	return result.composed().expanded;
++}
++
++QString CopyTokenValue(const QString &token) {
++	const auto message = SampleForVariables();
++	const auto parsed = Titles::Parse(token, Titles::Mode::Copying);
++	return Renderer(
++		message,
++		parsed.tokens
++	).render().composed().expanded.simplified();
++}
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_copy_template.h b/Telegram/SourceFiles/tele/tele_copy_template.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..cd5780c08630ab4a08bc070db6e0bbef13185a3f
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_copy_template.h
+@@ -0,0 +1,41 @@
++#pragma once
++
++#include "history/history_item_text.h"
++#include "tele/tele_title_template.h"
++
++namespace Tele {
++
++struct CopySource {
++	HistorySelectedTextEntry entry;
++	HistorySelectedTextParts text;
++	TextForMimeData caption;
++	QString label;
++	QString sender;
++	QString forwarded;
++	QString reply;
++	TextForMimeData quote;
++};
++
++class CopyTemplate final {
++public:
++	explicit CopyTemplate(Titles::Template parsed);
++
++	[[nodiscard]] bool uses(const QString &name) const;
++	[[nodiscard]] HistorySelectedTextParts render(
++		CopySource &&source,
++		int number) const;
++
++private:
++	Titles::Template _parsed;
++
++};
++
++[[nodiscard]] std::optional<CopyTemplate> ActiveCopyTemplate();
++void TrimCopiedEnd(HistorySelectedTextParts &parts);
++
++[[nodiscard]] std::vector<QString> CopyTemplatePresets();
++[[nodiscard]] QString CopyTemplateName(const QString &source);
++[[nodiscard]] QString PreviewCopyTemplate(const QString &source);
++[[nodiscard]] QString CopyTokenValue(const QString &token);
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index 375aa3db5b59e7d54d313b2d352b35f7c9309d7e..b54500f22fdd9f4ab56770f66cbc478efe4d7ad4 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -112,6 +112,7 @@ const char kOptionPinSets[] = "tele-pin-sets";
+ const char kOptionStickerZip[] = "tele-sticker-zip";
+ const char kOptionStickerZipSettings[] = "tele-sticker-zip-settings";
+ const char kOptionFileNameTemplate[] = "tele-file-name";
++const char kOptionCopiedMessagesTemplate[] = "tele-copied-messages-template";
+ const char kOptionMediaPastLimit[] = "tele-media-past-limit";
+ const char kOptionStickerFormats[] = "tele-sticker-formats";
+ const char kOptionShowGiftIds[] = "tele-show-gift-ids";
+@@ -976,6 +977,12 @@ base::options::option<QString> FileNameTemplateOption({
+ 		"Telegram's names.",
+ });
+ 
++base::options::option<QString> CopiedMessagesTemplateOption({
++	.id = kOptionCopiedMessagesTemplate,
++	.name = "Copied messages",
++	.description = "Applies when you copy two or more messages.",
++});
++
+ base::options::toggle MediaPastLimitOption({
+ 	.id = kOptionMediaPastLimit,
+ 	.name = "Saved GIFs and stickers past the limit",
+@@ -3155,6 +3162,20 @@ rpl::producer<QString> FileNameTemplateValue() {
+ 	});
+ }
+ 
++QString CopiedMessagesTemplate() {
++	return CopiedMessagesTemplateOption.value();
++}
++
++rpl::producer<QString> CopiedMessagesTemplateValue() {
++	return rpl::single(
++		rpl::empty
++	) | rpl::then(
++		CopiedMessagesTemplateOption.changes()
++	) | rpl::map([] {
++		return CopiedMessagesTemplateOption.value();
++	});
++}
++
+ rpl::producer<> PinSetsChanges() {
+ 	return PinSetsOption.changes();
+ }
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index f072411f57d673208c941a4d2eb040abb3cfca21..841fc0786d72fdded4cd794bcd3fba1b0a94d347 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -106,6 +106,7 @@ extern const char kOptionPinSets[];
+ extern const char kOptionStickerZip[];
+ extern const char kOptionStickerZipSettings[];
+ extern const char kOptionFileNameTemplate[];
++extern const char kOptionCopiedMessagesTemplate[];
+ extern const char kOptionMediaPastLimit[];
+ extern const char kOptionStickerFormats[];
+ extern const char kOptionShowGiftIds[];
+@@ -483,6 +484,8 @@ void SetMoneyHideBalances(bool hidden);
+ void SetStickerZipSettingsText(const QString &value);
+ [[nodiscard]] QString FileNameTemplate();
+ [[nodiscard]] rpl::producer<QString> FileNameTemplateValue();
++[[nodiscard]] QString CopiedMessagesTemplate();
++[[nodiscard]] rpl::producer<QString> CopiedMessagesTemplateValue();
+ [[nodiscard]] rpl::producer<> PinSetsChanges();
+ [[nodiscard]] bool MediaPastLimit();
+ [[nodiscard]] rpl::producer<> MediaPastLimitChanges();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index baa1314a5b115e82a9166ccaeb4b846eeceb48e2..6534e0d693b105189dd4607cf1cce6d2ee7fe0d1 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -52,6 +52,7 @@ enum class Kind : uchar {
+ 	Title,
+ 	WindowTitle,
+ 	FileName,
++	CopiedMessages,
+ 	MenuLayouts,
+ 	LinkRewrites,
+ 	ServerUrl,
+@@ -460,6 +461,7 @@ struct Spec {
+ 		Text(kOptionTitleTemplate, Kind::Title),
+ 		Text(kOptionWindowTitleTemplate, Kind::WindowTitle),
+ 		Text(kOptionFileNameTemplate, Kind::FileName),
++		Text(kOptionCopiedMessagesTemplate, Kind::CopiedMessages),
+ 		Text(kOptionMenuLayouts, Kind::MenuLayouts),
+ 		Text(kOptionLinkRewrites, Kind::LinkRewrites),
+ 		Text(kOptionAppLinks, Kind::AppLinks),
+@@ -873,8 +875,13 @@ void Parser::parseText(const Spec &spec, const QString &value) {
+ 			skip(spec, errors.front());
+ 		}
+ 	} return;
+-	case Kind::FileName: {
+-		const auto errors = Titles::Parse(value, Titles::Mode::Files).errors;
++	case Kind::FileName:
++	case Kind::CopiedMessages: {
++		const auto errors = Titles::Parse(
++			value,
++			(spec.kind == Kind::FileName)
++				? Titles::Mode::Files
++				: Titles::Mode::Copying).errors;
+ 		if (errors.isEmpty()) {
+ 			text(value);
+ 		} else {
+diff --git a/Telegram/SourceFiles/tele/tele_title_box.cpp b/Telegram/SourceFiles/tele/tele_title_box.cpp
+index c8cc93cfbac8f8e5762f346c9c86ff72130d6390..2ec3542eb27e5d196c6c6d9929676e3406ed6d23 100644
+--- a/Telegram/SourceFiles/tele/tele_title_box.cpp
++++ b/Telegram/SourceFiles/tele/tele_title_box.cpp
+@@ -4,6 +4,7 @@
+ #include "base/options.h"
+ #include "base/timer.h"
+ #include "lang/lang_keys.h"
++#include "tele/tele_copy_template.h"
+ #include "tele/tele_lowercase.h"
+ #include "tele/tele_file_names.h"
+ #include "tele/tele_options.h"
+@@ -155,6 +156,44 @@ using Group = TemplateGroup;
+ 	return value;
+ }
+ 
++[[nodiscard]] std::vector<Group> CopyGroups() {
++	return {
++		{ u"Content"_q, {
++			{ u"text"_q, { QString(), u"|lower"_q } },
++			{ u"media"_q, { QString(), u"|lower"_q, u"|upper"_q } },
++			{ u"details"_q, { QString(), u"|max:40"_q } },
++			{ u"caption"_q, { QString(), u"|lower"_q } },
++		} },
++		{ u"Message"_q, {
++			{ u"date"_q, {
++				QString(),
++				u":dd/MM/yyyy"_q,
++				u":dd.MM.yyyy"_q,
++				u":yyyy-MM-dd"_q,
++				u":dd MMM"_q,
++			} },
++			{ u"time"_q, { QString(), u":HH:mm:ss"_q, u":h:mm ap"_q } },
++			{ u"edited"_q, { QString(), u":HH:mm"_q } },
++			{ u"id"_q, { QString() } },
++			{ u"link"_q, { QString() } },
++			{ u"n"_q, { QString(), u"|pad:2"_q } },
++		} },
++		{ u"Sender"_q, {
++			{ u"sender"_q, { QString(), u"|short"_q, u"|upper"_q } },
++			{ u"username"_q, { QString() } },
++			{ u"forwarded"_q, { QString() } },
++		} },
++		{ u"Reply"_q, {
++			{ u"reply"_q, { QString() } },
++			{ u"quote"_q, { QString(), u"|max:40"_q } },
++		} },
++		{ u"Chat"_q, {
++			{ u"chat"_q, { QString(), u"|max:30"_q } },
++			{ u"topic"_q, { QString(), u"|max:30"_q } },
++		} },
++	};
++}
++
+ [[nodiscard]] QString MakeToken(const QString &name, const QString &variant) {
+ 	return u"{"_q + name + variant + u"}"_q;
+ }
+@@ -185,10 +224,16 @@ Highlighter::Highlighter(
+ }
+ 
+ void Highlighter::highlightBlock(const QString &text) {
+-	for (const auto &span : Titles::Parse(text, _mode).spans) {
+-		auto format = QTextCharFormat();
+-		format.setForeground(SpanColor(span.type));
+-		setFormat(span.from, span.till - span.from, format);
++	const auto parsed = Titles::Parse(document()->toPlainText(), _mode);
++	const auto shift = currentBlock().position();
++	for (const auto &span : parsed.spans) {
++		const auto from = std::max(span.from - shift, 0);
++		const auto till = std::min(span.till - shift, int(text.size()));
++		if (from < till) {
++			auto format = QTextCharFormat();
++			format.setForeground(SpanColor(span.type));
++			setFormat(from, till - from, format);
++		}
+ 	}
+ }
+ 
+@@ -203,6 +248,7 @@ void PaintChips(not_null<QTextEdit*> edit, Titles::Mode mode) {
+ 	auto p = QPainter(edit->viewport());
+ 	auto hq = PainterHighQualityEnabler(p);
+ 	p.setPen(Qt::NoPen);
++	const auto parsed = Titles::Parse(document->toPlainText(), mode);
+ 	for (auto block = document->begin(); block.isValid(); block = block.next()) {
+ 		const auto lines = block.layout();
+ 		if (!lines) {
+@@ -211,7 +257,7 @@ void PaintChips(not_null<QTextEdit*> edit, Titles::Mode mode) {
+ 		const auto origin = layout->blockBoundingRect(block).topLeft()
+ 			+ QPointF(shift);
+ 		const auto count = std::max(lines->lineCount(), 0);
+-		for (const auto &span : Titles::Parse(block.text(), mode).spans) {
++		for (const auto &span : parsed.spans) {
+ 			if (span.type == Titles::SpanType::Bracket) {
+ 				continue;
+ 			}
+@@ -220,15 +266,15 @@ void PaintChips(not_null<QTextEdit*> edit, Titles::Mode mode) {
+ 			p.setBrush(color);
+ 			for (auto i = 0; i != count; ++i) {
+ 				const auto line = lines->lineAt(i);
+-				const auto lineFrom = line.textStart();
++				const auto lineFrom = block.position() + line.textStart();
+ 				const auto lineTill = lineFrom + line.textLength();
+ 				const auto from = std::max(span.from, lineFrom);
+ 				const auto till = std::min(span.till, lineTill);
+ 				if (from >= till) {
+ 					continue;
+ 				}
+-				const auto left = line.cursorToX(from);
+-				const auto right = line.cursorToX(till);
++				const auto left = line.cursorToX(from - block.position());
++				const auto right = line.cursorToX(till - block.position());
+ 				p.drawRoundedRect(
+ 					QRectF(
+ 						origin.x() + left - padding,
+@@ -625,11 +671,18 @@ void TemplateBox(
+ 		TemplateBoxArgs args) {
+ 	box->setWidth(st::boxWideWidth);
+ 	box->setTitle(rpl::single(args.title));
++	const auto multiline = args.multiline;
+ 	const auto field = box->addRow(object_ptr<Ui::InputField>(
+ 		box,
+ 		st::defaultInputField,
++		(multiline
++			? Ui::InputField::Mode::MultiLine
++			: Ui::InputField::Mode::SingleLine),
+ 		rpl::single(Lower(u"Template"_q)),
+ 		args.initial));
++	if (multiline) {
++		field->setSubmitSettings(Ui::InputField::SubmitSettings::CtrlEnter);
++	}
+ 	const auto edit = field->rawTextEdit();
+ 	const auto mode = args.mode;
+ 	const auto highlighter = new Highlighter(edit->document(), mode);
+@@ -655,6 +708,9 @@ void TemplateBox(
+ 	error->hide(anim::type::instant);
+ 	const auto previewFor = args.preview;
+ 	const auto refresh = [=] {
++		if (multiline) {
++			highlighter->rehighlight();
++		}
+ 		const auto source = field->getLastText();
+ 		const auto errors = Titles::Parse(source, mode).errors;
+ 		preview->setText(errors.isEmpty()
+@@ -682,13 +738,18 @@ void TemplateBox(
+ 	const auto menu = box->lifetime().make_state<
+ 		base::unique_qptr<Ui::PopupMenu>>();
+ 	const auto presets = args.presets;
++	const auto presetName = args.presetName;
+ 	presetsLink->setClickedCallback([=] {
+ 		*menu = base::make_unique_q<Ui::PopupMenu>(
+ 			presetsLink,
+ 			st::defaultPopupMenu);
+ 		for (const auto &preset : presets) {
+ 			(*menu)->addAction(
+-				!preset.isEmpty() ? preset : Lower(u"Default"_q),
++				(presetName
++					? presetName(preset)
++					: !preset.isEmpty()
++					? preset
++					: Lower(u"Default"_q)),
+ 				[=] { setTemplate(preset); });
+ 		}
+ 		(*menu)->popup(
+@@ -772,4 +833,28 @@ void FileNameTemplateBox(
+ 	});
+ }
+ 
++void CopiedMessagesTemplateBox(not_null<Ui::GenericBox*> box) {
++	const auto option = &base::options::lookup<QString>(
++		kOptionCopiedMessagesTemplate);
++	TemplateBox(box, {
++		.title = Lower(option->name()),
++		.initial = option->value(),
++		.defaultValue = option->defaultValue(),
++		.mode = Titles::Mode::Copying,
++		.multiline = true,
++		.groups = CopyGroups(),
++		.presets = CopyTemplatePresets(),
++		.presetName = CopyTemplateName,
++		.hint = Lower(u"Click a variable to insert it, right-click it for "
++			"other forms. [ \u2026 ] hides its part when a variable inside "
++			"is empty, doubled brackets are literal. A line break at the end "
++			"leaves an empty line between messages."_q),
++		.preview = PreviewCopyTemplate,
++		.value = CopyTokenValue,
++		.save = [=](QString text) {
++			option->set(text.trimmed().isEmpty() ? QString() : text);
++		},
++	});
++}
++
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_title_box.h b/Telegram/SourceFiles/tele/tele_title_box.h
+index 9ad92a8c0b7f5bc087ccd44a5624b3d35740c2d7..13352008f7144aec90b3ae4034babd82bfde141e 100644
+--- a/Telegram/SourceFiles/tele/tele_title_box.h
++++ b/Telegram/SourceFiles/tele/tele_title_box.h
+@@ -27,8 +27,10 @@ struct TemplateBoxArgs {
+ 	QString initial;
+ 	QString defaultValue;
+ 	Titles::Mode mode = Titles::Mode::Files;
++	bool multiline = false;
+ 	std::vector<TemplateGroup> groups;
+ 	std::vector<QString> presets;
++	Fn<QString(const QString &preset)> presetName;
+ 	QString hint;
+ 	Fn<QString(const QString &source)> preview;
+ 	Fn<QString(const QString &token)> value;
+@@ -48,4 +50,6 @@ void FileNameTemplateBox(
+ 	not_null<Ui::GenericBox*> box,
+ 	not_null<Window::Controller*> window);
+ 
++void CopiedMessagesTemplateBox(not_null<Ui::GenericBox*> box);
++
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_title_template.cpp b/Telegram/SourceFiles/tele/tele_title_template.cpp
+index 332a67ca104913266e2cfea0f409bcc20ff340a8..ae20148dfff683ba78de47f6d90c24c3510d66d4 100644
+--- a/Telegram/SourceFiles/tele/tele_title_template.cpp
++++ b/Telegram/SourceFiles/tele/tele_title_template.cpp
+@@ -44,6 +44,28 @@ struct ModifierResult {
+ 		};
+ 		return files.contains(name);
+ 	}
++	if (mode == Mode::Copying) {
++		static const auto copying = QStringList{
++			u"text"_q,
++			u"media"_q,
++			u"details"_q,
++			u"caption"_q,
++			u"date"_q,
++			u"time"_q,
++			u"edited"_q,
++			u"id"_q,
++			u"link"_q,
++			u"n"_q,
++			u"sender"_q,
++			u"username"_q,
++			u"forwarded"_q,
++			u"reply"_q,
++			u"quote"_q,
++			u"chat"_q,
++			u"topic"_q,
++		};
++		return copying.contains(name);
++	}
+ 	static const auto list = QStringList{
+ 		u"build"_q,
+ 		u"version"_q,
+@@ -66,7 +88,9 @@ struct ModifierResult {
+ }
+ 
+ [[nodiscard]] bool Formatted(const QString &name) {
+-	return (name == u"time"_q) || (name == u"date"_q);
++	return (name == u"time"_q)
++		|| (name == u"date"_q)
++		|| (name == u"edited"_q);
+ }
+ 
+ [[nodiscard]] std::optional<Arity> ModifierArity(const QString &name) {
+@@ -512,10 +536,7 @@ std::optional<QString> Render(
+ 		} else if (const auto value = resolve(token)) {
+ 			auto text = *value;
+ 			const auto empty = Empty(text);
+-			auto filled = false;
+-			for (const auto &modifier : token.modifiers) {
+-				Apply(modifier, text, filled);
+-			}
++			const auto filled = ApplyModifiers(token.modifiers, text);
+ 			if (optional && empty && !filled) {
+ 				return std::nullopt;
+ 			}
+@@ -527,6 +548,43 @@ std::optional<QString> Render(
+ 	return result;
+ }
+ 
++bool ApplyModifiers(const std::vector<Modifier> &modifiers, QString &text) {
++	auto filled = false;
++	for (const auto &modifier : modifiers) {
++		Apply(modifier, text, filled);
++	}
++	return filled;
++}
++
++bool ApplyKeepingLength(const Modifier &modifier, QString &text) {
++	const auto &name = modifier.name;
++	if (name == u"lower"_q) {
++		for (auto &ch : text) {
++			ch = ch.toLower();
++		}
++	} else if (name == u"upper"_q) {
++		for (auto &ch : text) {
++			ch = ch.toUpper();
++		}
++	} else if (name == u"title"_q) {
++		text = Titled(std::move(text));
++	} else if (name == u"cap"_q) {
++		text = Capitalized(std::move(text));
++	} else {
++		return false;
++	}
++	return true;
++}
++
++bool ChangesLength(const Modifier &modifier) {
++	const auto &name = modifier.name;
++	return (name == u"first"_q)
++		|| (name == u"last"_q)
++		|| (name == u"max"_q)
++		|| (name == u"pad"_q)
++		|| (name == u"k"_q);
++}
++
+ QString Compact(const QString &number) {
+ 	if (!Digits(number) || number.size() > 15) {
+ 		return number;
+diff --git a/Telegram/SourceFiles/tele/tele_title_template.h b/Telegram/SourceFiles/tele/tele_title_template.h
+index 6161403d622ecda289a7cb3d5543913820156cf7..c33de2e2ab4084b1c6b10b673867df382a9aea98 100644
+--- a/Telegram/SourceFiles/tele/tele_title_template.h
++++ b/Telegram/SourceFiles/tele/tele_title_template.h
+@@ -7,6 +7,7 @@ enum class Mode {
+ 	Window,
+ 	Files,
+ 	Stickers,
++	Copying,
+ };
+ 
+ enum class Tick {
+@@ -61,6 +62,13 @@ using Resolver = Fn<std::optional<QString>(const Token &token)>;
+ 	const std::vector<Token> &tokens,
+ 	const Resolver &resolve,
+ 	bool optional = false);
++[[nodiscard]] bool ApplyModifiers(
++	const std::vector<Modifier> &modifiers,
++	QString &text);
++[[nodiscard]] bool ApplyKeepingLength(
++	const Modifier &modifier,
++	QString &text);
++[[nodiscard]] bool ChangesLength(const Modifier &modifier);
+ [[nodiscard]] QString Compact(const QString &number);
+ [[nodiscard]] QString HashBuilds(const QString &source);
+ 

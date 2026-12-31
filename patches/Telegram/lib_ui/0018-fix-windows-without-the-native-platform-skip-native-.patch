@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Mon, 14 Dec 2026 01:39:07 +0300
+Subject: [PATCH] fix: windows without the native platform skip native window
+ helpers
+
+---
+ ui/platform/win/ui_window_win.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/ui/platform/win/ui_window_win.cpp b/ui/platform/win/ui_window_win.cpp
+index 2000ae983a612b6f638a7b08ade6a9db8211caf0..31ee2f76d7571a459ae0a20acf64fb99f2853552 100644
+--- a/ui/platform/win/ui_window_win.cpp
++++ b/ui/platform/win/ui_window_win.cpp
+@@ -24,6 +24,7 @@
+ #include "styles/style_widgets.h"
+ 
+ #include <QtCore/QPoint>
++#include <QtGui/QGuiApplication>
+ #include <QtGui/QScreen>
+ #include <QtGui/QWindow>
+ #include <QtWidgets/QStyleFactory>
+@@ -1608,6 +1609,9 @@ HWND GetCurrentHandle(not_null<QWindow*> window) {
+ 
+ std::unique_ptr<BasicWindowHelper> CreateSpecialWindowHelper(
+ 		not_null<RpWidget*> window) {
++	if (QGuiApplication::platformName() != u"windows"_q) {
++		return nullptr;
++	}
+ 	return std::make_unique<WindowHelper>(window);
+ }
+ 

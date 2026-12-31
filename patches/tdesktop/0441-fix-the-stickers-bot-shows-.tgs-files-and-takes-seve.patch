@@ -1,0 +1,151 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Sun, 13 Dec 2026 04:20:40 +0300
+Subject: [PATCH] fix: the stickers bot shows .tgs files and takes several at
+ once
+
+---
+ Telegram/CMakeLists.txt                       |  1 +
+ .../inline_bots/bot_attach_web_view.cpp       |  4 ++
+ .../SourceFiles/tele/tele_stickers_picker.h   | 46 +++++++++++++++++++
+ .../ui/chat/attach/attach_bot_webview.cpp     |  5 +-
+ .../ui/chat/attach/attach_bot_webview.h       |  2 +
+ 5 files changed, 57 insertions(+), 1 deletion(-)
+ create mode 100644 Telegram/SourceFiles/tele/tele_stickers_picker.h
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 8237c2054393f302508da0e70c44d316bd54c4a7..11806afda7f0805e5fbda2664408bf090ab2a539 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3713,6 +3713,7 @@ PRIVATE
+     tele/tele_sticker_truth.h
+     tele/tele_sticker_zip.cpp
+     tele/tele_sticker_zip.h
++    tele/tele_stickers_picker.h
+     tele/tele_support_app.cpp
+     tele/tele_support_app.h
+     tele/tele_table_selection.cpp
+diff --git a/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp b/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
+index e9b999a5e9f10412ac5cd0083dc22631633a64f5..108b3966e283e6f60eff3f763f5c3e5accd1c37c 100644
+--- a/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
++++ b/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
+@@ -72,6 +72,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/storage_account.h"
+ #include "tele/scripting/tele_script_miniapps.h"
+ #include "tele/tele_options.h"
++#include "tele/tele_stickers_picker.h"
+ #include "tele/tele_support_app.h"
+ #include "storage/storage_domain.h"
+ #include "ui/boxes/confirm_box.h"
+@@ -1515,6 +1516,9 @@ void WebViewInstance::show(ShowArgs &&args) {
+ 		.fullscreen = args.result.fullscreen,
+ 		.sameOrigin = args.result.sameOrigin,
+ 		.allowClipboardRead = allowClipboardRead,
++		.stickersPicker = Tele::UseStickersPicker(
++			_bot->isVerified(),
++			_bot->username()),
+ 		.downloadsProgress = downloads->progress(_bot),
+ 	});
+ 	if (_vulnerableWebViewRefused) {
+diff --git a/Telegram/SourceFiles/tele/tele_stickers_picker.h b/Telegram/SourceFiles/tele/tele_stickers_picker.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..5cddab6f984ee7cb141c996423c6f407e3d6d4bc
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_stickers_picker.h
+@@ -0,0 +1,46 @@
++#pragma once
++
++#include <QtCore/QByteArray>
++#include <QtCore/QString>
++
++namespace Tele {
++
++[[nodiscard]] inline bool UseStickersPicker(
++		bool verified,
++		const QString &username) {
++	return verified && username.compare(
++		QStringLiteral("stickers"),
++		Qt::CaseInsensitive) == 0;
++}
++
++inline void InitStickersPicker(QByteArray &script, bool enabled) {
++	if (enabled) {
++		script += R"picker(
++;(() => {
++	if (window !== window.top || location.origin !== 'https://webappinternal.telegram.org') {
++		return
++	}
++	const inStickers = () => location.pathname === '/stickers' || location.pathname.startsWith('/stickers/')
++	window.addEventListener('click', event => {
++		const input = event.target
++		if (inStickers() && input instanceof HTMLInputElement
++				&& input.type === 'file' && input.accept === 'image/*,video/webm,*.tgs') {
++			input.accept = 'image/*,video/webm,.tgs'
++			input.multiple = true
++		}
++	}, true)
++	const allowFileDrop = event => {
++		if (inStickers() && event.target instanceof Element
++				&& event.target.closest('.js-drop-area')
++				&& event.dataTransfer?.types.includes('Files')) {
++			event.preventDefault()
++		}
++	}
++	window.addEventListener('dragover', allowFileDrop, true)
++	window.addEventListener('drop', allowFileDrop, true)
++})()
++)picker";
++	}
++}
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp b/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp
+index ea7406eef6c4a259dd7b2c8f25928c334c828672..7fd6e0c1c804fff8f21f70b4d2521c39dcd58a5a 100644
+--- a/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp
++++ b/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp
+@@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "webview/webview_interface.h"
+ #include "tele/tele_links.h"
+ #include "tele/tele_options.h"
++#include "tele/tele_stickers_picker.h"
+ 
+ #include "styles/style_chat.h"
+ #include "styles/style_info.h"
+@@ -1248,7 +1249,8 @@ Panel::Panel(Args &&args)
+ 	: nullptr)
+ , _fullscreen(args.fullscreen && !::Tele::WebAppsNoFullscreen())
+ , _allowClipboardRead(args.allowClipboardRead)
+-, _sameOrigin(args.sameOrigin) {
++, _sameOrigin(args.sameOrigin)
++, _stickersPicker(args.stickersPicker) {
+ 	if (_externalShell) {
+ 		_widget->setAttribute(Qt::WA_DontShowOnScreen);
+ 		_externalLayer->boxAdded(
+@@ -2676,6 +2678,7 @@ postEvent: function(eventType, eventData) {
+ 	}
+ }
+ };)");
++	::Tele::InitStickersPicker(initScript, _stickersPicker);
+ 		raw->init(initScript);
+ 
+ 	if (!_webview) {
+diff --git a/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.h b/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.h
+index 6a4033b9010f843d5303628d2415b1a358331c5d..681f6a4354143fb30e943c376de1988db6af67e0 100644
+--- a/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.h
++++ b/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.h
+@@ -169,6 +169,7 @@ struct Args {
+ 	bool fullscreen = false;
+ 	bool sameOrigin = false;
+ 	bool allowClipboardRead = false;
++	bool stickersPicker = false;
+ 	rpl::producer<DownloadsProgress> downloadsProgress;
+ };
+ 
+@@ -399,6 +400,7 @@ private:
+ 	bool _allowClipboardRead : 1 = false;
+ 	bool _vulnerableRefused : 1 = false;
+ 	bool _sameOrigin : 1 = false;
++	bool _stickersPicker : 1 = false;
+ 	bool _inBlockingRequest : 1 = false;
+ 	bool _closeRequested : 1 = false;
+ 	bool _headerColorReceived : 1 = false;

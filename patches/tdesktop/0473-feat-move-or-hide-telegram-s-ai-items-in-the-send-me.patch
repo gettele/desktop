@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:17 +0300
+Subject: [PATCH] feat: move or hide telegram's ai items in the send menu
+
+---
+ .../SourceFiles/tele/tele_menu_registry.cpp   | 26 ++++++++++++++++---
+ 1 file changed, 22 insertions(+), 4 deletions(-)
+
+diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
+index 08a3130a793cc4872fd4548cb49c7686b0d52ab4..50aa2196990c6e90357871fb73ea0eb676c0206e 100644
+--- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
++++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
+@@ -9,6 +9,7 @@
+ #include "tele/tele_view_tl.h"
+ #include "styles/style_chat_helpers.h"
+ #include "styles/style_menu_icons.h"
++#include "styles/style_settings.h"
+ #include "styles/style_wallet.h"
+ 
+ namespace Tele {
+@@ -1517,27 +1518,44 @@ constexpr auto kFieldText = uint32(1 << 0);
+ 				return Lower(u"Recently discarded (%1)"_q).arg(count);
+ 			}, st::menuIconRestore),
+ 		}, .contexts = all, .gate = kOptionDraftsMenu },
++		{ .key = u"ai_rewrite"_q, .phrases = {
++			P([](int) {
++				return tr::lng_ai_compose_rewrite_with_ai(tr::now);
++			}, st::settingsIconChatAutomation),
++			P([](int) {
++				return tr::lng_ai_compose_auto_rewrite_turn_off(tr::now);
++			}, st::settingsIconChatAutomation),
++		}, .contexts = kSendText | kSendDraft },
++		{ .key = u"as_written"_q, .phrases = {
++			Compose([](int) {
++				return tr::lng_ai_compose_send_as_written(tr::now);
++			}, [](const style::ComposeIcons &i) { return &i.menuSend; }),
++		}, .contexts = kSendText | kSendDraft },
+ 	};
+ 	result.defaults = u""
+ 		"silent,schedule,when_online,no_calc,attach,|,"
+ 		"hd,spoiler,caption,cover,clear_cover,price,|,"
+ 		"translate,|,"
+ 		"[Drafts#drafts:save_draft,saved_drafts,discarded,draft_send,"
+-		"draft_silent,draft_schedule]"_q;
++		"draft_silent,draft_schedule],|,"
++		"ai_rewrite,as_written"_q;
+ 	result.upstream = u""
+ 		"silent,schedule,when_online,|,"
+ 		"hd,spoiler,caption,cover,clear_cover,price,|,"
+ 		"draft_send,draft_silent,draft_schedule,save_draft,saved_drafts,"
+-		"discarded,no_calc,translate,attach"_q;
++		"discarded,no_calc,translate,attach,|,"
++		"ai_rewrite,as_written"_q;
+ 	result.minimal = u""
+ 		"silent,schedule,when_online,|,"
+-		"hd,spoiler,caption,cover,clear_cover,price"_q;
++		"hd,spoiler,caption,cover,clear_cover,price,|,"
++		"ai_rewrite,as_written"_q;
+ 	result.power = u""
+ 		"silent,schedule,when_online,no_calc,attach,|,"
+ 		"hd,spoiler,caption,cover,clear_cover,price,|,"
+ 		"translate,|,"
+ 		"draft_send,draft_silent,draft_schedule,save_draft,saved_drafts,"
+-		"discarded"_q;
++		"discarded,|,"
++		"ai_rewrite,as_written"_q;
+ 	return result;
+ }
+ 

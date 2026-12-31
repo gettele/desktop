@@ -19,10 +19,10 @@ Subject: [PATCH] feat: choose the map service for locations
  create mode 100644 Telegram/SourceFiles/tele/tele_maps.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index bfb520e917b3fc64b1c1820e0d63f0815386c1f7..ac79764907cddf1d6f6972105d871f3cf2734941 100644
+index 050bb63deb6ad270cf74f5b9bc4364eba8f141ae..208ef7ab1b9820ed086befd0db5649bf6ad07de3 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3074,6 +3074,8 @@ PRIVATE
+@@ -3246,6 +3246,8 @@ PRIVATE
      tele/tele_local_pins.h
      tele/tele_lowercase.cpp
      tele/tele_lowercase.h
@@ -53,18 +53,18 @@ index d02fd21fd5ef539df4ed5e5dc4e6263b94ba328c..f0c3bcd95bdd388b19397833f09616f8
  	});
  }
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_location.cpp b/Telegram/SourceFiles/history/view/media/history_view_location.cpp
-index cd59f966a96e810a4831e60c5ba6364b05a4d46f..ae891da7fce4e47c51446387852061e80fd69950 100644
+index cf3e33fe351c1b271f419c7af3c74ff3ab9a85f4..7ce7073a86c2ff52f84eb03745806b8cbcc8cc9a 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_location.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_location.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/dynamic_image.h"
+@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/dynamic_thumbnails.h"
  #include "ui/painter.h"
+ #include "ui/rect.h"
 +#include "tele/tele_maps.h"
  #include "tele/tele_shot_sharp.h"
  
  #include "styles/style_chat.h"
-@@ -141,7 +142,7 @@ Location::Location(
+@@ -142,7 +143,7 @@ Location::Location(
  , _data(data)
  , _title(st::msgMinWidth)
  , _description(st::msgMinWidth)
@@ -390,10 +390,10 @@ index 0000000000000000000000000000000000000000..8e081400db8dae8a686b5da4c92f18e9
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 5c959ff8aad2b32ab28a46f6a5239c7a89446d74..4d1dbbc43eb5dfaf178d285632fe4d3fd9f4cf9e 100644
+index 1e86733a86ed9fadcba6d80bf56935111d2de4ca..25dc1afe379fe4c33898ece080a8275af5d31c18 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -326,7 +326,8 @@ void SetText(const Spec &spec, const QString &value) {
+@@ -330,7 +330,8 @@ void SetText(const Spec &spec, const QString &value) {
  		return SettingsGroup::Settings;
  	}
  	switch (ParseAppLinkChoice(value).mode) {

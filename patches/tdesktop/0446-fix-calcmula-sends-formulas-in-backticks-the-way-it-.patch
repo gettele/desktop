@@ -1,0 +1,216 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 22 Dec 2026 23:51:32 +0300
+Subject: [PATCH] fix: calcmula sends formulas in backticks the way it previews
+ them
+
+---
+ Telegram/SourceFiles/tele/tele_calcmula.cpp   | 56 ++++++++++++++++---
+ Telegram/SourceFiles/tele/tele_calcmula.h     |  7 ++-
+ .../tele/tele_calcmula_preview.cpp            | 14 +++--
+ 3 files changed, 61 insertions(+), 16 deletions(-)
+
+diff --git a/Telegram/SourceFiles/tele/tele_calcmula.cpp b/Telegram/SourceFiles/tele/tele_calcmula.cpp
+index 0abf03603fdb6a2830226a86646d41614dfb3989..2a1b1dc4b6b6f6dceb9368c703662516395a5b3b 100644
+--- a/Telegram/SourceFiles/tele/tele_calcmula.cpp
++++ b/Telegram/SourceFiles/tele/tele_calcmula.cpp
+@@ -15,6 +15,7 @@
+ #include "tele/tele_options.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "ui/text/text_entity.h"
++#include "ui/widgets/fields/input_field.h"
+ #include "window/window_session_controller.h"
+ 
+ #include <QtCore/QCoreApplication>
+@@ -55,8 +56,45 @@ struct Pending {
+ bool Resending = false;
+ Pending Next;
+ 
+-[[nodiscard]] QString Query(const QString &text) {
+-	return text.startsWith(u"= "_q) ? text.mid(2).trimmed() : QString();
++[[nodiscard]] QString Query(const TextWithTags &text) {
++	const auto &raw = text.text;
++	if (!raw.startsWith(u"= "_q)) {
++		return QString();
++	}
++	auto from = 2;
++	auto till = int(raw.size());
++	while (from < till && raw[from].isSpace()) {
++		++from;
++	}
++	while (till > from && raw[till - 1].isSpace()) {
++		--till;
++	}
++	auto codes = std::vector<std::pair<int, int>>();
++	for (const auto &tag : text.tags) {
++		if (!TextUtilities::SplitTags(tag.id).contains(
++				QStringView(Ui::InputField::kTagCode))) {
++			continue;
++		} else if (!codes.empty() && codes.back().second >= tag.offset) {
++			codes.back().second = tag.offset + tag.length;
++		} else {
++			codes.emplace_back(tag.offset, tag.offset + tag.length);
++		}
++	}
++	auto result = QString();
++	auto copied = from;
++	for (const auto &[start, end] : codes) {
++		const auto clippedStart = std::max(start, from);
++		const auto clippedEnd = std::min(end, till);
++		if (start < 2 || clippedStart >= clippedEnd) {
++			continue;
++		}
++		result += raw.mid(copied, clippedStart - copied)
++			+ '`'
++			+ raw.mid(clippedStart, clippedEnd - clippedStart)
++			+ '`';
++		copied = clippedEnd;
++	}
++	return result + raw.mid(copied, till - copied);
+ }
+ 
+ [[nodiscard]] bool FromCalcmulaBot(not_null<HistoryItem*> item) {
+@@ -185,7 +223,7 @@ struct Answer {
+ 		return (replacement + ' ' + into).trimmed();
+ 	}
+ 	static const auto placeholder = QRegularExpression(
+-		uR"((?<=^|[\s([{,;:=+\-*/%^<>!&|×÷−·])[#?](?=$|[\s)\]},;.[+\-*/%^<>=!&|×÷−·]))"_q,
++		uR"((?<=^|[\s([{,;:=+\-*/%^<>!&|×÷−·`])[#?](?=$|[\s)\]},;.[+\-*/%^<>=!&|×÷−·`]))"_q,
+ 		QRegularExpression::UseUnicodePropertiesOption);
+ 	auto result = QString();
+ 	auto from = 0;
+@@ -461,7 +499,7 @@ void CalcmulaComputeBuilt(
+ }
+ 
+ bool CalcmulaMessage(const Api::MessageToSend &message) {
+-	const auto typed = Query(message.textWithTags.text);
++	const auto typed = Query(message.textWithTags);
+ 	const auto replacement = Replacement(TakePending(), typed);
+ 	if (Resending
+ 		|| (replacement && replacement->isEmpty())
+@@ -499,7 +537,7 @@ bool CalcmulaMessage(const Api::MessageToSend &message) {
+ bool CalcmulaCaption(
+ 		const Api::MessageToSend &message,
+ 		Fn<void(Api::MessageToSend&&)> send) {
+-	const auto typed = Query(message.textWithTags.text);
++	const auto typed = Query(message.textWithTags);
+ 	const auto replacement = Replacement(TakePending(), typed);
+ 	if (Resending
+ 		|| (replacement && replacement->isEmpty())
+@@ -543,7 +581,7 @@ bool CalcmulaFiles(
+ 	const auto session = &history->session();
+ 	auto queries = std::vector<std::pair<int, CalcmulaBuilt>>();
+ 	for (auto i = 0, count = int(list.files.size()); i != count; ++i) {
+-		const auto typed = Query(list.files[i].caption.text);
++		const auto typed = Query(list.files[i].caption);
+ 		const auto replacement = Replacement(pending, typed);
+ 		if (!typed.isEmpty() && !(replacement && replacement->isEmpty())) {
+ 			queries.emplace_back(
+@@ -589,7 +627,7 @@ bool CalcmulaFiles(
+ 	return true;
+ }
+ 
+-QString CalcmulaQuery(const QString &text) {
++QString CalcmulaQuery(const TextWithTags &text) {
+ 	return Query(text);
+ }
+ 
+@@ -604,7 +642,7 @@ void CalcmulaCompute(
+ 	ComputeCached(session, query, std::move(done));
+ }
+ 
+-void CalcmulaSendRaw(const QString &text, Fn<void()> send) {
++void CalcmulaSendRaw(const TextWithTags &text, Fn<void()> send) {
+ 	Next = Pending{ .query = Query(text), .when = crl::now() };
+ 	Resend([&] {
+ 		send();
+@@ -612,7 +650,7 @@ void CalcmulaSendRaw(const QString &text, Fn<void()> send) {
+ }
+ 
+ void CalcmulaSendSuggestion(
+-		const QString &text,
++		const TextWithTags &text,
+ 		const QString &expression,
+ 		Fn<void()> send) {
+ 	Next = Pending{
+diff --git a/Telegram/SourceFiles/tele/tele_calcmula.h b/Telegram/SourceFiles/tele/tele_calcmula.h
+index 92801ecadde8ffba8344003e432cb4ec56dead6e..51ccb10ae62030992a12a7612503832a25f4840e 100644
+--- a/Telegram/SourceFiles/tele/tele_calcmula.h
++++ b/Telegram/SourceFiles/tele/tele_calcmula.h
+@@ -2,6 +2,7 @@
+ 
+ struct SendingAlbum;
+ struct FullReplyTo;
++struct TextWithTags;
+ enum class SendMediaType;
+ 
+ namespace Api {
+@@ -43,7 +44,7 @@ struct CalcmulaBuilt {
+ 	const std::shared_ptr<SendingAlbum> &album,
+ 	const Api::SendAction &action);
+ 
+-[[nodiscard]] QString CalcmulaQuery(const QString &text);
++[[nodiscard]] QString CalcmulaQuery(const TextWithTags &text);
+ [[nodiscard]] CalcmulaResult CalcmulaCached(const QString &query);
+ void CalcmulaCompute(
+ 	not_null<Main::Session*> session,
+@@ -57,9 +58,9 @@ void CalcmulaComputeBuilt(
+ 	not_null<Main::Session*> session,
+ 	const CalcmulaBuilt &built,
+ 	Fn<void(QString query, CalcmulaResult result)> done);
+-void CalcmulaSendRaw(const QString &text, Fn<void()> send);
++void CalcmulaSendRaw(const TextWithTags &text, Fn<void()> send);
+ void CalcmulaSendSuggestion(
+-	const QString &text,
++	const TextWithTags &text,
+ 	const QString &expression,
+ 	Fn<void()> send);
+ 
+diff --git a/Telegram/SourceFiles/tele/tele_calcmula_preview.cpp b/Telegram/SourceFiles/tele/tele_calcmula_preview.cpp
+index ad3ea4e57fdd7256b254092157962b7dc146aacc..15f69cbc9f44897d1a64111982a10a38adb79775 100644
+--- a/Telegram/SourceFiles/tele/tele_calcmula_preview.cpp
++++ b/Telegram/SourceFiles/tele/tele_calcmula_preview.cpp
+@@ -33,6 +33,12 @@ constexpr auto kDelay = crl::time(350);
+ 	return QString::fromUtf8(" \xC2\xB7 ");
+ }
+ 
++[[nodiscard]] QString FieldQuery(not_null<Ui::InputField*> field) {
++	return field->getLastText().contains(u"= "_q)
++		? CalcmulaQuery(field->getTextWithAppliedMarkdown())
++		: QString();
++}
++
+ class Sender final : public QObject {
+ public:
+ 	Sender(
+@@ -48,10 +54,10 @@ public:
+ 	[[nodiscard]] bool active() const {
+ 		return Calcmula()
+ 			&& !_blocked()
+-			&& !CalcmulaQuery(_field->getLastText()).isEmpty();
++			&& !FieldQuery(_field).isEmpty();
+ 	}
+ 	void send() const {
+-		CalcmulaSendRaw(_field->getTextWithAppliedMarkdown().text, _send);
++		CalcmulaSendRaw(_field->getTextWithAppliedMarkdown(), _send);
+ 	}
+ 
+ private:
+@@ -277,7 +283,7 @@ void Preview::refresh() {
+ 	if (_dismissed && *_dismissed != text) {
+ 		_dismissed = std::nullopt;
+ 	}
+-	const auto typed = allowed() ? CalcmulaQuery(text) : QString();
++	const auto typed = allowed() ? FieldQuery(_field) : QString();
+ 	if (typed.isEmpty() || _dismissed) {
+ 		cancel();
+ 		return;
+@@ -383,7 +389,7 @@ void Preview::sendRow(int row) {
+ 		_send();
+ 	} else if (row == 1 && suggestionActive()) {
+ 		CalcmulaSendSuggestion(
+-			_field->getTextWithAppliedMarkdown().text,
++			_field->getTextWithAppliedMarkdown(),
+ 			_suggestion,
+ 			_send);
+ 	}

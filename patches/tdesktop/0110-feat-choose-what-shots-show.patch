@@ -6,19 +6,19 @@ Subject: [PATCH] feat: choose what shots show
 ---
  Telegram/SourceFiles/history/history_item.cpp |   5 +-
  .../history/view/history_view_element.cpp     |  10 +-
- .../history/view/history_view_message.cpp     |  10 +-
+ .../history/view/history_view_message.cpp     |   8 +-
  Telegram/SourceFiles/tele/tele_options.cpp    |  15 +
  Telegram/SourceFiles/tele/tele_options.h      |   3 +
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
  Telegram/SourceFiles/tele/tele_shot.cpp       | 389 +++++++++++++++---
  Telegram/SourceFiles/tele/tele_shot.h         |  17 +-
- 8 files changed, 381 insertions(+), 69 deletions(-)
+ 8 files changed, 379 insertions(+), 69 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
-index fa1b23e4e2fae97bcf8d6020f9875c89b5844adc..72101f7078d01991efcc4366fb1e85a18d34dda4 100644
+index e832600213c22e90230db720883726bf111b4a84..0f565555cf46527c97868c2cb66bd5bc09c7ca45 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -82,6 +82,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_edit_history.h"
@@ -26,7 +26,7 @@ index fa1b23e4e2fae97bcf8d6020f9875c89b5844adc..72101f7078d01991efcc4366fb1e85a1
  #include "tgw/tgw_media.h"
  #include "ui/text/format_values.h"
  #include "ui/text/text_isolated_emoji.h"
-@@ -1580,7 +1581,9 @@ void HistoryItem::updateStoryMentionText() {
+@@ -1595,7 +1596,9 @@ void HistoryItem::updateStoryMentionText() {
  }
  
  HistoryMessageReplyMarkup *HistoryItem::inlineReplyMarkup() {
@@ -38,11 +38,11 @@ index fa1b23e4e2fae97bcf8d6020f9875c89b5844adc..72101f7078d01991efcc4366fb1e85a1
  			return markup;
  		}
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index b81db722323995b90db036352856fad0ab82cc8c..e1258e3f5f5f9f571e3b122d061e1beabd70563d 100644
+index 593b4e8ed7171cff439142fc64cf00ed071c6ae1..eaec433ac113f10ac8e2bb7cd320d387c6a0c67f 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -1616,7 +1616,7 @@ bool Element::hidesBottomInfo() const {
- 	return data()->isWelcomeTemplate()
+@@ -1671,7 +1671,7 @@ bool Element::hidesBottomInfo() const {
+ 		|| data()->isWelcomeTemplate()
  		|| (data()->isFakeHistoryItem()
  			&& context() == Context::MediaEditor)
 -		|| Tele::ShotHidesBottomInfo(this);
@@ -50,7 +50,7 @@ index b81db722323995b90db036352856fad0ab82cc8c..e1258e3f5f5f9f571e3b122d061e1bea
  }
  
  ReplyKeyboard *Element::inlineReplyKeyboard() const {
-@@ -1767,7 +1767,10 @@ void Element::refreshMedia(Element *replacing) {
+@@ -1834,7 +1834,10 @@ void Element::refreshMedia(Element *replacing) {
  				return;
  			}
  		}
@@ -62,7 +62,7 @@ index b81db722323995b90db036352856fad0ab82cc8c..e1258e3f5f5f9f571e3b122d061e1bea
  	} else if (item->Has<HistoryServiceGramTransfer>()) {
  		_media = CreateGramTransferMedia(this, replacing);
  	} else if (item->showSimilarChannels()) {
-@@ -3018,7 +3021,8 @@ void Element::refreshReactions() {
+@@ -3073,7 +3076,8 @@ void Element::refreshReactions() {
  	using namespace Reactions;
  	auto reactionsData = InlineListDataFromMessage(this);
  	if (reactionsData.reactions.empty()
@@ -73,26 +73,24 @@ index b81db722323995b90db036352856fad0ab82cc8c..e1258e3f5f5f9f571e3b122d061e1bea
  		return;
  	}
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 26a955f1dca3cb313c44b3ed30451e6c767fc808..22f845dbfff3d913be4b35860480469b1f2722ad 100644
+index 881485dfb738905b0442588b54257f4ff70ddb72..47bffcf1c40fd329a46f646169f550adc049c99f 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -3994,7 +3994,7 @@ void Message::unloadHeavyPart() {
+@@ -4058,7 +4058,7 @@ bool Message::hasTextLayout() const {
  }
  
  bool Message::hasFromPhoto() const {
 -	if (isHidden()) {
 +	if (isHidden() || Tele::ShotHides(this, Tele::ShotPart::Userpics)) {
  		return false;
- 	}
- 	switch (context()) {
-@@ -5957,13 +5957,19 @@ bool Message::hasFromName() const {
- }
- 
- bool Message::displayFromName() const {
--	if (!hasFromName() || isAttachedToPrevious() || data()->isSponsored()) {
-+	if (!hasFromName()
-+		|| isAttachedToPrevious()
-+		|| data()->isSponsored()
+ 	} else if (bubbleless()) {
+ 		const auto peer = data()->history()->peer;
+@@ -6011,13 +6011,17 @@ bool Message::displayFromName() const {
+ 	if (!hasFromName()
+ 		|| isAttachedToPrevious()
+ 		|| data()->isSponsored()
+-		|| bubbleless()) {
++		|| bubbleless()
 +		|| Tele::ShotHides(this, Tele::ShotPart::Names)) {
  		return false;
  	}
@@ -103,9 +101,9 @@ index 26a955f1dca3cb313c44b3ed30451e6c767fc808..22f845dbfff3d913be4b35860480469b
 +	if (Tele::ShotHides(this, Tele::ShotPart::Forwards)) {
 +		return false;
 +	}
- 	return data()->displayForwardedFrom();
+ 	return (!bubbleless() || Has<PsaTooltipState>())
+ 		&& data()->displayForwardedFrom();
  }
- 
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
 index 0d0a59009d74fb4b54a809eb3e761f45f2ddc64e..265750fdad09b270bd72c8542a792da7a5cff331 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
@@ -168,10 +166,10 @@ index 329d67f76388dc73cf6d84c85b33b279a86774b1..710d665f218a3db8cdcd84b171b7dd94
  void SetServerUrl(const QString &url);
  [[nodiscard]] rpl::producer<QString> ServerUrlValue();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index d61c4f4de8d3323504a7768506e38d22069548a2..91b8b682dfa6912e92ccdd098ad5971c02fd4094 100644
+index a334354d69fc40222735e307af5c7780bf028bae..7f060af738bf4259826ef1b8190bd78653cd3c82 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -188,6 +188,7 @@ struct Spec {
+@@ -192,6 +192,7 @@ struct Spec {
  		Internal(kOptionKnownSettings),
  		Internal("tele-hide-calls"),
  		Internal("tele-open-links-in-apps"),

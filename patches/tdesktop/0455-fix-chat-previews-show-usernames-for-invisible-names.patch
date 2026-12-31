@@ -1,0 +1,120 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Fri, 25 Dec 2026 17:20:51 +0300
+Subject: [PATCH] fix: chat previews show usernames for invisible names in
+ italics
+
+---
+ .../view/history_view_chat_preview.cpp        | 16 +++++++---
+ Telegram/SourceFiles/tele/tele_invisible.cpp  | 29 ++++++++++---------
+ Telegram/SourceFiles/tele/tele_invisible.h    |  2 ++
+ 3 files changed, 30 insertions(+), 17 deletions(-)
+
+diff --git a/Telegram/SourceFiles/history/view/history_view_chat_preview.cpp b/Telegram/SourceFiles/history/view/history_view_chat_preview.cpp
+index 73fa22f08ba79853961af2ec899c43dd5086f1db..e14fd8376468116603e01ff438e2fb1e67142c1b 100644
+--- a/Telegram/SourceFiles/history/view/history_view_chat_preview.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_chat_preview.cpp
+@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "info/profile/info_profile_values.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
++#include "tele/tele_invisible.h"
+ #include "ui/chat/chat_style.h"
+ #include "ui/chat/chat_theme.h"
+ #include "ui/chat/chat_theme_readability.h"
+@@ -381,10 +382,17 @@ void Item::setupTop() {
+ 		? tr::lng_saved_messages()
+ 		: Info::Profile::NameValue(_thread->peer())
+ 	) | rpl::start_spawning(_top->lifetime());
+-	const auto name = Ui::CreateChild<Ui::FlatLabel>(
+-		_top.get(),
+-		rpl::duplicate(nameValue),
+-		st::previewName);
++	const auto name = (topic || _thread->peer()->isSelf())
++		? Ui::CreateChild<Ui::FlatLabel>(
++			_top.get(),
++			rpl::duplicate(nameValue),
++			st::previewName)
++		: Ui::CreateChild<Ui::FlatLabel>(
++			_top.get(),
++			rpl::duplicate(nameValue) | rpl::map(Tele::InvisibleNameMarked),
++			st::previewName,
++			st::defaultPopupMenu,
++			Tele::InvisibleNameContext(st::previewName.style));
+ 	name->setAttribute(Qt::WA_TransparentForMouseEvents);
+ 	auto statusFields = StatusValue(
+ 		_thread->peer()
+diff --git a/Telegram/SourceFiles/tele/tele_invisible.cpp b/Telegram/SourceFiles/tele/tele_invisible.cpp
+index defb92148816ce5b2d09394286193f9d78e26aef..7086bdd030e81c66f481ee3742fe54c463a8dc14 100644
+--- a/Telegram/SourceFiles/tele/tele_invisible.cpp
++++ b/Telegram/SourceFiles/tele/tele_invisible.cpp
+@@ -761,17 +761,6 @@ void Track(not_null<Main::Session*> session) {
+ 	return false;
+ }
+ 
+-[[nodiscard]] Ui::Text::MarkedContext NameContext(
+-		const style::TextStyle &st) {
+-	return {
+-		.customEmojiFactory = [st = &st](
+-				QStringView data,
+-				const Ui::Text::MarkedContext &context) {
+-			return MakeNameObject(data, *st);
+-		},
+-	};
+-}
+-
+ [[nodiscard]] bool IsCombining(char32_t ch) {
+ 	const auto category = QChar::category(ch);
+ 	return (category == QChar::Mark_NonSpacing)
+@@ -941,6 +930,16 @@ TextWithEntities InvisibleNameMarked(const QString &name) {
+ 		: TextWithEntities{ name };
+ }
+ 
++Ui::Text::MarkedContext InvisibleNameContext(const style::TextStyle &st) {
++	return {
++		.customEmojiFactory = [st = &st](
++				QStringView data,
++				const Ui::Text::MarkedContext &context) {
++			return MakeNameObject(data, *st);
++		},
++	};
++}
++
+ std::unique_ptr<Ui::Text::CustomEmoji> MakeNameObject(
+ 		QStringView data,
+ 		const style::TextStyle &st) {
+@@ -963,7 +962,11 @@ void SetNameText(
+ 		text.setText(st, name, options);
+ 		return;
+ 	}
+-	text.setMarkedText(st, InvisibleNameMarked(name), options, NameContext(st));
++	text.setMarkedText(
++		st,
++		InvisibleNameMarked(name),
++		options,
++		InvisibleNameContext(st));
+ }
+ 
+ void SetProfileNameText(
+@@ -1193,7 +1196,7 @@ object_ptr<Ui::RpWidget> CreateInvisibleNamesPreview(
+ 				style,
+ 				MarkName(shown),
+ 				Ui::NameTextOptions(),
+-				NameContext(style));
++				InvisibleNameContext(style));
+ 		}
+ 		raw->update();
+ 	};
+diff --git a/Telegram/SourceFiles/tele/tele_invisible.h b/Telegram/SourceFiles/tele/tele_invisible.h
+index 4a17b65154864e6d5a6d5917473310c6778f4629..042d74e31c9364962e9e901f1f4d68e093b0516a 100644
+--- a/Telegram/SourceFiles/tele/tele_invisible.h
++++ b/Telegram/SourceFiles/tele/tele_invisible.h
+@@ -45,6 +45,8 @@ namespace Tele {
+ [[nodiscard]] QString DefaultInvisibleNamesPhrase();
+ 
+ [[nodiscard]] TextWithEntities InvisibleNameMarked(const QString &name);
++[[nodiscard]] Ui::Text::MarkedContext InvisibleNameContext(
++	const style::TextStyle &st);
+ [[nodiscard]] std::unique_ptr<Ui::Text::CustomEmoji> MakeNameObject(
+ 	QStringView data,
+ 	const style::TextStyle &st);

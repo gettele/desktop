@@ -1,0 +1,323 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:10 +0300
+Subject: [PATCH] feat: turn off undo
+
+---
+ Telegram/Resources/tele/translations/ru.json  |  2 ++
+ Telegram/Resources/tele/translations/uk.json  |  2 ++
+ .../chat_helpers/sticker_pack_undo.cpp        |  1 +
+ .../SourceFiles/dialogs/dialogs_archive.cpp   |  1 +
+ .../dialogs/dialogs_folder_undo.cpp           |  3 ++-
+ .../dialogs/dialogs_quick_action.cpp          |  4 +++
+ .../dialogs/ui/dialogs_stories_content.cpp    |  1 +
+ .../info_community_requests_widget.cpp        |  3 ++-
+ .../media/stories/media_stories_undo.cpp      |  1 +
+ .../SourceFiles/settings/settings_tele.cpp    |  4 +++
+ Telegram/SourceFiles/tele/tele_options.cpp    | 12 +++++++++
+ Telegram/SourceFiles/tele/tele_options.h      |  2 ++
+ .../SourceFiles/tele/tele_settings_io.cpp     |  1 +
+ .../SourceFiles/window/window_undo_toast.cpp  | 27 ++++++++++++++++++-
+ .../SourceFiles/window/window_undo_toast.h    |  1 +
+ 15 files changed, 62 insertions(+), 3 deletions(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index c10375c3927590fcee51476e23f4183f36f5d4bf..fcfed146843c2986de2b9f9fd72f793b2817d530 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -1047,6 +1047,7 @@
+ 		"Deleted messages (%1)": "Удалённые сообщения (%1)",
+ 		"Deleted messages can't be replied to, so they can be quoted instead.": "На удалённые сообщения нельзя ответить, поэтому вместо ответа их можно процитировать.",
+ 		"Deleting gifts": "Удаление подарков",
++		"Deleting, archiving and similar actions happen right away.": "Удаление, архивация и подобные действия выполняются сразу.",
+ 		"Detailed": "Подробный",
+ 		"Different icon for the dark theme": "Другой значок для тёмной темы",
+ 		"Dim hidden gifts": "Затемнять скрытые подарки",
+@@ -2542,6 +2543,7 @@
+ 		"Turn off News": "Отключить новости",
+ 		"Turn off text sending animation": "Отключить анимацию отправки текста",
+ 		"Turn off touchpad gestures": "Отключить жесты тачпада",
++		"Turn off undo": "Отключить отмену действий",
+ 		"Turn off widgets": "Отключить виджеты",
+ 		"Turn on \"%1\" to see \"%2\".": "Включите «%1», чтобы увидеть «%2».",
+ 		"Turn on %1": "Включить «%1»",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index fa7f1b74ffedf9de8acfba2bcc0e0e296d1feb2e..550efcb357935edc9a27868704e75ca2bd5e014c 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -1047,6 +1047,7 @@
+ 		"Deleted messages (%1)": "Видалені повідомлення (%1)",
+ 		"Deleted messages can't be replied to, so they can be quoted instead.": "На видалені повідомлення не можна відповісти, тож замість цього їх можна процитувати.",
+ 		"Deleting gifts": "Видалення подарунків",
++		"Deleting, archiving and similar actions happen right away.": "Видалення, архівування та подібні дії виконуються одразу.",
+ 		"Detailed": "Докладний",
+ 		"Different icon for the dark theme": "Інший значок для темної теми",
+ 		"Dim hidden gifts": "Затемнювати приховані подарунки",
+@@ -2542,6 +2543,7 @@
+ 		"Turn off News": "Вимкнути новини",
+ 		"Turn off text sending animation": "Вимкнути анімацію надсилання тексту",
+ 		"Turn off touchpad gestures": "Вимкнути жести тачпада",
++		"Turn off undo": "Вимкнути скасування дій",
+ 		"Turn off widgets": "Вимкнути віджети",
+ 		"Turn on \"%1\" to see \"%2\".": "Увімкніть «%1», щоб побачити «%2».",
+ 		"Turn on %1": "Увімкнути «%1»",
+diff --git a/Telegram/SourceFiles/chat_helpers/sticker_pack_undo.cpp b/Telegram/SourceFiles/chat_helpers/sticker_pack_undo.cpp
+index ebb1efce59ee4abe0b6632b57a812cf1aecdc314..4c419b3bdd49303098b45b80b3969f5718a76d43 100644
+--- a/Telegram/SourceFiles/chat_helpers/sticker_pack_undo.cpp
++++ b/Telegram/SourceFiles/chat_helpers/sticker_pack_undo.cpp
+@@ -215,6 +215,7 @@ void RemoveStickerPacksWithUndo(
+ 		.undo = [=, &stickers] { RestorePacks(stickers, type, take()); },
+ 		.duration = kPackUndoDuration,
+ 		.dismissRequests = pending->empty.events(),
++		.notice = archive,
+ 	};
+ 	stickers.notifyUpdated(type);
+ 	const auto window = session->windows().empty()
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_archive.cpp b/Telegram/SourceFiles/dialogs/dialogs_archive.cpp
+index 7217ca2a5e9f7f976308198b90ae2079f7ac3e8a..885feb0ecf07e2dc43200c0ba793cc4a4db8fa25 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_archive.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_archive.cpp
+@@ -105,6 +105,7 @@ void ArchiveChats(
+ 				tr::marked),
+ 		.undo = undo,
+ 		.iconLottie = icon,
++		.notice = true,
+ 	};
+ 	Window::ShowUndoToast(session, std::move(action));
+ }
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_folder_undo.cpp b/Telegram/SourceFiles/dialogs/dialogs_folder_undo.cpp
+index 351e09bd910305d52d722f80a99f4ddf127db5f2..84ec7df4620e81f85ff5ab3da1f59553e076f28a 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_folder_undo.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_folder_undo.cpp
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
++#include "tele/tele_options.h"
+ #include "window/window_undo_toast.h"
+ 
+ namespace Dialogs {
+@@ -38,7 +39,7 @@ void RemoveFolderWithUndo(
+ 	auto hidden = std::vector<not_null<History*>>();
+ 	for (const auto &peer : leave) {
+ 		const auto history = session->data().historyLoaded(peer);
+-		if (history && !history->pendingRemoval()) {
++		if (history && !history->pendingRemoval() && !Tele::NoUndo()) {
+ 			history->setPendingRemoval(true);
+ 			hidden.push_back(history);
+ 		}
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp b/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp
+index 3012ead5c89946175a2645ec5b12cba8145c5f98..f02dd3af508b4ba5030ffd0547a63a56de47be5f 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp
+@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "menu/menu_mute.h"
+ #include "tele/secret/secret_chats.h"
+ #include "tele/tele_changelog_chat.h"
++#include "tele/tele_options.h"
+ #include "ui/toast/toast.h"
+ #include "window/window_peer_menu.h"
+ #include "window/window_session_controller.h"
+@@ -102,6 +103,9 @@ const style::font &SwipeActionFont(
+ [[nodiscard]] bool MarkReadWithUndo(not_null<History*> history) {
+ 	constexpr auto kUserThreshold = 5;
+ 	constexpr auto kDefaultThreshold = 10;
++	if (Tele::NoUndo()) {
++		return false;
++	}
+ 	const auto peer = history->peer;
+ 	const auto threshold = (peer->isUser() && !peer->isBot())
+ 		? kUserThreshold
+diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_stories_content.cpp b/Telegram/SourceFiles/dialogs/ui/dialogs_stories_content.cpp
+index 4b4697cac9efb85c368b058aa305c5e9fffcf4c9..452ada34359d5fd1f61ab4c09866036aebfbbadd 100644
+--- a/Telegram/SourceFiles/dialogs/ui/dialogs_stories_content.cpp
++++ b/Telegram/SourceFiles/dialogs/ui/dialogs_stories_content.cpp
+@@ -401,6 +401,7 @@ void FillSourceMenu(
+ 						owner->stories().toggleHidden(peer->id, shown);
+ 					}
+ 				},
++				.notice = true,
+ 			};
+ 			Window::ShowUndoToast(&peer->session(), std::move(action));
+ 		};
+diff --git a/Telegram/SourceFiles/info/community_requests/info_community_requests_widget.cpp b/Telegram/SourceFiles/info/community_requests/info_community_requests_widget.cpp
+index 00ea973b2eddf0fcd4204797ba9f6e190ae0f114..1dcdef05d4dc4fc7b8565a9dfa9b386e30af702b 100644
+--- a/Telegram/SourceFiles/info/community_requests/info_community_requests_widget.cpp
++++ b/Telegram/SourceFiles/info/community_requests/info_community_requests_widget.cpp
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
+ #include "lang/lang_tag.h"
+ #include "main/main_session.h"
++#include "tele/tele_options.h"
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/controls/undo_button.h"
+ #include "ui/controls/userpic_button.h"
+@@ -891,7 +892,7 @@ void Controller::startUndoable(not_null<PeerListRow*> row, bool reject) {
+ 	_pending.push_back(action);
+ 	_current = action;
+ 
+-	if (!_toastParent) {
++	if (!_toastParent || Tele::NoUndo()) {
+ 		performNow(action);
+ 		return;
+ 	}
+diff --git a/Telegram/SourceFiles/media/stories/media_stories_undo.cpp b/Telegram/SourceFiles/media/stories/media_stories_undo.cpp
+index 61ba94cbf7c051fe07bd761265ee033229386f05..bb71202893804a250017f0c322aa65f3523d17b7 100644
+--- a/Telegram/SourceFiles/media/stories/media_stories_undo.cpp
++++ b/Telegram/SourceFiles/media/stories/media_stories_undo.cpp
+@@ -82,6 +82,7 @@ void ToggleInProfileWithUndo(
+ 		.commit = [=] { finish(true); },
+ 		.undo = [=] { finish(false); },
+ 		.duration = Data::Stories::kInProfileToastDuration,
++		.notice = true,
+ 	};
+ 	const auto shown = parent
+ 		&& !parent->isHidden()
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 43a125a1405c88e0f3b9589b3915ea7f3806da88..e5eeaedb8963bca0b9ab1d24c3772965ad7ae861 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -3329,6 +3329,10 @@ void FillChats(SectionBuilder &builder) {
+ 		builder,
+ 		::Tele::kOptionNoNews,
+ 		{ u"feed"_q, u"channels"_q, u"posts"_q, u"recommended"_q });
++	AddOptionToggle(
++		builder,
++		::Tele::kOptionNoUndo,
++		{ u"delete"_q, u"archive"_q, u"toast"_q, u"countdown"_q });
+ 	AddOptionToggle(builder, ::Tele::kOptionGroupQuickReplies);
+ 	AddOptionToggle(
+ 		builder,
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index b54500f22fdd9f4ab56770f66cbc478efe4d7ad4..8db7bf58534ba88fb37064f1640cdd09717d5481 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -102,6 +102,7 @@ const char kOptionNoAi[] = "tele-no-ai";
+ const char kOptionNoMoney[] = "tele-no-money";
+ const char kOptionNoWidgets[] = "tele-no-widgets";
+ const char kOptionNoNews[] = "tele-no-news";
++const char kOptionNoUndo[] = "tele-no-undo";
+ const char kOptionMoneyHideBalances[] = "tele-money-hide-balances";
+ const char kOptionIncomingTransfersNotify[] = "tele-money-incoming-notify";
+ const char kOptionIncomingTransfersBadge[] = "tele-money-incoming-badge";
+@@ -935,6 +936,13 @@ base::options::toggle NoNewsOption({
+ 	.restartRequired = true,
+ });
+ 
++base::options::toggle NoUndoOption({
++	.id = kOptionNoUndo,
++	.name = "Turn off undo",
++	.description = "Deleting, archiving and similar actions happen right "
++		"away.",
++});
++
+ base::options::toggle MoneyHideBalancesOption({
+ 	.id = kOptionMoneyHideBalances,
+ 	.name = "Hide other balances",
+@@ -3097,6 +3105,10 @@ bool NoNews() {
+ 	return NoNewsOption.value();
+ }
+ 
++bool NoUndo() {
++	return NoUndoOption.value();
++}
++
+ rpl::producer<bool> MoneyHideBalancesValue() {
+ 	return rpl::single(
+ 		rpl::empty
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index 841fc0786d72fdded4cd794bcd3fba1b0a94d347..870198859078cf14b48a0ffcfd82340ee0bec9c7 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -97,6 +97,7 @@ extern const char kOptionNoAi[];
+ extern const char kOptionNoMoney[];
+ extern const char kOptionNoWidgets[];
+ extern const char kOptionNoNews[];
++extern const char kOptionNoUndo[];
+ extern const char kOptionMoneyHideBalances[];
+ extern const char kOptionIncomingTransfersNotify[];
+ extern const char kOptionIncomingTransfersBadge[];
+@@ -471,6 +472,7 @@ void SetReactionsOrder(const QString &value);
+ [[nodiscard]] rpl::producer<> MoneyIncomingChanges();
+ [[nodiscard]] bool NoWidgets();
+ [[nodiscard]] bool NoNews();
++[[nodiscard]] bool NoUndo();
+ [[nodiscard]] rpl::producer<bool> MoneyHideBalancesValue();
+ void SetMoneyHideBalances(bool hidden);
+ [[nodiscard]] rpl::producer<bool> MoneyBalanceRowShown(
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index 6534e0d693b105189dd4607cf1cce6d2ee7fe0d1..e29b9bf3d1c0416cb94da43f3acb5846de4fc16d 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -224,6 +224,7 @@ struct Spec {
+ 		Toggle(kOptionNoMoney),
+ 		Toggle(kOptionNoWidgets),
+ 		Toggle(kOptionNoNews),
++		Toggle(kOptionNoUndo),
+ 		Toggle(kOptionMoneyHideBalances),
+ 		Toggle(kOptionIncomingTransfersNotify),
+ 		Toggle(kOptionIncomingTransfersBadge),
+diff --git a/Telegram/SourceFiles/window/window_undo_toast.cpp b/Telegram/SourceFiles/window/window_undo_toast.cpp
+index d1801eb6124f9a7a9b9176ea309ddea5869d206d..724924110f03d5899b58b70257c6860d2f3c411b 100644
+--- a/Telegram/SourceFiles/window/window_undo_toast.cpp
++++ b/Telegram/SourceFiles/window/window_undo_toast.cpp
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "main/main_session.h"
+ #include "mainwidget.h"
+ #include "mainwindow.h"
++#include "tele/tele_options.h"
+ #include "ui/controls/undo_button.h"
+ #include "ui/text/text.h"
+ #include "ui/toast/toast.h"
+@@ -61,6 +62,26 @@ void CommitLater(not_null<Main::Session*> session, Fn<void()> commit) {
+ 	}) | rpl::distinct_until_changed();
+ }
+ 
++void ShowNotice(
++		not_null<MainWidget*> target,
++		const UndoAction &action,
++		QWidget *source) {
++	auto config = Ui::Toast::Config{
++		.text = action.text,
++		.iconLottie = action.iconLottie,
++		.iconLottieSize = st::toastLottieIconSize,
++		.st = action.iconLottie.isEmpty()
++			? &st::defaultMultilineToast
++			: &st::windowArchiveToast,
++		.duration = kUndoDuration,
++	};
++	if (source) {
++		Ui::Toast::Show(source, std::move(config));
++	} else {
++		target->controller()->showToast(std::move(config));
++	}
++}
++
+ } // namespace
+ 
+ UndoToast::UndoToast(
+@@ -315,7 +336,11 @@ void ShowUndoToast(
+ 			target = content;
+ 		}
+ 	}
+-	if (target) {
++	const auto immediate = Tele::NoUndo();
++	if (immediate && action.notice && target) {
++		ShowNotice(target, action, source);
++	}
++	if (!immediate && target) {
+ 		target->undoToast().show(std::move(action), source);
+ 	} else if (action.commit) {
+ 		action.commit();
+diff --git a/Telegram/SourceFiles/window/window_undo_toast.h b/Telegram/SourceFiles/window/window_undo_toast.h
+index 24f7259c8b5763ed23247b98259d14be36457cae..e1ad9f35db0b0cf26d18bf4d26c74393f0475b20 100644
+--- a/Telegram/SourceFiles/window/window_undo_toast.h
++++ b/Telegram/SourceFiles/window/window_undo_toast.h
+@@ -38,6 +38,7 @@ struct UndoAction {
+ 	crl::time duration = 0;
+ 	bool atTop = false;
+ 	rpl::producer<> dismissRequests;
++	bool notice = false;
+ };
+ 
+ class UndoToast final : public base::has_weak_ptr {

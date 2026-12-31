@@ -10,12 +10,12 @@ Subject: [PATCH] feat: show hidden characters
  .../history/view/history_view_element.cpp     |   3 +-
  .../info/profile/info_profile_text.cpp        |   6 +-
  .../SourceFiles/settings/settings_tele.cpp    |   4 +
- Telegram/SourceFiles/tele/tele_invisible.cpp  | 396 +++++++++++++++++-
+ Telegram/SourceFiles/tele/tele_invisible.cpp  | 418 +++++++++++++++++-
  Telegram/SourceFiles/tele/tele_invisible.h    |  12 +
  Telegram/SourceFiles/tele/tele_options.cpp    |  22 +
  Telegram/SourceFiles/tele/tele_options.h      |   3 +
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
- 11 files changed, 455 insertions(+), 6 deletions(-)
+ 11 files changed, 477 insertions(+), 6 deletions(-)
 
 diff --git a/Telegram/SourceFiles/core/ui_integration.cpp b/Telegram/SourceFiles/core/ui_integration.cpp
 index 2ce4350fe6b11b254fd28570427ba384d9ed39d4..235de5ec97da45e33bd5d553c5159647cf2fec54 100644
@@ -88,10 +88,10 @@ index ca436cd217112f4ec98ef810bed1a9b5ca3e0565..bbeeb6dd4c267924162dd9d2c68c91fb
  		const auto title = data.customPhrases()
  			? data.title
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index 779e94808f438f7d7fd15774eda4b01082a4e2d7..a23b2c0893129cac433af339f9febe6810af8cf8 100644
+index 6b343ab689c89a0abff1bdbeb7514e7d1f44eaf9..066fa27d60680ec93262a187f80085f1ba4848bf 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_code_lines.h"
  #include "tele/tele_communities.h"
  #include "tele/tele_ignored.h"
@@ -99,7 +99,7 @@ index 779e94808f438f7d7fd15774eda4b01082a4e2d7..a23b2c0893129cac433af339f9febe68
  #include "tele/tele_options.h"
  #include "tele/tele_shot.h"
  #include "tele/tele_shot_sharp.h"
-@@ -2355,7 +2356,7 @@ void Element::setTextWithLinks(
+@@ -2422,7 +2423,7 @@ void Element::setTextWithLinks(
  		clearSpecialOnlyEmoji();
  		_text.setMarkedText(
  			Tele::CodeLinesTextStyle(this, text),
@@ -149,7 +149,7 @@ index 8dadc4bc72887eb082f6f533de0a8e8406e39ddf..c128cdef754ba36355e68a33c0be48c0
  	AddGroupTitle(builder, u"Gifts"_q);
  	AddOptionToggle(builder, ::Tele::kOptionShowGiftIds);
 diff --git a/Telegram/SourceFiles/tele/tele_invisible.cpp b/Telegram/SourceFiles/tele/tele_invisible.cpp
-index 0f79c049791ecd6f1f854143fbcb7091a3612028..e68b228710f689cfb519f4cde332c08d789fc8f4 100644
+index 0f79c049791ecd6f1f854143fbcb7091a3612028..b6fa8359f0d72f758de217e13f79eb9a75a7c5d5 100644
 --- a/Telegram/SourceFiles/tele/tele_invisible.cpp
 +++ b/Telegram/SourceFiles/tele/tele_invisible.cpp
 @@ -3,10 +3,17 @@
@@ -303,7 +303,7 @@ index 0f79c049791ecd6f1f854143fbcb7091a3612028..e68b228710f689cfb519f4cde332c08d
  [[nodiscard]] Ui::Text::CustomEmojiSemantics ObjectSemantics() {
  	return {
  		.isEmoji = false,
-@@ -306,6 +415,178 @@ bool NameObject::readyInDefaultState() {
+@@ -306,6 +415,200 @@ bool NameObject::readyInDefaultState() {
  	return true;
  }
  
@@ -424,14 +424,32 @@ index 0f79c049791ecd6f1f854143fbcb7091a3612028..e68b228710f689cfb519f4cde332c08d
 +	});
 +}
 +
++[[nodiscard]] bool IsPlainWhitespace(char32_t ch) {
++	return (ch == U' ') || (ch == U'\n') || (ch == U'\t') || (ch == U'\r');
++}
++
++[[nodiscard]] bool HasMarkedInside(const QString &text) {
++	auto found = false;
++	EnumerateCodePoints(text, [&](int, int, char32_t code) {
++		found = IsInvisibleChar(code) && !IsPlainWhitespace(code);
++		return !found;
++	});
++	return found;
++}
++
++[[nodiscard]] bool HasHiddenChars(not_null<HistoryItem*> item) {
++	const auto &text = item->originalText().text;
++	return item->richPage()
++		|| IsInvisibleText(text)
++		|| HasMarkedInside(text);
++}
++
 +[[nodiscard]] bool HasInvisibleText(not_null<HistoryItem*> item) {
-+	if (IsInvisibleText(item->originalText().text)) {
++	if (HasHiddenChars(item)) {
 +		return true;
 +	} else if (const auto group = item->history()->owner().groups().find(
 +			item)) {
-+		return ranges::any_of(group->items, [](not_null<HistoryItem*> item) {
-+			return IsInvisibleText(item->originalText().text);
-+		});
++		return ranges::any_of(group->items, HasHiddenChars);
 +	}
 +	return false;
 +}
@@ -445,7 +463,11 @@ index 0f79c049791ecd6f1f854143fbcb7091a3612028..e68b228710f689cfb519f4cde332c08d
 +		}
 +	});
 +	for (const auto item : items) {
-+		item->history()->owner().requestItemTextRefresh(item);
++		if (item->richPage()) {
++			item->history()->owner().requestItemViewRefresh(item);
++		} else {
++			item->history()->owner().requestItemTextRefresh(item);
++		}
 +	}
 +}
 +
@@ -482,7 +504,7 @@ index 0f79c049791ecd6f1f854143fbcb7091a3612028..e68b228710f689cfb519f4cde332c08d
  State &Get();
  
  void Refresh(not_null<PeerData*> peer) {
-@@ -493,7 +774,7 @@ QString InvisibleCharName(char32_t ch) {
+@@ -493,7 +796,7 @@ QString InvisibleCharName(char32_t ch) {
  			? TagName(ch)
  			: QString();
  	}();
@@ -491,7 +513,7 @@ index 0f79c049791ecd6f1f854143fbcb7091a3612028..e68b228710f689cfb519f4cde332c08d
  }
  
  QString ApplyInvisibleName(
-@@ -608,7 +889,120 @@ void SetProfileNameText(
+@@ -608,7 +911,120 @@ void SetProfileNameText(
  		const style::TextStyle &st,
  		const QString &name,
  		const TextParseOptions &options) {
@@ -649,7 +671,7 @@ index 317bcbd479c2fd94ba256bc63632b606f7cbe348..b9496e606f637a3da23089e6f57ab106
 +
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 976cdaa72f6cc429f04548fa5e3c58cef01939a5..a3008eaae1e84a66606d61d9b3388e79c0e78c61 100644
+index da320f98b6eea61914c13cffd5fc86402c1e9f55..e8c01fddeba43dfb57004b83c3228a38fe161ae3 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -201,6 +201,7 @@ const char kOptionLocalPasswordSubscriptions[] = "tele-local-password-subscripti
@@ -674,7 +696,7 @@ index 976cdaa72f6cc429f04548fa5e3c58cef01939a5..a3008eaae1e84a66606d61d9b3388e79
  void MigrateHideCalls() {
  	if (!HideCallsOption.value()) {
  		return;
-@@ -2877,4 +2885,18 @@ rpl::producer<QString> InvisibleNamesPhraseValue() {
+@@ -2867,4 +2875,18 @@ rpl::producer<QString> InvisibleNamesPhraseValue() {
  	});
  }
  
@@ -694,7 +716,7 @@ index 976cdaa72f6cc429f04548fa5e3c58cef01939a5..a3008eaae1e84a66606d61d9b3388e79
 +
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 7d79ef16f0cb2cb6bb6cb2606f317b71f887b708..3fefe2ea6c683de4fb008630636347b80e269a41 100644
+index e7e277fd517f858ccfe63cf8c22d4a78b3cf1478..54d15cc7644d5db48a94d5ad8e2768b45a1cbe70 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -196,6 +196,7 @@ extern const char kOptionLocalPasswordSubscriptions[];
@@ -705,7 +727,7 @@ index 7d79ef16f0cb2cb6bb6cb2606f317b71f887b708..3fefe2ea6c683de4fb008630636347b8
  
  [[nodiscard]] bool HideStories();
  [[nodiscard]] bool InvisibleStories();
-@@ -487,5 +488,7 @@ void SetInvisibleNamesFallback(const QString &value);
+@@ -486,5 +487,7 @@ void SetInvisibleNamesFallback(const QString &value);
  [[nodiscard]] QString InvisibleNamesPhrase();
  void SetInvisibleNamesPhrase(const QString &value);
  [[nodiscard]] rpl::producer<QString> InvisibleNamesPhraseValue();
@@ -714,10 +736,10 @@ index 7d79ef16f0cb2cb6bb6cb2606f317b71f887b708..3fefe2ea6c683de4fb008630636347b8
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 76922e95d6c4fd4afc317c04d4c35f23bd9c828d..364fe8d4db73a24d0780f12ba7d952bfed88f6cd 100644
+index f1059dae3c487abe2e26a6a90555f2fc5997cbfc..1fad60df936c13a2fc9d75066d3a66d7407ac611 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -243,6 +243,7 @@ struct Spec {
+@@ -247,6 +247,7 @@ struct Spec {
  			.kind = Kind::Plain,
  			.normalize = NormalizeInvisibleNamesPhrase,
  		},

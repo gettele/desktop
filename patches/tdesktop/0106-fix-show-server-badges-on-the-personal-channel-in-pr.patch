@@ -13,10 +13,10 @@ Subject: [PATCH] fix: show server badges on the personal channel in profiles
  create mode 100644 Telegram/SourceFiles/tele/tele_name_badges.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 8953cd97a222910283e9b6c8f2cf4f2e6c83a542..90947cf0d08c345ba1a2e3a0bd6e2b1b528bf479 100644
+index 58ff2ef1b613ac99d8a3ae26c1654e0b4f86716f..3d314b6045be32b2fb8d63bfd7fa417e804586ad 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3082,6 +3082,8 @@ PRIVATE
+@@ -3254,6 +3254,8 @@ PRIVATE
      tele/tele_launch_flags.h
      tele/tele_links.cpp
      tele/tele_links.h
@@ -26,10 +26,10 @@ index 8953cd97a222910283e9b6c8f2cf4f2e6c83a542..90947cf0d08c345ba1a2e3a0bd6e2b1b
      tele/tele_options.h
      tele/tele_peer_id.cpp
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index ef380e8962f68ed8334ac43005c2ebc33b37f46e..b2f2a92f4d40ae6944c9d0434650cd8d430d8db5 100644
+index a7acb52b68505d5cc714c60465064a120867c4fb..0925e683572fe795ed434c2792026e4205b02ee9 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -82,6 +82,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "support/support_helper.h"
  #include "tele/tele_local_names.h"
  #include "tele/tele_lowercase.h"

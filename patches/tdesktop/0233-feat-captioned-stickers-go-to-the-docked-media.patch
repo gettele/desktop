@@ -7,18 +7,17 @@ Subject: [PATCH] feat: captioned stickers go to the docked media
  .../chat_helpers/gifs_list_widget.cpp         |  13 +
  .../chat_helpers/stickers_list_widget.cpp     |   9 +-
  .../chat_helpers/tabbed_selector.h            |   1 +
- .../SourceFiles/history/history_widget.cpp    |  17 +-
+ .../SourceFiles/history/history_widget.cpp    |  15 +
  .../history_view_compose_controls.cpp         |  16 +
- .../view/history_view_scheduled_section.cpp   |   4 +
  .../SourceFiles/tele/tele_docked_media.cpp    | 437 +++++++++++++++---
  Telegram/SourceFiles/tele/tele_docked_media.h |  17 +
  .../SourceFiles/tele/tele_menu_registry.cpp   |   9 +-
  .../tele/tele_sticker_captions.cpp            |  29 +-
  .../SourceFiles/tele/tele_sticker_captions.h  |   7 +-
- 11 files changed, 482 insertions(+), 77 deletions(-)
+ 10 files changed, 477 insertions(+), 76 deletions(-)
 
 diff --git a/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
-index 5d0f20e41f1bef8eb3d5eb936b8b149ab5b4c14e..63ff932f5eb0d72b4e802d9dd1e18d937d1683d2 100644
+index 7533aa447997aba22dff1817873ae3b0568b6dca..0df19a526db5daf788430c5cee0fba75337a02bf 100644
 --- a/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
 @@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -29,7 +28,7 @@ index 5d0f20e41f1bef8eb3d5eb936b8b149ab5b4c14e..63ff932f5eb0d72b4e802d9dd1e18d93
  #include "tele/tele_gif_video.h"
  #include "tele/tele_past_limit.h"
  
-@@ -416,6 +417,18 @@ base::unique_qptr<Ui::PopupMenu> GifsListWidget::fillContextMenu(
+@@ -444,6 +445,18 @@ base::unique_qptr<Ui::PopupMenu> GifsListWidget::fillContextMenu(
  		// inline results don't have effects
  		copyDetails.effectAllowed = false;
  	}
@@ -49,10 +48,10 @@ index 5d0f20e41f1bef8eb3d5eb936b8b149ab5b4c14e..63ff932f5eb0d72b4e802d9dd1e18d93
  	// In case we're adding items after FillSendMenu we have
  	// to pass nullptr for showForEffect and attach selector later.
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index 1cee70da6b77a245e24d307c66948111ac54e375..6fd07f348f3c5fc9096319015461d35f5f022ada 100644
+index 18ec00e69d4db08e14543f678336ac65f212acf8..68c743cf03458302a94997db7dcf2308473d0ed0 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -59,6 +59,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h" // GifPauseReason.
  #include "tele/tele_pin_sets.h"
  #include "tele/tele_confirm_send.h"
@@ -60,7 +59,7 @@ index 1cee70da6b77a245e24d307c66948111ac54e375..6fd07f348f3c5fc9096319015461d35f
  #include "tele/tele_view_tl.h"
  #include "tele/tele_past_limit.h"
  #include "tele/tele_sticker_captions.h"
-@@ -3126,7 +3127,13 @@ base::unique_qptr<Ui::PopupMenu> StickersListWidget::fillContextMenu(
+@@ -3141,7 +3142,13 @@ base::unique_qptr<Ui::PopupMenu> StickersListWidget::fillContextMenu(
  	SendMenu::FillSendMenu(
  		menu,
  		nullptr, // showForEffect
@@ -76,7 +75,7 @@ index 1cee70da6b77a245e24d307c66948111ac54e375..6fd07f348f3c5fc9096319015461d35f
  		icons);
  	Tele::AddStickerCaptionAction(
 diff --git a/Telegram/SourceFiles/chat_helpers/tabbed_selector.h b/Telegram/SourceFiles/chat_helpers/tabbed_selector.h
-index f22028aa9332ffc0460fd6dc89ce48ab17b6bc3a..67643514751a6f49fb4ac9cbc183af322bf7cc5d 100644
+index 566b2491c4522fadcaa4235bb2289c1f77eaea35..2f47a343c3393e6e174cd46e29770e87d523e3db 100644
 --- a/Telegram/SourceFiles/chat_helpers/tabbed_selector.h
 +++ b/Telegram/SourceFiles/chat_helpers/tabbed_selector.h
 @@ -70,6 +70,7 @@ struct FileChosen {
@@ -88,12 +87,12 @@ index f22028aa9332ffc0460fd6dc89ce48ab17b6bc3a..67643514751a6f49fb4ac9cbc183af32
  
  struct PhotoChosen {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 2fd1b9a3c45cba24a55d0d42434a0a5148a54e79..00ff201d14b7fcd6b3af0966fa0cb03c525ddf1c 100644
+index 12259612949c491e23216d3471eeaa5df1dcbead..b41de1362c0dda11e23a777c93d041222db32c15 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -654,6 +654,15 @@ HistoryWidget::HistoryWidget(
- 					Api::SendOptions options) {
- 				sendingFilesConfirmed(std::move(bundle), options);
+@@ -664,6 +664,15 @@ HistoryWidget::HistoryWidget(
+ 				options.suggest = suggestOptions();
+ 				sendingFilesConfirmed(std::move(bundle), options, replyTo());
  			},
 +			.sendSticker = [=](
 +					not_null<DocumentData*> document,
@@ -107,26 +106,24 @@ index 2fd1b9a3c45cba24a55d0d42434a0a5148a54e79..00ff201d14b7fcd6b3af0966fa0cb03c
  			.sendMenuDetails = [=] { return sendMenuDetails(); },
  		});
  	_teleFieldResize = std::make_unique<Tele::FieldResize>(
-@@ -2804,7 +2813,13 @@ void HistoryWidget::fileChosen(ChatHelpers::FileChosen &&data) {
- 			ChatHelpers::InsertEmojiFromPicker(_field.data(), data);
- 		}
+@@ -2854,6 +2863,12 @@ void HistoryWidget::fileChosen(ChatHelpers::FileChosen &&data) {
  	} else if (_history) {
--		if (data.needsCaption) {
-+		if (data.needsCaption
-+			&& (data.document->sticker() || data.teleAttach)
-+			&& Tele::ComposeDockedAddSticker(
-+				_teleDocked.get(),
-+				data.document)) {
-+			return;
-+		} else if (data.needsCaption) {
+ 		if (data.needsCaption) {
+ 			closeModesHidingComposer();
++			if ((data.document->sticker() || data.teleAttach)
++				&& Tele::ComposeDockedAddSticker(
++					_teleDocked.get(),
++					data.document)) {
++				return;
++			}
  			const auto document = data.document;
  			const auto from = data.messageSendingFrom;
  			Ui::SendGifWithCaption(
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index dd7a0be8448a7a89af51c5613370f23f6bd13f59..9a2e9e0f2a368b9586d97f0213831063fbeccc34 100644
+index ebf574620956cc4e7dad667d3583f3f48246b72b..0bcfa54921ca4b8cae868651be12954be65abb93 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -1695,6 +1695,16 @@ void ComposeControls::setupTeleDocked() {
+@@ -1739,6 +1739,16 @@ void ComposeControls::setupTeleDocked() {
  					_sendAsFileConfirmed(std::move(bundle), options);
  				}
  			},
@@ -143,10 +140,10 @@ index dd7a0be8448a7a89af51c5613370f23f6bd13f59..9a2e9e0f2a368b9586d97f0213831063
  			.sendMenuDetails = [=] { return sendMenuDetails(); },
  			.scheduled = (_mode == Mode::Scheduled),
  		});
-@@ -4443,6 +4453,12 @@ void ComposeControls::initTabbedSelector() {
- 				ChatHelpers::InsertEmojiFromPicker(_field, data);
+@@ -4618,6 +4628,12 @@ void ComposeControls::initTabbedSelector() {
+ 			if (_gifCaptionRequested) {
+ 				_gifCaptionRequested();
  			}
- 		} else if (data.needsCaption && _history) {
 +			if ((data.document->sticker() || data.teleAttach)
 +				&& Tele::ComposeDockedAddSticker(
 +					_teleDocked.get(),
@@ -156,21 +153,6 @@ index dd7a0be8448a7a89af51c5613370f23f6bd13f59..9a2e9e0f2a368b9586d97f0213831063
  			const auto document = data.document;
  			const auto from = data.messageSendingFrom;
  			Ui::SendGifWithCaption(
-diff --git a/Telegram/SourceFiles/history/view/history_view_scheduled_section.cpp b/Telegram/SourceFiles/history/view/history_view_scheduled_section.cpp
-index 93316214a66905edd6840a6797ae75b70c45839a..c53ede54b42bea8d334ef0293f468e63178b5502 100644
---- a/Telegram/SourceFiles/history/view/history_view_scheduled_section.cpp
-+++ b/Telegram/SourceFiles/history/view/history_view_scheduled_section.cpp
-@@ -479,6 +479,10 @@ void ScheduledWidget::setupComposeControls() {
- 			messageToSend.textWithTags = data.caption;
- 			sendExistingDocument(document, std::move(messageToSend));
- 		});
-+		if (data.options.scheduled) {
-+			callback(data.options);
-+			return;
-+		}
- 		controller()->show(
- 			PrepareScheduleBox(this, _show, sendMenuDetails(), callback));
- 	}, lifetime());
 diff --git a/Telegram/SourceFiles/tele/tele_docked_media.cpp b/Telegram/SourceFiles/tele/tele_docked_media.cpp
 index 13ef03e26e57f13b22a4576beb76f4d994ac6d14..3c61e29d1ae7e46e1f40c5ffdb0ef076db4d1f05 100644
 --- a/Telegram/SourceFiles/tele/tele_docked_media.cpp
@@ -1018,10 +1000,10 @@ index f850a547573f1ad03b8aa57e02f0c9b471592259..e752ea538d5adb6d98567075f4284555
  [[nodiscard]] bool ComposeDockedHasFiles(const ComposeDocked *docked);
  [[nodiscard]] int ComposeDockedHeight(ComposeDocked *docked);
 diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
-index 3762709890abd8a154610e598b26179ca6119096..eef9d903fd0f7b037ee614dbc3eb2942fdfb460f 100644
+index 41758722fbcc2c3855c5a9e9df20cb1bd445f08c..59346ba725df8e6ee5e8d4a038cbf7d1fa0f8872 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
-@@ -1297,6 +1297,9 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1303,6 +1303,9 @@ constexpr auto kFieldText = uint32(1 << 0);
  			P([](int) { return Lower(u"Send without calculating"_q); },
  				st::menuIconSend),
  		}, .contexts = kSendText, .gate = kOptionCalcmula },
@@ -1031,7 +1013,7 @@ index 3762709890abd8a154610e598b26179ca6119096..eef9d903fd0f7b037ee614dbc3eb2942
  		{ .key = u"hd"_q, .phrases = {
  			Compose([](int) { return tr::lng_send_high_quality(tr::now); },
  				[](const style::ComposeIcons &i) {
-@@ -1371,7 +1374,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1377,7 +1380,7 @@ constexpr auto kFieldText = uint32(1 << 0);
  		}, .contexts = all, .gate = kOptionDraftsMenu },
  	};
  	result.defaults = u""
@@ -1040,7 +1022,7 @@ index 3762709890abd8a154610e598b26179ca6119096..eef9d903fd0f7b037ee614dbc3eb2942
  		"hd,spoiler,caption,cover,clear_cover,price,|,"
  		"translate,|,"
  		"[Drafts#drafts:save_draft,saved_drafts,discarded,draft_send,"
-@@ -1380,12 +1383,12 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1386,12 +1389,12 @@ constexpr auto kFieldText = uint32(1 << 0);
  		"silent,schedule,when_online,|,"
  		"hd,spoiler,caption,cover,clear_cover,price,|,"
  		"draft_send,draft_silent,draft_schedule,save_draft,saved_drafts,"

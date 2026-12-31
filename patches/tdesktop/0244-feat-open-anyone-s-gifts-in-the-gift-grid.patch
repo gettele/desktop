@@ -21,10 +21,10 @@ Subject: [PATCH] feat: open anyone's gifts in the gift grid
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_grid_import.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index f94ecd4b0375351a2fd9a59299c252a78f2b0943..0e362b468c6e2c43da4fb1b5ee67787b8bc2cae6 100644
+index 229c41ad0e8b4507c44775a7a1f07d63982e225a..78f3d4666c61f0c91e995e65f96246bef99a4f8d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3097,6 +3097,8 @@ PRIVATE
+@@ -3269,6 +3269,8 @@ PRIVATE
      tele/tele_gift_grid_editor.h
      tele/tele_gift_grid_export.cpp
      tele/tele_gift_grid_export.h
@@ -34,7 +34,7 @@ index f94ecd4b0375351a2fd9a59299c252a78f2b0943..0e362b468c6e2c43da4fb1b5ee67787b
      tele/tele_gift_quantity.h
      tele/tele_gift_roll_number.cpp
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index faa6d956ad0a8e5e4ae037c1b13c66d79a5aee31..fa85efa2b47e8c7c50593c0f6888d3f77d4286c4 100644
+index 4b2414bae2e7fc17c60dc00268b48ce4cde488a9..8c65d09ff87fb76263325fdd6fe052b7b3c705e0 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 @@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -45,7 +45,7 @@ index faa6d956ad0a8e5e4ae037c1b13c66d79a5aee31..fa85efa2b47e8c7c50593c0f6888d3f7
  #include "tele/tele_gift_search.h"
  #include "tele/tele_list_dates.h"
  #include "ui/boxes/confirm_box.h"
-@@ -1150,6 +1151,7 @@ void InnerWidget::showMenuForCollection(int id) {
+@@ -1155,6 +1156,7 @@ void InnerWidget::showMenuForCollection(int id) {
  		editCollectionGifts(id);
  	}, &st::menuIconGiftPremium);
  	Tele::AddCollectionCopyLink(addAction, _window, _peer, id);
@@ -53,7 +53,7 @@ index faa6d956ad0a8e5e4ae037c1b13c66d79a5aee31..fa85efa2b47e8c7c50593c0f6888d3f7
  	if (const auto username = _peer->username(); !username.isEmpty()) {
  		addAction(tr::lng_gift_collection_share(tr::now), [=] {
  			shareCollectionLink(username, id);
-@@ -1929,6 +1931,10 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
+@@ -1934,6 +1936,10 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
  
  void InnerWidget::fillMenu(const Ui::Menu::MenuCallback &addAction) {
  	Tele::FillGiftSelectionMenu(this, addAction);
@@ -1870,7 +1870,7 @@ index 740c843e193770c0b5a1f4c40ed2b550160eb7cc..99b0da4260d9c7bbbe8ba81a55d2cab9
  constexpr auto kMaxFile = 8 * 1024 * 1024;
  constexpr auto kHideTitle = 1;
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 6d497fcf0dcbb2d94f73e099f1ada9530feea10e..4622e3d4f341609e1dfbef3b48028a9c640b49b2 100644
+index 86cce0e3274ab9598503f41b62dd90507cd75736..202c56b224208e21b6ed0be069b874d4ed1edd7b 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -631,6 +631,8 @@ base::options::toggle GiftSelectOption({

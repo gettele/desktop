@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 24 Dec 2026 13:10:39 +0300
+Subject: [PATCH] fix: closing a media viewer without a window no longer
+ crashes
+
+---
+ Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+index e3fb1f16654e6c8f1fa1e4217d91bcd8c3ddeb75..6c04cf2561766412165584733cfe40b0e09f56b9 100644
+--- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
++++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+@@ -9493,6 +9493,10 @@ void OverlayWidget::applyHideWindowWorkaround() {
+ 	// QOpenGLWidget can't properly destroy a child widget if it is hidden
+ 	// exactly after that, the child is cached in the backing store.
+ 	// So on next paint we force full backing store repaint.
++	const auto handle = _window->windowHandle();
++	if (!handle || !handle->handle()) {
++		return;
++	}
+ 	if (!isHidden() && !_hideWorkaround) {
+ 		_hideWorkaround = std::make_unique<Ui::RpWidget>(_window);
+ 		const auto raw = _hideWorkaround.get();

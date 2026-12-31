@@ -19,10 +19,10 @@ Subject: [PATCH] feat: keep deleted messages and edit history after a restart
  create mode 100644 Telegram/SourceFiles/tele/tele_kept_store.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index c30a8180d5ffae85fe7eb37a5d874b4e012c8dc0..a7fefa184b6bf2665120a67014e403291e0dc55a 100644
+index 0b81e09805d097a3e0826523b143c17a20f33816..29e2b82fb9a5a358467ad20d890c9262c53d2de0 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3084,6 +3084,8 @@ PRIVATE
+@@ -3256,6 +3256,8 @@ PRIVATE
      tele/tele_inline_text.h
      tele/tele_inline_via.cpp
      tele/tele_inline_via.h
@@ -32,10 +32,10 @@ index c30a8180d5ffae85fe7eb37a5d874b4e012c8dc0..a7fefa184b6bf2665120a67014e40329
      tele/tele_local_drafts.h
      tele/tele_local_folders.cpp
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index d0e43f5ad4ed5b5ab5ffa16925989cb6a9b2720e..008526559c68a4912aede49f3cfab54a4934abbd 100644
+index a190adcb315eb0afcd6cb1fb451c33815345963f..b04d74a49dae8e4d97fdea36ae6b3c9672a9ae0d 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -72,6 +72,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h"
  #include "tele/tele_bookmarks.h"
  #include "tele/tele_communities.h"
@@ -43,7 +43,7 @@ index d0e43f5ad4ed5b5ab5ffa16925989cb6a9b2720e..008526559c68a4912aede49f3cfab54a
  #include "tele/tele_local_pins.h"
  #include "tele/tele_mute.h"
  #include "tele/tele_no_ai.h"
-@@ -298,6 +299,7 @@ Session::Session(
+@@ -313,6 +314,7 @@ Session::Session(
  	Tele::SetupOnlineNotify(this);
  	Tele::SetupMute(this);
  	Tele::SetupMediaPastLimit(this);
@@ -2141,7 +2141,7 @@ index 0000000000000000000000000000000000000000..34ff19c7ea66c508ad80b508e5f353d8
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index a691460617bcdce6e6fd463c268f249a2abe6e53..915bbbd54fd2b71de0458afff6d2e6b64c41c414 100644
+index a4f3065e5579afa4686269c75ff4d00a96f84495..9e3b2cba216ab2a998afca051399e5399536da29 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -74,14 +74,17 @@ const char kOptionIgnoredUsers[] = "tele-ignored-users";
@@ -2283,7 +2283,7 @@ index a691460617bcdce6e6fd463c268f249a2abe6e53..915bbbd54fd2b71de0458afff6d2e6b6
  	return RevealSpoilersOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index ff818398d253d43674dd3e74b11a6bdf96e7b9a3..094356a8bd763d6a2372872236e8d7c8239b785e 100644
+index c6c7279b3e010460bf474f27d724f804e3b16414..cc4818a1db68ac299d10fe89aa7ccc31e4542b1a 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -69,14 +69,17 @@ extern const char kOptionIgnoredUsers[];
@@ -2331,10 +2331,10 @@ index ff818398d253d43674dd3e74b11a6bdf96e7b9a3..094356a8bd763d6a2372872236e8d7c8
  [[nodiscard]] rpl::producer<> RevealSpoilersChanges();
  [[nodiscard]] bool CodeLineNumbers();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index d572ba729a5166acd3c7c75fe8d4668c35e3e55e..ee7cc2c3966a81331d94955d9c662c1c007734ed 100644
+index 0e8744392ce1bf706fa49dd196dcfe65069d0c7a..5708b4611005e41c666f6adf9fdc91d3d932bfd2 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -154,11 +154,13 @@ struct Spec {
+@@ -158,11 +158,13 @@ struct Spec {
  		Toggle(kOptionIgnoreInMenu),
  		Toggle(kOptionMessageSeconds),
  		Toggle(kOptionEditHistory),
@@ -2348,7 +2348,7 @@ index d572ba729a5166acd3c7c75fe8d4668c35e3e55e..ee7cc2c3966a81331d94955d9c662c1c
  		Toggle(kOptionDeletedIcon),
  		Toggle(kOptionRevealSpoilers),
  		Toggle(kOptionCodeLineNumbers),
-@@ -240,6 +242,9 @@ struct Spec {
+@@ -244,6 +246,9 @@ struct Spec {
  		Choice(
  			kOptionDeletedQuoteName,
  			{ QString(), u"link"_q, u"mention"_q }),

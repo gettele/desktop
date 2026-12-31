@@ -1,0 +1,274 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 29 Dec 2026 23:41:29 +0300
+Subject: [PATCH] fix: more places show usernames for invisible names in
+ italics
+
+---
+ Telegram/SourceFiles/boxes/peer_list_box.cpp          |  3 ++-
+ .../SourceFiles/boxes/peers/edit_participant_box.cpp  |  8 ++++++--
+ Telegram/SourceFiles/boxes/share_box.cpp              |  7 ++++++-
+ Telegram/SourceFiles/calls/calls_panel.cpp            |  9 +++++++--
+ Telegram/SourceFiles/calls/calls_top_bar.cpp          | 11 +++++++++--
+ .../SourceFiles/chat_helpers/field_autocomplete.cpp   |  4 +++-
+ Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp |  4 +++-
+ Telegram/SourceFiles/dialogs/dialogs_row.cpp          |  4 +++-
+ .../history/view/media/history_view_todo_list.cpp     |  7 ++++++-
+ .../media/view/media_view_overlay_widget.cpp          |  4 +++-
+ 10 files changed, 48 insertions(+), 13 deletions(-)
+
+diff --git a/Telegram/SourceFiles/boxes/peer_list_box.cpp b/Telegram/SourceFiles/boxes/peer_list_box.cpp
+index 608346dba61ed1cf20d9e3f10d3f8350285aa25b..6f56939fcd82edecd84ed030d7f0ff6e12bb3b53 100644
+--- a/Telegram/SourceFiles/boxes/peer_list_box.cpp
++++ b/Telegram/SourceFiles/boxes/peer_list_box.cpp
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "mainwidget.h"
+ #include "storage/file_download.h"
+ #include "tele/tele_avatar_shape.h"
++#include "tele/tele_invisible.h"
+ #include "tele/tele_search_translit.h"
+ #include "tele/tele_username_aliases.h"
+ #include "ui/effects/outline_segments.h"
+@@ -770,7 +771,7 @@ void PeerListRow::refreshName(const style::PeerListItem &st) {
+ 		: _isVerifyCodesChat
+ 		? tr::lng_verification_codes(tr::now)
+ 		: generateName();
+-	_name.setText(st.nameStyle, text, Ui::NameTextOptions());
++	Tele::SetNameText(_name, st.nameStyle, text, Ui::NameTextOptions());
+ }
+ 
+ int PeerListRow::elementsCount() const {
+diff --git a/Telegram/SourceFiles/boxes/peers/edit_participant_box.cpp b/Telegram/SourceFiles/boxes/peers/edit_participant_box.cpp
+index 669bce1070c831282f37906edf8c26304dc74d3a..c62f870faaa16213efe4da28d5d4b21a74f87dd2 100644
+--- a/Telegram/SourceFiles/boxes/peers/edit_participant_box.cpp
++++ b/Telegram/SourceFiles/boxes/peers/edit_participant_box.cpp
+@@ -44,6 +44,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/painter.h"
+ #include "ui/vertical_list.h"
+ 
++#include "tele/tele_invisible.h"
+ #include "styles/style_boxes.h"
+ #include "styles/style_edit_peer_members.h"
+ #include "styles/style_info.h"
+@@ -176,7 +177,9 @@ Cover::Cover(
+ 	_userpic->setAttribute(Qt::WA_TransparentForMouseEvents);
+ 
+ 	_name = object_ptr<Ui::FlatLabel>(this, _st.name);
+-	_name->setText(_user->name());
++	_name->setMarkedText(
++		Tele::InvisibleNameMarked(_user->name()),
++		Tele::InvisibleNameContext(_st.name.style));
+ 
+ 	const auto statusText = [&] {
+ 		if (_user->isBot()) {
+@@ -259,7 +262,8 @@ EditParticipantBox::Inner::Inner(
+ 	}, lifetime());
+ 
+ 	_userPhoto->setAttribute(Qt::WA_TransparentForMouseEvents);
+-	_userName.setText(
++	Tele::SetNameText(
++		_userName,
+ 		st::rightsNameStyle,
+ 		_user->name(),
+ 		Ui::NameTextOptions());
+diff --git a/Telegram/SourceFiles/boxes/share_box.cpp b/Telegram/SourceFiles/boxes/share_box.cpp
+index df07644323c98c84cef714dd9f1b01c842d632d7..dac5e835e3f6fe3015a4c1278746f422297a126d 100644
+--- a/Telegram/SourceFiles/boxes/share_box.cpp
++++ b/Telegram/SourceFiles/boxes/share_box.cpp
+@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/ui_utility.h"
+ #include "window/window_session_controller.h"
+ 
++#include "tele/tele_invisible.h"
+ #include "styles/style_boxes.h"
+ #include "styles/style_calls.h"
+ #include "styles/style_chat_helpers.h"
+@@ -1190,7 +1191,11 @@ void ShareBox::Inner::updateChatName(not_null<Chat*> chat) {
+ 		: peer->isVerifyCodes()
+ 		? tr::lng_verification_codes(tr::now)
+ 		: peer->name();
+-	chat->name.setText(_st.item.nameStyle, text, Ui::NameTextOptions());
++	Tele::SetNameText(
++		chat->name,
++		_st.item.nameStyle,
++		text,
++		Ui::NameTextOptions());
+ }
+ 
+ void ShareBox::Inner::initChatRestriction(not_null<Chat*> chat) {
+diff --git a/Telegram/SourceFiles/calls/calls_panel.cpp b/Telegram/SourceFiles/calls/calls_panel.cpp
+index a1353ec926291651a2aad916dd930bf0385dc4e0..dff2cda7d37b9fcfad343455ff6a52fe30d9347b 100644
+--- a/Telegram/SourceFiles/calls/calls_panel.cpp
++++ b/Telegram/SourceFiles/calls/calls_panel.cpp
+@@ -62,6 +62,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_controller.h"
+ #include "window/window_unlock_passcode_box.h"
+ 
++#include "tele/tele_invisible.h"
+ #include "styles/style_calls.h"
+ #include "styles/style_chat_helpers.h"
+ 
+@@ -923,7 +924,9 @@ void Panel::reinitWithCall(Call *call) {
+ 		uiShow()->showToast(text);
+ 	}, _callLifetime);
+ 
+-	_name->setText(_user->name());
++	_name->setMarkedText(
++		::Tele::InvisibleNameMarked(_user->name()),
++		::Tele::InvisibleNameContext(st::callName.style));
+ 	updateStatusText(_call->state());
+ 	updateTextColors();
+ 
+@@ -1060,7 +1063,9 @@ void Panel::initLayout() {
+ 		// _user may change for the same Panel.
+ 		return (_call != nullptr) && (update.peer == _user);
+ 	}) | rpl::on_next([=](const Data::PeerUpdate &update) {
+-		_name->setText(_call->user()->name());
++		_name->setMarkedText(
++			::Tele::InvisibleNameMarked(_call->user()->name()),
++			::Tele::InvisibleNameContext(st::callName.style));
+ 		updateControlsGeometry();
+ 	}, lifetime());
+ 
+diff --git a/Telegram/SourceFiles/calls/calls_top_bar.cpp b/Telegram/SourceFiles/calls/calls_top_bar.cpp
+index 581671d7f7d926721bd60503468db5caf2c14546..f2d66bc0aa2f832ac61712a682f2d03d12f27565 100644
+--- a/Telegram/SourceFiles/calls/calls_top_bar.cpp
++++ b/Telegram/SourceFiles/calls/calls_top_bar.cpp
+@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/wrap/padding_wrap.h"
+ #include "ui/power_saving.h"
+ 
++#include "tele/tele_invisible.h"
+ #include "styles/style_basic.h"
+ #include "styles/style_calls.h"
+ #include "styles/style_chat_helpers.h" // style::GroupCallUserpics
+@@ -665,8 +666,14 @@ void TopBar::setInfoLabels() {
+ 		const auto user = call->user();
+ 		const auto fullName = user->name();
+ 		const auto shortName = user->shortName();
+-		_fullInfoLabel->setText(fullName);
+-		_shortInfoLabel->setText(shortName);
++		const auto context = ::Tele::InvisibleNameContext(
++			st::callBarInfoLabel.style);
++		_fullInfoLabel->setMarkedText(
++			::Tele::InvisibleNameMarked(fullName),
++			context);
++		_shortInfoLabel->setMarkedText(
++			::Tele::InvisibleNameMarked(shortName),
++			context);
+ 	} else if (const auto group = _groupCall.get()) {
+ 		const auto peer = group->peer();
+ 		const auto real = peer->groupCall();
+diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
+index ab1fe7b2678415fac7e0c405948417a7163b4b45..7cebb86d3fdf598abc0edc5792f4dfd5d98931ae 100644
+--- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
++++ b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
+@@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/scripting/tele_script_hooks.h"
+ #include "tele/tele_chain_mentions.h"
+ #include "tele/tele_confirm_send.h"
++#include "tele/tele_invisible.h"
+ #include "tele/tele_mention_search.h"
+ #include "tele/tele_search_translit.h"
+ #include "tele/tele_shortcuts.h"
+@@ -1387,7 +1388,8 @@ void FieldAutocomplete::Inner::paintRows(QPainter &p, QRect clip) {
+ 			const auto secondWidth = font->width(second);
+ 			auto usernameWidth = firstWidth + secondWidth;
+ 			if (row.name.isEmpty()) {
+-				row.name.setText(
++				::Tele::SetNameText(
++					row.name,
+ 					st::msgNameStyle,
+ 					user->name(),
+ 					Ui::NameTextOptions());
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
+index d563861c9a0495046e9b4cd70d627c03deda93f8..60a516bb0347121e38f4be265d8b6b3d48e3daca 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
+@@ -107,6 +107,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_communities.h"
+ #include "tele/tele_corner_buttons.h"
+ #include "tele/tele_hidden_words.h"
++#include "tele/tele_invisible.h"
+ #include "tele/tele_list_previews.h"
+ #include "tele/tele_local_pins.h"
+ #include "tele/tele_options.h"
+@@ -2268,7 +2269,8 @@ void InnerWidget::paintPeerSearchResult(
+ 	QRect rectForName(nameleft, context.st->nameTop, namewidth, st::semiboldFont->height);
+ 
+ 	if (result->name.isEmpty()) {
+-		result->name.setText(
++		Tele::SetNameText(
++			result->name,
+ 			st::semiboldTextStyle,
+ 			peer->name(),
+ 			Ui::NameTextOptions());
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_row.cpp b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
+index 71736dd0dd58ce9bc084e7a03599d01f3e158443..af1bfb078e0f8ad251056689ea7b3b8f262af3a5 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_row.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
+@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/painter.h"
+ #include "tele/tele_avatar_shape.h"
+ #include "tele/tele_communities.h"
++#include "tele/tele_invisible.h"
+ #include "tele/tele_list_previews.h"
+ #include "tele/tele_options.h"
+ 
+@@ -1000,7 +1001,8 @@ const Ui::Text::String &FakeRow::name() const {
+ 			? _item->displayFrom()
+ 			: nullptr;
+ 		const auto peer = from ? from : _item->history()->peer.get();
+-		_name.setText(
++		Tele::SetNameText(
++			_name,
+ 			st::semiboldTextStyle,
+ 			peer->name(),
+ 			Ui::NameTextOptions());
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_todo_list.cpp b/Telegram/SourceFiles/history/view/media/history_view_todo_list.cpp
+index 83bf8f205a77e5661a85d3437d25146d6196b67b..8f857cab56a5acf2617dea136910e62376e68ece 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_todo_list.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_todo_list.cpp
+@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/rect.h"
+ #include "window/window_peer_menu.h"
+ 
++#include "tele/tele_invisible.h"
+ #include "styles/style_chat.h"
+ #include "styles/style_polls.h"
+ #include "styles/style_widgets.h"
+@@ -101,7 +102,11 @@ void TodoList::Task::setCompletedBy(PeerData *by) {
+ 		return;
+ 	}
+ 	completedBy = by;
+-	name.setText(st::historyPollAnswerStyle, completedBy->name());
++	::Tele::SetNameText(
++		name,
++		st::historyPollAnswerStyle,
++		completedBy->name(),
++		Ui::NameTextOptions());
+ }
+ 
+ TodoList::TodoList(
+diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+index 1061dac3cb6f2effae21eedb0c5eb90023a8c1ca..9bbacbc839c64055d91ac321db9f4c026e72edc6 100644
+--- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
++++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+@@ -128,6 +128,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_download_cleanup.h"
+ #include "tele/tele_download_folders.h"
+ #include "tele/tele_file_names.h"
++#include "tele/tele_invisible.h"
+ #include "tele/tele_invisible_stories.h"
+ #include "tele/tele_lowercase.h"
+ #include "tele/tele_options.h"
+@@ -1943,7 +1944,8 @@ void OverlayWidget::updateControls() {
+ 	}
+ 	refreshTtlBadge(destroyAt);
+ 	if (!_fromName.isEmpty()) {
+-		_fromNameLabel.setText(
++		::Tele::SetNameText(
++			_fromNameLabel,
+ 			st::mediaviewTextStyle,
+ 			_fromName,
+ 			Ui::NameTextOptions());

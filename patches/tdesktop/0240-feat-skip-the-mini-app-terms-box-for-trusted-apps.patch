@@ -12,10 +12,10 @@ Subject: [PATCH] feat: skip the mini app terms box for trusted apps
  5 files changed, 22 insertions(+)
 
 diff --git a/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp b/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
-index 746fab972ce82fddcfedbcf2689ffcbe867f9d44..1922e07b3c2d45bfab731d1c945d7e764aaaec10 100644
+index 1da4062c755ebdeed193b15aab839f7c63e8c98c..9f9dbef3dc05e53ab19c5e7d46df3dcddeca3c6b 100644
 --- a/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
 +++ b/Telegram/SourceFiles/inline_bots/bot_attach_web_view.cpp
-@@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "payments/payments_non_panel_process.h"
  #include "settings/sections/settings_premium.h"
  #include "storage/storage_account.h"
@@ -23,7 +23,7 @@ index 746fab972ce82fddcfedbcf2689ffcbe867f9d44..1922e07b3c2d45bfab731d1c945d7e76
  #include "storage/storage_domain.h"
  #include "ui/boxes/confirm_box.h"
  #include "ui/chat/attach/attach_bot_webview.h"
-@@ -1026,6 +1027,9 @@ void WebViewInstance::resolve() {
+@@ -1028,6 +1029,9 @@ void WebViewInstance::resolve() {
  			data.token,
  			(_context.maySkipConfirmation
  				? ConfirmType::None
@@ -49,7 +49,7 @@ index e005667226ffefe5419e89a3dc53e952fa8a7ad8..0cc4602994a5752d99f855f4a0715b4e
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 9bb63c31d16843d0df25640a5faba25e70b3eb7e..9ebe0265fae9170256a43c52433cf6d0a3eea1b5 100644
+index e7f25bdc645fd25b09d16c6d96c7e6dfda0550b6..887566800bc9b5a6a8855af09eaf29f257d84da1 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -135,6 +135,7 @@ const char kOptionInlineWithoutVia[] = "tele-inline-without-via";
@@ -85,7 +85,7 @@ index 9bb63c31d16843d0df25640a5faba25e70b3eb7e..9ebe0265fae9170256a43c52433cf6d0
  	return HideBotEditedOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index c53134b1eb54207c7fac622b62414af51d8e71cf..73747718f20fd3920b3c7af0828301bc838f2ef5 100644
+index abf5dab55f9dcf8df41689dde1841fcd715231a1..d0f53ec592500bb6b5f2386a1be718203caa0e85 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -130,6 +130,7 @@ extern const char kOptionInlineWithoutVia[];
@@ -105,10 +105,10 @@ index c53134b1eb54207c7fac622b62414af51d8e71cf..73747718f20fd3920b3c7af0828301bc
  [[nodiscard]] bool HideGiftButton();
  [[nodiscard]] rpl::producer<> HideGiftButtonChanges();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 9844df8da80c09d2cba50e713c325c4102f0d785..b07cbfdf1f0765941cc1a807f490166c305fc73a 100644
+index 13e749ca3849d2bcf717719fbea7e567e313c16f..1ca143511701ea58f22e1d07a82416baa184085c 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -111,6 +111,7 @@ struct Spec {
+@@ -115,6 +115,7 @@ struct Spec {
  		Toggle(kOptionInlineAsText),
  		Toggle(kOptionStartParam),
  		Toggle(kOptionHideBotEdited),

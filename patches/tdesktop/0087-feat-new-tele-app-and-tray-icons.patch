@@ -19189,10 +19189,10 @@ index 448f6990b2b7722ab617940f386b3b2ccafb61e7..c570cb4556f5b5621e5ef3c220e56ed8
 +    <circle fill="#888888" cx="243.34" cy="411.38" r="41.13"/>
  </svg>
 diff --git a/Telegram/Resources/qrc/telegram/telegram.qrc b/Telegram/Resources/qrc/telegram/telegram.qrc
-index 13236d6e81e33a16a4915b035dc857d26db6b821..79734e75e0920e5a4b3381a98ce3a5d400bb93bd 100644
+index a3b9edc88d9f0fb2d86e852509d517c4d5ec7d26..caeb1dca37b8e2e0db17d719a1547a43288010aa 100644
 --- a/Telegram/Resources/qrc/telegram/telegram.qrc
 +++ b/Telegram/Resources/qrc/telegram/telegram.qrc
-@@ -10,6 +10,7 @@
+@@ -11,6 +11,7 @@
      <file alias="art/themeimage.jpg">../../art/themeimage.jpg</file>
      <file alias="art/round_placeholder.jpg">../../art/round_placeholder.jpg</file>
      <file alias="art/tele_userpic.jpg">../../art/tele_userpic.jpg</file>
@@ -19201,10 +19201,10 @@ index 13236d6e81e33a16a4915b035dc857d26db6b821..79734e75e0920e5a4b3381a98ce3a5d4
      <file alias="art/premium/flecks.png">../../art/premium/flecks.png</file>
      <file alias="art/premium/star_texture.svg">../../art/premium/star_texture.svg</file>
 diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
-index d679afc519cf670a2f6b1babb7e1f2c0d5069d09..c47cb59646e486d795045dae3dd483abfbbf8222 100644
+index af43b02f20331012f773447f2055c29085d4112f..5829a08042e9d7d86cb4ca9d2ab6cd2e200e4cd9 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
-@@ -429,7 +429,7 @@ QImage *PeerData::userpicCloudImage(Ui::PeerUserpicView &view) const {
+@@ -450,7 +450,7 @@ QImage *PeerData::userpicCloudImage(Ui::PeerUserpicView &view) const {
  	} else if (const auto tele = Tele::ChangelogUserpic(this)) {
  		return tele;
  	} else if (isNotificationsUser()) {

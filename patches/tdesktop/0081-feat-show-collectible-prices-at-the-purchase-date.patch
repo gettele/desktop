@@ -10,16 +10,18 @@ Subject: [PATCH] feat: show collectible prices at the purchase date
  .../SourceFiles/tele/tele_collectible_price.h |  12 ++
  Telegram/SourceFiles/tele/tele_options.cpp    |  13 ++
  Telegram/SourceFiles/tele/tele_options.h      |   2 +
- .../ui/boxes/collectible_info_box.cpp         |  30 +--
- 7 files changed, 249 insertions(+), 12 deletions(-)
+ .../ui/boxes/collectible_info_box.cpp         |  27 ++-
+ .../ui/boxes/collectible_info_box.h           |   3 +-
+ .../wallet/wallet_collectible_username.cpp    |  19 +-
+ 9 files changed, 262 insertions(+), 18 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_collectible_price.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_collectible_price.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 4ba2e24208f1ffa7f2461742579e6bed66d36567..d835fe9c307613b3ca2a4fdf466fdd5442714de8 100644
+index f8cc718a0d890fcbd2384a05a728e233b035fadd..9026ef2c5d72b78d3d0bca992d63243cf0164c3f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3000,6 +3000,8 @@ PRIVATE
+@@ -3172,6 +3172,8 @@ PRIVATE
      tele/tele_changelog_section.h
      tele/tele_chat_backgrounds.cpp
      tele/tele_chat_backgrounds.h
@@ -324,7 +326,7 @@ index a51752df3dc7844b9b909ced14a03a8fe95030f8..e54a94749195c2f5e0258644ea513dd3
  void SetLinkRewrites(const QString &value);
  [[nodiscard]] rpl::producer<QString> LinkRewritesValue();
 diff --git a/Telegram/SourceFiles/ui/boxes/collectible_info_box.cpp b/Telegram/SourceFiles/ui/boxes/collectible_info_box.cpp
-index 746278ac7034735c15cfa26c20f48a3e5e583848..3de7fc4b37fb463135832e00ed8efb306bc6eb4d 100644
+index 1df44b3b618932524fbd2c218e81d10a699621b9..348d7a449abbd350b76256ae6a2ff2a03ad263f3 100644
 --- a/Telegram/SourceFiles/ui/boxes/collectible_info_box.cpp
 +++ b/Telegram/SourceFiles/ui/boxes/collectible_info_box.cpp
 @@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -335,48 +337,45 @@ index 746278ac7034735c15cfa26c20f48a3e5e583848..3de7fc4b37fb463135832e00ed8efb30
  
  #include "styles/style_boxes.h"
  #include "styles/style_chat_helpers.h"
-@@ -50,7 +51,9 @@ namespace {
- 	return langDateTime(base::unixtime::parse(date));
+@@ -95,7 +96,9 @@ CollectibleType DetectCollectibleType(const QString &entity) {
+ 		: CollectibleType::Username;
  }
  
--[[nodiscard]] TextWithEntities FormatPrice(const CollectibleInfo &info) {
-+[[nodiscard]] TextWithEntities FormatPrice(
+-TextWithEntities FormatCollectiblePrice(const CollectibleInfo &info) {
++TextWithEntities FormatCollectiblePrice(
 +		const CollectibleInfo &info,
 +		const QString &fiat) {
  	auto minor = Info::ChannelEarn::MinorPart(info.cryptoAmount);
  	if (minor.size() == 1 && minor.at(0) == '.') {
  		minor += '0';
-@@ -64,7 +67,6 @@ namespace {
+@@ -111,7 +114,7 @@ TextWithEntities FormatCollectiblePrice(const CollectibleInfo &info) {
  		: TextWithEntities{ ('{'
  			+ info.cryptoCurrency + ':' + QString::number(info.cryptoAmount)
  			+ '}') };
 -	const auto fiat = Ui::FillAmountAndCurrency(info.amount, info.currency);
++
  	return Ui::Text::Wrapped(
  		price,
  		EntityType::Bold
-@@ -219,21 +221,25 @@ void CollectibleInfoBox(
+@@ -193,19 +196,23 @@ void CollectibleInfoBox(
  
  	box->addRow(MakeOwnerCell(box, info), st::collectibleOwnerPadding);
  
--	const auto text = ((type == CollectibleType::Phone)
--		? tr::lng_collectible_phone_info
--		: tr::lng_collectible_username_info)(
--			tr::now,
--			lt_date,
--			TextWithEntities{ FormatDate(info.date) },
--			lt_price,
--			FormatPrice(info),
--			tr::rich);
+-	const auto text = tr::lng_collectible_phone_info(
+-		tr::now,
+-		lt_date,
+-		TextWithEntities{ FormatDate(info.date) },
+-		lt_price,
+-		FormatCollectiblePrice(info),
+-		tr::rich);
 +	const auto text = [=](const QString &fiat) {
-+		return ((type == CollectibleType::Phone)
-+			? tr::lng_collectible_phone_info
-+			: tr::lng_collectible_username_info)(
-+				tr::now,
-+				lt_date,
-+				TextWithEntities{ FormatDate(info.date) },
-+				lt_price,
-+				FormatPrice(info, fiat),
-+				tr::rich);
++		return tr::lng_collectible_phone_info(
++			tr::now,
++			lt_date,
++			TextWithEntities{ FormatDate(info.date) },
++			lt_price,
++			FormatCollectiblePrice(info, fiat),
++			tr::rich);
 +	};
  	const auto label = box->addRow(
  		object_ptr<Ui::FlatLabel>(box, st::collectibleInfo),
@@ -390,3 +389,57 @@ index 746278ac7034735c15cfa26c20f48a3e5e583848..3de7fc4b37fb463135832e00ed8efb30
  
  	const auto more = box->addRow(
  		object_ptr<Ui::RoundButton>(
+diff --git a/Telegram/SourceFiles/ui/boxes/collectible_info_box.h b/Telegram/SourceFiles/ui/boxes/collectible_info_box.h
+index 0ec9f9dd4ab04fb9227905da61009e06a46ea617..ec02ee6d346540f3e0ed39cca6bd09c167048c3f 100644
+--- a/Telegram/SourceFiles/ui/boxes/collectible_info_box.h
++++ b/Telegram/SourceFiles/ui/boxes/collectible_info_box.h
+@@ -34,7 +34,8 @@ struct CollectibleInfo {
+ };
+ 
+ [[nodiscard]] TextWithEntities FormatCollectiblePrice(
+-	const CollectibleInfo &info);
++	const CollectibleInfo &info,
++	const QString &fiat);
+ 
+ void CollectibleInfoBox(not_null<Ui::GenericBox*> box, CollectibleInfo info);
+ 
+diff --git a/Telegram/SourceFiles/wallet/wallet_collectible_username.cpp b/Telegram/SourceFiles/wallet/wallet_collectible_username.cpp
+index a04bea5056ff12658c20635ecdbc3d002321daf6..9a88d9a2130dff1c9e235c66d0023a1c80bcad48 100644
+--- a/Telegram/SourceFiles/wallet/wallet_collectible_username.cpp
++++ b/Telegram/SourceFiles/wallet/wallet_collectible_username.cpp
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "main/session/session_show.h"
+ #include "main/main_session.h"
+ #include "settings/settings_credits_graphics.h"
++#include "tele/tele_collectible_price.h"
+ #include "ui/boxes/collectible_info_box.h"
+ #include "ui/controls/table_rows.h"
+ #include "ui/controls/userpic_button.h"
+@@ -437,16 +438,20 @@ void CollectibleUsernameBox(
+ 		tr::lng_wallet_collectible_purchased(),
+ 		rpl::single(tr::marked(langDayOfMonthFull(
+ 			base::unixtime::parse(data.vpurchase_date().v).date()))));
++	const auto price = Ui::CollectibleInfo{
++		.entity = item.key,
++		.cryptoAmount = data.vcrypto_amount().v,
++		.amount = data.vamount().v,
++		.cryptoCurrency = qs(data.vcrypto_currency()),
++		.currency = qs(data.vcurrency()),
++		.date = data.vpurchase_date().v,
++	};
+ 	Ui::AddTableRow(
+ 		table,
+ 		tr::lng_wallet_collectible_bought_for(),
+-		rpl::single(Ui::FormatCollectiblePrice({
+-			.entity = item.key,
+-			.cryptoAmount = data.vcrypto_amount().v,
+-			.amount = data.vamount().v,
+-			.cryptoCurrency = qs(data.vcrypto_currency()),
+-			.currency = qs(data.vcurrency()),
+-		})));
++		Tele::CollectibleFiatValue(price) | rpl::map([=](const QString &fiat) {
++			return Ui::FormatCollectiblePrice(price, fiat);
++		}));
+ 	Ui::AddSkip(content);
+ 
+ 	auto actions = std::vector<Ui::UniqueGiftCoverAction>();

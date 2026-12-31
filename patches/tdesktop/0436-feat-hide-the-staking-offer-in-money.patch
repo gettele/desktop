@@ -1,0 +1,171 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Sat, 12 Dec 2026 17:08:14 +0300
+Subject: [PATCH] feat: hide the staking offer in money
+
+---
+ Telegram/Resources/tele/translations/ru.json    |  2 ++
+ Telegram/Resources/tele/translations/uk.json    |  2 ++
+ Telegram/SourceFiles/settings/settings_tele.cpp |  5 +++++
+ Telegram/SourceFiles/tele/tele_options.cpp      | 17 +++++++++++++++++
+ Telegram/SourceFiles/tele/tele_options.h        |  2 ++
+ Telegram/SourceFiles/tele/tele_settings_io.cpp  |  1 +
+ Telegram/SourceFiles/wallet/wallet_staking.cpp  |  8 +++++++-
+ 7 files changed, 36 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index 5d468924877b6d21def95f1ef5024c445d91ca14..ff861f2f0ebb75deb4c3ac9b33252399105503ad 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -1248,6 +1248,7 @@
+ 		"Hide the All chats folder": "Скрывать папку «Все чаты»",
+ 		"Hide the gift button in the message field": "Скрывать кнопку подарка в поле ввода",
+ 		"Hide the proxy sponsor channel": "Скрывать спонсорский канал прокси",
++		"Hide the staking offer": "Скрывать предложение стейкинга",
+ 		"Hide unread counters": "Скрывать счётчики непрочитанных",
+ 		"Hide unread mention markers": "Скрывать значки непрочитанных упоминаний",
+ 		"Hide unread reaction markers": "Скрывать значки непрочитанных реакций",
+@@ -2301,6 +2302,7 @@
+ 		"The .zip has no index.ts or index.js.": "В .zip нет index.ts или index.js.",
+ 		"The .zip installs into the folder %1, which is already in the scripts folder. Replace it?": "Из .zip будет установлена папка %1, а она уже есть в папке скриптов. Заменить её?",
+ 		"The .zip is too big: at most %1 files and %2 MB unpacked.": "Слишком большой .zip: не больше %1 файлов и %2 МБ в распакованном виде.",
++		"The Earn per year card in Money, while you have nothing staked.": "Карточку стейкинга в Money, пока у вас ничего не вложено.",
+ 		"The MTProto console needs a webview, which isn't available right now.": "Встроенный браузер недоступен, поэтому консоль MTProto не может открыться.",
+ 		"The MTProto inspector needs a webview, which isn't available right now.": "Встроенный браузер недоступен, поэтому инспектор MTProto не может открыться.",
+ 		"The TGS failed the self-check.": "TGS не прошёл самопроверку.",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 89dc2ad1a37f66770722ab94d60706b14ee375a7..d664eb4ef59d1a9459c36915568229d83c58607c 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -1248,6 +1248,7 @@
+ 		"Hide the All chats folder": "Приховати папку «Усі чати»",
+ 		"Hide the gift button in the message field": "Приховати кнопку подарунка в полі введення",
+ 		"Hide the proxy sponsor channel": "Приховати спонсорський канал проксі",
++		"Hide the staking offer": "Приховувати пропозицію стейкінгу",
+ 		"Hide unread counters": "Приховати лічильники непрочитаних",
+ 		"Hide unread mention markers": "Приховати позначки непрочитаних згадок",
+ 		"Hide unread reaction markers": "Приховати позначки непрочитаних реакцій",
+@@ -2301,6 +2302,7 @@
+ 		"The .zip has no index.ts or index.js.": "У .zip немає index.ts або index.js.",
+ 		"The .zip installs into the folder %1, which is already in the scripts folder. Replace it?": "З .zip буде встановлено папку %1, а вона вже є в папці скриптів. Замінити її?",
+ 		"The .zip is too big: at most %1 files and %2 MB unpacked.": "Завеликий .zip: не більше ніж %1 файлів і %2 МБ у розпакованому вигляді.",
++		"The Earn per year card in Money, while you have nothing staked.": "Картку стейкінгу в Money, поки у вас нічого не вкладено.",
+ 		"The MTProto console needs a webview, which isn't available right now.": "Консолі MTProto потрібен webview, який зараз недоступний.",
+ 		"The MTProto inspector needs a webview, which isn't available right now.": "Інспектору MTProto потрібен webview, який зараз недоступний.",
+ 		"The TGS failed the self-check.": "TGS не пройшов самоперевірку.",
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index 244eb0a9ff9d236f2b44776bc3adfd5cd4aca343..1ed004ab659609a38ecec1163d1e55bec70b8fd2 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -3252,6 +3252,11 @@ void FillChats(SectionBuilder &builder) {
+ 		::Tele::kOptionIncomingTransfersBadge,
+ 		{ u"wallet"_q, u"grams"_q, u"received"_q, u"counter"_q },
+ 		{ Off(::Tele::kOptionNoMoney) });
++	AddOptionToggle(
++		builder,
++		::Tele::kOptionHideStakingOffer,
++		{ u"wallet"_q, u"staking"_q, u"earn"_q, u"grams"_q },
++		{ Off(::Tele::kOptionNoMoney) });
+ 	AddOptionToggle(
+ 		builder,
+ 		::Tele::kOptionNoWidgets,
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index 198f8d056a8735e8534d920f9aa9671accfe4ba6..64ea1f0c9c2117952892ff729952418b324fe9b3 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -105,6 +105,7 @@ const char kOptionNoNews[] = "tele-no-news";
+ const char kOptionMoneyHideBalances[] = "tele-money-hide-balances";
+ const char kOptionIncomingTransfersNotify[] = "tele-money-incoming-notify";
+ const char kOptionIncomingTransfersBadge[] = "tele-money-incoming-badge";
++const char kOptionHideStakingOffer[] = "tele-hide-staking-offer";
+ const char kOptionEmojiPanelClick[] = "tele-emoji-panel-click";
+ const char kOptionAttachMenuClick[] = "tele-attach-menu-click";
+ const char kOptionPinSets[] = "tele-pin-sets";
+@@ -1131,6 +1132,12 @@ base::options::toggle EditTimeOption({
+ 	.name = "Show the edit time on edited messages",
+ });
+ 
++base::options::toggle HideStakingOfferOption({
++	.id = kOptionHideStakingOffer,
++	.name = "Hide the staking offer",
++	.description = "The Earn per year card in Money, while you have nothing staked.",
++});
++
+ base::options::toggle ForwardOriginalDateOption({
+ 	.id = kOptionForwardOriginalDate,
+ 	.name = "Show when forwarded posts were first sent",
+@@ -3296,6 +3303,16 @@ bool ForwardOriginalDate() {
+ 	return ForwardOriginalDateOption.value();
+ }
+ 
++rpl::producer<bool> HideStakingOfferValue() {
++	return rpl::single(
++		rpl::empty
++	) | rpl::then(
++		HideStakingOfferOption.changes()
++	) | rpl::map([] {
++		return HideStakingOfferOption.value();
++	});
++}
++
+ rpl::producer<bool> ForwardOriginalDateValue() {
+ 	return rpl::single(
+ 		rpl::empty
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index c7351c5c5b3b4b7a66f5b4cff5764f208db9df8c..402ec014e9e0d15fe8e2dfac6d6fe19f28062c6e 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -136,6 +136,7 @@ extern const char kOptionMessageSeconds[];
+ extern const char kOptionShortMediaPosition[];
+ extern const char kOptionEditTime[];
+ extern const char kOptionForwardOriginalDate[];
++extern const char kOptionHideStakingOffer[];
+ extern const char kOptionEditHistory[];
+ extern const char kOptionEditHistoryPersist[];
+ extern const char kOptionReadLog[];
+@@ -515,6 +516,7 @@ void SetHiddenWords(const QString &value);
+ [[nodiscard]] rpl::producer<bool> EditTimeValue();
+ [[nodiscard]] bool ForwardOriginalDate();
+ [[nodiscard]] rpl::producer<bool> ForwardOriginalDateValue();
++[[nodiscard]] rpl::producer<bool> HideStakingOfferValue();
+ [[nodiscard]] bool MessageSeconds();
+ [[nodiscard]] rpl::producer<bool> MessageSecondsValue();
+ [[nodiscard]] bool EditHistory();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index bcb4d313caa7e80643e60294581b894e67e5aa68..de92f75b10fc9ecbbd82c9314f820c1577493842 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -226,6 +226,7 @@ struct Spec {
+ 		Toggle(kOptionMoneyHideBalances),
+ 		Toggle(kOptionIncomingTransfersNotify),
+ 		Toggle(kOptionIncomingTransfersBadge),
++		Toggle(kOptionHideStakingOffer),
+ 		Toggle(kOptionEmojiPanelClick),
+ 		Toggle(kOptionAttachMenuClick),
+ 		Toggle(kOptionPinSets),
+diff --git a/Telegram/SourceFiles/wallet/wallet_staking.cpp b/Telegram/SourceFiles/wallet/wallet_staking.cpp
+index 3fc00de7ced7898091c12f8bc04c54451a23027d..9e9929afe07eafb8b9cab24c37de7ff68ddecbf5 100644
+--- a/Telegram/SourceFiles/wallet/wallet_staking.cpp
++++ b/Telegram/SourceFiles/wallet/wallet_staking.cpp
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "main/session/session_show.h"
+ #include "main/main_app_config.h"
+ #include "main/main_session.h"
++#include "tele/tele_options.h"
+ #include "ui/controls/feature_list.h"
+ #include "ui/controls/table_rows.h"
+ #include "ui/controls/ton_common.h"
+@@ -743,7 +744,12 @@ void AddStakingCard(
+ 	});
+ 
+ 	wrap->toggleOn(
+-		countdown->infoValue() | rpl::map(CardShown),
++		rpl::combine(
++			countdown->infoValue(),
++			Tele::HideStakingOfferValue()
++		) | rpl::map([](const std::optional<StakingInfo> &info, bool hide) {
++			return CardShown(info) && !(hide && info->stakedNano <= 0);
++		}),
+ 		anim::type::normal);
+ 
+ 	AddStakingRemainingLine(container, show, countdown);

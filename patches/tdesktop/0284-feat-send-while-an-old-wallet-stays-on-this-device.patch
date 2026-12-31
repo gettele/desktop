@@ -30,7 +30,7 @@ index 33c33d3a70c8021532644e44b1246de160328094..f36ec1f4f68bebc07da7bcddaa0864a7
  		builder,
  		::Tele::kOptionSecretChats,
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index b219e357a1c175d7b8f832e4c33904a9ed484594..b63307910472cb3abf4340a1c2c6820337aafb98 100644
+index 87fd6704e563a8b3e98bf17cc365e01175ab97f0..b0f31068cb77897af04da9b2465129e476c34bfe 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -39,6 +39,7 @@ const char kOptionSmallWindow[] = "tele-small-window";
@@ -66,7 +66,7 @@ index b219e357a1c175d7b8f832e4c33904a9ed484594..b63307910472cb3abf4340a1c2c68203
  	return SecretChatsOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index a51875b7effde3c2d8116882c8817b4fe5691a67..65b88fe347cf354e8a6653a3a048324872b2f08d 100644
+index 7d3db1eecdd59618bddb3fcf1eff5ba0216be9e2..47bfc12a7efe942130b671659ef433965646eafa 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -34,6 +34,7 @@ extern const char kOptionSmallWindow[];
@@ -86,10 +86,10 @@ index a51875b7effde3c2d8116882c8817b4fe5691a67..65b88fe347cf354e8a6653a3a0483248
  [[nodiscard]] QString CallButton();
  void SetCallButton(const QString &value);
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 0524167b7e69888009ab958cf91a96d4adb6a7a0..767bbbe72fc620a09fcceefca31b13608bf600e9 100644
+index 4ff23a4725fec5c88141bfe2f3fcab8ad201c2b2..865c0845f6beb9c32aa590f22e7563ae103c7c28 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -127,6 +127,7 @@ struct Spec {
+@@ -131,6 +131,7 @@ struct Spec {
  		Toggle(kOptionFontFix),
  		Toggle(kOptionForceWallet),
  		Toggle(kOptionWalletRotate),
@@ -122,10 +122,10 @@ index 3cc60dffce7f64d68081af908a3f8f01e3897ebf..7d8d4e4c848d7cc76e4aec34a450936e
  			// for, and no wait can clear it. The press goes back there once,
  			// and ends if the box is dismissed without switching: nothing
 diff --git a/Telegram/SourceFiles/wallet/wallet_content.cpp b/Telegram/SourceFiles/wallet/wallet_content.cpp
-index 00f266dd09fad1fd642f82540c4a3b540c186611..8928249f4a1d5b679dda349e6293c63f58152f43 100644
+index 818bd9e790fbe7c55d871c791333cb629e03c736..59580e1913806ec79d07cf3e0e0cec546c58e5b7 100644
 --- a/Telegram/SourceFiles/wallet/wallet_content.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_content.cpp
-@@ -11024,7 +11024,7 @@ void RunKeyRequiringAction(
+@@ -11013,7 +11013,7 @@ void RunKeyRequiringAction(
  		return;
  	}
  	const auto state = show->session().wallet().deviceCustodyState();
@@ -134,7 +134,7 @@ index 00f266dd09fad1fd642f82540c4a3b540c186611..8928249f4a1d5b679dda349e6293c63f
  		// Resolving the conflict lands no key: it drops the parked record
  		// or exports its phrase. The same press climbs this ladder again
  		// once the parked wallet is switched away, into whatever the served
-@@ -13301,7 +13301,13 @@ void WalletConflictBox(
+@@ -13290,7 +13290,13 @@ void WalletConflictBox(
  	box->addRow(
  		object_ptr<Ui::FlatLabel>(
  			box,
@@ -149,7 +149,7 @@ index 00f266dd09fad1fd642f82540c4a3b540c186611..8928249f4a1d5b679dda349e6293c63f
  			st::boxLabel),
  		st::boxRowPadding);
  
-@@ -13348,7 +13354,7 @@ void WalletConflictBox(
+@@ -13337,7 +13343,7 @@ void WalletConflictBox(
  				WalletRevealFlow(show, key);
  			});
  			const auto switchNow = actions.add(
@@ -159,7 +159,7 @@ index 00f266dd09fad1fd642f82540c4a3b540c186611..8928249f4a1d5b679dda349e6293c63f
  			switchNow->setClickedCallback([=] {
  				if (state->busy) {
 diff --git a/Telegram/SourceFiles/wallet/wallet_session.cpp b/Telegram/SourceFiles/wallet/wallet_session.cpp
-index e6e90b04fa5cb5d205c73d63099401a0ce4eedfc..428395b62741e026ca7bb7f8a77bae4066ccf88f 100644
+index 91a0ec1e1f02cea2e092ab263b4a3716f0ea4ebb..9983354b2489e02df184fab83f87d302f5a72575 100644
 --- a/Telegram/SourceFiles/wallet/wallet_session.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_session.cpp
 @@ -571,6 +571,18 @@ struct MergedHead {
@@ -181,7 +181,7 @@ index e6e90b04fa5cb5d205c73d63099401a0ce4eedfc..428395b62741e026ca7bb7f8a77bae40
  // WHY: a parked record at the served address is an older key of this
  // same account, so its balance is the one the card already shows.
  [[nodiscard]] QString CheckableParkedAddress(
-@@ -3260,20 +3272,31 @@ bool Session::commentAccessReady() const {
+@@ -3270,20 +3282,31 @@ bool Session::commentAccessReady() const {
  
  bool Session::commentAccessAvailable() const {
  	const auto identity = transferWalletIdentity();
@@ -219,7 +219,7 @@ index e6e90b04fa5cb5d205c73d63099401a0ce4eedfc..428395b62741e026ca7bb7f8a77bae40
  }
  
  bool Session::commentScopeCurrent(
-@@ -5414,6 +5437,31 @@ DeviceCustodyState Session::deviceCustodyState() const {
+@@ -5424,6 +5447,31 @@ DeviceCustodyState Session::deviceCustodyState() const {
  	return _deviceCustody.current();
  }
  
@@ -252,10 +252,10 @@ index e6e90b04fa5cb5d205c73d63099401a0ce4eedfc..428395b62741e026ca7bb7f8a77bae40
  -> rpl::producer<DeviceCustodyState> {
  	return _deviceCustody.value();
 diff --git a/Telegram/SourceFiles/wallet/wallet_session.h b/Telegram/SourceFiles/wallet/wallet_session.h
-index d798e80abf14ab79ae5816f0187bced2fcab02be..50dfda4743e3500da1dd7ffb16b49e2ba2e83345 100644
+index cde5676fdebec9443f3f0e6ed105f239aad8c655..1dd784f31d28f40a5ac3bfce220ed48c11814041 100644
 --- a/Telegram/SourceFiles/wallet/wallet_session.h
 +++ b/Telegram/SourceFiles/wallet/wallet_session.h
-@@ -628,6 +628,7 @@ public:
+@@ -629,6 +629,7 @@ public:
  	[[nodiscard]] std::optional<BackupDisableApproval> backupDisableApproval();
  	[[nodiscard]] VaultRuntime &vault() const;
  	[[nodiscard]] DeviceCustodyState deviceCustodyState() const;

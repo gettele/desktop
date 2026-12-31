@@ -162,7 +162,7 @@ index 8ca7ddbd4075dea631d0f0a6e22a103cb5c254b8..ed9aaae468f591a8c4aa51c0185b01eb
  
  void QuoteDeletedCaption(Api::MessageToSend &message) {
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index eb038743b6e437f1dd6d089cc93e0500e5f02b11..e52914f37f0a99ff110721cba31c8977b2109588 100644
+index 0ab366e795fa6e9cf487eeb6e39c2ae842c851a9..0b4b2fb5b6374f6081e01ecf6849e395261ec8e4 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -81,6 +81,7 @@ const char kOptionKeepDeletedSaved[] = "tele-keep-deleted-saved";
@@ -211,7 +211,7 @@ index eb038743b6e437f1dd6d089cc93e0500e5f02b11..e52914f37f0a99ff110721cba31c8977
  	return RevealSpoilersOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index d43a2413a04725683b432a95c2d6d148ae1835c7..edbbf2185b740df03cc495e6f5a7882b2421107a 100644
+index 0b3be176565ff49d7bf4da6cb0922aa70cf2db5b..af06e07c76a21d55fff2ebe7cef434c329931313 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -76,6 +76,7 @@ extern const char kOptionKeepDeletedSaved[];
@@ -233,10 +233,10 @@ index d43a2413a04725683b432a95c2d6d148ae1835c7..edbbf2185b740df03cc495e6f5a7882b
  [[nodiscard]] rpl::producer<> RevealSpoilersChanges();
  [[nodiscard]] bool CodeLineNumbers();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index f75336b907ff6aee20fe03ca3af4bb6d44ecab23..278baec2e568e59745df4b6a9260ae65ef3505bb 100644
+index 62b9c289a4588dcc2937e2060cedd06e90a21a74..eedf70d5345694939132de9426129ba9dfca792a 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -233,6 +233,9 @@ struct Spec {
+@@ -237,6 +237,9 @@ struct Spec {
  			kOptionGroupCallButton,
  			{ QString(), u"hide"_q, u"confirm"_q }),
  		Choice(kOptionDeletedReply, { QString(), u"quote"_q }),

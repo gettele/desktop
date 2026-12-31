@@ -28,10 +28,10 @@ Subject: [PATCH] feat: streamer mode
  create mode 100644 Telegram/SourceFiles/tele/tele_streamer_mode.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index bd90f5114cc3bcb97ff6869a400ba5ce8ba2e39b..a578f7b790326c4344872c0b37d4469d4f346fb2 100644
+index edf40520aa76acc601390e1bc15f5772dfac24ba..d9325c40bda7fab6d18d95a4cc829c5c5a0d361d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3166,6 +3166,8 @@ PRIVATE
+@@ -3338,6 +3338,8 @@ PRIVATE
      tele/tele_silent.h
      tele/tele_spoilers.cpp
      tele/tele_spoilers.h
@@ -41,7 +41,7 @@ index bd90f5114cc3bcb97ff6869a400ba5ce8ba2e39b..a578f7b790326c4344872c0b37d4469d
      tele/tele_streaming_audio.h
      tele/tele_time.cpp
 diff --git a/Telegram/SourceFiles/boxes/peers/edit_contact_box.cpp b/Telegram/SourceFiles/boxes/peers/edit_contact_box.cpp
-index e1753562112937729b18c36e2944f48d42eda09c..206eb3562dda616640dc4151a1ac4cc0e7d3920f 100644
+index 0ba34250f911db5dafae3d99ec02db5aea5ca92a..6ea4ac8a878c382906edddac5fb516d1ff66a7a0 100644
 --- a/Telegram/SourceFiles/boxes/peers/edit_contact_box.cpp
 +++ b/Telegram/SourceFiles/boxes/peers/edit_contact_box.cpp
 @@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -52,7 +52,7 @@ index e1753562112937729b18c36e2944f48d42eda09c..206eb3562dda616640dc4151a1ac4cc0
  #include "ui/text/format_values.h" // Ui::FormatPhone
  #include "ui/text/text_entity.h"
  #include "ui/widgets/fields/input_field.h"
-@@ -305,7 +306,7 @@ void Controller::setupCover() {
+@@ -309,7 +310,7 @@ void Controller::setupCover() {
  			_box,
  			_window,
  			_user,
@@ -85,18 +85,18 @@ index 24b590ad9c64e20aa17bb7873756bd1cb4584356..1ae5d62b186848135e38b567a7db93dd
  				? QString()
  				: peer->session().createInternalLinkFull(username)),
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_values.cpp b/Telegram/SourceFiles/info/profile/info_profile_values.cpp
-index d5419931f3a80a4db8e1a87cdd8eeddb7d9842c3..61d3411b94411e6e76f7a281680cdeff4920cbea 100644
+index 548a7e058dbecc24aa2e2ae081e95e60fd10dfb8..05ec01a4d88573a4b6e87656a93cc5c17f913320 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_values.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_values.cpp
-@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "main/main_session_settings.h"
  #include "ui/text/format_values.h" // Ui::FormatPhone
  #include "ui/text/text_utilities.h"
 +#include "tele/tele_streamer_mode.h"
  #include "tele/tele_username_aliases.h"
  
- namespace Info {
-@@ -169,7 +170,7 @@ rpl::producer<TextWithEntities> PhoneWithSpoilerValue(
+ #include <QtCore/QDate>
+@@ -172,7 +173,7 @@ rpl::producer<TextWithEntities> PhoneWithSpoilerValue(
  		return phone;
  	}
  	return rpl::combine(
@@ -106,18 +106,18 @@ index d5419931f3a80a4db8e1a87cdd8eeddb7d9842c3..61d3411b94411e6e76f7a281680cdeff
  	) | rpl::map([](const TextWithEntities &phone, bool hidden) {
  		return hidden
 diff --git a/Telegram/SourceFiles/settings/business/settings_chat_links.cpp b/Telegram/SourceFiles/settings/business/settings_chat_links.cpp
-index 06c5f51eb9756980768361df799ed70658c331c4..2a940e79ba4b1662a9226a90bc5912d480d36c97 100644
+index 6dbd2ef9e72cfa6cbf15852b186e9e8b3de8bb70..16f5a7f6aa8384b85041dd20b8a701c34d79d5dc 100644
 --- a/Telegram/SourceFiles/settings/business/settings_chat_links.cpp
 +++ b/Telegram/SourceFiles/settings/business/settings_chat_links.cpp
-@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_app_config.h"
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "main/main_session.h"
+ #include "mtproto/mtproto_response.h"
  #include "settings/business/settings_recipients_helper.h"
 +#include "tele/tele_streamer_mode.h"
  #include "ui/boxes/confirm_box.h"
  #include "ui/controls/emoji_button.h"
  #include "ui/toast/toast.h"
-@@ -793,9 +794,14 @@ void ChatLinks::setupContent(
+@@ -805,9 +806,14 @@ void ChatLinks::setupContent(
  				tr::marked)
  			: tr::link(links[0], "https://" + links[0]);
  	};
@@ -136,7 +136,7 @@ index 06c5f51eb9756980768361df799ed70658c331c4..2a940e79ba4b1662a9226a90bc5912d4
  		content,
  		tr::lng_chat_links_footer(
 diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-index e2a7a6916b0f5641a67e9bbf22ef8c2d585ca746..b1bf5c515e7821794257394eb2170102a873d906 100644
+index bd7b629ceb47b21ebb357c676ca454311697692e..ab02728f25a7e80d6766c886366a0614cb2d8524 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
 @@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -147,7 +147,7 @@ index e2a7a6916b0f5641a67e9bbf22ef8c2d585ca746..b1bf5c515e7821794257394eb2170102
  #include "api/api_cloud_password.h"
  #include "api/api_credits.h"
  #include "api/api_global_privacy.h"
-@@ -266,9 +267,9 @@ void Cover::initViewers() {
+@@ -269,9 +270,9 @@ void Cover::initViewers() {
  		refreshNameGeometry(width());
  	}, lifetime());
  
@@ -159,7 +159,7 @@ index e2a7a6916b0f5641a67e9bbf22ef8c2d585ca746..b1bf5c515e7821794257394eb2170102
  		_phoneText = value.text;
  		updatePhoneText();
  	}, lifetime());
-@@ -893,8 +894,8 @@ void SetupValidatePhoneNumberSuggestion(
+@@ -910,8 +911,8 @@ void SetupValidatePhoneNumberSuggestion(
  		content,
  		tr::lng_settings_suggestion_phone_number_title(
  			lt_phone,
@@ -171,7 +171,7 @@ index e2a7a6916b0f5641a67e9bbf22ef8c2d585ca746..b1bf5c515e7821794257394eb2170102
  			st::boxRowPadding.left()
  				- st::defaultSubsectionTitlePadding.left(),
 diff --git a/Telegram/SourceFiles/settings/settings_privacy_controllers.cpp b/Telegram/SourceFiles/settings/settings_privacy_controllers.cpp
-index c0ac5c7a7d198a3924df5b6809e97bf783f2c014..784e04ff8a6637e2237b30f9d8f4b3c9c16c959d 100644
+index ebbb0ef43665280f225efb692c0af9a4d30c5931..0df3857ebbca36ed26c13838ab35d3cd79b3ffc4 100644
 --- a/Telegram/SourceFiles/settings/settings_privacy_controllers.cpp
 +++ b/Telegram/SourceFiles/settings/settings_privacy_controllers.cpp
 @@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -182,7 +182,7 @@ index c0ac5c7a7d198a3924df5b6809e97bf783f2c014..784e04ff8a6637e2237b30f9d8f4b3c9
  #include "ui/boxes/confirm_box.h"
  #include "ui/chat/chat_style.h"
  #include "ui/chat/chat_theme.h"
-@@ -459,7 +460,7 @@ std::unique_ptr<PeerListRow> BlockedBoxController::createRow(
+@@ -460,7 +461,7 @@ std::unique_ptr<PeerListRow> BlockedBoxController::createRow(
  		const auto user = peer->asUser();
  		if (!user) {
  			return tr::lng_group_status(tr::now);
@@ -375,10 +375,10 @@ index e2a0e358e0b606bf9c97b576a0fdb67771913602..b9c0e6a36976137279263342f201c813
  	}, lifetime);
  }
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 4f3b5a11d28da1f6ba5d2d504e4ec7914d91ec94..2ec702cc5d07fd6c58bd0ff0e5103fce698416fd 100644
+index e5462168e940cfb4b26869d21694b7fd01ec1e0d..db739d2ec5cf11566984bc9c2b3d660f492b870f 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -160,6 +160,8 @@ struct Spec {
+@@ -164,6 +164,8 @@ struct Spec {
  		Toggle(kOptionKeepSecretMedia),
  		Toggle(kOptionScreenshotSecretMedia),
  		Toggle(kOptionAllowScreenCapture),
@@ -570,10 +570,10 @@ index b7b5e337474c4aa513ca9ea8ec0554dcab0c1225..2d053272c125810c4f97f335c00bbd8b
  	not_null<Window::Controller*> window);
  
 diff --git a/Telegram/SourceFiles/window/main_window.cpp b/Telegram/SourceFiles/window/main_window.cpp
-index 65eb88e326d37b2ba4297ab6d6da849793331f01..544dd6a7c6395a97f6dda2ccad0ceff716ffc708 100644
+index ed4e80bca25f6b0f490b352144d582040ea40ea2..73c2e9bd5297a37150b569587327a68d4d100c86 100644
 --- a/Telegram/SourceFiles/window/main_window.cpp
 +++ b/Telegram/SourceFiles/window/main_window.cpp
-@@ -996,7 +996,7 @@ void MainWindow::updateTitle() {
+@@ -998,7 +998,7 @@ void MainWindow::updateTitle() {
  
  	const auto suffix = nativeTitleSuffix();
  	const auto settings = Core::App().settings().windowTitleContent();
@@ -583,18 +583,18 @@ index 65eb88e326d37b2ba4297ab6d6da849793331f01..544dd6a7c6395a97f6dda2ccad0ceff7
  		? 0
  		: Core::App().unreadBadge();
 diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/SourceFiles/window/notifications_manager.cpp
-index 779d2bbce3d1026331f0e1a42b411c50f130eb3b..5441ca1d768c0d061f43911de3a3cf4110795464 100644
+index 65a0a8b01dc30a739a67846ec87d56a1479af11c..e67e0a0c8daaa32241985212fa596664817f0181 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager.cpp
-@@ -42,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "mtproto/mtproto_config.h"
+@@ -44,6 +44,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "platform/platform_notifications_manager.h"
+ #include "storage/storage_account.h"
  #include "tele/tele_mute.h"
 +#include "tele/tele_options.h"
  #include "window/notifications_manager_default.h"
  #include "window/window_controller.h"
  #include "window/window_session_controller.h"
-@@ -1281,7 +1282,8 @@ Manager::DisplayOptions Manager::getNotificationOptions(
+@@ -1356,7 +1357,8 @@ Manager::DisplayOptions Manager::getNotificationOptions(
  		HistoryItem *item,
  		Data::ItemNotificationType type) const {
  	const auto hideEverything = Core::App().passcodeLocked()
@@ -605,7 +605,7 @@ index 779d2bbce3d1026331f0e1a42b411c50f130eb3b..5441ca1d768c0d061f43911de3a3cf41
  	const auto peer = item ? item->history()->peer.get() : nullptr;
  	const auto topic = item ? item->topic() : nullptr;
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 7f87a2c65b97dee576bcbd442cb4fe436ccb0573..47f3621870ea861a20d2dd1a1d2ef07d57428376 100644
+index 5443ae5dedba576d32840b743a0ebc4d06c34dda..17a714ff568d29b6bd368464e2642b0cb01539f3 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -616,7 +616,7 @@ index 7f87a2c65b97dee576bcbd442cb4fe436ccb0573..47f3621870ea861a20d2dd1a1d2ef07d
  
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
  #include "styles/style_menu_icons.h"
-@@ -865,6 +866,7 @@ void MainMenu::setupMenu() {
+@@ -871,6 +872,7 @@ void MainMenu::setupMenu() {
  	}, _nightThemeToggle->lifetime());
  
  	Tele::AddGhostMenuToggle(_menu);

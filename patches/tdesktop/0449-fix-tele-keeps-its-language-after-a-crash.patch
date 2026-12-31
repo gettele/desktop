@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 24 Dec 2026 13:10:40 +0300
+Subject: [PATCH] fix: tele keeps its language after a crash
+
+---
+ Telegram/SourceFiles/tele/tele_translations.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/Telegram/SourceFiles/tele/tele_translations.cpp b/Telegram/SourceFiles/tele/tele_translations.cpp
+index 3dfa059b7e66ef3a43f77f112bc0902137460ee7..8ed617f1b3bae61acfde324f0eaba866f5281638 100644
+--- a/Telegram/SourceFiles/tele/tele_translations.cpp
++++ b/Telegram/SourceFiles/tele/tele_translations.cpp
+@@ -103,9 +103,11 @@ void Watch() {
+ 		return;
+ 	}
+ 	Watching = true;
++	Dirty = true;
+ 	static auto lifetime = rpl::lifetime();
+ 	rpl::merge(
+ 		Lang::GetInstance().updated(),
++		Lang::GetInstance().idChanges() | rpl::to_empty,
+ 		TeleLanguageValue() | rpl::skip(1) | rpl::to_empty
+ 	) | rpl::on_next([] {
+ 		Dirty = true;

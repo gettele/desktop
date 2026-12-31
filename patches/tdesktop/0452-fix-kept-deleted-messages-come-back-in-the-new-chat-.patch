@@ -1,0 +1,709 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Fri, 25 Dec 2026 16:42:57 +0300
+Subject: [PATCH] fix: kept deleted messages come back in the new chat view
+
+---
+ Telegram/SourceFiles/apiwrap.cpp              |   5 +-
+ .../data/data_history_messages.cpp            |  40 +++-
+ .../SourceFiles/data/data_history_messages.h  |   4 +
+ Telegram/SourceFiles/history/history.cpp      |   4 +-
+ .../storage/storage_sparse_ids_list.cpp       |  58 ++++++
+ .../storage/storage_sparse_ids_list.h         |   2 +
+ Telegram/SourceFiles/tele/tele_deleted.cpp    | 196 +++++++++++++-----
+ Telegram/SourceFiles/tele/tele_deleted.h      |  17 ++
+ Telegram/SourceFiles/tele/tele_ghost.cpp      |   3 +-
+ Telegram/SourceFiles/tele/tele_kept_chats.cpp |  32 ++-
+ Telegram/SourceFiles/tele/tele_kept_chats.h   |   1 +
+ 11 files changed, 309 insertions(+), 53 deletions(-)
+
+diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
+index 25db230c25b4f3edd465ec33ff0839ee6c8c9ee5..fc948f51ec31e561671273300da568a2c684c295 100644
+--- a/Telegram/SourceFiles/apiwrap.cpp
++++ b/Telegram/SourceFiles/apiwrap.cpp
+@@ -4013,6 +4013,7 @@ void ApiWrap::requestHistory(
+ 					callback(result);
+ 				}
+ 			}
++			Tele::AddKeptToHistoryAnswer(history, result, parsed);
+ 			history->messages().addReceivedSlice(
+ 				std::move(parsed.messageIds),
+ 				parsed.noSkipRange,
+@@ -4021,7 +4022,9 @@ void ApiWrap::requestHistory(
+ 			finish();
+ 		}).fail([=](const MTP::Error &error) {
+ 			_historyRequests.remove(key);
+-			if (error.type() == u"CHANNEL_PRIVATE"_q
++			if (Tele::IsKeptChat(peer)) {
++				Tele::AddKeptChatHistory(history, messageId, slice);
++			} else if (error.type() == u"CHANNEL_PRIVATE"_q
+ 				&& peer->isChannel()
+ 				&& peer->asChannel()->invitePeekExpires()) {
+ 				peer->asChannel()->privateErrorReceived();
+diff --git a/Telegram/SourceFiles/data/data_history_messages.cpp b/Telegram/SourceFiles/data/data_history_messages.cpp
+index e85078af8b46af3457e4a637a72d2b3a2354ad1a..57a320f4b989c5d4d0f5f6d49261092bd3f8aa54 100644
+--- a/Telegram/SourceFiles/data/data_history_messages.cpp
++++ b/Telegram/SourceFiles/data/data_history_messages.cpp
+@@ -33,6 +33,12 @@ struct HistoryMessagesViewerState {
+ 	bool scheduled = false;
+ };
+ 
++struct HistoryViewerRemovals {
++	base::has_weak_ptr guard;
++	bool removing = false;
++	bool scheduled = false;
++};
++
+ struct HistoryMessagesAround {
+ 	MessagePosition target;
+ 	MsgId query = 0;
+@@ -521,6 +527,10 @@ void HistoryMessages::addReceivedSlice(
+ 	addSlice(std::move(messageIds), noSkipRange, count);
+ }
+ 
++void HistoryMessages::addKept(const std::vector<MsgId> &sorted) {
++	_chat.addKept(sorted);
++}
++
+ void HistoryMessages::removeOne(MsgId messageId) {
+ 	_chat.removeOne(messageId);
+ 	_oneRemoved.fire_copy(messageId);
+@@ -531,6 +541,11 @@ void HistoryMessages::removeAll() {
+ 	_allRemoved.fire({});
+ }
+ 
++void HistoryMessages::forgetCoverage() {
++	_chat.forgetCoverage();
++	_coverageForgotten.fire({});
++}
++
+ void HistoryMessages::invalidateBottom() {
+ 	_chat.invalidateBottom();
+ 	_bottomInvalidated.fire({});
+@@ -554,6 +569,10 @@ rpl::producer<> HistoryMessages::allRemoved() const {
+ 	return _allRemoved.events();
+ }
+ 
++rpl::producer<> HistoryMessages::coverageForgotten() const {
++	return _coverageForgotten.events();
++}
++
+ rpl::producer<> HistoryMessages::bottomInvalidated() const {
+ 	return _bottomInvalidated.events();
+ }
+@@ -580,6 +599,7 @@ rpl::producer<SparseIdsSlice> HistoryViewer(
+ 			aroundId,
+ 			limitBefore,
+ 			limitAfter);
++		const auto removals = lifetime.make_state<HistoryViewerRemovals>();
+ 		using RequestAroundInfo = SparseIdsSliceBuilder::AroundData;
+ 		builder->insufficientAround(
+ 		) | rpl::on_next([=](const RequestAroundInfo &info) {
+@@ -589,6 +609,15 @@ rpl::producer<SparseIdsSlice> HistoryViewer(
+ 				// a broken slice with several last messages from the chat
+ 				// with a non-skip range starting at zero.
+ 				return;
++			} else if (removals->removing) {
++				if (!removals->scheduled) {
++					removals->scheduled = true;
++					crl::on_main(&removals->guard, [=] {
++						removals->scheduled = false;
++						builder->checkInsufficient();
++					});
++				}
++				return;
+ 			}
+ 			const auto reconcile = held
+ 				&& held->reconcileAllowed
+@@ -613,7 +642,10 @@ rpl::producer<SparseIdsSlice> HistoryViewer(
+ 
+ 		messages->oneRemoved(
+ 		) | rpl::filter([=](MsgId messageId) {
+-			return builder->removeOne(messageId);
++			removals->removing = true;
++			const auto changed = builder->removeOne(messageId);
++			removals->removing = false;
++			return changed;
+ 		}) | rpl::on_next(pushNextSnapshot, lifetime);
+ 
+ 		messages->allRemoved(
+@@ -621,6 +653,12 @@ rpl::producer<SparseIdsSlice> HistoryViewer(
+ 			return builder->removeAll();
+ 		}) | rpl::on_next(pushNextSnapshot, lifetime);
+ 
++		messages->coverageForgotten(
++		) | rpl::on_next([=] {
++			builder->removeAll();
++			builder->invalidateBottom();
++		}, lifetime);
++
+ 		messages->bottomInvalidated(
+ 		) | rpl::filter([=] {
+ 			return builder->invalidateBottom();
+diff --git a/Telegram/SourceFiles/data/data_history_messages.h b/Telegram/SourceFiles/data/data_history_messages.h
+index 3a8db767c9d695eb0ca4a14fecd6bd1d46434800..8e347021ba55281cef6f6edae3ccf6abbf498fb9 100644
+--- a/Telegram/SourceFiles/data/data_history_messages.h
++++ b/Telegram/SourceFiles/data/data_history_messages.h
+@@ -45,8 +45,10 @@ public:
+ 		MsgRange noSkipRange,
+ 		std::optional<int> count,
+ 		std::optional<MsgRange> searchedRange);
++	void addKept(const std::vector<MsgId> &sorted);
+ 	void removeOne(MsgId messageId);
+ 	void removeAll();
++	void forgetCoverage();
+ 	void invalidateBottom();
+ 
+ 	[[nodiscard]] Storage::SparseIdsListResult snapshot(
+@@ -60,6 +62,7 @@ public:
+ 		-> rpl::producer<Storage::SparseIdsSliceUpdate>;
+ 	[[nodiscard]] rpl::producer<MsgId> oneRemoved() const;
+ 	[[nodiscard]] rpl::producer<> allRemoved() const;
++	[[nodiscard]] rpl::producer<> coverageForgotten() const;
+ 	[[nodiscard]] rpl::producer<> bottomInvalidated() const;
+ 	[[nodiscard]] rpl::producer<HistoryReceivedSlice> sliceReceived() const;
+ 
+@@ -67,6 +70,7 @@ private:
+ 	Storage::SparseIdsList _chat;
+ 	rpl::event_stream<MsgId> _oneRemoved;
+ 	rpl::event_stream<> _allRemoved;
++	rpl::event_stream<> _coverageForgotten;
+ 	rpl::event_stream<> _bottomInvalidated;
+ 	rpl::event_stream<HistoryReceivedSlice> _sliceReceived;
+ 
+diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
+index 57b61ed49f8431efd8bd5487535cf6235574ec05..da2e3b0795d70d692b1096295a1d3aca86d99f73 100644
+--- a/Telegram/SourceFiles/history/history.cpp
++++ b/Telegram/SourceFiles/history/history.cpp
+@@ -2332,7 +2332,8 @@ std::optional<int> History::countStillUnreadLocalFromMessages(
+ 		return item
+ 			&& item->isRegular()
+ 			&& !item->out()
+-			&& !Tele::LeftOutOfLists(item);
++			&& !Tele::LeftOutOfLists(item)
++			&& !Tele::RestoredFromDisk(item);
+ 	});
+ }
+ 
+@@ -4243,6 +4244,7 @@ Data::HistoryMessages &History::messages() {
+ 		if (max || (loadedAtTop() && loadedAtBottom())) {
+ 			_messages->addSlice(std::move(list), { from, till }, {});
+ 		}
++		Tele::IndexKeptDeleted(this);
+ 	}
+ 	return *_messages;
+ }
+diff --git a/Telegram/SourceFiles/storage/storage_sparse_ids_list.cpp b/Telegram/SourceFiles/storage/storage_sparse_ids_list.cpp
+index c9a64ed6dbfd24855822df61415d9561949878ec..f233e2bfcb00189e9dd488c884a77cb74843bae8 100644
+--- a/Telegram/SourceFiles/storage/storage_sparse_ids_list.cpp
++++ b/Telegram/SourceFiles/storage/storage_sparse_ids_list.cpp
+@@ -160,6 +160,59 @@ void SparseIdsList::addSlice(
+ 	addRange(messageIds, noSkipRange, count);
+ }
+ 
++void SparseIdsList::addKept(const std::vector<MsgId> &sorted) {
++	auto fresh = int(sorted.size());
++	auto changed = std::vector<int>();
++	for (auto i = 0; i != int(_slices.size()); ++i) {
++		const auto slice = _slices.begin() + i;
++		const auto from = ranges::lower_bound(sorted, slice->range.from);
++		const auto till = ranges::upper_bound(sorted, slice->range.till);
++		if (from >= till) {
++			continue;
++		}
++		const auto was = int(slice->messages.size());
++		_slices.modify(slice, [&](Slice &slice) {
++			slice.messages.merge(from, till);
++		});
++		const auto added = int(slice->messages.size()) - was;
++		fresh -= int(till - from) - added;
++		if (added) {
++			changed.push_back(i);
++		}
++	}
++	if (_count && fresh > 0) {
++		*_count = int(std::min(
++			int64(*_count) + fresh,
++			int64(std::numeric_limits<int>::max())));
++	}
++	if (_count && _slices.size() == 1) {
++		if (_slices.front().messages.size() >= *_count) {
++			_slices.modify(_slices.begin(), [&](Slice &slice) {
++				slice.range = { 0, ServerMaxMsgId };
++			});
++		}
++		if (_slices.front().range == MsgRange{ 0, ServerMaxMsgId }) {
++			_count = _slices.front().messages.size();
++		}
++	}
++	for (const auto i : changed) {
++		if (_count) {
++			accumulate_max(*_count, int((_slices.begin() + i)->messages.size()));
++		}
++	}
++	for (const auto i : changed) {
++		if (i >= int(_slices.size())) {
++			break;
++		}
++		const auto slice = _slices.begin() + i;
++		_sliceUpdated.fire({
++			.messages = &slice->messages,
++			.range = slice->range,
++			.count = _count,
++		});
++	}
++}
++
+ void SparseIdsList::removeOne(MsgId messageId, bool onlyMatched) {
+ 	auto removed = false;
+ 	auto slice = ranges::lower_bound(
+@@ -191,6 +244,11 @@ void SparseIdsList::removeAll() {
+ 	_count = 0;
+ }
+ 
++void SparseIdsList::forgetCoverage() {
++	_slices.clear();
++	_count = std::nullopt;
++}
++
+ std::optional<int> SparseIdsList::countAfter(
+ 		MsgId tillId,
+ 		int limit,
+diff --git a/Telegram/SourceFiles/storage/storage_sparse_ids_list.h b/Telegram/SourceFiles/storage/storage_sparse_ids_list.h
+index 6efe47de00a77ce5ff5c58cc050df0bc56d656d5..e46274c160bac58a2141d4bbe1d2e273ad9c6a36 100644
+--- a/Telegram/SourceFiles/storage/storage_sparse_ids_list.h
++++ b/Telegram/SourceFiles/storage/storage_sparse_ids_list.h
+@@ -49,8 +49,10 @@ public:
+ 		std::vector<MsgId> &&messageIds,
+ 		MsgRange noSkipRange,
+ 		std::optional<int> count);
++	void addKept(const std::vector<MsgId> &sorted);
+ 	void removeOne(MsgId messageId, bool onlyMatched = false);
+ 	void removeAll();
++	void forgetCoverage();
+ 	void invalidateBottom();
+ 	rpl::producer<SparseIdsListResult> query(SparseIdsListQuery &&query) const;
+ 	rpl::producer<SparseIdsSliceUpdate> sliceUpdated() const;
+diff --git a/Telegram/SourceFiles/tele/tele_deleted.cpp b/Telegram/SourceFiles/tele/tele_deleted.cpp
+index cc97c59b5d714c31cee39813a62679e24a94b809..50d502c68cbfb7081d5a48b6fa806427181ad9ba 100644
+--- a/Telegram/SourceFiles/tele/tele_deleted.cpp
++++ b/Telegram/SourceFiles/tele/tele_deleted.cpp
+@@ -7,7 +7,10 @@
+ #include "data/data_forum.h"
+ #include "data/data_forum_topic.h"
+ #include "data/data_groups.h"
++#include "data/data_history_messages.h"
+ #include "data/data_media_types.h"
++#include "data/data_messages.h"
++#include "data/data_search_controller.h"
+ #include "data/data_session.h"
+ #include "data/data_user.h"
+ #include "data/data_saved_sublist.h"
+@@ -415,6 +418,14 @@ void Keep(
+ 	}
+ }
+ 
++void AddToIndex(not_null<History*> history, std::vector<MsgId> ids) {
++	if (const auto messages = history->maybeMessages(); messages
++		&& !ids.empty()) {
++		ranges::sort(ids);
++		messages->addKept(ids);
++	}
++}
++
+ void Restore(not_null<History*> history) {
+ 	if (!KeepDeletedMessages() || !WantedIn(history)) {
+ 		return;
+@@ -426,7 +437,10 @@ void Restore(not_null<History*> history) {
+ 	const auto session = not_null<Main::Session*>(&history->session());
+ 	auto &items = SessionItems(session)[history];
+ 	auto &fromDisk = Get().restored[session];
++	auto ids = std::vector<MsgId>();
++	ids.reserve(restored.size());
+ 	for (const auto &[item, withChat, expires, inferred] : restored) {
++		ids.push_back(item->id);
+ 		items.emplace(item->id, item);
+ 		fromDisk.emplace(item);
+ 		if (withChat) {
+@@ -439,9 +453,68 @@ void Restore(not_null<History*> history) {
+ 			item->applyTTL(expires);
+ 		}
+ 	}
++	AddToIndex(history, std::move(ids));
+ 	Get().changes.fire_copy(history);
+ }
+ 
++template <typename Loaded>
++void KeepMissing(
++		not_null<History*> history,
++		const QVector<MTPMessage> &slice,
++		const Loaded &loaded) {
++	if (const auto marks = FindMarks(Get().inferred, history)) {
++		auto present = std::vector<not_null<HistoryItem*>>();
++		for (const auto &message : slice) {
++			const auto id = IdFromMessage(message);
++			if (message.type() != mtpc_messageEmpty && marks->contains(id)) {
++				if (const auto item = history->owner().message(
++						history->peer->id,
++						id)) {
++					present.push_back(item);
++				}
++			}
++		}
++		for (const auto &item : present) {
++			UnkeepDeleted(item);
++		}
++	}
++	if (slice.size() < 2
++		|| !KeepDeletedMessages()
++		|| !WantedIn(history)
++		|| history->peer->isMonoforum()
++		|| Scripting::RewritesResults(
++			&history->session(),
++			"messages.getHistory")) {
++		return;
++	}
++	auto present = base::flat_set<MsgId>();
++	present.reserve(slice.size());
++	for (const auto &message : slice) {
++		present.emplace(IdFromMessage(message));
++	}
++	const auto from = present.front();
++	const auto till = present.back();
++	const auto channel = history->peer->asChannel();
++	const auto cleared = channel ? channel->availableMinId() : MsgId();
++	auto missing = std::vector<not_null<HistoryItem*>>();
++	for (const auto &item : loaded) {
++		const auto id = item->id;
++		if (id > from
++			&& id < till
++			&& id > cleared
++			&& item->isRegular()
++			&& !present.contains(id)
++			&& !IsKeptDeleted(item.get())
++			&& !Scripting::IsScriptLocal(item.get())
++			&& !RecoveredFrom(item.get())) {
++			missing.push_back(item.get());
++		}
++	}
++	if (!missing.empty()) {
++		Keep(missing, false, false, true);
++	}
++}
++
+ } // namespace
+ 
+ void KeepDeleted(std::vector<not_null<HistoryItem*>> &items) {
+@@ -488,7 +561,7 @@ void KeepRecovered(std::vector<not_null<HistoryItem*>> &items) {
+ 	if (!KeepDeletedMessages()) {
+ 		return;
+ 	}
+-	auto histories = base::flat_set<not_null<History*>>();
++	auto histories = base::flat_map<not_null<History*>, std::vector<MsgId>>();
+ 	items.erase(ranges::remove_if(items, [&](not_null<HistoryItem*> item) {
+ 		if (!Keepable(item) || !Wanted(item)) {
+ 			return false;
+@@ -496,10 +569,11 @@ void KeepRecovered(std::vector<not_null<HistoryItem*>> &items) {
+ 		const auto history = item->history();
+ 		SessionItems(&history->session())[history].emplace(item->id, item);
+ 		StoreKeptDeleted(item, false);
+-		histories.emplace(history);
++		histories[history].push_back(item->id);
+ 		return true;
+ 	}), end(items));
+-	for (const auto &history : histories) {
++	for (auto &[history, ids] : histories) {
++		AddToIndex(history, std::move(ids));
+ 		Get().changes.fire_copy(history);
+ 	}
+ }
+@@ -707,59 +781,87 @@ void KeepMissingFromSlice(
+ 		not_null<History*> history,
+ 		const QVector<MTPMessage> &slice,
+ 		const std::unordered_set<std::unique_ptr<HistoryItem>> &loaded) {
+-	if (const auto marks = FindMarks(Get().inferred, history)) {
+-		auto present = std::vector<not_null<HistoryItem*>>();
+-		for (const auto &message : slice) {
+-			const auto id = IdFromMessage(message);
+-			if (message.type() != mtpc_messageEmpty && marks->contains(id)) {
+-				if (const auto item = history->owner().message(
+-						history->peer->id,
+-						id)) {
+-					present.push_back(item);
+-				}
+-			}
+-		}
+-		for (const auto &item : present) {
+-			UnkeepDeleted(item);
++	KeepMissing(history, slice, loaded);
++}
++
++void IndexKeptDeleted(not_null<History*> history) {
++	Restore(history);
++	if (const auto kept = Find(history)) {
++		auto ids = std::vector<MsgId>();
++		ids.reserve(kept->size());
++		for (const auto &[id, item] : *kept) {
++			ids.push_back(id);
+ 		}
++		AddToIndex(history, std::move(ids));
+ 	}
+-	if (slice.size() < 2
+-		|| !KeepDeletedMessages()
+-		|| !WantedIn(history)
+-		|| history->peer->isMonoforum()
+-		|| Scripting::RewritesResults(
+-			&history->session(),
+-			"messages.getHistory")) {
++}
++
++void AddKeptToHistoryAnswer(
++		not_null<History*> history,
++		const MTPmessages_Messages &answer,
++		Api::SearchResult &parsed) {
++	if (answer.type() == mtpc_messages_messagesNotModified) {
+ 		return;
+ 	}
+-	auto present = base::flat_set<MsgId>();
+-	present.reserve(slice.size());
+-	for (const auto &message : slice) {
+-		present.emplace(IdFromMessage(message));
+-	}
+-	const auto from = present.front();
+-	const auto till = present.back();
+-	const auto channel = history->peer->asChannel();
+-	const auto cleared = channel ? channel->availableMinId() : MsgId();
+-	auto missing = std::vector<not_null<HistoryItem*>>();
+-	for (const auto &item : loaded) {
+-		const auto id = item->id;
+-		if (id > from
+-			&& id < till
+-			&& id > cleared
+-			&& item->isRegular()
+-			&& !present.contains(id)
+-			&& !IsKeptDeleted(item.get())
+-			&& !Scripting::IsScriptLocal(item.get())
+-			&& !RecoveredFrom(item.get())) {
+-			missing.push_back(item.get());
++	history->messages();
++	Restore(history);
++	answer.match([](const MTPDmessages_messagesNotModified &) {
++	}, [&](const MTPDmessages_messages &data) {
++		KeepMissing(
++			history,
++			data.vmessages().v,
++			HistoryLoadedItems(history));
++	}, [&](const auto &data) {
++		if (!data.is_inexact()) {
++			KeepMissing(
++				history,
++				data.vmessages().v,
++				HistoryLoadedItems(history));
+ 		}
++	});
++	const auto kept = Find(history);
++	if (!kept) {
++		return;
+ 	}
+-	if (!missing.empty()) {
+-		Keep(missing, false, false, true);
++	const auto answered = base::flat_set<MsgId>(
++		begin(parsed.messageIds),
++		end(parsed.messageIds));
++	for (const auto &[id, item] : *kept) {
++		if (!answered.contains(id)) {
++			if (parsed.fullCount < std::numeric_limits<int>::max()) {
++				++parsed.fullCount;
++			}
++			if (id >= parsed.noSkipRange.from
++				&& id <= parsed.noSkipRange.till) {
++				parsed.messageIds.push_back(id);
++			}
++		}
+ 	}
+ }
+ 
++void AddKeptChatHistory(
++		not_null<History*> history,
++		MsgId messageId,
++		Data::LoadDirection direction) {
++	const auto empty = MTPmessages_Messages(MTP_messages_messages(
++		MTP_vector<MTPMessage>(),
++		MTP_vector<MTPForumTopic>(),
++		MTP_vector<MTPChat>(),
++		MTP_vector<MTPUser>()));
++	auto parsed = Api::ParseHistoryResult(
++		history->peer,
++		messageId,
++		direction,
++		empty);
++	NoteKeptLoadFailed(history);
++	AddKeptToHistoryAnswer(history, empty, parsed);
++	history->messages().addReceivedSlice(
++		std::move(parsed.messageIds),
++		parsed.noSkipRange,
++		parsed.fullCount,
++		std::nullopt);
++}
++
+ int AddKeptToSlice(
+ 		not_null<History*> history,
+ 		std::vector<FullMsgId> &ids,
+diff --git a/Telegram/SourceFiles/tele/tele_deleted.h b/Telegram/SourceFiles/tele/tele_deleted.h
+index d2b21777b705d6eaec2db53458a7e9eb8e3dcd24..fd9b9cfab6774b73dbb6ff4286b575f1a3b5e83d 100644
+--- a/Telegram/SourceFiles/tele/tele_deleted.h
++++ b/Telegram/SourceFiles/tele/tele_deleted.h
+@@ -5,6 +5,14 @@
+ class History;
+ class HistoryItem;
+ 
++namespace Api {
++struct SearchResult;
++} // namespace Api
++
++namespace Data {
++enum class LoadDirection : char;
++} // namespace Data
++
+ namespace HistoryView {
+ class Element;
+ } // namespace HistoryView
+@@ -46,6 +54,15 @@ void KeepMissingFromSlice(
+ 	not_null<History*> history,
+ 	const QVector<MTPMessage> &slice,
+ 	const std::unordered_set<std::unique_ptr<HistoryItem>> &loaded);
++void IndexKeptDeleted(not_null<History*> history);
++void AddKeptToHistoryAnswer(
++	not_null<History*> history,
++	const MTPmessages_Messages &answer,
++	Api::SearchResult &parsed);
++void AddKeptChatHistory(
++	not_null<History*> history,
++	MsgId messageId,
++	Data::LoadDirection direction);
+ [[nodiscard]] int AddKeptToSlice(
+ 	not_null<History*> history,
+ 	std::vector<FullMsgId> &ids,
+diff --git a/Telegram/SourceFiles/tele/tele_ghost.cpp b/Telegram/SourceFiles/tele/tele_ghost.cpp
+index b1a85b4a7faef9681e3e4a8f3094311dde564499..15a2a2296ff9e09cce3cc666b4d5b95479c51d61 100644
+--- a/Telegram/SourceFiles/tele/tele_ghost.cpp
++++ b/Telegram/SourceFiles/tele/tele_ghost.cpp
+@@ -437,7 +437,8 @@ namespace {
+ 		if (item
+ 			&& item->isRegular()
+ 			&& !item->out()
+-			&& !LeftOutOfLists(item)) {
++			&& !LeftOutOfLists(item)
++			&& !RestoredFromDisk(item)) {
+ 			++read;
+ 		}
+ 	}
+diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.cpp b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
+index f0e8a8f7f0185f601a826db5cc498f166bdddcf7..47c8fddbf1e9654858e5d22b66fdadd53750579f 100644
+--- a/Telegram/SourceFiles/tele/tele_kept_chats.cpp
++++ b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
+@@ -9,6 +9,7 @@
+ #include "data/data_forum.h"
+ #include "data/data_forum_topic.h"
+ #include "data/data_histories.h"
++#include "data/data_history_messages.h"
+ #include "data/data_replies_list.h"
+ #include "data/data_session.h"
+ #include "data/data_thread.h"
+@@ -51,6 +52,7 @@ struct SessionState {
+ 	base::flat_set<FullMsgId> ownTopicDeletes;
+ 	base::flat_set<FullMsgId> purgingTopics;
+ 	base::flat_set<PeerId> checking;
++	base::flat_set<PeerId> failedLoads;
+ 	base::flat_set<PeerId> restoredChats;
+ 	base::flat_set<FullMsgId> restoredTopics;
+ };
+@@ -402,6 +404,20 @@ void ReleaseMarked(not_null<History*> history) {
+ 	}
+ }
+ 
++[[nodiscard]] bool LoadFailed(not_null<History*> history) {
++	const auto state = Find(&history->session());
++	return state && state->failedLoads.contains(history->peer->id);
++}
++
++void ForgetFailedLoad(not_null<History*> history) {
++	const auto state = Find(&history->session());
++	if (state && state->failedLoads.remove(history->peer->id)) {
++		if (const auto messages = history->maybeMessages()) {
++			messages->forgetCoverage();
++		}
++	}
++}
++
+ void UnmarkChat(not_null<History*> history) {
+ 	const auto session = &history->session();
+ 	const auto state = Find(session);
+@@ -412,6 +428,7 @@ void UnmarkChat(not_null<History*> history) {
+ 	ForgetKeptThread(session, FullMsgId(peer->id, MsgId()));
+ 	ForgetWholeTopics(session, peer->id);
+ 	ReleaseMarked(history);
++	ForgetFailedLoad(history);
+ 	Refresh(history);
+ }
+ 
+@@ -692,6 +709,9 @@ void Reacquire(not_null<Main::Session*> session) {
+ 			ForgetKeptThread(session, FullMsgId(peerId, MsgId()));
+ 			ForgetWholeTopics(session, peerId);
+ 			ReleaseMarked(history);
++			if (Accessible(history->peer)) {
++				ForgetFailedLoad(history);
++			}
+ 		}
+ 	}
+ 	for (const auto &[key, own] : base::take(state->releasedTopics)) {
+@@ -817,11 +837,12 @@ void SetupKeptChats(not_null<Main::Session*> session) {
+ 	session->data().newItemAdded(
+ 	) | rpl::on_next([=](not_null<HistoryItem*> item) {
+ 		const auto history = item->history();
+-		if (IsKeptHistory(history)
++		if ((IsKeptHistory(history) || LoadFailed(history))
+ 			&& (item->isRegular() || item->isSending())
+ 			&& !IsKeptDeleted(item)
+ 			&& Accessible(history->peer)) {
+ 			UnmarkChat(history);
++			ForgetFailedLoad(history);
+ 		}
+ 	}, session->lifetime());
+ 
+@@ -949,6 +970,12 @@ bool DeleteKeptChat(not_null<PeerData*> peer) {
+ 	return true;
+ }
+ 
++void NoteKeptLoadFailed(not_null<History*> history) {
++	if (const auto state = Find(&history->session())) {
++		state->failedLoads.emplace(history->peer->id);
++	}
++}
++
+ void NoteLeavingChannel(not_null<ChannelData*> channel) {
+ 	if (const auto state = Find(&channel->session())) {
+ 		if (channel->amIn()) {
+@@ -983,8 +1010,9 @@ void KeptChannelAmInChanged(not_null<ChannelData*> channel) {
+ 	const auto history = channel->owner().historyLoaded(channel);
+ 	if (channel->amParticipant()) {
+ 		state->leaving.remove(channel->id);
+-		if (history && IsKeptHistory(history)) {
++		if (history) {
+ 			UnmarkChat(history);
++			ForgetFailedLoad(history);
+ 		}
+ 		return;
+ 	}
+diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.h b/Telegram/SourceFiles/tele/tele_kept_chats.h
+index ef671cadd5a3e3a3c41fb9b6fdee6e8b41233c5d..ff985da16308959351377d4bc1ce80a3c95411c9 100644
+--- a/Telegram/SourceFiles/tele/tele_kept_chats.h
++++ b/Telegram/SourceFiles/tele/tele_kept_chats.h
+@@ -47,6 +47,7 @@ void SetupKeptChats(not_null<Main::Session*> session);
+ 
+ [[nodiscard]] bool KeepConversation(not_null<PeerData*> peer);
+ [[nodiscard]] bool DeleteKeptChat(not_null<PeerData*> peer);
++void NoteKeptLoadFailed(not_null<History*> history);
+ void NoteLeavingChannel(not_null<ChannelData*> channel);
+ void LeavingChannelFailed(not_null<ChannelData*> channel);
+ void KeptDialogApplied(not_null<History*> history, MsgId topMessageId);

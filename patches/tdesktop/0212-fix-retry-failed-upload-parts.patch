@@ -14,10 +14,10 @@ Subject: [PATCH] fix: retry failed upload parts
  create mode 100644 Telegram/SourceFiles/tele/tele_upload_retry.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 80ab2b1dae9a069d1f458770bee2c42de8f5cd82..16930e4a3ec22c821314f116695f5a82e3da1f9f 100644
+index 9335a715b24658c95364a2c4561ee0b1ba92f405..f1759c46f5a7c67b72cff99d756e7b50827ad3a8 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3289,6 +3289,8 @@ PRIVATE
+@@ -3461,6 +3461,8 @@ PRIVATE
      tele/tele_unsorted_folder.h
      tele/tele_updater.cpp
      tele/tele_updater.h
@@ -27,12 +27,12 @@ index 80ab2b1dae9a069d1f458770bee2c42de8f5cd82..16930e4a3ec22c821314f116695f5a82
      tele/tele_username_aliases.cpp
      tele/tele_username_aliases.h
 diff --git a/Telegram/SourceFiles/storage/file_upload.cpp b/Telegram/SourceFiles/storage/file_upload.cpp
-index 8718447c6fef9823fee82463a1ee06d731386f08..16f9875ac93095c8eaf03f875d6371244391606c 100644
+index 7b3cbf0d5b414df1920fcf3158af68948c4e9dde..92c41b6caef7ee37f7ff37b55dca78df584b59da 100644
 --- a/Telegram/SourceFiles/storage/file_upload.cpp
 +++ b/Telegram/SourceFiles/storage/file_upload.cpp
-@@ -30,7 +30,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "storage/storage_folder_archive.h"
+@@ -32,7 +32,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/image/image_location_factory.h"
+ #include "ui/text/format_values.h"
  #include "ui/toast/toast.h"
 +#include "base/call_delayed.h"
  #include "tele/tele_download_folders.h"
@@ -40,7 +40,7 @@ index 8718447c6fef9823fee82463a1ee06d731386f08..16f9875ac93095c8eaf03f875d637124
  #include "tele/tele_uploads.h"
  
  #include <QtCore/QFileInfo>
-@@ -118,8 +120,11 @@ struct Uploader::Request {
+@@ -120,8 +122,11 @@ struct Uploader::Request {
  	int queued = 0;
  	uchar dcIndex = 0;
  	bool docPart = false;
@@ -52,7 +52,7 @@ index 8718447c6fef9823fee82463a1ee06d731386f08..16f9875ac93095c8eaf03f875d637124
  };
  
  Uploader::Entry::Entry(
-@@ -750,6 +755,12 @@ std::optional<uchar> Uploader::chooseDcIndexForNextRequest(
+@@ -765,6 +770,12 @@ std::optional<uchar> Uploader::chooseDcIndexForNextRequest(
  }
  
  Uploader::Entry *Uploader::chooseEntryForNextRequest() {
@@ -65,7 +65,7 @@ index 8718447c6fef9823fee82463a1ee06d731386f08..16f9875ac93095c8eaf03f875d637124
  	if (::Tele::ParallelUploads()) {
  		return ::Tele::ChooseParallelUpload(_queue, _requests);
  	}
-@@ -768,6 +779,32 @@ Uploader::Entry *Uploader::chooseEntryForNextRequest() {
+@@ -783,6 +794,32 @@ Uploader::Entry *Uploader::chooseEntryForNextRequest() {
  
  auto Uploader::sendPart(not_null<Entry*> entry, uchar dcIndex)
  -> SendResult {
@@ -98,7 +98,7 @@ index 8718447c6fef9823fee82463a1ee06d731386f08..16f9875ac93095c8eaf03f875d637124
  	return (entry->partsSent < entry->parts->size())
  		? sendSlicedPart(entry, dcIndex)
  		: sendDocPart(entry, dcIndex);
-@@ -817,6 +854,8 @@ auto Uploader::sendDocPart(not_null<Entry*> entry, uchar dcIndex)
+@@ -832,6 +869,8 @@ auto Uploader::sendDocPart(not_null<Entry*> entry, uchar dcIndex)
  			.bytes = partBytes,
  			.dcIndex = dcIndex,
  			.docPart = true,
@@ -107,7 +107,7 @@ index 8718447c6fef9823fee82463a1ee06d731386f08..16f9875ac93095c8eaf03f875d637124
  		});
  	};
  	if (entry->docSize > kUseBigFilesFrom) {
-@@ -856,6 +895,7 @@ auto Uploader::sendSlicedPart(not_null<Entry*> entry, uchar dcIndex)
+@@ -871,6 +910,7 @@ auto Uploader::sendSlicedPart(not_null<Entry*> entry, uchar dcIndex)
  		.itemId = itemId,
  		.bytes = partBytes,
  		.dcIndex = dcIndex,
@@ -115,7 +115,7 @@ index 8718447c6fef9823fee82463a1ee06d731386f08..16f9875ac93095c8eaf03f875d637124
  	});
  	return SendResult::Success;
  }
-@@ -938,6 +978,11 @@ void Uploader::cancelRequests(FullMsgId itemId) {
+@@ -953,6 +993,11 @@ void Uploader::cancelRequests(FullMsgId itemId) {
  		_api->request(requestId).cancel();
  		finishRequest(requestId);
  	}
@@ -127,7 +127,7 @@ index 8718447c6fef9823fee82463a1ee06d731386f08..16f9875ac93095c8eaf03f875d637124
  }
  
  void Uploader::cancelAllRequests() {
-@@ -1230,8 +1275,38 @@ void Uploader::finishFront() {
+@@ -1245,8 +1290,38 @@ void Uploader::finishFront() {
  }
  
  void Uploader::partFailed(const MTP::Error &error, mtpRequestId requestId) {

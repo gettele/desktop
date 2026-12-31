@@ -11,10 +11,10 @@ Subject: [PATCH] fix: double-click selects words in service messages and
  3 files changed, 34 insertions(+), 5 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index 6e6ed17cdb4a20802e3df7ef1df7cc67964fcffc..bada0cecd8fa3d45d2005f589feb1b0250261528 100644
+index 9c042eeca8c9387b51b35910bde4a21f1ec2e7bd..657ad4e3e886b35a330dfcf69d2ba7efe93ea32b 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -3315,11 +3315,15 @@ MessageSelection Element::selectionFromStates(
+@@ -3372,11 +3372,15 @@ MessageSelection Element::selectionFromStates(
  		|| current.selectionCursor.isRichPage()) {
  		return {};
  	}
@@ -69,10 +69,10 @@ index 356720ac0f83a48567700acd60730d3bdb60d09e..8932ca6cc3a4fb1b0bc4ab62c4b2d840
  	auto offset = uint16(0);
  	auto firstFrom = std::optional<uint16>();
 diff --git a/Telegram/SourceFiles/wallet/wallet_content.cpp b/Telegram/SourceFiles/wallet/wallet_content.cpp
-index 1dd4ba54f0af923544395dbd080c0b354a306cee..529693a3b9b5bca780642dfcfc3d75c0ea42f472 100644
+index 4385e3ce645ae91355eeab7e26ac521037f45a8e..bdf9fe2c94552e09ef19f58be3fad8b1c7ea0caa 100644
 --- a/Telegram/SourceFiles/wallet/wallet_content.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_content.cpp
-@@ -3830,6 +3830,9 @@ void AddDetailsComment(
+@@ -3831,6 +3831,9 @@ void AddDetailsComment(
  			item,
  			std::move(originCurrent)))
  		: object_ptr<Ui::FlatLabel>(layout, comment, st::walletCommentLabel);

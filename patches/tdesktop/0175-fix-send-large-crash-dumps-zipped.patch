@@ -10,10 +10,10 @@ Subject: [PATCH] fix: send large crash dumps zipped
  3 files changed, 122 insertions(+), 29 deletions(-)
 
 diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
-index ec3510cbe86afd9f889f87ce32f6672f8b90404b..e9985f97770507bc1defbd0b472e6ca36d6dc57d 100644
+index 691b945a0eeaf75ff03f6b67c0223034534be6aa..d39fdf507a3f90f6209130aa2b9640aa62271b11 100644
 --- a/Telegram/SourceFiles/core/crash_report_window.cpp
 +++ b/Telegram/SourceFiles/core/crash_report_window.cpp
-@@ -613,7 +613,7 @@ void LastCrashedWindow::sendReport() {
+@@ -614,7 +614,7 @@ void LastCrashedWindow::sendReport() {
  
  QString LastCrashedWindow::minidumpFileName() {
  	QFileInfo dmpFile(_minidumpFull);
@@ -22,7 +22,7 @@ index ec3510cbe86afd9f889f87ce32f6672f8b90404b..e9985f97770507bc1defbd0b472e6ca3
  		QRegularExpression(u"^[a-zA-Z0-9\\-]{1,64}\\.dmp$"_q).match(dmpFile.fileName()).hasMatch()) {
  		return dmpFile.fileName();
  	}
-@@ -656,37 +656,20 @@ void LastCrashedWindow::checkingFinished() {
+@@ -657,37 +657,20 @@ void LastCrashedWindow::checkingFinished() {
  	QHttpPart reportPart;
  	reportPart.setHeader(QNetworkRequest::ContentTypeHeader, QVariant("application/octet-stream"));
  	reportPart.setHeader(QNetworkRequest::ContentDispositionHeader, QVariant("form-data; name=\"report\"; filename=\"report.telegramcrash\""));

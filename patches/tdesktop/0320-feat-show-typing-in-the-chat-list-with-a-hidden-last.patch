@@ -12,7 +12,7 @@ Subject: [PATCH] feat: show typing in the chat list with a hidden last seen
  5 files changed, 24 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
-index 3a70a71d929d07694882195286153f2e81340846..c1cbc95a2c817d850ac703d39b33fedcc320faf7 100644
+index 8a272961cca7c8ef384b87e533abdb09f11d2cb6..22f7d7aa1bea168c8b92935acbe4e9cd139528e2 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 @@ -44,6 +44,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -43,7 +43,7 @@ index 3a70a71d929d07694882195286153f2e81340846..c1cbc95a2c817d850ac703d39b33fedc
  				rectForName.left()
  					+ nameW
  					+ badgeWidth
-@@ -1374,7 +1377,8 @@ void RowPainter::Paint(
+@@ -1381,7 +1384,8 @@ void RowPainter::Paint(
  				: context.selected
  				? st::dialogsTextFgOver
  				: st::dialogsTextFg);
@@ -69,7 +69,7 @@ index e84396b6377ce50d4ecaf8eb7d3aa055cfb51365..26d6ac8458866e9fd1d50423c79bc5e4
  	AddLocalNames(builder);
  	AddOptionToggle(
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 7e548916a8faf9967c559f98b572e76d3ef3c059..123fdd7fd9f0c831d69b59e3aa988c0a19021d9f 100644
+index 2931be460f708c4575bc4c239b7bedbada06b161..9e028624e6058fac48faac53a3ac1bf69b92b4e3 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -174,6 +174,7 @@ const char kOptionSilentPerChat[] = "tele-silent-per-chat";
@@ -104,7 +104,7 @@ index 7e548916a8faf9967c559f98b572e76d3ef3c059..123fdd7fd9f0c831d69b59e3aa988c0a
  	return NoticesOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 4b889ac2699588ea22ed81ed4e3bddf2ac58d45c..a4085f50ddc4e3b53879332d7d51c565dad41330 100644
+index 4470f8dae245b14fd35b448993724a8e76af93ad..6c4bed4acfeaf1d6c0bee33468bd79bb044954e9 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -169,6 +169,7 @@ extern const char kOptionSilentPerChat[];
@@ -124,10 +124,10 @@ index 4b889ac2699588ea22ed81ed4e3bddf2ac58d45c..a4085f50ddc4e3b53879332d7d51c565
  [[nodiscard]] rpl::producer<bool> NoticesCentreValue();
  [[nodiscard]] bool NoticesLimits();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index bca9244f59905b9ea9794a995828865e11a8d69c..02639baed0241dd3ada93f6c72b175027feefd38 100644
+index 12177c2335bae361f353a807e7fbb90ecb93f56d..98524763ae02234e74af1ce000c627cb76f284a8 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -252,6 +252,7 @@ struct Spec {
+@@ -256,6 +256,7 @@ struct Spec {
  		Toggle(kOptionOnlineNotify),
  		Toggle(kOptionPeekLastSeen),
  		Toggle(kOptionObservedActivity),

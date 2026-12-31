@@ -5,7 +5,7 @@ Subject: [PATCH] feat: clean tracking parameters from links
 
 ---
  Telegram/CMakeLists.txt                       |   2 +
- Telegram/SourceFiles/api/api_sending.cpp      |   6 +
+ Telegram/SourceFiles/api/api_sending.cpp      |   8 +-
  Telegram/SourceFiles/apiwrap.cpp              |   2 +
  .../SourceFiles/core/click_handler_types.cpp  |   2 +
  Telegram/SourceFiles/core/ui_integration.cpp  |   3 +-
@@ -15,15 +15,15 @@ Subject: [PATCH] feat: clean tracking parameters from links
  Telegram/SourceFiles/tele/tele_links.h        |  19 +
  Telegram/SourceFiles/tele/tele_options.cpp    |  26 +
  Telegram/SourceFiles/tele/tele_options.h      |   4 +
- 11 files changed, 614 insertions(+), 3 deletions(-)
+ 11 files changed, 615 insertions(+), 4 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_links.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_links.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index cb91bec0b16e268b62f78787d0f6532638991902..6bbaadff3a028e2e1ed04b1f0f59cde262ceeedf 100644
+index adae8c15999d0cd74fa560557f0893fcce3cd2ef..dd4c61eb1c736dabc2b3269d811ab25737ecf01d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3012,6 +3012,8 @@ PRIVATE
+@@ -3184,6 +3184,8 @@ PRIVATE
      tele/tele_message_menu.h
      tele/tele_jump_to_first.cpp
      tele/tele_jump_to_first.h
@@ -33,10 +33,10 @@ index cb91bec0b16e268b62f78787d0f6532638991902..6bbaadff3a028e2e1ed04b1f0f59cde2
      tele/tele_options.h
      tele/tele_peer_id.cpp
 diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api/api_sending.cpp
-index d6656e12f0cd67bfc5a611b04b0540f58411c853..c97347956705aa294223a07dab6c18f9a00f0691 100644
+index d29201c08321edbd89b8dba9fc5908a59a07a5a1..f434bddbceb93206835329190033baacd4aaf220 100644
 --- a/Telegram/SourceFiles/api/api_sending.cpp
 +++ b/Telegram/SourceFiles/api/api_sending.cpp
-@@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/item_text_options.h" // Ui::ItemTextOptions.
  #include "tele/tele_ghost.h"
  #include "tele/tele_calcmula.h"
@@ -44,15 +44,24 @@ index d6656e12f0cd67bfc5a611b04b0540f58411c853..c97347956705aa294223a07dab6c18f9
  
  namespace Api {
  namespace {
-@@ -274,6 +275,7 @@ void SendExistingMedia(
- 		TextUtilities::ConvertTextTagsToEntities(message.textWithTags.tags)
- 	};
- 	TextUtilities::Trim(caption);
+@@ -250,7 +251,7 @@ void SendExistingMedia(
+ 		? uint64(0)
+ 		: base::RandomValue<uint64>();
+ 	auto &action = message.action;
+-	const auto caption = PrepareExistingMediaCaption(message.textWithTags);
++	auto caption = PrepareExistingMediaCaption(message.textWithTags);
+ 	const auto group = peer->isChat() || peer->isMegagroup();
+ 
+ 	auto flags = NewMessageFlags(peer);
+@@ -284,6 +285,7 @@ void SendExistingMedia(
+ 	if (sendAs) {
+ 		sendFlags |= MTPmessages_SendMedia::Flag::f_send_as;
+ 	}
 +	Tele::PrepareSentLinks(caption);
  	auto sentEntities = EntitiesToMTP(
  		session,
  		caption.entities,
-@@ -744,6 +746,7 @@ void SendMusicSelection(
+@@ -784,6 +786,7 @@ void SendMusicSelection(
  		TextUtilities::ConvertTextTagsToEntities(message.textWithTags.tags)
  	};
  	TextUtilities::Trim(caption);
@@ -60,10 +69,10 @@ index d6656e12f0cd67bfc5a611b04b0540f58411c853..c97347956705aa294223a07dab6c18f9
  
  	const auto api = &message.action.history->session().api();
  
-@@ -1229,6 +1232,9 @@ struct ConfirmedLocalFile {
+@@ -1273,6 +1276,9 @@ struct ConfirmedLocalFile {
  	action.replaceMediaOf = file->to.replaceMediaOf;
  
- 	auto caption = PrepareConfirmedFileCaption(history, session, file);
+ 	auto caption = PrepareConfirmedFileCaption(history, file->caption);
 +	if (!isEditing) {
 +		Tele::PrepareSentLinks(caption);
 +	}
@@ -71,10 +80,10 @@ index d6656e12f0cd67bfc5a611b04b0540f58411c853..c97347956705aa294223a07dab6c18f9
  		session,
  		action,
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index ff87c066815951f0a2f8a4c55a384ca69b92aa1d..e5a38a762cadbbb4f4aee52bf3db8082ef08b6f2 100644
+index b2e4cc4fedd2ddf2490271c059d281490b2e0be6..b99b5b1127d1d5166ed4edbe04c9d43c3f1093ca 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -125,6 +125,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_secret_media.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_calcmula.h"
@@ -82,16 +91,16 @@ index ff87c066815951f0a2f8a4c55a384ca69b92aa1d..e5a38a762cadbbb4f4aee52bf3db8082
  
  namespace {
  
-@@ -5072,6 +5073,7 @@ void ApiWrap::sendMessage(
- 		history,
- 		_session->user()).flags;
+@@ -5253,6 +5254,7 @@ void ApiWrap::sendMessage(
+ 		? Ui::ItemTextBotDefaultOptions().flags
+ 		: Ui::ItemTextOptions(history, _session->user()).flags;
  	TextUtilities::PrepareForSending(left, prepareFlags);
 +	Tele::PrepareSentLinks(left);
  
- 	auto lastMessage = (HistoryItem*)nullptr;
- 
+ 	auto &histories = history->owner().histories();
+ 	const auto messageLengthLimit = Data::PremiumLimits(
 diff --git a/Telegram/SourceFiles/core/click_handler_types.cpp b/Telegram/SourceFiles/core/click_handler_types.cpp
-index 361a01888b1e7b750305f40fb2a55343211a409a..cd53f405ddc48faf555884bc30f5a45766b19400 100644
+index 99b73e6a2766cfcc69a45c4fc69c98999df40a4a..d2cc34a7b0a9ffb25aae68392e2ac4983de98c9a 100644
 --- a/Telegram/SourceFiles/core/click_handler_types.cpp
 +++ b/Telegram/SourceFiles/core/click_handler_types.cpp
 @@ -45,6 +45,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -102,7 +111,7 @@ index 361a01888b1e7b750305f40fb2a55343211a409a..cd53f405ddc48faf555884bc30f5a457
  #include "tele/tele_options.h"
  #include "window/window_session_controller_link_info.h"
  
-@@ -512,6 +513,7 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
+@@ -513,6 +514,7 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
  		url = external;
  	}
  	url = Core::TryConvertUrlToLocal(url);

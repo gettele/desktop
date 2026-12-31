@@ -18,10 +18,10 @@ Subject: [PATCH] feat: regex search in loaded history
  create mode 100644 Telegram/SourceFiles/tele/tele_regex_search.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 77dec581a2a957eb766ca1fbd93a691f92ce35af..d0d225de46e3fd2ccde9c6c7eabb487f8028a3cc 100644
+index 6c72d62a43b1370566dad83c8139979bb394e454..933351503c5c1aef61bf3aee8ac87af651b4d31b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3146,6 +3146,8 @@ PRIVATE
+@@ -3318,6 +3318,8 @@ PRIVATE
      tele/tele_recent_emoji.h
      tele/tele_reduce_motion.cpp
      tele/tele_reduce_motion.h
@@ -31,18 +31,18 @@ index 77dec581a2a957eb766ca1fbd93a691f92ce35af..d0d225de46e3fd2ccde9c6c7eabb487f
      tele/tele_rich_timestamps.h
      tele/tele_rmb_beside_bubble.cpp
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-index 0d30b75d28536785ce20c5d00a1e590129739d06..5b9ffe77bfb192c91d49ea8018b0f08550b45ab9 100644
+index 6dbbb52e265e563ad6029ae0a3327b2bb3c24777..b6764c71573d6496c30f9a54818cec89bf7d23c7 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-@@ -102,6 +102,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "tele/tele_chats_selection.h"
+@@ -104,6 +104,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_calls.h"
  #include "tele/tele_communities.h"
  #include "tele/tele_folders.h"
 +#include "tele/tele_regex_search.h"
  #include "tele/tele_updater.h"
  
  #include "styles/style_chat.h"
-@@ -530,6 +531,27 @@ Widget::Widget(
+@@ -568,6 +569,27 @@ Widget::Widget(
  	_chooseFromUser->entity()->setClickedCallback([=] { showSearchFrom(); });
  	_chooseFromUser->entity()->setAccessibleName(
  		tr::lng_search_messages_from(tr::now));
@@ -70,7 +70,7 @@ index 0d30b75d28536785ce20c5d00a1e590129739d06..5b9ffe77bfb192c91d49ea8018b0f085
  	rpl::single(rpl::empty) | rpl::then(
  		session().domain().local().localPasscodeChanged()
  	) | rpl::on_next([=] {
-@@ -931,7 +953,10 @@ void Widget::chosenRow(const ChosenRow &row) {
+@@ -969,7 +991,10 @@ void Widget::chosenRow(const ChosenRow &row) {
  	} else if (const auto topic = row.key.topic()) {
  		auto params = Window::SectionShow(
  			Window::SectionShow::Way::ClearStack);
@@ -82,7 +82,7 @@ index 0d30b75d28536785ce20c5d00a1e590129739d06..5b9ffe77bfb192c91d49ea8018b0f085
  		if (row.newWindow) {
  			controller()->showInNewWindow(
  				Window::SeparateId(topic),
-@@ -1023,7 +1048,10 @@ void Widget::chosenRow(const ChosenRow &row) {
+@@ -1065,7 +1090,10 @@ void Widget::chosenRow(const ChosenRow &row) {
  		) ? ShowAtUnreadMsgId : row.message.fullId.msg;
  		auto params = Window::SectionShow(
  			Window::SectionShow::Way::ClearStack);
@@ -92,9 +92,9 @@ index 0d30b75d28536785ce20c5d00a1e590129739d06..5b9ffe77bfb192c91d49ea8018b0f085
 +			row.message.fullId,
 +			_searchState.query));
  		if (row.newWindow) {
- 			controller()->showInNewWindow(peer, showAtMsgId);
+ 			controller()->showInNewWindow(peer, showAtMsgId, params.highlight);
  			closeSuggestions();
-@@ -3130,6 +3158,9 @@ void Widget::loadMoreBlockedByDate() {
+@@ -3225,6 +3253,9 @@ void Widget::loadMoreBlockedByDate() {
  }
  
  bool Widget::search(bool inCache, SearchRequestDelay delay) {
@@ -104,7 +104,7 @@ index 0d30b75d28536785ce20c5d00a1e590129739d06..5b9ffe77bfb192c91d49ea8018b0f085
  	_processingSearch = true;
  	const auto guard = gsl::finally([&] {
  		_processingSearch = false;
-@@ -3442,6 +3473,9 @@ void Widget::searchTopics() {
+@@ -3542,6 +3573,9 @@ void Widget::searchTopics() {
  }
  
  void Widget::searchMore() {
@@ -114,7 +114,7 @@ index 0d30b75d28536785ce20c5d00a1e590129739d06..5b9ffe77bfb192c91d49ea8018b0f085
  	const auto process = currentSearchProcess();
  	if (process->requestId
  		|| _historiesRequest
-@@ -4692,6 +4726,7 @@ void Widget::updateSearchFromVisibility(bool fast) {
+@@ -4800,6 +4834,7 @@ void Widget::updateSearchFromVisibility(bool fast) {
  		}
  		_search->setAdditionalMargins(additional);
  	}
@@ -122,7 +122,7 @@ index 0d30b75d28536785ce20c5d00a1e590129739d06..5b9ffe77bfb192c91d49ea8018b0f085
  }
  
  void Widget::updateControlsGeometry() {
-@@ -4807,6 +4842,8 @@ void Widget::updateControlsGeometry() {
+@@ -4915,6 +4950,8 @@ void Widget::updateControlsGeometry() {
  	putBottomButton(_updateTelegram);
  	putBottomButton(_downloadBar);
  	putBottomButton(_loadMoreChats);
@@ -132,10 +132,10 @@ index 0d30b75d28536785ce20c5d00a1e590129739d06..5b9ffe77bfb192c91d49ea8018b0f085
  		_connecting->setBottomSkip(bottomSkip);
  	}
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_search.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_search.cpp
-index 393d3609b21aba1747df0b0d1bf714131a313434..44b874f1ab2cc9dc1544cef74c6a256559c841f7 100644
+index 2d06b00dadc403fe8d1ac9613788d957af70d82c..aa3f93f2919dba6549fcdc02672f36488b1cdfa2 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_search.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_search.cpp
-@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "history/history_item.h"
  #include "lang/lang_keys.h"
  #include "main/main_session.h"
@@ -143,7 +143,7 @@ index 393d3609b21aba1747df0b0d1bf714131a313434..44b874f1ab2cc9dc1544cef74c6a2565
  #include "ui/effects/show_animation.h"
  #include "ui/widgets/buttons.h"
  #include "ui/widgets/labels.h"
-@@ -925,6 +926,8 @@ private:
+@@ -986,6 +987,8 @@ private:
  	rpl::event_stream<Activation> _activations;
  	rpl::event_stream<> _destroyRequests;
  
@@ -152,7 +152,7 @@ index 393d3609b21aba1747df0b0d1bf714131a313434..44b874f1ab2cc9dc1544cef74c6a2565
  };
  
  ComposeSearch::Inner::Inner(
-@@ -948,6 +951,22 @@ ComposeSearch::Inner::Inner(
+@@ -1009,6 +1012,22 @@ ComposeSearch::Inner::Inner(
  , _calendarChat(history) {
  	showAnimated();
  
@@ -175,7 +175,7 @@ index 393d3609b21aba1747df0b0d1bf714131a313434..44b874f1ab2cc9dc1544cef74c6a2565
  	rpl::combine(
  		_topBar->geometryValue(),
  		_bottomBar->geometryValue()
-@@ -964,8 +983,13 @@ ComposeSearch::Inner::Inner(
+@@ -1025,8 +1044,13 @@ ComposeSearch::Inner::Inner(
  		}
  	}, _topBar->lifetime());
  
@@ -190,7 +190,7 @@ index 393d3609b21aba1747df0b0d1bf714131a313434..44b874f1ab2cc9dc1544cef74c6a2565
  		if (search.query.isEmpty() && search.tags.empty()) {
  			if (!search.from || _history->peer->isSelf()) {
  				return;
-@@ -1124,11 +1148,13 @@ void ComposeSearch::Inner::setTopMsgId(MsgId topMsgId) {
+@@ -1205,11 +1229,13 @@ void ComposeSearch::Inner::setTopMsgId(MsgId topMsgId) {
  		_apiSearch.disableMigrated();
  	}
  	_topMsgId = topMsgId;
@@ -220,7 +220,7 @@ index 5f2ff1ff25aecbd6a0ee46842cdf1e148da4a2dc..15d6aa45f04e49864a4e071bfad0278e
  	AddOptionToggle(builder, ::Tele::kOptionHideProxySponsor);
  	AddOptionToggle(
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index a337de3691d2d8c8b64847871c75c11f96b43dd8..b042823f2f773891ad18fbe139518b8774ff8d96 100644
+index 5ac57ee899541e79498a9abc9deb2ccf06b35746..e12bbfdefa0ab712b8db1867a67467b8400a650d 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -24,6 +24,7 @@ const char kOptionChangelogShown[] = "tele-changelog-shown";
@@ -267,7 +267,7 @@ index a337de3691d2d8c8b64847871c75c11f96b43dd8..b042823f2f773891ad18fbe139518b87
  	return LowercaseOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index af1d9530f3bd00409b43594339147090a432babe..2902433bf0d204bb9db965a379ab36e51b8476c2 100644
+index 4fc0cfa4938e1e0998ae47b2651530505c755d23..7a6faf452723ba78a25a4c69c6f708b2b1675a4b 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -20,6 +20,7 @@ extern const char kOptionChangelogShown[];
@@ -1412,10 +1412,10 @@ index 0000000000000000000000000000000000000000..6c1e947365734a33328e80ea35d6630a
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index f3da7d13f9dc0e133f14ef7a052f8f4f9b5a590d..438c6da85caead44427cc86e4b6ffe14e50e34f9 100644
+index 4aa55d6e8445cebb5329d8c8c2e6acb7a1e64c23..2581ca90cecc5cc3213dc56d28fe438bb14bae1d 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -108,6 +108,7 @@ struct Spec {
+@@ -112,6 +112,7 @@ struct Spec {
  		Toggle(kOptionAutoUpdate),
  		Toggle(kOptionShowChangelog),
  		Toggle(kOptionGroupQuickReplies),

@@ -130,10 +130,10 @@ index 63d1c2826fee26cf1d5840c8e2c258ed1115dca2..0a88c9e9a0a50b953bf8f5890b09bc65
  extern const char kOptionSentToBottom[];
  extern const char kOptionQueueBehindMedia[];
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 03360c81d03db00bd43be2dd4057fb355d38f5f7..79af425631e21583338b684bcf37d42c57fd5700 100644
+index a56b963acd63e79e77058ea1d78f21df395b4dbd..89981fa10f0d040684aa6fc1d49f7c43be472a89 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -224,6 +224,7 @@ struct Spec {
+@@ -228,6 +228,7 @@ struct Spec {
  		Internal("tele-open-links-in-apps"),
  		Internal(kOptionShotView),
  		Internal(kOptionViewerLoop),

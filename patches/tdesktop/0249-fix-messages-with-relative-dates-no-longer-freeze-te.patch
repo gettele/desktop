@@ -8,10 +8,10 @@ Subject: [PATCH] fix: messages with relative dates no longer freeze tele
  1 file changed, 5 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
-index f6a2b9b1d941d5b2e51664c5967fa275b2830fef..08c1dbac380549c99db841f03c8c82ce133fb6b4 100644
+index f554b3b949113001583594cbb415afa19ffd354a..e4258ec9b1dfdbc31ed9a6c29cb55d25b3603085 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
-@@ -3440,11 +3440,15 @@ void Session::checkFormattedDateUpdates() {
+@@ -3483,11 +3483,15 @@ void Session::checkFormattedDateUpdates() {
  		expired.insert(expired.end(), list.begin(), list.end());
  		_formattedDateUpdates.erase(_formattedDateUpdates.begin());
  	}

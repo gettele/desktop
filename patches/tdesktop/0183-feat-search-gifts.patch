@@ -17,10 +17,10 @@ Subject: [PATCH] feat: search gifts
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_search.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6b0fe8ad7cb2d05f33f34c9bfa60a216ca35ab85..60f149b2c571b05d227dbcdda4e0582faaf38fff 100644
+index 6a98fde192111ee6fe712f909497563347d14b3e..e4e9f01a129365e4320bf138c4a06cc32a64fbbf 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3076,6 +3076,8 @@ PRIVATE
+@@ -3248,6 +3248,8 @@ PRIVATE
      tele/tele_gift_quantity.h
      tele/tele_gift_list.cpp
      tele/tele_gift_list.h
@@ -30,7 +30,7 @@ index 6b0fe8ad7cb2d05f33f34c9bfa60a216ca35ab85..60f149b2c571b05d227dbcdda4e0582f
      tele/tele_gifts.h
      tele/tele_ghost.cpp
 diff --git a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
-index 94a0d86f225e0c9d69719c9df13b1d0abad1746d..65c97e3444b7ad45ebb53a7b2d10db405efa5cc9 100644
+index c3ff3f5599e7d1985ebd9fe73fe40f6d2e69d851..91234e7e3bd0d203207285285f9c5cd57c846abd 100644
 --- a/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 +++ b/Telegram/SourceFiles/info/peer_gifts/info_peer_gifts_widget.cpp
 @@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -125,7 +125,7 @@ index 94a0d86f225e0c9d69719c9df13b1d0abad1746d..65c97e3444b7ad45ebb53a7b2d10db40
  void InnerWidget::loadCollections() {
  	if (_addingToCollectionId) {
  		return;
-@@ -840,9 +890,10 @@ void InnerWidget::validateButtons() {
+@@ -841,9 +891,10 @@ void InnerWidget::validateButtons() {
  		return;
  	}
  	const auto padding = st::giftBoxPadding;
@@ -138,7 +138,7 @@ index 94a0d86f225e0c9d69719c9df13b1d0abad1746d..65c97e3444b7ad45ebb53a7b2d10db40
  	const auto row = _single.height() + st::giftBoxGiftSkip.y();
  	const auto totalRows = (int(_list->size()) + _perRow - 1) / _perRow;
  	const auto fromRow = std::clamp(
-@@ -1320,6 +1371,12 @@ void InnerWidget::showGift(int index) {
+@@ -1325,6 +1376,12 @@ void InnerWidget::showGift(int index) {
  }
  
  void InnerWidget::refreshAbout() {
@@ -151,7 +151,7 @@ index 94a0d86f225e0c9d69719c9df13b1d0abad1746d..65c97e3444b7ad45ebb53a7b2d10db40
  	const auto descriptor = _descriptor.current();
  	const auto filter = descriptor.filter;
  	const auto collectionId = descriptor.collectionId;
-@@ -1770,7 +1827,9 @@ int InnerWidget::resizeGetHeight(int width) {
+@@ -1775,7 +1832,9 @@ int InnerWidget::resizeGetHeight(int width) {
  	if (!_perRow) {
  		return 0;
  	}
@@ -162,7 +162,7 @@ index 94a0d86f225e0c9d69719c9df13b1d0abad1746d..65c97e3444b7ad45ebb53a7b2d10db40
  	if (_collectionsTabs && !_collectionsTabs->isHidden()) {
  		result += padding.top();
  		_collectionsTabs->resizeToWidth(width);
-@@ -2007,6 +2066,7 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
+@@ -2019,6 +2078,7 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
  	const auto collectionId = _descriptor.current().collectionId;
  	const auto canDrag = !_addingToCollectionId
  		&& !Tele::GiftSelectionActive(this)
@@ -170,7 +170,7 @@ index 94a0d86f225e0c9d69719c9df13b1d0abad1746d..65c97e3444b7ad45ebb53a7b2d10db40
  		&& _peer->canManageGifts()
  		&& _list->size() > 1
  		&& (collectionId
-@@ -2300,9 +2360,10 @@ int InnerWidget::giftFromGlobalPos(const QPoint &p) const {
+@@ -2313,9 +2373,10 @@ int InnerWidget::giftFromGlobalPos(const QPoint &p) const {
  		return -1;
  	}
  	const auto padding = st::giftBoxPadding;
@@ -183,7 +183,7 @@ index 94a0d86f225e0c9d69719c9df13b1d0abad1746d..65c97e3444b7ad45ebb53a7b2d10db40
  	const auto row = (l.y() >= vskip)
  		? ((l.y() - vskip) / (_single.height() + st::giftBoxGiftSkip.y()))
  		: -1;
-@@ -2325,9 +2386,10 @@ QPoint InnerWidget::posFromIndex(int index) const {
+@@ -2338,9 +2399,10 @@ QPoint InnerWidget::posFromIndex(int index) const {
  		return {};
  	}
  	const auto padding = st::giftBoxPadding;
@@ -872,7 +872,7 @@ index 0000000000000000000000000000000000000000..8329bec627cb628bfd5cdd5ed1f35dfb
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 80d2fc4d9f549899b9d100f65d28b020ddb2673f..3743b121f313ce6972cba658e2025a03f6362478 100644
+index 228a34589d05ed1b8201595432b8efafd884ee52..24781100794bbf03e45a48eb0bf1776678a4b941 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -63,6 +63,7 @@ const char kOptionShowGiftIds[] = "tele-show-gift-ids";
@@ -908,7 +908,7 @@ index 80d2fc4d9f549899b9d100f65d28b020ddb2673f..3743b121f313ce6972cba658e2025a03
  	return NoCollectibleTooltipOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 3bdf5b29864e0c268569fc5434a56cb3ec2d5e74..0a6455520609b7b6fbaf48ed04b4a394ea6fddc5 100644
+index 9ad375ad9031b28f89350fb731a0fb3f33a59ccb..7a2e620b798a82bcd522461a4c8295f6d1e4bc89 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -58,6 +58,7 @@ extern const char kOptionShowGiftIds[];
@@ -928,10 +928,10 @@ index 3bdf5b29864e0c268569fc5434a56cb3ec2d5e74..0a6455520609b7b6fbaf48ed04b4a394
  [[nodiscard]] bool GiftHiddenDim();
  [[nodiscard]] bool GiftSelect();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index e2f6a6d84836ecb773b030b0b9167d3b6eb07bfc..18b47c560fd75f2a08227627cc55357277b1a16a 100644
+index 6f1018efe0c642dcc6c1ec003ffe853051cf23df..671aed6dd8ab0ff885c012be84ede3b275c80566 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -144,6 +144,7 @@ struct Spec {
+@@ -148,6 +148,7 @@ struct Spec {
  		Toggle(kOptionShowRegularGiftIds),
  		Toggle(kOptionGiftQuantity),
  		Toggle(kOptionSeeTgButton),

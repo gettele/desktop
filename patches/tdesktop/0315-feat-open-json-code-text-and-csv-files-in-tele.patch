@@ -24,10 +24,10 @@ Subject: [PATCH] feat: open json, code, text and csv files in tele
  create mode 100644 Telegram/SourceFiles/tele/tele_quick_view.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 475dc133e4361d48f70c20a5381c8bd34902ea5d..a56e8501788d87e72a074214f83536e8201cb4ee 100644
+index add636100f578c4a84ddb0ff7841c55a74678602..73595b39343c762aadf5679037afadeefaffa51a 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3378,6 +3378,8 @@ PRIVATE
+@@ -3550,6 +3550,8 @@ PRIVATE
      tele/tele_protected.h
      tele/tele_punctual_scheduled.cpp
      tele/tele_punctual_scheduled.h
@@ -37,10 +37,10 @@ index 475dc133e4361d48f70c20a5381c8bd34902ea5d..a56e8501788d87e72a074214f83536e8
      tele/tele_rate_limits.h
      tele/tele_raw_request.cpp
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp
-index 45846a8dc1bb8f87e659c5a6982ee81360949740..e43ed41607cc990593248b11837e5fa7c2bb9709 100644
+index 8cfff8b0d7f87bcabbb5e45189da6faf4ba31292..d5866997b8b7ad53526269f3786306e7271d1e19 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.cpp
-@@ -1717,7 +1717,7 @@ int CodeBlockPreferredWidth(
+@@ -1744,7 +1744,7 @@ int CodeBlockPreferredWidth(
  		const style::Markdown &st,
  		LayoutContext context) {
  	const auto padding = BlockquotePadding(st.code.pre)
@@ -49,7 +49,7 @@ index 45846a8dc1bb8f87e659c5a6982ee81360949740..e43ed41607cc990593248b11837e5fa7
  	const auto usePlaceholder = prepared.text.text.isEmpty()
  		&& !prepared.editPlaceholderText.isEmpty();
  	if (usePlaceholder) {
-@@ -2430,6 +2430,8 @@ void UpdateLaidOutLeafContent(
+@@ -2457,6 +2457,8 @@ void UpdateLaidOutLeafContent(
  		block->codeLinks = prepared.links;
  		block->copyText = prepared.text.text;
  		block->codeLanguage = prepared.codeLanguage;
@@ -58,7 +58,7 @@ index 45846a8dc1bb8f87e659c5a6982ee81360949740..e43ed41607cc990593248b11837e5fa7
  		RepopulateCodeBlockLeaf(
  			*block,
  			formulas,
-@@ -2883,6 +2885,8 @@ LaidOutBlock LayoutCodeBlock(
+@@ -2896,6 +2898,8 @@ LaidOutBlock LayoutCodeBlock(
  	block.codeLinks = prepared.links;
  	block.copyText = block.codeText.text;
  	block.codeLanguage = prepared.codeLanguage;
@@ -67,7 +67,7 @@ index 45846a8dc1bb8f87e659c5a6982ee81360949740..e43ed41607cc990593248b11837e5fa7
  	BuildOrReuseCachedTextLeaf(
  		&block.leaf,
  		&block.syntaxHighlightProcessId,
-@@ -3695,7 +3699,7 @@ LaidOutBlock LayoutGroupedMediaBlock(
+@@ -3711,7 +3715,7 @@ LaidOutBlock LayoutGroupedMediaBlock(
  	ClearBlockGeometry(block);
  	const auto &pre = st.code.pre;
  	const auto padding = BlockquotePadding(pre)
@@ -77,7 +77,7 @@ index 45846a8dc1bb8f87e659c5a6982ee81360949740..e43ed41607cc990593248b11837e5fa7
  		width,
  		padding.left() + padding.right() + 1);
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.h b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.h
-index d9b50b1860b4d3240b40e7dd759bf45aba6c5989..dbe50d2473ede46a06abc5a2994756258c1b1e75 100644
+index 50620c5a55f436c5cbf7f19c5c3594039649760a..c1926c20bc3b35ec030e84dff10981e6e7cba449 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.h
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_blocks.h
 @@ -112,6 +112,8 @@ struct LaidOutBlock {
@@ -90,7 +90,7 @@ index d9b50b1860b4d3240b40e7dd759bf45aba6c5989..dbe50d2473ede46a06abc5a299475625
  	ClickHandlerPtr preparedLinkHandler;
  	PreparedPlaceholderBlockId placeholderId;
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp
-index f1e926a3eb368d9324001801c4f89221c6bd287e..22563d9c7485a143e181fea5e6e3a84661304cc8 100644
+index 2bdbd03edfcecca6d303db6a985a2cfd66ac78b7..68e852ade20441dd669f2aa36d1da8f2f2ac8ee6 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article_layout_structure.cpp
 @@ -1054,7 +1054,7 @@ void FinalizeDetailsWidths(
@@ -343,7 +343,7 @@ index 0e4ac6c90fc08dc519c23cb7cfc457b3b206a71e..51abd1a977bdc2192a40c62d3747a4fa
  void TrackRichCodeLines(not_null<HistoryView::Element*> view);
  void PaintRichCodeLineNumbers(
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index ac237ca5bb79bb1d1a88d6adfdf59dbc9e21a361..a442ae2a409ba8e79dde65b0a36f7e0652241833 100644
+index 65515f8c555481512a8f1b9ec1a5ec010dba3001..9ede82c8ede39084dc383705302186b43c67441f 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -201,6 +201,7 @@ const char kOptionUsernameAliases[] = "tele-username-aliases";
@@ -380,7 +380,7 @@ index ac237ca5bb79bb1d1a88d6adfdf59dbc9e21a361..a442ae2a409ba8e79dde65b0a36f7e06
  	return NoPhoneInHeaderOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 69bb959ccab17e0f04d720d3471a58b5a4a3ca10..f377dfb849d44e81fb5c42d96f63be3982c4f030 100644
+index 5a5ed40f51a71581a40df9abe255856089a10a5f..2002a0f141f43fe33a43ed3c8afd3105aa7871fc 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -196,6 +196,7 @@ extern const char kOptionUsernameAliases[];
@@ -931,10 +931,10 @@ index 0000000000000000000000000000000000000000..30b3a6b12fe9e705c09f42cc483e3a07
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 61edb1dcf86f67e1baea1e8b7ed959b2771c75e2..ba3ce2e6f81dcfe327b4aeae6f13ae48b721d0b1 100644
+index 3d6e69daadf38d67c9e3f210a5811f091d5262be..43af9db4e88f4a50e7745392fb8e6360de72e443 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -288,6 +288,7 @@ struct Spec {
+@@ -292,6 +292,7 @@ struct Spec {
  		Toggle(kOptionAliasMenu),
  		Toggle(kOptionPinnedBarMenu),
  		Toggle(kOptionSelectMany),

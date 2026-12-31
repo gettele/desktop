@@ -8,10 +8,10 @@ Subject: [PATCH] fix: confirm stickers sent from sticker set boxes
  1 file changed, 9 insertions(+)
 
 diff --git a/Telegram/SourceFiles/boxes/sticker_set_box.cpp b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
-index c1280a051d7d2113a1460dc275e9168bebfe1253..c4651e7c456911e73d8e389bb797fda5a23191fd 100644
+index 1c26c7b4b8bb58d52c9d791b48e1f3d9e1d833c0..157c8899bef6bf7af5988c906c044e11a1050b3a 100644
 --- a/Telegram/SourceFiles/boxes/sticker_set_box.cpp
 +++ b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
-@@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/rect.h"
  #include "ui/vertical_list.h"
  #include "window/window_session_controller.h"
@@ -19,7 +19,7 @@ index c1280a051d7d2113a1460dc275e9168bebfe1253..c4651e7c456911e73d8e389bb797fda5
  #include "tele/tele_peer_id.h"
  #include "tele/tele_view_tl.h"
  
-@@ -1695,6 +1696,9 @@ void StickerSetBox::Inner::mouseReleaseEvent(QMouseEvent *e) {
+@@ -1685,6 +1686,9 @@ void StickerSetBox::Inner::mouseReleaseEvent(QMouseEvent *e) {
  	const auto document = elementDocument(index);
  	if (!document) {
  		return;
@@ -29,7 +29,7 @@ index c1280a051d7d2113a1460dc275e9168bebfe1253..c4651e7c456911e73d8e389bb797fda5
  	}
  	chosen(index, document, {});
  }
-@@ -2422,6 +2426,11 @@ void StickerSetBox::Inner::paintSticker(
+@@ -2412,6 +2416,11 @@ void StickerSetBox::Inner::paintSticker(
  				Ui::StickerHoverCorners);
  			p.setOpacity(1);
  		}

@@ -14,10 +14,10 @@ Subject: [PATCH] feat: show when media was uploaded in the media viewer
  7 files changed, 55 insertions(+)
 
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 37101cd2f5433d840a77daa3be89c8ce4eb9ae8e..bee40cc4ef06bf3fe864dbe0e88894e814b463fc 100644
+index 3a00ec78d5f49273df15c978633f5d6ff8d2d306..1bbbdc244f94111f01b1fbacf46352d7c3064637 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -1877,6 +1877,12 @@ void OverlayWidget::updateControls() {
+@@ -1878,6 +1878,12 @@ void OverlayWidget::updateControls() {
  		_dateText,
  		Tele::MediaDc(_photo, _document),
  		u" · "_q);
@@ -46,7 +46,7 @@ index 776837a73b29c626d4bb29ad7578381dc9ec0a4b..ccc2eea92910fae855ed7a84274c52d4
  	AddOptionToggle(
  		builder,
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index e8f654341726672e401956b00d74955a0278e3a9..a922d074a1b3610113c1dde59d618d31d2dfc027 100644
+index eaa532574b1c2d43536f85005236b905ec1a5ce4..9cf705a715955ce1f34f75bc135f82cb27a819ef 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -81,6 +81,7 @@ const char kOptionPeerIdsWithoutSpaces[] = "tele-peer-ids-without-spaces";
@@ -82,7 +82,7 @@ index e8f654341726672e401956b00d74955a0278e3a9..a922d074a1b3610113c1dde59d618d31
  	return rpl::single(
  		rpl::empty
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index b93d14eddc94fa80d66336efa8b5f8620d597be5..e72ae6e44edb51c08b4a27e4f888e41d7dcdc91b 100644
+index 7a50dea06768e25a80a6c0a1ad823a0d3a9790c1..9bfe2914841b5dec4492b251f3a8c0bf324c7aa7 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -76,6 +76,7 @@ extern const char kOptionPeerIdsWithoutSpaces[];
@@ -179,10 +179,10 @@ index 8655d4b60eba3451bd990ba4264b68cbd88b9334..76b3d970edb81a892b496dda274f0198
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 216c8122bc0d06b3210e82d05196436d8aef3897..5df5ae299eba94b2ba8f7c5d35777b498c7ddf1f 100644
+index 47072ed480b6045ae4ffa484648da5270c28cab8..e41bea03f23b5d0f1271e7057ee175058b1dd057 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -169,6 +169,7 @@ struct Spec {
+@@ -173,6 +173,7 @@ struct Spec {
  		Toggle(kOptionBotApiPeerIds),
  		Toggle(kOptionShowDc),
  		Toggle(kOptionMergeIdDc),

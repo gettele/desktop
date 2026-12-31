@@ -70,7 +70,7 @@ index e8701cda69df1040ea2f62bfc9a51e4d3d5fe6fb..76d4f02df265dbc34bc550baa186708c
  void AddOpenUncleanedAction(
  	not_null<Ui::PopupMenu*> menu,
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 4622e3d4f341609e1dfbef3b48028a9c640b49b2..6f12fdad52c6cbcbd465c8a2d761b0567caff386 100644
+index 202c56b224208e21b6ed0be069b874d4ed1edd7b..5ead1fe4b86c6056e4117b0d425d7ed7e0134d26 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -136,6 +136,7 @@ const char kOptionInlineAsText[] = "tele-inline-as-text";
@@ -106,7 +106,7 @@ index 4622e3d4f341609e1dfbef3b48028a9c640b49b2..6f12fdad52c6cbcbd465c8a2d761b056
  	return HideBotEditedOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index f37d1f00f28f5ed30103113fde0588f90810aad6..71c11d9b8f7753ec5e8c3545e84d4510d5498a8e 100644
+index 66438d00494ad3a4aa9a03d281ff20f2902d5aa1..d905219c08d0b8baf62b2dd6d1cc0becb54c5a77 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -131,6 +131,7 @@ extern const char kOptionInlineAsText[];
@@ -126,10 +126,10 @@ index f37d1f00f28f5ed30103113fde0588f90810aad6..71c11d9b8f7753ec5e8c3545e84d4510
  [[nodiscard]] rpl::producer<bool> LiveMarkdownValue();
  [[nodiscard]] bool HideGiftButton();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 2d4d5c700832469d52ab5fb4ff87488aff3bd462..3a578e3fe688069c09a45d87ed9394e3946b31f5 100644
+index e46a4172989550e3224a2f064bf7e1531a646a8a..2bd0b4c6fc5d96bb63dc5e466f7ec58bd0022fe8 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -112,6 +112,7 @@ struct Spec {
+@@ -116,6 +116,7 @@ struct Spec {
  		Toggle(kOptionStartParam),
  		Toggle(kOptionHideBotEdited),
  		Toggle(kOptionTrustedAppLinks),
@@ -138,10 +138,10 @@ index 2d4d5c700832469d52ab5fb4ff87488aff3bd462..3a578e3fe688069c09a45d87ed9394e3
  		Toggle(kOptionShowChangelog),
  		Toggle(kOptionGroupQuickReplies),
 diff --git a/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp b/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp
-index 82b48be2cdcbc9696410e21422d207bb3ea80e49..d7f7a67458ad0fcaa54603b0013d6a76d3b3e757 100644
+index dac57eeb1dfaa568d381c465ffd19348d1f215bd..fb8f1a3e41171214b556c93453c516ac7124f561 100644
 --- a/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp
 +++ b/Telegram/SourceFiles/ui/chat/attach/attach_bot_webview.cpp
-@@ -39,6 +39,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -41,6 +41,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "webview/webview_dialog.h"
  #include "webview/webview_embed.h"
  #include "webview/webview_interface.h"
@@ -150,16 +150,16 @@ index 82b48be2cdcbc9696410e21422d207bb3ea80e49..d7f7a67458ad0fcaa54603b0013d6a76
  
  #include "styles/style_chat.h"
  #include "styles/style_info.h"
-@@ -1242,7 +1244,7 @@ Panel::Panel(Args &&args)
+@@ -1244,7 +1246,7 @@ Panel::Panel(Args &&args)
  , _externalLayer(_externalShell
- 	? std::make_unique<StandaloneLayerStack>()
+ 	? std::make_unique<StandaloneLayerStack>(_widget.get())
  	: nullptr)
 -, _fullscreen(args.fullscreen)
 +, _fullscreen(args.fullscreen && !::Tele::WebAppsNoFullscreen())
  , _allowClipboardRead(args.allowClipboardRead)
  , _sameOrigin(args.sameOrigin) {
  	if (_externalShell) {
-@@ -1662,6 +1664,9 @@ void Panel::hideWebviewProgress() {
+@@ -1664,6 +1666,9 @@ void Panel::hideWebviewProgress() {
  }
  
  bool Panel::showWebview(Args &&args, const Webview::ThemeParams &params) {
@@ -169,7 +169,7 @@ index 82b48be2cdcbc9696410e21422d207bb3ea80e49..d7f7a67458ad0fcaa54603b0013d6a76
  	_bottomText = std::move(args.bottom);
  	_externalUrl = args.url;
  	_sameOrigin = args.sameOrigin;
-@@ -2441,7 +2446,11 @@ bool Panel::createWebview(const Webview::ThemeParams &params) {
+@@ -2444,7 +2449,11 @@ bool Panel::createWebview(const Webview::ThemeParams &params) {
  		} else if (command == "web_app_request_content_safe_area") {
  			sendContentSafeArea();
  		} else if (command == "web_app_request_fullscreen") {

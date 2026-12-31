@@ -1,0 +1,117 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Sat, 5 Dec 2026 18:27:46 +0300
+Subject: [PATCH] feat: hide sponsored messages also hides ads in news
+
+---
+ Telegram/Resources/tele/translations/ru.json    | 4 ++--
+ Telegram/Resources/tele/translations/uk.json    | 4 ++--
+ Telegram/SourceFiles/api/api_news_feed.cpp      | 3 +++
+ Telegram/SourceFiles/settings/settings_tele.cpp | 7 +++++--
+ Telegram/SourceFiles/tele/tele_options.cpp      | 3 ++-
+ 5 files changed, 14 insertions(+), 7 deletions(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index 7ab5d02d4f996840f656dcafc3acd321c94f140c..01ae5c19078fb3f9a2550d110f105f67f9d968f7 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -527,6 +527,7 @@
+ 		"Adds it to chat menus; deletes for everyone, newest first.": "Добавляет пункт в меню чатов. Сообщения удаляются у всех, начиная с новых.",
+ 		"Adds it to the chat menu in the top bar.": "Добавляет пункт в меню чата в верхней панели.",
+ 		"Adds the Gifts tab header, like a profile screenshot.": "Добавляет заголовок вкладки «Подарки», как на скриншоте профиля.",
++		"Ads": "Реклама",
+ 		"After %1": "Спустя %1",
+ 		"After joining": "После вступления",
+ 		"After sending a message, tele sets you offline right away.": "После отправки сообщения tele сразу снова показывает вас не в сети.",
+@@ -543,7 +544,7 @@
+ 		"Allow": "Разрешить",
+ 		"Allow screenshots of disappearing media": "Разрешить скриншоты исчезающих медиа",
+ 		"Already peeking, wait a moment": "Уже подсматриваем, подождите немного",
+-		"Also ads in channel videos and sponsored search results.": "Также скрывает рекламу в видео каналов и рекламные результаты поиска.",
++		"Also ads in channel videos, News and sponsored search results.": "Также скрывает рекламу в видео каналов, в Новостях и рекламные результаты поиска.",
+ 		"Also covers swiping between tabs, folders and photos.": "Также влияет на свайпы между вкладками, папками и фото.",
+ 		"Also delete the files %1 kept in its file area? They are in %2.": "Удалить также файлы, которые сохранил %1? Они находятся в %2.",
+ 		"Also for protected chats and disappearing media.": "Также в защищённых чатах и для исчезающих медиа.",
+@@ -2053,7 +2054,6 @@
+ 		"Space or Enter opens it again. Nothing is bought: rarity decides the result.": "Пробел или Enter — открыть ещё раз. Ничего не покупается: результат зависит от редкости.",
+ 		"Speed": "Скорость",
+ 		"Spoilers": "Спойлеры",
+-		"Sponsored": "Реклама",
+ 		"Spotify": "Spotify",
+ 		"Spotify, Steam, Discord, Zoom and more, when the app is installed.": "Spotify, Steam, Discord, Zoom и другие, если приложение установлено.",
+ 		"Spotify.exe": "Spotify.exe",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index d478237d9c5d1f146670b97142e20e4a3840cb87..7aa2e1535941f0e59035b1372efedfdcc4340fc3 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -527,6 +527,7 @@
+ 		"Adds it to chat menus; deletes for everyone, newest first.": "Додає пункт у меню чатів; видаляє для всіх, починаючи з нових.",
+ 		"Adds it to the chat menu in the top bar.": "Додає пункт у меню чату у верхній панелі.",
+ 		"Adds the Gifts tab header, like a profile screenshot.": "Додає заголовок вкладки «Подарунки», як на знімку екрана профілю.",
++		"Ads": "Реклама",
+ 		"After %1": "Через %1",
+ 		"After joining": "Після вступу",
+ 		"After sending a message, tele sets you offline right away.": "Після надсилання повідомлення tele одразу переводить вас у статус «не в мережі».",
+@@ -543,7 +544,7 @@
+ 		"Allow": "Дозволити",
+ 		"Allow screenshots of disappearing media": "Дозволити знімки екрана зникаючих медіа",
+ 		"Already peeking, wait a moment": "Уже підглядаємо, зачекайте трохи",
+-		"Also ads in channel videos and sponsored search results.": "А також реклама у відео каналів і спонсорські результати пошуку.",
++		"Also ads in channel videos, News and sponsored search results.": "А також реклама у відео каналів, у Новинах і спонсорські результати пошуку.",
+ 		"Also covers swiping between tabs, folders and photos.": "А також свайпи між вкладками, папками й фото.",
+ 		"Also delete the files %1 kept in its file area? They are in %2.": "Видалити також файли, які %1 зберігав у своїй файловій області? Вони лежать у %2.",
+ 		"Also for protected chats and disappearing media.": "Також у захищених чатах і для зникаючих медіа.",
+@@ -2053,7 +2054,6 @@
+ 		"Space or Enter opens it again. Nothing is bought: rarity decides the result.": "Space або Enter — відкрити знову. Нічого не купується: результат вирішує рідкість.",
+ 		"Speed": "Швидкість",
+ 		"Spoilers": "Спойлери",
+-		"Sponsored": "Реклама",
+ 		"Spotify": "Spotify",
+ 		"Spotify, Steam, Discord, Zoom and more, when the app is installed.": "Spotify, Steam, Discord, Zoom та інші, якщо застосунок встановлено.",
+ 		"Spotify.exe": "Spotify.exe",
+diff --git a/Telegram/SourceFiles/api/api_news_feed.cpp b/Telegram/SourceFiles/api/api_news_feed.cpp
+index f09a67adbdd89b2023d96158cf05f0c274086773..330e77719c4b0855e9d78a12b8b41dc7a747d10a 100644
+--- a/Telegram/SourceFiles/api/api_news_feed.cpp
++++ b/Telegram/SourceFiles/api/api_news_feed.cpp
+@@ -368,6 +368,9 @@ void NewsFeed::resumeAfterPrepend() {
+ void NewsFeed::requestAds(Fn<void(Data::SponsoredForNews&&)> done) {
+ 	if (_adsRequestId || !_query.isEmpty()) {
+ 		return;
++	} else if (Tele::HideSponsored()) {
++		done(Data::SponsoredForNews());
++		return;
+ 	}
+ 	using Flag = MTPfeed_getSponsoredMessages::Flag;
+ 	_adsRequestId = _api.request(MTPfeed_GetSponsoredMessages(
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index dd0ec199ab299eb10a1d5c16968ed35a0dac0f1c..12fccb711568f040c6af86eab54bbf52d4096724 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -3180,8 +3180,11 @@ void FillChats(SectionBuilder &builder) {
+ 		::Tele::kOptionQuickView,
+ 		{ u"json"_q, u"csv"_q, u"log"_q, u"code"_q, u"preview"_q, u"markdown"_q });
+ 	AddGroupDivider(builder);
+-	AddGroupTitle(builder, u"Sponsored"_q);
+-	AddOptionToggle(builder, ::Tele::kOptionHideSponsored);
++	AddGroupTitle(builder, u"Ads"_q);
++	AddOptionToggle(
++		builder,
++		::Tele::kOptionHideSponsored,
++		{ u"ads"_q, u"news"_q, u"sponsored"_q });
+ 	AddOptionToggle(builder, ::Tele::kOptionHideProxySponsor);
+ 	AddGroupDivider(builder);
+ 	AddGroupTitle(builder, u"Chat backgrounds"_q);
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index 08616102f1007c6fc683ecf757345920abd175db..62be394c9aabadb4e8ba8378a67292dc3e00914c 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -570,7 +570,8 @@ base::options::toggle OnlineInBigGroupsOption({
+ base::options::toggle HideSponsoredOption({
+ 	.id = kOptionHideSponsored,
+ 	.name = "Hide sponsored messages",
+-	.description = "Also ads in channel videos and sponsored search results.",
++	.description = "Also ads in channel videos, News and sponsored search "
++		"results.",
+ });
+ 
+ base::options::toggle HideProxySponsorOption({

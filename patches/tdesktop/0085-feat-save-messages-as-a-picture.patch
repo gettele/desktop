@@ -8,7 +8,7 @@ Subject: [PATCH] feat: save messages as a picture
  .../history/history_inner_widget.cpp          |    7 +
  .../view/history_view_context_menu.cpp        |    2 +
  .../history/view/history_view_element.cpp     |    4 +-
- .../history/view/media/history_view_gif.cpp   |   31 +-
+ .../history/view/media/history_view_gif.cpp   |   33 +-
  .../view/reactions/history_view_reactions.cpp |    2 +-
  .../SourceFiles/settings/settings_tele.cpp    |    1 +
  Telegram/SourceFiles/tele/tele_menu_order.cpp |    3 +
@@ -16,15 +16,15 @@ Subject: [PATCH] feat: save messages as a picture
  Telegram/SourceFiles/tele/tele_options.h      |    2 +
  Telegram/SourceFiles/tele/tele_shot.cpp       | 1259 +++++++++++++++++
  Telegram/SourceFiles/tele/tele_shot.h         |   37 +
- 12 files changed, 1353 insertions(+), 9 deletions(-)
+ 12 files changed, 1355 insertions(+), 9 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_shot.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_shot.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7f776fbe205f458e6eaee3684bd07fbf28658b68..17b16a9752b6d6e9df0ba333fb7a17f67ffb87a1 100644
+index 9e3119406249276b4f1a6c9ecd2e53b790e28267..ba22901ea18d417022eaec0c7261fe115877150f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3066,6 +3066,8 @@ PRIVATE
+@@ -3238,6 +3238,8 @@ PRIVATE
      tele/tele_send_order.h
      tele/tele_shortcuts.cpp
      tele/tele_shortcuts.h
@@ -34,10 +34,10 @@ index 7f776fbe205f458e6eaee3684bd07fbf28658b68..17b16a9752b6d6e9df0ba333fb7a17f6
      tele/tele_spoilers.h
      tele/tele_time.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index a90b6ab922fff27ca291d19d36a48dccc7f19446..e64215f2138ad486598a33dd96c95001ce488015 100644
+index 06d5b7d7e2df3b91ffc74ee800799f73515fa43d..b7631ee538c68e1b53fbabbbe933e27b861f5563 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -139,6 +139,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -140,6 +140,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ghost.h"
  #include "tele/tele_ignored.h"
  #include "tele/tele_secret_media.h"
@@ -45,7 +45,7 @@ index a90b6ab922fff27ca291d19d36a48dccc7f19446..e64215f2138ad486598a33dd96c95001
  #include "tele/tele_message_menu.h"
  #include "tele/tele_options.h"
  
-@@ -3974,6 +3975,12 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3994,6 +3995,12 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			Menu::RateTranscribeCallbackFactory(rateTranscriptionItem)));
  	}
  
@@ -59,7 +59,7 @@ index a90b6ab922fff27ca291d19d36a48dccc7f19446..e64215f2138ad486598a33dd96c95001
  		_menu.get(),
  		controller->uiShow(),
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 38d9b699c0da8494c25605e62b813f3cc174f1be..b043a825c6ab28c67e57848231124c75c4d83798 100644
+index 1f248807e76a57151b18d4062b5d3ad25b89c435..b1dab94e6fbe2b7ff9c2f2e81db532d9db9e07d4 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -120,6 +120,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -70,7 +70,7 @@ index 38d9b699c0da8494c25605e62b813f3cc174f1be..b043a825c6ab28c67e57848231124c75
  #include "tele/tele_message_menu.h"
  #include "tele/tele_ghost.h"
  
-@@ -2106,6 +2107,7 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
+@@ -2102,6 +2103,7 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
  			InsertPollVoteRestrictionsLabel(result.get(), item, poll);
  		}
  	}
@@ -79,10 +79,10 @@ index 38d9b699c0da8494c25605e62b813f3cc174f1be..b043a825c6ab28c67e57848231124c75
  		result.get(),
  		list->controller()->uiShow(),
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index b81df1e4b652220b218c14219d7edb42f986287e..8b32c40071272cea49ffaf990fa2dbc5f081f61c 100644
+index aab0b0738e6c70cb3fc1d080fd5c4b452b072fb2..b1aed4d0432f22b19131d195daf6252a238b7b74 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -79,6 +79,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/section_widget.h"
  #include "window/window_session_controller.h"
  #include "tele/tele_ignored.h"
@@ -90,9 +90,9 @@ index b81df1e4b652220b218c14219d7edb42f986287e..8b32c40071272cea49ffaf990fa2dbc5
  #include "tele/tele_time.h"
  
  #include "styles/style_chat.h"
-@@ -1613,7 +1614,8 @@ bool Element::isTopicRootReply() const {
- bool Element::hidesBottomInfo() const {
- 	return data()->isWelcomeTemplate()
+@@ -1668,7 +1669,8 @@ bool Element::hidesBottomInfo() const {
+ 	return bubbleless()
+ 		|| data()->isWelcomeTemplate()
  		|| (data()->isFakeHistoryItem()
 -			&& context() == Context::MediaEditor);
 +			&& context() == Context::MediaEditor)
@@ -101,17 +101,17 @@ index b81df1e4b652220b218c14219d7edb42f986287e..8b32c40071272cea49ffaf990fa2dbc5
  
  ReplyKeyboard *Element::inlineReplyKeyboard() const {
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-index 59975e8020eb3cd3fa2f26741f886b247f4b74a1..7f9825d178457d290bf353a1464c4e3955da9f33 100644
+index a5909a69dadcd3b823f2ec9e971f63a1bb6aa0d2..80280cb785a097ebe3aae947fd1f68b98edbaa35 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -720,13 +720,15 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
+@@ -781,13 +781,15 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
  			_seekLastFrame = QImage();
  		}
  		auto paused = context.paused || !shouldBePlaying;
 +		const auto sharp = Tele::ShotSharpRatio();
  		auto request = ::Media::Streaming::FrameRequest{
  			.outer = (ScaledInstantViewMediaSize(
- 				QSize(usew, painth),
+ 				frameSize,
  				HostedInstantViewMediaPixelScale(_parent))
 -				* style::DevicePixelRatio()),
 +				* (sharp ? sharp : style::DevicePixelRatio())),
@@ -119,12 +119,12 @@ index 59975e8020eb3cd3fa2f26741f886b247f4b74a1..7f9825d178457d290bf353a1464c4e39
  		};
 +		auto shotRounding = Images::CornersMaskRef();
  		if (isRound) {
- 			if (activeRoundStreamed()) {
+ 			if (activeRoundPlaying) {
  				paused = false;
-@@ -735,9 +737,16 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
+@@ -804,9 +806,16 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
+ 					VideoMessageFrameSize(*streamed),
+ 					request.outer);
  			}
- 			validateRoundingMask(request.outer);
- 			request.mask = _roundingMask;
 +		} else if (sharp) {
 +			shotRounding = MediaRoundingMask(rounding);
  		} else {
@@ -136,27 +136,29 @@ index 59975e8020eb3cd3fa2f26741f886b247f4b74a1..7f9825d178457d290bf353a1464c4e39
 +				: image;
 +		};
  		if (!activeRoundPlaying && activeOwnPlaying->instance.playerLocked()) {
- 			if (activeOwnPlaying->frozenFrame.isNull()) {
+ 			const auto freeze = [&] {
  				activeOwnPlaying->frozenRequest = request;
-@@ -747,7 +756,7 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
- 				activeOwnPlaying->frozenRequest = request;
- 				activeOwnPlaying->frozenFrame = streamed->frame(request);
+@@ -833,7 +842,9 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
+ 					rthumb,
+ 					activeOwnPlaying->frozenFrame);
+ 			} else {
+-				p.drawImage(rthumb, activeOwnPlaying->frozenFrame);
++				p.drawImage(
++					rthumb,
++					shotRound(activeOwnPlaying->frozenFrame));
  			}
--			p.drawImage(rthumb, activeOwnPlaying->frozenFrame);
-+			p.drawImage(rthumb, shotRound(activeOwnPlaying->frozenFrame));
  		} else {
  			if (activeOwnPlaying
- 				&& !activeOwnPlaying->frozenFrame.isNull()) {
-@@ -756,7 +765,7 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
+@@ -856,7 +867,7 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
+ 			} else if (isRound) {
+ 				PaintVideoMessageCircle(p, rthumb, image);
+ 			} else {
+-				p.drawImage(rthumb, image);
++				p.drawImage(rthumb, shotRound(image));
  			}
- 
- 			const auto frame = streamed->frameWithInfo(request);
--			p.drawImage(rthumb, frame.image);
-+			p.drawImage(rthumb, shotRound(frame.image));
  			if (_seeking) {
- 				_seekLastFrame = frame.image;
- 			}
-@@ -1857,11 +1866,19 @@ void Gif::drawGrouped(
+ 				_seekLastFrame = image;
+@@ -2090,11 +2101,19 @@ void Gif::drawGrouped(
  		const auto pixSize = Ui::GetImageScaleSizeForGeometry(
  			{ originalWidth, originalHeight },
  			{ scaled.width(), scaled.height() });
@@ -178,7 +180,7 @@ index 59975e8020eb3cd3fa2f26741f886b247f4b74a1..7f9825d178457d290bf353a1464c4e39
  		};
  		if (activeOwnPlaying->instance.playerLocked()) {
  			if (activeOwnPlaying->frozenFrame.isNull()) {
-@@ -1872,13 +1889,13 @@ void Gif::drawGrouped(
+@@ -2105,13 +2124,13 @@ void Gif::drawGrouped(
  				activeOwnPlaying->frozenRequest = request;
  				activeOwnPlaying->frozenFrame = streamed->frame(request);
  			}
@@ -195,10 +197,10 @@ index 59975e8020eb3cd3fa2f26741f886b247f4b74a1..7f9825d178457d290bf353a1464c4e39
  				|| (autoplayUnderCursor() && !underCursor(!_smallGroupPart));
  			if (!paused) {
 diff --git a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
-index 91ef87a0b0960707915fef45c19ae519f79be5c9..6f19899b7ddd53efd70cbd2bd1685139348291b9 100644
+index 0bfd41ce37a86027abccba0e017f135374f628fb..c044ba0448034be8c75c815edce1916bb647e190 100644
 --- a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
 +++ b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
-@@ -369,7 +369,7 @@ QSize InlineList::countOptimalSize() {
+@@ -370,7 +370,7 @@ QSize InlineList::countOptimalSize() {
  		x += width + between;
  	}
  	return QSize(

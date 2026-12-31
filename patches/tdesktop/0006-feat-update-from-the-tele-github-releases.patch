@@ -6,22 +6,22 @@ Subject: [PATCH] feat: update from the tele github releases
 ---
  Telegram/CMakeLists.txt                       |   2 +
  Telegram/SourceFiles/core/application.cpp     |   2 +
- .../SourceFiles/dialogs/dialogs_widget.cpp    |  16 +-
- .../SourceFiles/platform/mac/launcher_mac.mm  |   2 +-
+ .../SourceFiles/dialogs/dialogs_widget.cpp    |  12 +
+ .../SourceFiles/platform/mac/launcher_mac.mm  |   6 +-
  .../SourceFiles/settings/settings_tele.cpp    |  59 +-
  Telegram/SourceFiles/tele/tele_options.cpp    |  23 +
  Telegram/SourceFiles/tele/tele_options.h      |   3 +
  Telegram/SourceFiles/tele/tele_updater.cpp    | 830 ++++++++++++++++++
  Telegram/SourceFiles/tele/tele_updater.h      |  36 +
- 9 files changed, 966 insertions(+), 7 deletions(-)
+ 9 files changed, 969 insertions(+), 4 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_updater.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_updater.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6c274eb839ac5a1c6699d890d8287fc8f0fe8b3d..c751a26f2c9f75a51166a4e9d2703961170ef8cf 100644
+index 7c1ca2291f6304a445f3a1208d621913814589eb..07e6e23cd6d25d439b16bad10685e6ce48519478 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2978,6 +2978,8 @@ PRIVATE
+@@ -3150,6 +3150,8 @@ PRIVATE
      tele/tele_button_payload.h
      tele/tele_options.cpp
      tele/tele_options.h
@@ -31,18 +31,18 @@ index 6c274eb839ac5a1c6699d890d8287fc8f0fe8b3d..c751a26f2c9f75a51166a4e9d2703961
  set_source_files_properties(${src_loc}/tele/tele_build.cpp
  PROPERTIES
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 2e50cf044ada87fcb66fa933028cf3801a584706..8b27f89f0f701608c5147c8d2e61f04a59220ff0 100644
+index 9c81772de1eaba9bc7c07fefeb153a0e0d3c1ceb..3e723c2d9931ee5e6e217a429524a2370527d5c4 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -109,6 +109,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/boxes/confirm_box.h"
- #include "core/cached_webview_availability.h"
- #include "test/test_agent.h"
+@@ -113,6 +113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/window_saved_windows.h"
+ #include "window/window_separate_id.h"
+ #include "window/window_session_controller.h"
 +#include "tele/tele_updater.h"
  
- #include <QtCore/QStandardPaths>
  #include <QtCore/QMimeDatabase>
-@@ -362,6 +363,7 @@ void Application::run() {
+ #include <QtCore/QStandardPaths>
+@@ -376,6 +377,7 @@ void Application::run() {
  	Media::Encode::ClearStaleTempFiles();
  	Storage::ClearStaleArchiveFiles();
  	Webview::ClearStaleTemporaryStorage();
@@ -51,10 +51,10 @@ index 2e50cf044ada87fcb66fa933028cf3801a584706..8b27f89f0f701608c5147c8d2e61f04a
  	if (MediaControlsManager::Supported()) {
  		_mediaControlsManager = std::make_unique<MediaControlsManager>();
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-index 55707169440c5bb13b29d90d68dded0ae50a6d86..d6765650b32a3a4b37de4afb1df1750e9c42f1b3 100644
+index 86c65bb7459ef16cad29a752b286cd003dabb141..d7e17afaaba23a64a21c18e9605ce580712851df 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-@@ -98,6 +98,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -101,6 +101,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_main_menu.h"
  #include "window/window_session_controller.h"
  #include "window/window_slide_animation.h"
@@ -62,60 +62,55 @@ index 55707169440c5bb13b29d90d68dded0ae50a6d86..d6765650b32a3a4b37de4afb1df1750e
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -507,6 +508,11 @@ Widget::Widget(
- 		) | rpl::on_next([=] {
- 			checkUpdateStatus();
+@@ -545,6 +546,13 @@ Widget::Widget(
+ 		) | rpl::on_next([=](bool ready, std::optional<int> percent) {
+ 			checkUpdateStatus(ready, percent);
  		}, lifetime());
 +	} else {
 +		Tele::UpdateReadyValue(
-+		) | rpl::on_next([=](bool) {
-+			checkUpdateStatus();
++		) | rpl::filter([=] {
++			return (_layout != Layout::Child);
++		}) | rpl::on_next([=](bool ready) {
++			checkUpdateStatus(ready, std::nullopt);
 +		}, lifetime());
  	}
  
  	_cancelSearch->setClickedCallback([=] {
-@@ -2626,14 +2632,14 @@ QPixmap Widget::grabForFolderSlideAnimation() {
- }
- 
- void Widget::checkUpdateStatus() {
--	Expects(!Core::UpdaterDisabled());
--
- 	if (_layout == Layout::Child) {
- 		return;
- 	}
- 
- 	using Checker = Core::UpdateChecker;
--	if (Checker().state() == Checker::State::Ready) {
-+	if (Core::UpdaterDisabled()
-+		? Tele::UpdateReady()
-+		: (Checker().state() == Checker::State::Ready)) {
- 		if (_updateTelegram) {
- 			return;
- 		}
-@@ -2646,6 +2652,10 @@ void Widget::checkUpdateStatus() {
+@@ -2733,6 +2741,10 @@ void Widget::checkUpdateStatus(bool ready, std::optional<int> percent) {
+ 			st::dialogsInstallUpdateOver,
  			true);
- 		_updateTelegram->show();
  		_updateTelegram->setClickedCallback([] {
 +			if (Core::UpdaterDisabled()) {
 +				Tele::RestartToUpdate();
 +				return;
 +			}
- 			Core::checkReadyUpdate();
- 			Core::Restart();
- 		});
+ 			using Checker = Core::UpdateChecker;
+ 			if (Checker().state() == Checker::State::Ready) {
+ 				Core::checkReadyUpdate();
 diff --git a/Telegram/SourceFiles/platform/mac/launcher_mac.mm b/Telegram/SourceFiles/platform/mac/launcher_mac.mm
-index b49fb54dc926d7b1b369805a6103190a8d271d5e..4cee48e0308b91457fdc1b928e695c2876fe0350 100644
+index 7f0f32622ec83212c0496a3a4ccc4e7801375d85..982b01af9966abfdfa6353d7ed85b2e822d8e367 100644
 --- a/Telegram/SourceFiles/platform/mac/launcher_mac.mm
 +++ b/Telegram/SourceFiles/platform/mac/launcher_mac.mm
-@@ -40,7 +40,7 @@ bool Launcher::launchUpdater(UpdaterLaunch action) {
+@@ -43,6 +43,10 @@ bool Launcher::launchUpdater(UpdaterLaunch action) {
+ 	const auto relaunch = (action == UpdaterLaunch::JustRelaunch);
+ #ifdef OS_MAC_STORE
+ 	const auto target = Core::Cli::RestartTarget::Application;
++#elif defined TDESKTOP_DISABLE_AUTOUPDATE
++	const auto target = relaunch
++		? Core::Cli::RestartTarget::Application
++		: Core::Cli::RestartTarget::MacUpdater;
+ #else
+ 	const auto target = Core::Cli::RestartTarget::MacUpdater;
+ #endif
+@@ -50,7 +54,7 @@ bool Launcher::launchUpdater(UpdaterLaunch action) {
+ 		[args addObject:Q2NSString(argument)];
  	}
- 	@autoreleasepool {
  
 -#ifdef OS_MAC_STORE
 +#if defined OS_MAC_STORE || defined TDESKTOP_DISABLE_AUTOUPDATE
  	// In AppStore version we don't have Updater.
  	// We just relaunch our app.
- 	if (action == UpdaterLaunch::JustRelaunch) {
+ 	if (relaunch) {
 diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
 index 7d5a2859ea4be6df329b43f04bf898035acc8884..6a7709de9301383adda4d057bb7e5f8eae5be67c 100644
 --- a/Telegram/SourceFiles/settings/settings_tele.cpp

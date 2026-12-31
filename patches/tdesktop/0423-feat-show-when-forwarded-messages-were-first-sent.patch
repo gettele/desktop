@@ -1,0 +1,224 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Fri, 11 Dec 2026 14:41:55 +0300
+Subject: [PATCH] feat: show when forwarded messages were first sent
+
+---
+ Telegram/Resources/tele/translations/ru.json  |  1 +
+ Telegram/Resources/tele/translations/uk.json  |  1 +
+ .../history/history_item_components.cpp       | 20 ++++++++++++++++++-
+ .../SourceFiles/settings/settings_tele.cpp    |  4 ++++
+ Telegram/SourceFiles/tele/tele_ignored.cpp    | 10 ++++++++++
+ Telegram/SourceFiles/tele/tele_options.cpp    | 15 ++++++++++++++
+ Telegram/SourceFiles/tele/tele_options.h      |  3 +++
+ .../SourceFiles/tele/tele_settings_io.cpp     |  1 +
+ Telegram/SourceFiles/tele/tele_time.cpp       | 10 ++++++++++
+ Telegram/SourceFiles/tele/tele_time.h         |  1 +
+ 10 files changed, 65 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index 22cc676cbbc5b21c6a7211caadf5be6fa00859e4..0b9733f7fbb08a30c720a4da0a14e683713fee20 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -2085,6 +2085,7 @@
+ 		"Show usernames for invisible names": "Показывать имя пользователя вместо невидимых имён",
+ 		"Show waiting messages in the chat": "Показывать ожидающие сообщения в чате",
+ 		"Show what's new after updates": "Показывать «Что нового» после обновлений",
++		"Show when forwarded posts were first sent": "Показывать, когда пересланный пост был отправлен впервые",
+ 		"Show when photos and files were uploaded": "Показывать, когда загружены фото и файлы",
+ 		"Showing %1 and %2.": "Показаны %1 и %2.",
+ 		"Shown in the strip": "Показывать в ряду",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index 52718bfd30384453d1ec2340eaf9d328aae4a45e..7bd9f583a8a1b1cb415dfbd3c9c1a6878e647454 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -2085,6 +2085,7 @@
+ 		"Show usernames for invisible names": "Показувати ім'я користувача замість невидимих імен",
+ 		"Show waiting messages in the chat": "Показувати в чаті повідомлення, що очікують",
+ 		"Show what's new after updates": "Показувати «Що нового» після оновлень",
++		"Show when forwarded posts were first sent": "Показувати, коли пересланий допис було вперше надіслано",
+ 		"Show when photos and files were uploaded": "Показувати, коли завантажено фото та файли",
+ 		"Showing %1 and %2.": "Показано %1 і %2.",
+ 		"Shown in the strip": "Видно в стрічці",
+diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
+index 2aecad526fabf3a0a16eea158efb7c4cf26f39c6..13a169ffb7e95ff00949f81eae433012697b68d8 100644
+--- a/Telegram/SourceFiles/history/history_item_components.cpp
++++ b/Telegram/SourceFiles/history/history_item_components.cpp
+@@ -8,6 +8,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item_components.h"
+ #include "tele/tele_bubble_badges.h"
+ #include "tele/tele_button_payload.h"
++#include "tele/tele_options.h"
++#include "tele/tele_time.h"
+ #include "tele/tele_recover_forwarded.h"
+ #include "tele/tele_rich_timestamps.h"
+ #include "tele/tele_shot_sharp.h"
+@@ -409,9 +411,25 @@ void HistoryMessageForwarded::create(
+ 				copy,
+ 				st::fwdTextUserpicPadding));
+ 	}
++	auto header = phrase(via, std::move(userpic), true);
++	if (Tele::ForwardOriginalDate()
++		&& originalDate
++		&& !story
++		&& psaType.isEmpty()
++		&& !item->history()->peer->isSelf()
++		&& !(savedFromMsgId && savedFromDate)
++		&& !item->savedSublist()) {
++		header.append(
++			QString(QChar(0x00A0))
++			+ QChar(0x00B7)
++			+ QChar(0x00A0)
++			+ Tele::FormatForwardOriginalDate(originalDate).replace(
++				QChar(' '),
++				QChar(0x00A0)));
++	}
+ 	text.setMarkedText(
+ 		st::fwdTextStyle,
+-		phrase(via, std::move(userpic), true),
++		std::move(header),
+ 		kMarkupTextOptions,
+ 		Tele::WithBadgeObjects(std::move(context), st::fwdTextStyle));
+ 
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index e88aa3d157fa32192472b48f2f57ab35f452a8dd..67cddf75705e76ce840d29e71a8e02855ae77cc6 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -3410,6 +3410,10 @@ void FillMessages(SectionBuilder &builder) {
+ 	AddGroupTitle(builder, u"Messages"_q);
+ 	AddOptionToggle(builder, ::Tele::kOptionMessageSeconds);
+ 	AddOptionToggle(builder, ::Tele::kOptionEditTime, { u"edited"_q });
++	AddOptionToggle(
++		builder,
++		::Tele::kOptionForwardOriginalDate,
++		{ u"forward"_q, u"original"_q });
+ 	AddOptionToggle(builder, ::Tele::kOptionEditHistory);
+ 	AddOptionToggle(
+ 		builder,
+diff --git a/Telegram/SourceFiles/tele/tele_ignored.cpp b/Telegram/SourceFiles/tele/tele_ignored.cpp
+index 35f05dec032aff0fa9ade32bf747239a986ec258..7ad0dc86651086ed19f4cbc9bbdb38f8cd2a48b0 100644
+--- a/Telegram/SourceFiles/tele/tele_ignored.cpp
++++ b/Telegram/SourceFiles/tele/tele_ignored.cpp
+@@ -161,6 +161,16 @@ State::State() {
+ 		RefreshData(*this);
+ 	}, lifetime);
+ 
++	EditTimeValue(
++	) | rpl::skip(1) | rpl::on_next([=] {
++		RefreshData(*this);
++	}, lifetime);
++
++	ForwardOriginalDateValue(
++	) | rpl::skip(1) | rpl::on_next([=] {
++		RefreshSizes(*this);
++	}, lifetime);
++
+ 	HideBubbleTailsChanges(
+ 	) | rpl::on_next([=] {
+ 		RefreshSizes(*this);
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index 52cfa1f826ecdaf58beebe635fb362b3a35f48f5..e9792db54258104a373d8ec45e6d58a17e644ec7 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -126,6 +126,7 @@ const char kOptionMediaUploadDate[] = "tele-media-upload-date";
+ const char kOptionMessageIdMenu[] = "tele-message-id-menu";
+ const char kOptionShortMediaPosition[] = "tele-short-media-position";
+ const char kOptionEditTime[] = "tele-edit-time";
++const char kOptionForwardOriginalDate[] = "tele-forward-original-date";
+ const char kOptionHideIgnored[] = "tele-hide-ignored";
+ const char kOptionMuteIgnored[] = "tele-mute-ignored";
+ const char kOptionIgnoreInMenu[] = "tele-ignore-in-menu";
+@@ -1074,6 +1075,9 @@ base::options::toggle EditTimeOption({
+ 	.name = "Show the edit time on edited messages",
+ });
+ 
++base::options::toggle ForwardOriginalDateOption({
++	.id = kOptionForwardOriginalDate,
++	.name = "Show when forwarded posts were first sent",
+ });
+ 
+ base::options::toggle MessageSecondsOption({
+@@ -3144,6 +3148,17 @@ rpl::producer<bool> EditTimeValue() {
+ 	});
+ }
+ 
++bool ForwardOriginalDate() {
++	return ForwardOriginalDateOption.value();
++}
++
++rpl::producer<bool> ForwardOriginalDateValue() {
++	return rpl::single(
++		rpl::empty
++	) | rpl::then(
++		ForwardOriginalDateOption.changes()
++	) | rpl::map([] {
++		return ForwardOriginalDateOption.value();
+ 	});
+ }
+ 
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index 733d5d17defd254caa7b528cc35615ab68711231..d34ad522ea83e62ad0ab5558b4408ee360800cb1 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -127,6 +127,7 @@ extern const char kOptionHiddenWords[];
+ extern const char kOptionMessageSeconds[];
+ extern const char kOptionShortMediaPosition[];
+ extern const char kOptionEditTime[];
++extern const char kOptionForwardOriginalDate[];
+ extern const char kOptionEditHistory[];
+ extern const char kOptionEditHistoryPersist[];
+ extern const char kOptionReadLog[];
+@@ -490,6 +491,8 @@ void SetHiddenWords(const QString &value);
+ [[nodiscard]] bool ShortMediaPosition();
+ [[nodiscard]] bool EditTime();
+ [[nodiscard]] rpl::producer<bool> EditTimeValue();
++[[nodiscard]] bool ForwardOriginalDate();
++[[nodiscard]] rpl::producer<bool> ForwardOriginalDateValue();
+ [[nodiscard]] bool MessageSeconds();
+ [[nodiscard]] rpl::producer<bool> MessageSecondsValue();
+ [[nodiscard]] bool EditHistory();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index 8be959c06b97c82fe37ddd8f9c4827be24bc6a6e..c4d593ee2785cb9a39447b62d55504f710fad3d0 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -248,6 +248,7 @@ struct Spec {
+ 		Toggle(kOptionMessageSeconds),
+ 		Toggle(kOptionShortMediaPosition),
+ 		Toggle(kOptionEditTime),
++		Toggle(kOptionForwardOriginalDate),
+ 		Toggle(kOptionEditHistory),
+ 		Toggle(kOptionEditHistoryPersist),
+ 		Toggle(kOptionReadLog),
+diff --git a/Telegram/SourceFiles/tele/tele_time.cpp b/Telegram/SourceFiles/tele/tele_time.cpp
+index 873ff0bea0624a55c2a4e479ff60d5bade9d0cc5..9b2515b3a8723f879980ad1e5c42f01f2a1f02c2 100644
+--- a/Telegram/SourceFiles/tele/tele_time.cpp
++++ b/Telegram/SourceFiles/tele/tele_time.cpp
+@@ -94,6 +94,16 @@ QString FormatMessageSavedFromDate(const QDateTime &dateTime) {
+ 		time);
+ }
+ 
++QString FormatForwardOriginalDate(TimeId date) {
++	const auto parsed = base::unixtime::parse(date);
++	const auto day = parsed.date();
++	auto result = langDayOfMonthFull(day);
++	if (day == QDate::currentDate()) {
++		result += u", "_q + FormatMessageTime(parsed.time());
++	}
++	return result;
++}
++
+ TextWithEntities WithServiceTime(
+ 		not_null<const HistoryItem*> item,
+ 		const TextWithEntities &text) {
+diff --git a/Telegram/SourceFiles/tele/tele_time.h b/Telegram/SourceFiles/tele/tele_time.h
+index cf8992ae1cca65940fbb73d089fb7c71c87c39e2..c62c57fc4413ea7f5ef104bcee69b6cc32fb0786 100644
+--- a/Telegram/SourceFiles/tele/tele_time.h
++++ b/Telegram/SourceFiles/tele/tele_time.h
+@@ -8,6 +8,7 @@ namespace Tele {
+ 
+ [[nodiscard]] QString FormatMessageTime(const QTime &time);
+ [[nodiscard]] QString FormatMessageSavedFromDate(const QDateTime &dateTime);
++[[nodiscard]] QString FormatForwardOriginalDate(TimeId date);
+ [[nodiscard]] TextWithEntities WithServiceTime(
+ 	not_null<const HistoryItem*> item,
+ 	const TextWithEntities &text);

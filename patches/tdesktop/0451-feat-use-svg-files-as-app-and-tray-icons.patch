@@ -1,0 +1,275 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 24 Dec 2026 15:58:09 +0300
+Subject: [PATCH] feat: use svg files as app and tray icons
+
+---
+ .../SourceFiles/settings/settings_tele.cpp    |  14 +-
+ Telegram/SourceFiles/tele/tele_app_icons.cpp  | 152 +++++++++++++++++-
+ 2 files changed, 162 insertions(+), 4 deletions(-)
+
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index d0716258a137fa14a5faf7ebb0ccfe6038802b9a..63bc604dc5e3e0bbb58be5a64fb4e8207d6a2f8c 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -74,6 +74,7 @@
+ #include "tele/tele_window_corners.h"
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/boxes/single_choice_box.h"
++#include "ui/chat/attach/attach_extensions.h"
+ #include "ui/controls/sub_tabs.h"
+ #include "ui/effects/animations.h"
+ #include "ui/layers/generic_box.h"
+@@ -2876,13 +2877,24 @@ void AddGiftGrid(SectionBuilder &builder) {
+ 	}
+ }
+ 
++[[nodiscard]] QString IconFilesFilter() {
++	auto extensions = Ui::ImageExtensions();
++	if (!extensions.contains(u".svg"_q)) {
++		extensions.push_back(u".svg"_q);
++	}
++	return u"Image files (*"_q
++		+ extensions.join(u" *"_q)
++		+ u");;"_q
++		+ FileDialog::AllFilesFilter();
++}
++
+ void ChooseIconFile(
+ 		not_null<Window::SessionController*> controller,
+ 		::Tele::IconSlot slot) {
+ 	FileDialog::GetOpenPath(
+ 		Core::App().getFileDialogParent(),
+ 		::Tele::Lower(u"Choose an image"_q),
+-		FileDialog::ImagesOrAllFilter(),
++		IconFilesFilter(),
+ 		crl::guard(controller, [=](const FileDialog::OpenResult &result) {
+ 			if (result.paths.isEmpty() && result.remoteContent.isEmpty()) {
+ 				return;
+diff --git a/Telegram/SourceFiles/tele/tele_app_icons.cpp b/Telegram/SourceFiles/tele/tele_app_icons.cpp
+index a066d9ce6930ff0bda7fa8d7b18330843d6243e9..84d5dd21cc8b7ebef334bd0ee7bbf62e84e1b50f 100644
+--- a/Telegram/SourceFiles/tele/tele_app_icons.cpp
++++ b/Telegram/SourceFiles/tele/tele_app_icons.cpp
+@@ -7,12 +7,18 @@
+ #include "tele/tele_options.h"
+ #include "tray.h"
+ #include "ui/image/image_prepare.h"
++#include "ui/image/svg_safety.h"
+ #include "ui/style/style_core.h"
+ #include "ui/ui_utility.h"
+ #include "window/main_window.h"
+ #include "window/themes/window_theme.h"
+ #include "window/window_controller.h"
+ 
++#include <QtCore/QBuffer>
++#include <QtCore/QSaveFile>
++#include <QtCore/QSemaphore>
++#include <QtSvg/QSvgRenderer>
++
+ #ifdef Q_OS_WIN
+ #include "platform/win/tray_win.h"
+ #include "tele/tele_start_menu.h"
+@@ -33,6 +39,12 @@ namespace {
+ 
+ constexpr auto kIconSide = 256;
+ constexpr auto kPresetPrefix = "preset:";
++constexpr auto kSvgBytesLimit = 5 * 1024 * 1024;
++constexpr auto kSvgRenderTimeout = 3000;
++constexpr auto kPngHeaderSize = 33;
++// qtbase patch 0066-skip-png-text-chunks drops tEXt chunks on read
++constexpr char kSingleColorChunk[] = "\x00\x00\x00\x13" "tEXt" "tele-single-color\0" "1" "\xcf\x6f\x05\xfc";
++constexpr auto kSingleColorTolerance = 8;
+ 
+ constexpr auto kPresetNames = std::array{
+ 	"v1",
+@@ -83,10 +95,12 @@ struct PresetLogos {
+ 
+ struct LoadedIcon {
+ 	QImage image;
++	bool singleColor = false;
+ 	bool ready = false;
+ };
+ 
+ int Generation = 0;
++std::atomic<bool> SvgRenderRunning = false;
+ std::optional<bool> Expedition33Unlocked;
+ 
+ [[nodiscard]] QString Expedition33Path() {
+@@ -112,11 +126,22 @@ std::optional<bool> Expedition33Unlocked;
+ 	return (slot == IconSlot::App) ? app : tray;
+ }
+ 
++[[nodiscard]] QByteArray SingleColorChunk() {
++	return QByteArray::fromRawData(
++		kSingleColorChunk,
++		sizeof(kSingleColorChunk) - 1);
++}
++
++[[nodiscard]] bool HasSingleColorChunk(const QByteArray &png) {
++	return png.mid(kPngHeaderSize).startsWith(SingleColorChunk());
++}
++
+ [[nodiscard]] const QImage *Load(IconSlot slot) {
+ 	auto &loaded = Loaded(slot);
+ 	if (!loaded.ready) {
+ 		loaded.ready = true;
+ 		auto image = QImage(IconPath(slot));
++		loaded.singleColor = HasSingleColorChunk(CustomIconContent(slot));
+ 		loaded.image = image.isNull()
+ 			? QImage()
+ 			: std::move(image).convertToFormat(
+@@ -196,6 +221,96 @@ std::optional<bool> Expedition33Unlocked;
+ 	return logos.logo.isNull() ? nullptr : &logos;
+ }
+ 
++[[nodiscard]] QImage RenderSvgIcon(const QByteArray &bytes) {
++	auto renderer = QSvgRenderer(bytes);
++	const auto declared = renderer.defaultSize();
++	const auto box = renderer.viewBoxF().size();
++	if (!renderer.isValid()
++		|| declared.width() > 0xffff
++		|| declared.height() > 0xffff
++		|| !(box.width() > 0. && box.height() > 0.)) {
++		return {};
++	}
++	const auto size = box.scaled(kIconSide, kIconSide, Qt::KeepAspectRatio);
++	const auto target = QRectF(
++		QPointF(kIconSide - size.width(), kIconSide - size.height()) / 2.,
++		size);
++	auto result = QImage(
++		kIconSide,
++		kIconSide,
++		QImage::Format_ARGB32_Premultiplied);
++	result.fill(Qt::transparent);
++	{
++		auto p = QPainter(&result);
++		p.setClipRect(target);
++		renderer.render(&p, target);
++	}
++	return result;
++}
++
++[[nodiscard]] QImage ReadSvgIcon(const QString &path, QByteArray content) {
++	if (SvgRenderRunning) {
++		return {};
++	}
++	if (content.isEmpty()) {
++		auto file = QFile(path);
++		if (!file.open(QIODevice::ReadOnly)) {
++			return {};
++		}
++		content = file.read(kSvgBytesLimit + 1);
++	}
++	if (content.size() > kSvgBytesLimit) {
++		return {};
++	}
++	const auto safe = Images::SanitizeSvg(content);
++	if (safe.isEmpty()) {
++		return {};
++	}
++	struct Render {
++		QImage image;
++		QSemaphore done;
++	};
++	const auto render = std::make_shared<Render>();
++	SvgRenderRunning = true;
++	crl::async([=] {
++		render->image = RenderSvgIcon(safe);
++		SvgRenderRunning = false;
++		render->done.release();
++	});
++	// the sanitizer allows documents that take minutes to paint
++	return render->done.tryAcquire(1, kSvgRenderTimeout)
++		? render->image
++		: QImage();
++}
++
++[[nodiscard]] std::optional<bool> IsSingleColor(const QImage &image) {
++	const auto pixels = gsl::make_span(
++		reinterpret_cast<const QRgb*>(image.constBits()),
++		image.width() * image.height());
++	auto red = uint64();
++	auto green = uint64();
++	auto blue = uint64();
++	auto alpha = uint64();
++	for (const auto pixel : pixels) {
++		red += qRed(pixel);
++		green += qGreen(pixel);
++		blue += qBlue(pixel);
++		alpha += qAlpha(pixel);
++	}
++	if (!alpha) {
++		return std::nullopt;
++	}
++	return ranges::all_of(pixels, [&](QRgb pixel) {
++		const auto matches = [&](int value, uint64 total) {
++			const auto expected = int(total * qAlpha(pixel) / alpha);
++			return std::abs(value - expected) <= kSingleColorTolerance;
++		};
++		return matches(qRed(pixel), red)
++			&& matches(qGreen(pixel), green)
++			&& matches(qBlue(pixel), blue);
++	});
++}
++
+ void Forget(IconSlot slot) {
+ 	QFile::remove(IconPath(slot));
+ 	Loaded(slot) = LoadedIcon();
+@@ -384,7 +499,15 @@ QPixmap TrayIconWithCounter(
+ 			custom->scaledToWidth(size, Qt::SmoothTransformation)).first;
+ 	}
+ 	auto result = i->second;
+-	if (supportMode) {
++	const auto &tray = Loaded(IconSlot::Tray);
++	const auto dark = Platform::IsDarkTaskbar();
++	if (dark && tray.singleColor && custom == &tray.image) {
++		auto p = QPainter(&result);
++		p.setCompositionMode(QPainter::CompositionMode_SourceIn);
++		p.fillRect(
++			result.rect(),
++			*dark ? QColor(255, 255, 255) : QColor(0, 0, 0, 228));
++	} else if (supportMode) {
+ 		Window::ConvertIconToBlack(result);
+ 	}
+ 	if (args.count) {
+@@ -402,7 +525,19 @@ bool SetCustomIcon(
+ 		.path = path,
+ 		.content = content,
+ 	}).image;
+-	if (image.isNull() || image.width() <= 0 || image.height() <= 0) {
++	auto singleColor = HasSingleColorChunk(content);
++	if (image.isNull()) {
++		image = ReadSvgIcon(path, content);
++		if (image.isNull()) {
++			return false;
++		}
++		const auto detected = IsSingleColor(image);
++		if (!detected) {
++			return false;
++		}
++		singleColor = *detected;
++	}
++	if (image.width() <= 0 || image.height() <= 0) {
+ 		return false;
+ 	}
+ 	const auto side = std::min(image.width(), image.height());
+@@ -420,7 +555,18 @@ bool SetCustomIcon(
+ 	image.setDevicePixelRatio(1.);
+ 	const auto target = IconPath(slot);
+ 	QDir().mkpath(QFileInfo(target).absolutePath());
+-	if (!image.save(target, "PNG")) {
++	auto png = QByteArray();
++	auto buffer = QBuffer(&png);
++	if (!image.save(&buffer, "PNG")) {
++		return false;
++	}
++	if (slot == IconSlot::Tray && singleColor) {
++		png.insert(kPngHeaderSize, SingleColorChunk());
++	}
++	auto file = QSaveFile(target);
++	if (!file.open(QIODevice::WriteOnly)
++		|| file.write(png) != png.size()
++		|| !file.commit()) {
+ 		return false;
+ 	}
+ 	Loaded(slot) = LoadedIcon();

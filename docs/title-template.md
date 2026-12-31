@@ -26,4 +26,4 @@ the editor highlights variables in the field and points out mistakes under the p
 
 the window title (what the taskbar, alt+tab and the system window frame show) takes the same template, set next to the label. `{label}` puts the rendered label there, so `{label}` alone keeps both in sync. empty keeps telegram's own title, and a template that renders to nothing leaves the title blank.
 
-saved file names use the same engine with their own variables, see [file names](file-names.md).
+saved file names and copied messages use the same engine with their own variables, see [file names](file-names.md) and [copied messages](copy-template.md).

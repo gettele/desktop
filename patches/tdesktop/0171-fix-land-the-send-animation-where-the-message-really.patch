@@ -9,7 +9,7 @@ Subject: [PATCH] fix: land the send animation where the message really is
  2 files changed, 14 insertions(+), 12 deletions(-)
 
 diff --git a/Telegram/SourceFiles/ui/effects/message_sending_animation_controller.cpp b/Telegram/SourceFiles/ui/effects/message_sending_animation_controller.cpp
-index d1ea39983a473099cc33f1e50169a964725f5105..7902172ba5b1c520372b85a287aaed16c67d9bc1 100644
+index 873054779b41e040443bec9a681d4f93eb37b8e9..e7d38599e9298dfc9eeba0c9892aadbc871b3561 100644
 --- a/Telegram/SourceFiles/ui/effects/message_sending_animation_controller.cpp
 +++ b/Telegram/SourceFiles/ui/effects/message_sending_animation_controller.cpp
 @@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -73,10 +73,10 @@ index d1ea39983a473099cc33f1e50169a964725f5105..7902172ba5b1c520372b85a287aaed16
  		.paintContext = std::move(target.paintContext),
  	};
 diff --git a/Telegram/SourceFiles/ui/effects/message_sending_animation_controller.h b/Telegram/SourceFiles/ui/effects/message_sending_animation_controller.h
-index fca8ee40921fb0ab9e7c98a9817f629a1310116e..897e97f89b390c1c450265acde4342c236cbaa7b 100644
+index 4cec9273ee41efad0758070e93d76176f82905d9..8727cd72c99143addce1ca37750bd98acd39e107 100644
 --- a/Telegram/SourceFiles/ui/effects/message_sending_animation_controller.h
 +++ b/Telegram/SourceFiles/ui/effects/message_sending_animation_controller.h
-@@ -43,6 +43,7 @@ public:
+@@ -47,6 +47,7 @@ public:
  	struct SendingInfoTo {
  		rpl::producer<std::optional<QPoint>> globalEndTopLeft;
  		rpl::producer<std::optional<QPoint>> globalLiveTopLeft;

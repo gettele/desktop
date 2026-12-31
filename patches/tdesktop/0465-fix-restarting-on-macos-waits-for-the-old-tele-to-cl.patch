@@ -1,0 +1,262 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:09 +0300
+Subject: [PATCH] fix: restarting on macos waits for the old tele to close
+
+---
+ .../SourceFiles/platform/mac/launcher_mac.mm  | 232 ++++++++++++++++++
+ 1 file changed, 232 insertions(+)
+
+diff --git a/Telegram/SourceFiles/platform/mac/launcher_mac.mm b/Telegram/SourceFiles/platform/mac/launcher_mac.mm
+index 982b01af9966abfdfa6353d7ed85b2e822d8e367..8fac7c1b952a12290d00ac477fffd357240522a3 100644
+--- a/Telegram/SourceFiles/platform/mac/launcher_mac.mm
++++ b/Telegram/SourceFiles/platform/mac/launcher_mac.mm
+@@ -15,9 +15,236 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include <Cocoa/Cocoa.h>
+ #include <CoreFoundation/CFURL.h>
++#include <crt_externs.h>
++#include <fcntl.h>
++#include <poll.h>
++#include <signal.h>
++#include <spawn.h>
+ #include <sys/sysctl.h>
++#include <unistd.h>
+ 
+ namespace Platform {
++#if defined TDESKTOP_DISABLE_AUTOUPDATE && !defined OS_MAC_STORE
++namespace {
++
++constexpr auto kHelperStartTimeout = 3000;
++
++// open(1) passes its own environment to the app it starts
++constexpr auto kRelaunchScript = R"sh(
++echo
++exec > /dev/null
++
++pid=$1
++bundle=$2
++binary=$3
++identifier=$4
++mode=$5
++shift 5
++unset ALSOFT_LOGLEVEL ALSOFT_LOGFILE
++
++running() {
++	/usr/bin/osascript -l JavaScript -e '
++		function run(argv) {
++			ObjC.import("AppKit");
++			ObjC.import("stdlib");
++			const shared = $.NSRunningApplication;
++			const alive = (app) => !app.isNil() && !app.terminated;
++			const pids = (identifier) => {
++				const list = shared.runningApplicationsWithBundleIdentifier(
++					$(identifier));
++				const result = [];
++				for (let i = 0; i < Number(list.count); ++i) {
++					const app = list.objectAtIndex(i);
++					if (alive(app)) {
++						result.push(Number(app.processIdentifier));
++					}
++				}
++				return result;
++			};
++			if (!pids("com.apple.dock").length) {
++				$.exit(1);
++			}
++			const old = Number(argv[0]);
++			let result = 40;
++			if (alive(shared.runningApplicationWithProcessIdentifier(old))) {
++				result += 1;
++			}
++			if (pids(argv[1]).some((pid) => pid !== old)) {
++				result += 2;
++			}
++			$.exit(result);
++		}
++	' "$pid" "$identifier" &
++	query=$!
++	while /bin/sleep 0.1 \
++		&& ticks=$((ticks + 1)) \
++		&& [ "$ticks" -lt 50 ] \
++		&& kill -0 "$query"; do
++		:
++	done
++	if kill -0 "$query"; then
++		kill -9 "$query"
++		return 1
++	fi
++	wait "$query"
++}
++
++reopen() {
++	if [ "$#" -gt 0 ]; then
++		set -- --args "$@"
++	fi
++	if [ -d "$bundle" ]; then
++		set -- "$bundle" "$@"
++	else
++		set -- -b "$identifier" "$@"
++	fi
++	if [ "$mode" = new ]; then
++		set -- -n "$@"
++	fi
++	/usr/bin/open "$@"
++}
++
++ticks=0
++while [ "$ticks" -lt 300 ] && kill -0 "$pid"; do
++	/bin/sleep 0.1
++	ticks=$((ticks + 1))
++done
++
++if kill -0 "$pid"; then
++	mode=new
++else
++	ticks=0
++	while
++		running
++		state=$?
++		[ "$ticks" -lt 50 ] && { [ "$state" -eq 41 ] || [ "$state" -eq 43 ]; }
++	do
++		:
++	done
++	if [ "$state" -ne 40 ] && [ "$state" -ne 42 ]; then
++		mode=new
++		/bin/sleep 0.5
++	elif [ "$state" -eq 42 ] \
++		&& [ "$mode" = reuse ] \
++		&& [ "$#" -gt 0 ] \
++		&& [ "$*" != -noupdate ]; then
++		/bin/sleep 2
++		mode=new
++	fi
++fi
++
++failed=0
++until reopen "$@"; do
++	failed=$((failed + 1))
++	if [ "$failed" -ge 5 ]; then
++		exec "$binary" "$@"
++	fi
++	mode=new
++	/bin/sleep 0.5
++done
++
++/bin/sleep 2
++ticks=0
++running
++state=$?
++if [ "$state" -eq 40 ] || [ "$state" -eq 41 ]; then
++	mode=new
++	reopen "$@" || exec "$binary" "$@"
++fi
++)sh";
++
++[[nodiscard]] bool RelaunchAfterExit(NSArray<NSString*> *arguments) {
++	NSBundle *bundle = [NSBundle mainBundle];
++	NSString *path = [bundle bundlePath];
++	NSString *binary = [bundle executablePath];
++	NSString *identifier = [bundle bundleIdentifier];
++	if (!path || !binary || !identifier) {
++		LOG(("Relaunch Error: bad bundle, launching directly."));
++		return false;
++	}
++
++	auto another = false;
++	NSArray<NSRunningApplication*> *running = [NSRunningApplication
++		runningApplicationsWithBundleIdentifier:identifier];
++	for (NSRunningApplication *app in running) {
++		if ([app processIdentifier] != getpid() && ![app isTerminated]) {
++			another = true;
++		}
++	}
++	NSString *mode = another ? @"new" : @"reuse";
++	NSArray<NSString*> *command = [@[
++		@"/bin/sh",
++		@"-c",
++		@(kRelaunchScript),
++		@"tele-relaunch",
++		[NSString stringWithFormat:@"%d", getpid()],
++		path,
++		binary,
++		identifier,
++		mode,
++	] arrayByAddingObjectsFromArray:arguments];
++	auto argv = std::vector<char*>();
++	for (NSString *argument in command) {
++		argv.push_back(const_cast<char*>([argument UTF8String]));
++	}
++	argv.push_back(nullptr);
++
++	int ready[2] = {};
++	if (pipe(ready)) {
++		LOG(("Relaunch Error: no pipe, launching directly."));
++		return false;
++	}
++	auto actions = posix_spawn_file_actions_t();
++	posix_spawn_file_actions_init(&actions);
++	posix_spawn_file_actions_adddup2(&actions, ready[1], STDOUT_FILENO);
++	for (const auto fd : { STDIN_FILENO, STDERR_FILENO }) {
++		posix_spawn_file_actions_addopen(
++			&actions,
++			fd,
++			"/dev/null",
++			O_RDWR,
++			0);
++	}
++	auto attributes = posix_spawnattr_t();
++	posix_spawnattr_init(&attributes);
++	posix_spawnattr_setflags(
++		&attributes,
++		POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_CLOEXEC_DEFAULT);
++	posix_spawnattr_setpgroup(&attributes, 0);
++	auto helper = pid_t();
++	const auto error = posix_spawn(
++		&helper,
++		argv.front(),
++		&actions,
++		&attributes,
++		argv.data(),
++		*_NSGetEnviron());
++	posix_spawnattr_destroy(&attributes);
++	posix_spawn_file_actions_destroy(&actions);
++	close(ready[1]);
++
++	auto byte = char();
++	auto waiting = pollfd{ .fd = ready[0], .events = POLLIN, .revents = 0 };
++	const auto started = !error
++		&& (poll(&waiting, 1, kHelperStartTimeout) > 0)
++		&& (read(ready[0], &byte, 1) == 1);
++	close(ready[0]);
++	if (!started) {
++		if (!error) {
++			kill(helper, SIGKILL);
++		}
++		LOG(("Relaunch Error: helper not started, error %1, "
++			"launching directly.").arg(error));
++		return false;
++	}
++	LOG(("Relaunch Info: helper %1 waits for this process, mode '%2'."
++		).arg(helper
++		).arg(NS2QString(mode)));
++	return true;
++}
++
++} // namespace
++#endif // TDESKTOP_DISABLE_AUTOUPDATE && !OS_MAC_STORE
+ 
+ Launcher::Launcher(int argc, char *argv[])
+ : Core::Launcher(argc, argv) {
+@@ -58,6 +285,11 @@ bool Launcher::launchUpdater(UpdaterLaunch action) {
+ 	// In AppStore version we don't have Updater.
+ 	// We just relaunch our app.
+ 	if (relaunch) {
++#ifndef OS_MAC_STORE
++		if (RelaunchAfterExit(args)) {
++			return true;
++		}
++#endif // !OS_MAC_STORE
+ #pragma clang diagnostic push
+ #pragma clang diagnostic ignored "-Wdeprecated-declarations"
+ 		NSDictionary *conf = @{

@@ -21,10 +21,10 @@ Subject: [PATCH] feat: notify when people come online
  create mode 100644 Telegram/SourceFiles/tele/tele_online_notify.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 73efd1a61b809306cc3ad3058b8173a7edbd3832..fe1f81de8b92ee3e904fb3e602502ba2bb2b4690 100644
+index e9f2c0e4cca4eda73a05ca0e76f0ef089ebdf454..16f78451db313de096c4043a6fe71c4c1cc9f6eb 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3094,6 +3094,8 @@ PRIVATE
+@@ -3266,6 +3266,8 @@ PRIVATE
      tele/tele_new_settings.h
      tele/tele_no_ai.cpp
      tele/tele_no_ai.h
@@ -34,10 +34,10 @@ index 73efd1a61b809306cc3ad3058b8173a7edbd3832..fe1f81de8b92ee3e904fb3e602502ba2
      tele/tele_jump_to_first.h
      tele/tele_link_previews.cpp
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 58216e66864e8e4c7d5bdfb8d37f12f22c446d39..bdd2fdba4b266b2b7e11545fc533d49c9724ce3d 100644
+index 7ffe5b8e25876b6e398bf96f5d97d612c86c942b..961f1eb7b0089d707a9511ef5e09eec4a6f8d953 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -74,6 +74,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_communities.h"
  #include "tele/tele_local_pins.h"
  #include "tele/tele_no_ai.h"
@@ -45,7 +45,7 @@ index 58216e66864e8e4c7d5bdfb8d37f12f22c446d39..bdd2fdba4b266b2b7e11545fc533d49c
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
  
-@@ -292,6 +293,7 @@ Session::Session(
+@@ -307,6 +308,7 @@ Session::Session(
  	Tele::SetupLocalPins(this);
  	Tele::SetupBookmarks(this);
  	Tele::SetupNoAi(this);
@@ -593,10 +593,10 @@ index 6eeb59ea441adc5b18f8db65ebd7bd8018eb7744..e8333b7635d129b03caf9b9c2c286707
  [[nodiscard]] bool ConfirmGifs();
  [[nodiscard]] bool ConfirmVoice();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 03242a78f3ad10d966116e74ba9353b52d9afd50..f15a9e11a419adc5e5bdbc5af4a7da0b85196bae 100644
+index 19dc44a62d84b011ce2e785af58dc8221ebcee98..4f55c157bbe017aa44e833607d3ba5f50f0ea348 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -178,6 +178,7 @@ struct Spec {
+@@ -182,6 +182,7 @@ struct Spec {
  		Toggle(kOptionHideGiftButton),
  		Toggle(kOptionSilentByDefault),
  		Toggle(kOptionSilentPerChat),
@@ -605,10 +605,10 @@ index 03242a78f3ad10d966116e74ba9353b52d9afd50..f15a9e11a419adc5e5bdbc5af4a7da0b
  		Toggle(kOptionConfirmStickers),
  		Toggle(kOptionConfirmGifs),
 diff --git a/Telegram/SourceFiles/window/notifications_manager.h b/Telegram/SourceFiles/window/notifications_manager.h
-index 50992b96c2e981047ad67fec4fd3b942de813239..b7e471e4419b486218dad690024467fea98be892 100644
+index 7769573c903b8c897bc88fd80adcc4e609aa8cfc..e732a5d168cb96e51fcd5e3177822a8753737d6a 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.h
 +++ b/Telegram/SourceFiles/window/notifications_manager.h
-@@ -444,6 +444,12 @@ public:
+@@ -448,6 +448,12 @@ public:
  		std::vector<NotificationAction> actions;
  	};
  
@@ -754,10 +754,10 @@ index 4f6ef7d01415a994a304b0accb08758907c27958..c3427afb7fae2492ca214c70e6832c52
  	object_ptr<Ui::RoundButton> _reply;
  	object_ptr<Background> _background = { nullptr };
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 9af52cb1f18a98a3da53e9f77ff8321e32561b79..33c1eef43281847442ef80963525db20ce379c71 100644
+index d45ee6aaa2b5bc409206a7d2777aa588e85b4866..4250d863c2eaf5b7eb67f1fb54a90b1c923b1cf3 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -143,6 +143,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -146,6 +146,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_local_names.h"
  #include "tele/tele_local_pins.h"
  #include "tele/tele_mtp_inspector.h"
@@ -765,7 +765,7 @@ index 9af52cb1f18a98a3da53e9f77ff8321e32561b79..33c1eef43281847442ef80963525db20
  #include "tele/tele_show_pinned.h"
  #include "tele/tele_silent.h"
  #include "tele/tele_username_aliases.h"
-@@ -2015,6 +2016,7 @@ void Filler::fillHistoryActions() {
+@@ -2029,6 +2030,7 @@ void Filler::fillHistoryActions() {
  	addToggleMuteSubmenu(true);
  	Tele::AddGhostChatAction(_peer, _addAction);
  	Tele::AddSilentChatAction(_peer, _addAction);
@@ -773,7 +773,7 @@ index 9af52cb1f18a98a3da53e9f77ff8321e32561b79..33c1eef43281847442ef80963525db20
  	addCreateTopic();
  	addInfo();
  	Tele::AddJumpToFirstAction(_controller, _thread, _addAction);
-@@ -2053,6 +2055,7 @@ void Filler::fillProfileActions() {
+@@ -2067,6 +2069,7 @@ void Filler::fillProfileActions() {
  	addEditContact();
  	Tele::AddUsernameAliasAction(_controller, _peer, _addAction);
  	Tele::AddLocalNameAction(_controller, _peer, _addAction);

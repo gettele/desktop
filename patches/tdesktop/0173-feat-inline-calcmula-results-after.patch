@@ -18,10 +18,10 @@ Subject: [PATCH] feat: inline calcmula results after =
  create mode 100644 Telegram/SourceFiles/tele/tele_calcmula_inline.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5715a4abeac6b18ad8ec1f7c8f243f25d5e7e683..84bde04e6b330b6f569a4b84c893c890cb5953bd 100644
+index 285f517c9932138c56a65a800b7ebd73ad57759e..6c6046446dd829caaf40d93dc51df489eb21c9f7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2998,6 +2998,8 @@ PRIVATE
+@@ -3170,6 +3170,8 @@ PRIVATE
      tele/tele_button_payload.h
      tele/tele_calcmula.cpp
      tele/tele_calcmula.h
@@ -31,10 +31,10 @@ index 5715a4abeac6b18ad8ec1f7c8f243f25d5e7e683..84bde04e6b330b6f569a4b84c893c890
      tele/tele_calcmula_preview.h
      tele/tele_calls.cpp
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 2f8099c6c8bf5b4ef378ba7cab1c84cdbaa955aa..ab6555b76e3b03b83e7742ea5d16b83816a2e05f 100644
+index edb6d95c87407896349ac12e6a19e6b5f12daabd..653b9e4b327cdfee3c5bb032c9348c626b33775a 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -177,6 +177,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -179,6 +179,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tgw/tgw_scroll.h"
  #include "ui/boxes/confirm_box.h"
  #include "tele/tele_calcmula_preview.h"
@@ -42,7 +42,7 @@ index 2f8099c6c8bf5b4ef378ba7cab1c84cdbaa955aa..ab6555b76e3b03b83e7742ea5d16b838
  #include "tele/tele_link_previews.h"
  #include "tele/tele_translate_out.h"
  #include "tele/tele_calls.h"
-@@ -587,6 +588,12 @@ HistoryWidget::HistoryWidget(
+@@ -596,6 +597,12 @@ HistoryWidget::HistoryWidget(
  		},
  		.send = [=] { sendWithModifiers(Qt::KeyboardModifiers()); },
  	});
@@ -56,10 +56,10 @@ index 2f8099c6c8bf5b4ef378ba7cab1c84cdbaa955aa..ab6555b76e3b03b83e7742ea5d16b838
  		_field.data(),
  		[=] { return _isInlineBot; },
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 5acb814eb6ed4ccc660986a9b67db5e280298e36..62a08785bb5c5d884bfdbe2519a4945f0cdbac11 100644
+index 026279399b5bc28cd52306bbac3eab61edbdc594..f2d095f9ddddda1d28b37671aaf928561baf0c77 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -115,6 +115,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "storage/storage_account.h"
  #include "support/support_common.h"
  #include "tele/tele_calcmula_preview.h"
@@ -67,7 +67,7 @@ index 5acb814eb6ed4ccc660986a9b67db5e280298e36..62a08785bb5c5d884bfdbe2519a4945f
  #include "tele/tele_link_previews.h"
  #include "tele/tele_translate_out.h"
  #include "tele/tele_deleted_reply.h"
-@@ -3562,6 +3563,12 @@ void ComposeControls::initField() {
+@@ -3652,6 +3653,12 @@ void ComposeControls::initField() {
  		},
  		.send = [=] { _fieldSubmits.fire({}); },
  	});
@@ -523,7 +523,7 @@ index 0000000000000000000000000000000000000000..79b6835cfdf16b31cde67f0e2ffb01f1
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 640eb8d1d0fdbe1a72c2a3a13271617301da55ac..77cb758aff893608556db471e1758980bfc22a97 100644
+index bc87aa55f21be1ac80ec1580fdb6c54be486b5de..5f2d6e2d324afe0088ba071e907f284b08697b5a 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -94,6 +94,7 @@ const char kOptionViewAsTl[] = "tele-view-as-tl";
@@ -560,7 +560,7 @@ index 640eb8d1d0fdbe1a72c2a3a13271617301da55ac..77cb758aff893608556db471e1758980
  	return TranslateOutOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 69efdc1dedda174fdf30ff8eabe45ad5dcdbe3f3..1d9b31df0f93d1901e7836876a74ec6bd127f9de 100644
+index ad8ba4db4752d1b06d56b87cb452246750d3c7f9..3998cdfcff95f5e4e6855e901fdbdce8feb99b9f 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -89,6 +89,7 @@ extern const char kOptionViewAsTl[];
@@ -580,10 +580,10 @@ index 69efdc1dedda174fdf30ff8eabe45ad5dcdbe3f3..1d9b31df0f93d1901e7836876a74ec6b
  [[nodiscard]] bool CopyEmojiId();
  [[nodiscard]] bool CopyMarkdown();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 33514dce1d520bfdcd456fb2b919b028cc121598..3c24179663b8f49ab11f36ce3427841cc416110b 100644
+index 653f977dba5d8339435f65bf0781ff4d45ca25c3..c49e5912aafaf5f7982e55215496ad4660b5772b 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -176,6 +176,7 @@ struct Spec {
+@@ -180,6 +180,7 @@ struct Spec {
  		Toggle(kOptionParallelUploads),
  		Toggle(kOptionCalcmula),
  		Toggle(kOptionCalcmulaPreview),

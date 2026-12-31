@@ -20,10 +20,10 @@ Subject: [PATCH] feat: pin sticker and emoji sets
  create mode 100644 Telegram/SourceFiles/tele/tele_pin_sets.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 70b3982550ff751649981bc44f644c0ae9198426..963f91d8a6c2817d54780dab2b41e2425224414c 100644
+index 1da35983d1a07251479357ba3a069881063bfec0..cec034da6b1cd6c62bc6de6261f40a46477682b2 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3102,6 +3102,8 @@ PRIVATE
+@@ -3274,6 +3274,8 @@ PRIVATE
      tele/tele_peer_id.h
      tele/tele_phones.cpp
      tele/tele_phones.h
@@ -56,7 +56,7 @@ index 5c306d0e5520aacb2f2cbe4e02a283ed757073ec..bb4250e0fc96521086f2276d47e97303
  	}
  	for (const auto setId : owner->stickers().featuredEmojiSetsOrder()) {
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp
-index cf0eac7221da8c172aa459992141682c7336ae32..4d3696fa7f45a3df0da711e32f8ff287b7ecc7f0 100644
+index db5d3729e0b8c838cf05f457bc940ac569576eeb..3578589bd00af8a634c563cdcb3b4c6555a362df 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_footer.cpp
 @@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -83,10 +83,10 @@ index cf0eac7221da8c172aa459992141682c7336ae32..4d3696fa7f45a3df0da711e32f8ff287
  	return InnerFooter::eventHook(e);
  }
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index 6e62503b27dd5dd44b01b084873a69f5f94477ad..5f9658a75c375f28d2fb17de8a5df3bd4761a811 100644
+index 14bbcba2e02f3be0014347b07aad2aa8805aaf3d..bd545dc24e962a29692b57da03d501f0706308df 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-@@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/power_saving.h"
  #include "ui/ui_utility.h"
  #include "window/window_session_controller.h" // GifPauseReason.
@@ -94,7 +94,7 @@ index 6e62503b27dd5dd44b01b084873a69f5f94477ad..5f9658a75c375f28d2fb17de8a5df3bd
  #include "tele/tele_view_tl.h"
  
  #include "styles/style_chat_helpers.h"
-@@ -3608,7 +3609,9 @@ void StickersListWidget::refreshMySets() {
+@@ -3623,7 +3624,9 @@ void StickersListWidget::refreshMySets() {
  	refreshRecentStickers(false);
  	refreshMegagroupStickers(GroupStickersPlace::Visible);
  
@@ -106,7 +106,7 @@ index 6e62503b27dd5dd44b01b084873a69f5f94477ad..5f9658a75c375f28d2fb17de8a5df3bd
  		appendSet(_mySets, setId, externalLayout, AppendSkip::Archived);
  	}
 diff --git a/Telegram/SourceFiles/chat_helpers/tabbed_selector.cpp b/Telegram/SourceFiles/chat_helpers/tabbed_selector.cpp
-index dfdf7df4d14bb2dcad0ec161d21e1f8ba80b5edb..0b48e1417498c7a54b7ff5c6061165fa5b9d0432 100644
+index b56199dd3c9ac1409370c60e9c474e2e99b686cb..09edc5f9cdcdec152daf1101dedc281e92a5614f 100644
 --- a/Telegram/SourceFiles/chat_helpers/tabbed_selector.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/tabbed_selector.cpp
 @@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -117,7 +117,7 @@ index dfdf7df4d14bb2dcad0ec161d21e1f8ba80b5edb..0b48e1417498c7a54b7ff5c6061165fa
  
  #include "styles/style_chat_helpers.h"
  
-@@ -1075,7 +1076,8 @@ bool TabbedSelector::preventAutoHide() const {
+@@ -1072,7 +1073,8 @@ bool TabbedSelector::preventAutoHide() const {
  	return (hasStickersTab() && stickers()->preventAutoHide())
  		|| (hasMasksTab() && masks()->preventAutoHide())
  		|| (hasEmojiTab() && emoji()->preventAutoHide())
@@ -566,10 +566,10 @@ index 0000000000000000000000000000000000000000..b78ad2762bf22d080b6ebb3c00fdf6b4
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index aa4469beb7d8a5af437d98b3f9cb74965d484344..bb1a3bd86d840ef2b3c6a8a11f9e32faf2457c9a 100644
+index 1f61a694eed198f3ac4392ef6768bca5320355df..7eaf10f87399599182f74b133bbddf6fdcb6cc63 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -122,6 +122,7 @@ struct Spec {
+@@ -126,6 +126,7 @@ struct Spec {
  		Toggle(kOptionHideReactionsButton),
  		Toggle(kOptionEmojiPanelClick),
  		Toggle(kOptionAttachMenuClick),

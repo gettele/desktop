@@ -1,0 +1,111 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Sat, 26 Dec 2026 23:23:15 +0300
+Subject: [PATCH] fix: dragging a chat no longer crashes after an interrupted
+ drag
+
+---
+ Telegram/CMakeLists.txt                       |  2 +
+ Telegram/SourceFiles/core/sandbox.cpp         |  2 +
+ .../SourceFiles/tele/tele_drop_target.cpp     | 39 +++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_drop_target.h  | 12 ++++++
+ 4 files changed, 55 insertions(+)
+ create mode 100644 Telegram/SourceFiles/tele/tele_drop_target.cpp
+ create mode 100644 Telegram/SourceFiles/tele/tele_drop_target.h
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index b7d3df413fefd5ba53c8e2cfa0c4300b643fbeaa..2b600241e3abb2ca2a48ea1e6f0191ba0e171ab6 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -3361,6 +3361,8 @@ PRIVATE
+     tele/tele_drafts_rich.h
+     tele/tele_drafts_section.cpp
+     tele/tele_drafts_section.h
++    tele/tele_drop_target.cpp
++    tele/tele_drop_target.h
+     tele/tele_delete_fail.cpp
+     tele/tele_delete_fail.h
+     tele/tele_deleted.cpp
+diff --git a/Telegram/SourceFiles/core/sandbox.cpp b/Telegram/SourceFiles/core/sandbox.cpp
+index e4192ac436862aa15a9d849c0a0c5e84342cd08a..ea8073db2f1b79680ae8eb6ecf06e362821ef2f4 100644
+--- a/Telegram/SourceFiles/core/sandbox.cpp
++++ b/Telegram/SourceFiles/core/sandbox.cpp
+@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "core/update_checker.h"
+ #include "platform/platform_specific.h"
+ #include "tgw/tgw_runtime.h"
++#include "tele/tele_drop_target.h"
+ #include "tele/tele_freeze_watchdog.h"
+ #include "ui/style/style_core_palette.h"
+ #include "ui/window_palette.h"
+@@ -698,6 +699,7 @@ bool Sandbox::notify(QObject *receiver, QEvent *e) {
+ 	if (QThread::currentThreadId() != _mainThreadId) {
+ 		return QApplication::notify(receiver, e);
+ 	}
++	Tele::ForgetLostDropTarget(receiver, e);
+ 	if (e->type() == QEvent::ApplicationDeactivate
+ 		&& Test::KeepPopupsOnDeactivate()) {
+ 		return true;
+diff --git a/Telegram/SourceFiles/tele/tele_drop_target.cpp b/Telegram/SourceFiles/tele/tele_drop_target.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fe19f0c5444bd29a54c7b3a0a6e76a587d1689f
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_drop_target.cpp
+@@ -0,0 +1,39 @@
++#include "tele/tele_drop_target.h"
++
++#include <QtCore/QEvent>
++#include <QtWidgets/QWidget>
++
++#ifndef DESKTOP_APP_DISABLE_PRIVATE_QT_API
++#include <private/qdnd_p.h>
++#endif // !DESKTOP_APP_DISABLE_PRIVATE_QT_API
++
++namespace Tele {
++
++void ForgetLostDropTarget(
++		not_null<QObject*> receiver,
++		not_null<QEvent*> e) {
++#ifndef DESKTOP_APP_DISABLE_PRIVATE_QT_API
++	const auto type = e->type();
++	if ((type != QEvent::DragMove
++		&& type != QEvent::DragLeave
++		&& type != QEvent::Drop)
++		|| !receiver->isWidgetType()) {
++		return;
++	}
++	const auto manager = QDragManager::self();
++	const auto target = manager ? manager->currentTarget() : nullptr;
++	if (!target) {
++		return;
++	}
++	auto widget = static_cast<QWidget*>(receiver.get());
++	while (widget) {
++		if (widget == target) {
++			return;
++		}
++		widget = widget->isWindow() ? nullptr : widget->parentWidget();
++	}
++	manager->setCurrentTarget(nullptr);
++#endif // !DESKTOP_APP_DISABLE_PRIVATE_QT_API
++}
++
++} // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_drop_target.h b/Telegram/SourceFiles/tele/tele_drop_target.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7a936716e64dc6d2be45635518d291b563acdbb
+--- /dev/null
++++ b/Telegram/SourceFiles/tele/tele_drop_target.h
+@@ -0,0 +1,12 @@
++#pragma once
++
++class QEvent;
++class QObject;
++
++namespace Tele {
++
++void ForgetLostDropTarget(
++	not_null<QObject*> receiver,
++	not_null<QEvent*> e);
++
++} // namespace Tele

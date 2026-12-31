@@ -15,10 +15,10 @@ Subject: [PATCH] feat: open view as tl inside tele
  create mode 100644 Telegram/SourceFiles/tele/tele_view_tl_window.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 6a7ec0da16295b4504f68b999bc61ee7afa24d5b..9981a5a07e2106adfdeedbccacd576bb8c2d4772 100644
+index 610d148fa7c275b39e956679b3f016219c451d20..5559467cc32347773e82f08489a22e09e19f18f7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3175,6 +3175,8 @@ PRIVATE
+@@ -3347,6 +3347,8 @@ PRIVATE
      tele/tele_viewer_loop.h
      tele/tele_view_tl.cpp
      tele/tele_view_tl.h

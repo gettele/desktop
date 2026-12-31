@@ -1,0 +1,44 @@
+name: Mac relaunch
+
+on:
+  push:
+    branches: [next]
+    paths:
+      - 'ci/tests/mac-relaunch/**'
+      - .github/workflows/mac-relaunch.yml
+      - 'patches/tdesktop/*-fix-restarting-on-macos-waits-for-the-old-tele*.patch'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-relaunch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Restart on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-15, macos-15-intel]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Restart the test app
+        run: python3 -u ci/tests/mac-relaunch/run.py --dock --keep
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mac-relaunch-${{ matrix.runner }}
+          path: ~/mac-relaunch-test/logs
+          if-no-files-found: ignore
+          retention-days: 7

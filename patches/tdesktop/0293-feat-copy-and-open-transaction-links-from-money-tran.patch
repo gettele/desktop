@@ -13,10 +13,10 @@ Subject: [PATCH] feat: copy and open transaction links from money transfer
  5 files changed, 75 insertions(+), 11 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 1c804102667b0b41ab739116cd6ef5bad1ac4dd9..fd5d6d39b826dad7097c5e31a8c9527cd5d89065 100644
+index ebe258bd896bbf4a4ad7f1a6086a6993dbbe0def..6f4773af65140a866f952b9bee8c23d78b271480 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -153,6 +153,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -154,6 +154,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_rmb_beside_bubble.h"
  #include "tele/tele_select_service.h"
  #include "tele/tele_send_order.h"
@@ -24,7 +24,7 @@ index 1c804102667b0b41ab739116cd6ef5bad1ac4dd9..fd5d6d39b826dad7097c5e31a8c9527c
  
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
-@@ -3800,6 +3801,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3815,6 +3816,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  							Ui::Menu::CreateAddActionCallback(_menu));
  					}
  				}
@@ -36,7 +36,7 @@ index 1c804102667b0b41ab739116cd6ef5bad1ac4dd9..fd5d6d39b826dad7097c5e31a8c9527c
  					const auto hasRestriction = hasCopyRestriction(item);
  					if (!hasRestriction
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 7a53cb2574938bd57077f621f890900e476b0d4b..5bd3884f065efb1f94682370e1425e2bf1ec7034 100644
+index 2ae2bd66afbd0e9b953dcf4c20ebb605933ab3e8..7493ab783ca279be76fa0f4d727827b2f0f2131d 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -136,6 +136,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -47,7 +47,7 @@ index 7a53cb2574938bd57077f621f890900e476b0d4b..5bd3884f065efb1f94682370e1425e2b
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -2020,6 +2021,10 @@ void FillContextMenuItems(
+@@ -2013,6 +2014,10 @@ void FillContextMenuItems(
  					Ui::Menu::CreateAddActionCallback(result));
  			}
  		}
@@ -59,7 +59,7 @@ index 7a53cb2574938bd57077f621f890900e476b0d4b..5bd3884f065efb1f94682370e1425e2b
  			AddDocumentActions(result, document, view->data(), list);
  		}
 diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
-index 6b82c260e4d8e3b5cdfec8cd5d8c602a33014c3d..3447aa28b268b50aa814116a08fea535cc2c5283 100644
+index a0d6b3b2d264f485d9af5c7be2c0b815966abdde..3232605062fd79329ceae14c51aa4304c618093d 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 @@ -553,6 +553,15 @@ constexpr auto kFieldText = uint32(1 << 0);

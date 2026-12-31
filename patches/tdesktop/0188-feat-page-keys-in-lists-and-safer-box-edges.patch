@@ -17,10 +17,10 @@ Subject: [PATCH] feat: page keys in lists and safer box edges
  create mode 100644 Telegram/SourceFiles/tele/tele_list_keys.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 5f3e5b7c4515f2d1c9d6f892df253602bd4713e1..48b5102d898f265116c66f9f6dc389d71341df8c 100644
+index 83b54f6d9c7654939035562bdf4b581d46d51468..63fc236e91e5e968c29c26e331877964747f8685 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3092,6 +3092,8 @@ PRIVATE
+@@ -3264,6 +3264,8 @@ PRIVATE
      tele/tele_inline_via.h
      tele/tele_kept_store.cpp
      tele/tele_kept_store.h
@@ -30,18 +30,18 @@ index 5f3e5b7c4515f2d1c9d6f892df253602bd4713e1..48b5102d898f265116c66f9f6dc389d7
      tele/tele_local_drafts.h
      tele/tele_local_folders.cpp
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index e941b8eb3da0ac199754c1f1b0833d523e895c95..03338198b598279b82795649b6a9d43d856321b6 100644
+index 5fb69cc477600248622daea1acd71ecb5e8b2cc1..568a831c59cac9cd857b913cc60cc673596bf178 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -113,6 +113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_changelog.h"
  #include "tele/tele_badges.h"
  #include "tele/tele_reduce_motion.h"
 +#include "tele/tele_list_keys.h"
  #include "tele/tele_counters.h"
  
- #include <QtCore/QStandardPaths>
-@@ -371,6 +372,7 @@ void Application::run() {
+ #include <QtCore/QMimeDatabase>
+@@ -385,6 +386,7 @@ void Application::run() {
  	Tele::StartChangelog();
  	Tele::StartBadges();
  	Tele::StartReduceMotion();
@@ -293,7 +293,7 @@ index 0000000000000000000000000000000000000000..effab9f7d9c7d7fd0ff045ec3ac4c491
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index c43ccffb721e941575bf8182a52b63ebba5f98e9..007a897cbcf4e86ff4ed030db33f3c5748bb352e 100644
+index 8c4de1501e6d4e0e0f80a44ffe91ce302a7bc572..082ceb1ed468cc24661a8170b684e78aaf5beb55 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -51,6 +51,7 @@ const char kOptionHideListPreviews[] = "tele-hide-list-previews";
@@ -336,7 +336,7 @@ index c43ccffb721e941575bf8182a52b63ebba5f98e9..007a897cbcf4e86ff4ed030db33f3c57
  	return StaticUserpicsChatsOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 5a4e5899a23d9f20ec53ff82d3bd61ff3a5b4659..27a6cb875ea4f1fb250e48ebc8ab943ce482cf40 100644
+index a205186ce5e8e04f75fb5730aab179f9524dedeb..f8f328ea9f3c246c3ab9ff44dfba70bdf400707d 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -45,6 +45,7 @@ extern const char kOptionHideListPreviews[];
@@ -356,10 +356,10 @@ index 5a4e5899a23d9f20ec53ff82d3bd61ff3a5b4659..27a6cb875ea4f1fb250e48ebc8ab943c
  [[nodiscard]] rpl::producer<> StaticUserpicsChatsChanges();
  [[nodiscard]] bool HideMentionsButton();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index c5316269aaa50a8a029a3de4bbac169eb0749f05..94c218306e44d2cc5af9bdd791cfa214a7ee55f5 100644
+index cd73d97f93b49cfc83156e00018edd61744aa1ca..1d01c101304b6553af514f70bd29635e797509ff 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -128,6 +128,7 @@ struct Spec {
+@@ -132,6 +132,7 @@ struct Spec {
  		Toggle(kOptionHideListPreviews),
  		Toggle(kOptionChatListNoReorderAnimation),
  		Toggle(kOptionReduceMotion),

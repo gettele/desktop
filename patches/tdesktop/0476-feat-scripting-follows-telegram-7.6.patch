@@ -1,0 +1,404 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:22 +0300
+Subject: [PATCH] feat: scripting follows telegram 7.6
+
+---
+ Telegram/SourceFiles/api/api_sending.cpp      | 22 ++++----
+ Telegram/SourceFiles/apiwrap.cpp              | 14 ++---
+ .../SourceFiles/boxes/star_gift_craft_box.cpp |  3 ++
+ .../SourceFiles/boxes/transfer_gift_box.cpp   |  2 +
+ .../info_profile_agent_connect_box.cpp        |  2 +
+ .../tele/scripting/tele_script_engine.cpp     |  3 +-
+ .../tele/scripting/tele_script_hooks.cpp      | 54 ++++++++++++++-----
+ .../tele/scripting/tele_script_navigation.cpp | 10 ++++
+ .../scripting/tele_script_permissions.cpp     | 11 ++++
+ .../tele/tele_mtp_console_requests.cpp        |  4 +-
+ .../wallet_collectible_username_assign.cpp    |  3 ++
+ 11 files changed, 93 insertions(+), 35 deletions(-)
+
+diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api/api_sending.cpp
+index 9e469699f5d89fafc9e4118397a9227419b6e211..69e9af870fd9fcd22f8846bfbc3b7747bbb890d9 100644
+--- a/Telegram/SourceFiles/api/api_sending.cpp
++++ b/Telegram/SourceFiles/api/api_sending.cpp
+@@ -220,16 +220,6 @@ void SendExistingMedia(
+ 		Fn<MTPInputMedia()> inputMedia,
+ 		Data::FileOrigin origin,
+ 		std::optional<MsgId> localMessageId) {
+-	if (Tele::CalcmulaCaption(message, [=](MessageToSend &&message) {
+-		SendExistingMedia(
+-			std::move(message),
+-			media,
+-			inputMedia,
+-			origin,
+-			std::nullopt);
+-	})) {
+-		return;
+-	}
+ 	Tele::CountSentEmoji(message.action.history, message.textWithTags);
+ 	Tele::QuoteDeletedCaption(message, media);
+ 	const auto history = message.action.history;
+@@ -743,7 +733,11 @@ void SendExistingDocument(
+ 		MessageToSend &&message,
+ 		not_null<DocumentData*> document,
+ 		std::optional<MsgId> localMessageId) {
+-	if (Tele::Scripting::InterceptSendExisting(
++	if (Tele::CalcmulaCaption(message, [=](MessageToSend &&message) {
++		SendExistingDocument(std::move(message), document, std::nullopt);
++	})) {
++		return;
++	} else if (Tele::Scripting::InterceptSendExisting(
+ 			message,
+ 			document,
+ 			nullptr,
+@@ -858,7 +852,11 @@ void SendExistingPhoto(
+ 		MessageToSend &&message,
+ 		not_null<PhotoData*> photo,
+ 		std::optional<MsgId> localMessageId) {
+-	if (Tele::Scripting::InterceptSendExisting(
++	if (Tele::CalcmulaCaption(message, [=](MessageToSend &&message) {
++		SendExistingPhoto(std::move(message), photo, std::nullopt);
++	})) {
++		return;
++	} else if (Tele::Scripting::InterceptSendExisting(
+ 			message,
+ 			nullptr,
+ 			photo,
+diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
+index fc948f51ec31e561671273300da568a2c684c295..c3edcbc7103cc9aa7d44579f7172ba5f8b58cc0e 100644
+--- a/Telegram/SourceFiles/apiwrap.cpp
++++ b/Telegram/SourceFiles/apiwrap.cpp
+@@ -4774,6 +4774,8 @@ void ApiWrap::sendFiles(
+ 			sendFiles(std::move(*files), type, album, action);
+ 		});
+ 		return;
++	} else if (Tele::CalcmulaFiles(list, type, album, action)) {
++		return;
+ 	} else if (Tele::Scripting::InterceptSendFiles(
+ 			_session,
+ 			list,
+@@ -4781,8 +4783,6 @@ void ApiWrap::sendFiles(
+ 			album,
+ 			action)) {
+ 		return;
+-	} else if (Tele::CalcmulaFiles(list, type, album, action)) {
+-		return;
+ 	}
+ 	Tele::CountSentEmoji(action.history, list);
+ 	Tele::QuoteDeletedFiles(list, action);
+@@ -5271,15 +5271,15 @@ void ApiWrap::sendMessage(
+ 		return;
+ 	} else if (Tele::MergeResending()) {
+ 		// The text already went through the hooks below.
+-	} else if (Tele::Scripting::InterceptSendMessage(
+-			_session,
+-			message,
+-			localMessageId)) {
++	} else if (Tele::CalcmulaMessage(message)) {
+ 		if (finished) {
+ 			finished(true);
+ 		}
+ 		return;
+-	} else if (Tele::CalcmulaMessage(message)) {
++	} else if (Tele::Scripting::InterceptSendMessage(
++			_session,
++			message,
++			localMessageId)) {
+ 		if (finished) {
+ 			finished(true);
+ 		}
+diff --git a/Telegram/SourceFiles/boxes/star_gift_craft_box.cpp b/Telegram/SourceFiles/boxes/star_gift_craft_box.cpp
+index 0a10ad9b025b3aeb53f13dc5f740a99151a111c0..9e10e7643792e6254f258a4e2cc2f6dad01dbe9d 100644
+--- a/Telegram/SourceFiles/boxes/star_gift_craft_box.cpp
++++ b/Telegram/SourceFiles/boxes/star_gift_craft_box.cpp
+@@ -35,6 +35,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
+ #include "main/main_app_config.h"
+ #include "main/main_session.h"
++#include "tele/scripting/tele_script_widgets.h"
++#include "tele/tele_local_password.h"
+ #include "ui/boxes/about_cocoon_box.h" // AddUniqueCloseButton.
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/controls/button_labels.h"
+@@ -2227,6 +2229,7 @@ base::weak_qptr<BoxContent> ShowGiftCraftBox(
+ 		bool autoStartCraft) {
+ 	return controller->show(Box([=](not_null<GenericBox*> box) {
+ 		box->setStyle(st::giftCraftBox);
++		Tele::Scripting::FenceFromScripts(box);
+ 		box->setWidth(st::boxWideWidth);
+ 		box->setNoContentMargin(true);
+ 		MakeCraftContent(
+diff --git a/Telegram/SourceFiles/boxes/transfer_gift_box.cpp b/Telegram/SourceFiles/boxes/transfer_gift_box.cpp
+index f154fba8923d9be9893de1c8a79a2c1f7590eba6..c67f80d0931fb67514bab2d86d7acd122c8b6e15 100644
+--- a/Telegram/SourceFiles/boxes/transfer_gift_box.cpp
++++ b/Telegram/SourceFiles/boxes/transfer_gift_box.cpp
+@@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "payments/payments_checkout_process.h"
+ #include "settings/settings_common.h"
+ #include "storage/storage_account.h"
++#include "tele/scripting/tele_script_widgets.h"
+ #include "tele/tele_local_password.h"
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/controls/custom_emoji_toast_icon.h"
+@@ -1318,6 +1319,7 @@ base::weak_qptr<Ui::GenericBox> ShowBuyResaleGiftConfirm(
+ 			rpl::variable<bool> ton;
+ 			bool sent = false;
+ 		};
++		Tele::Scripting::FenceFromScripts(box);
+ 		const auto state = std::make_shared<State>(State{
+ 			.purchase = purchase,
+ 			.ton = initiallyTon,
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_agent_connect_box.cpp b/Telegram/SourceFiles/info/profile/info_profile_agent_connect_box.cpp
+index f34d9d53f42de26eca7c58ae7998fd8876de1b83..d3b1b9d57f050b95c669fd2f9102a6d534d419ed 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_agent_connect_box.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_agent_connect_box.cpp
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
+ #include "mtproto/mtproto_response.h"
++#include "tele/scripting/tele_script_widgets.h"
+ #include "ui/layers/generic_box.h"
+ #include "ui/text/text.h"
+ #include "ui/text/text_custom_emoji.h"
+@@ -595,6 +596,7 @@ void AgentConnectBox(
+ 		not_null<Ui::GenericBox*> box,
+ 		not_null<Window::SessionController*> window,
+ 		not_null<UserData*> bot) {
++	Tele::Scripting::FenceFromScripts(box);
+ 	box->setWidth(st::boxWideWidth);
+ 	box->setNoContentMargin(true);
+ 
+diff --git a/Telegram/SourceFiles/tele/scripting/tele_script_engine.cpp b/Telegram/SourceFiles/tele/scripting/tele_script_engine.cpp
+index b0b91a2bb501f09526bc0b84b6410d75d2cc389f..1c901153044a4825a7923058cf699711efc8b781 100644
+--- a/Telegram/SourceFiles/tele/scripting/tele_script_engine.cpp
++++ b/Telegram/SourceFiles/tele/scripting/tele_script_engine.cpp
+@@ -172,7 +172,8 @@ constexpr auto kPrelude = R"js((() => {
+ 			return null;
+ 		}
+ 		const channelId = update.channelId
+-			?? update.message?.peerId?.channelId;
++			?? update.message?.peerId?.channelId
++			?? update.peer?.channelId;
+ 		return (channelId !== undefined)
+ 			? {
+ 				_: 'updateDeleteChannelMessages',
+diff --git a/Telegram/SourceFiles/tele/scripting/tele_script_hooks.cpp b/Telegram/SourceFiles/tele/scripting/tele_script_hooks.cpp
+index 4d2641a70f7ceda3227546b4124d1244ed5cc405..7919846a8c5a52c02675509dc6427c76d50e1786 100644
+--- a/Telegram/SourceFiles/tele/scripting/tele_script_hooks.cpp
++++ b/Telegram/SourceFiles/tele/scripting/tele_script_hooks.cpp
+@@ -27,6 +27,7 @@
+ #include "inline_bots/inline_bot_result.h"
+ #include "storage/localimageloader.h"
+ #include "tele/secret/secret_chats.h"
++#include "tele/tele_calcmula.h"
+ #include "ui/chat/attach/attach_prepare.h"
+ #include "base/timer.h"
+ #include "data/data_peer.h"
+@@ -2566,7 +2567,9 @@ bool Host::interceptSendMessage(
+ 			auto copy = Api::MessageToSend(*original);
+ 			copy.textWithTags = data.text;
+ 			ApplySend(copy.action, data, replyTo);
+-			session->api().sendMessage(std::move(copy), localMessageId);
++			CalcmulaSendRaw(data.text, [&] {
++				session->api().sendMessage(std::move(copy), localMessageId);
++			});
+ 		},
+ 	}));
+ 	return true;
+@@ -2630,7 +2633,13 @@ bool Host::interceptSendFiles(
+ 						copy.history,
+ 						data.text);
+ 			}
+-			session->api().sendFiles(std::move(*stored), type, album, copy);
++			CalcmulaSendRaw(data.text, [&] {
++				session->api().sendFiles(
++					std::move(*stored),
++					type,
++					album,
++					copy);
++			});
+ 		},
+ 	}));
+ 	return true;
+@@ -2666,17 +2675,19 @@ bool Host::interceptSendExisting(
+ 			auto copy = Api::MessageToSend(*original);
+ 			copy.textWithTags = data.text;
+ 			ApplySend(copy.action, data, replyTo);
+-			if (document) {
+-				Api::SendExistingDocument(
+-					std::move(copy),
+-					not_null(document),
+-					localMessageId);
+-			} else {
+-				Api::SendExistingPhoto(
+-					std::move(copy),
+-					not_null(photo),
+-					localMessageId);
+-			}
++			CalcmulaSendRaw(data.text, [&] {
++				if (document) {
++					Api::SendExistingDocument(
++						std::move(copy),
++						not_null(document),
++						localMessageId);
++				} else {
++					Api::SendExistingPhoto(
++						std::move(copy),
++						not_null(photo),
++						localMessageId);
++				}
++			});
+ 		},
+ 	}));
+ 	return true;
+@@ -2748,6 +2759,13 @@ bool Host::interceptForward(
+ 	const auto options = draft.options;
+ 	const auto callback = std::make_shared<FnMut<void()>>(std::move(done));
+ 	const auto session = _session;
++	const auto finished = sent
++		? Fn<void(const MessageIdsList&)>([=](const MessageIdsList &ids) {
++			crl::on_main(session, [=] {
++				sent(ids);
++			});
++		})
++		: Fn<void(const MessageIdsList&)>();
+ 	draft.items.clear();
+ 	hold(peer->id, std::make_shared<HeldSend>(HeldSend{
+ 		.data = SendData{
+@@ -2767,6 +2785,9 @@ bool Host::interceptForward(
+ 				}
+ 			}
+ 			if (items.empty()) {
++				if (finished) {
++					finished({});
++				}
+ 				return;
+ 			}
+ 			auto copy = action;
+@@ -2778,7 +2799,12 @@ bool Host::interceptForward(
+ 				},
+ 				copy,
+ 				std::move(*callback),
+-				sent);
++				finished);
++		},
++		.dropped = [=] {
++			if (finished) {
++				finished({});
++			}
+ 		},
+ 	}));
+ 	return true;
+diff --git a/Telegram/SourceFiles/tele/scripting/tele_script_navigation.cpp b/Telegram/SourceFiles/tele/scripting/tele_script_navigation.cpp
+index cc2c44474fafcbc01bbe20ed872785eba758c765..42be67e61457811f32b95d24af357eae4c0e11cd 100644
+--- a/Telegram/SourceFiles/tele/scripting/tele_script_navigation.cpp
++++ b/Telegram/SourceFiles/tele/scripting/tele_script_navigation.cpp
+@@ -12,12 +12,15 @@
+ #include "settings/sections/settings_calls.h"
+ #include "settings/sections/settings_chat.h"
+ #include "settings/sections/settings_folders.h"
++#include "settings/sections/settings_gift_market.h"
+ #include "settings/sections/settings_information.h"
++#include "settings/sections/settings_language.h"
+ #include "settings/sections/settings_main.h"
+ #include "settings/sections/settings_notifications.h"
+ #include "settings/sections/settings_premium.h"
+ #include "settings/sections/settings_privacy_security.h"
+ #include "settings/sections/settings_shortcuts.h"
++#include "settings/settings_power_saving.h"
+ #include "settings/settings_tele.h"
+ #include "tele/scripting/tele_script_manager.h"
+ #include "tele/scripting/tele_script_native.h"
+@@ -58,6 +61,8 @@ struct Target {
+ 		{ u"sessions"_q, ::Settings::SessionsId },
+ 		{ u"blocked"_q, ::Settings::BlockedPeersId },
+ 		{ u"shortcuts"_q, ::Settings::ShortcutsId },
++		{ u"language"_q, ::Settings::LanguageSectionId },
++		{ u"power"_q, ::Settings::PowerSavingId },
+ 	};
+ 	auto result = std::vector<Target>();
+ 	for (const auto &[name, factory] : sections) {
+@@ -74,6 +79,11 @@ struct Target {
+ 		},
+ 		true,
+ 	});
++	result.push_back({
++		u"gifts"_q,
++		ShowSection(::Settings::GiftMarketId()),
++		true,
++	});
+ 	result.push_back({
+ 		u"scripts"_q,
+ 		[](not_null<Window::SessionController*> window) {
+diff --git a/Telegram/SourceFiles/tele/scripting/tele_script_permissions.cpp b/Telegram/SourceFiles/tele/scripting/tele_script_permissions.cpp
+index bd9c0882ab4b2f6847ca281865b5f8a53f8154ae..4b2bee5bcdc89d346a6407ec20bf833b4c8145ce 100644
+--- a/Telegram/SourceFiles/tele/scripting/tele_script_permissions.cpp
++++ b/Telegram/SourceFiles/tele/scripting/tele_script_permissions.cpp
+@@ -172,6 +172,16 @@ const auto kTakeoverMethods = std::vector<std::string_view>{
+ 	"account.verifyEmail",
+ 	"account.resetPassword",
+ 	"account.updatePasswordSettings",
++	"account.requestSimBind",
++	"account.confirmSimBind",
++	"account.requestSimBindOutbound",
++	"account.confirmSimBindOutbound",
++	"account.requestSimBindNative",
++	"account.confirmSimBindNative",
++	"account.reportSimStatus",
++	"account.reportSimState",
++	"account.reportSimBindDiagnostics",
++	"agent.connect",
+ 	"messages.requestUrlAuth",
+ 	"messages.acceptUrlAuth",
+ };
+@@ -218,6 +228,7 @@ const auto kAccountMethods = std::vector<AccountMethod>{
+ 	{ "payments.getSavedStarGifts", Capability::AccountRead, "gifts" },
+ 	{ "payments.getSavedStarGift", Capability::AccountRead, "gifts" },
+ 	{ "payments.getUniqueStarGift", Capability::AccountRead, "gifts" },
++	{ "payments.getUnlistedStarGifts", Capability::AccountRead, "gifts" },
+ 	{ "payments.getStarGifts", Capability::AccountRead, "gifts" },
+ 	{ "payments.getUniqueStarGiftValueInfo", Capability::AccountRead, "gifts" },
+ 	{ "payments.getStarsStatus", Capability::AccountRead, "gifts" },
+diff --git a/Telegram/SourceFiles/tele/tele_mtp_console_requests.cpp b/Telegram/SourceFiles/tele/tele_mtp_console_requests.cpp
+index 41eb886b6c551202c9ade3bf46a961731c2103fd..29b3eae58bb0df0d40c66e11004c9c623781a8e9 100644
+--- a/Telegram/SourceFiles/tele/tele_mtp_console_requests.cpp
++++ b/Telegram/SourceFiles/tele/tele_mtp_console_requests.cpp
+@@ -47,7 +47,7 @@ struct Danger {
+ 	std::optional<Action> action;
+ };
+ 
+-const auto kDangerous = std::array<Danger, 34>{ {
++const auto kDangerous = std::array<Danger, 36>{ {
+ 	{ "account.deleteAccount" },
+ 	{ "account.resetAuthorization" },
+ 	{ "auth.resetAuthorizations" },
+@@ -71,6 +71,8 @@ const auto kDangerous = std::array<Danger, 34>{ {
+ 	{ "channels.leaveChannel" },
+ 	{ "messages.deleteChatUser" },
+ 	{ "account.setAccountTTL" },
++	{ "agent.disconnect" },
++	{ "fragment.assignUsername" },
+ 	{ "payments.sendStarsForm", Action::BotPayments },
+ 	{ "payments.sendPaymentForm", Action::BuyGifts },
+ 	{ "payments.transferStarGift", Action::TransferGifts },
+diff --git a/Telegram/SourceFiles/wallet/wallet_collectible_username_assign.cpp b/Telegram/SourceFiles/wallet/wallet_collectible_username_assign.cpp
+index 1e798c04a48e0be6314753092e12228a457297a6..207e5cf00717abca1e63d355b83475e9984b6613 100644
+--- a/Telegram/SourceFiles/wallet/wallet_collectible_username_assign.cpp
++++ b/Telegram/SourceFiles/wallet/wallet_collectible_username_assign.cpp
+@@ -29,6 +29,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
+ #include "main/session/session_show.h"
+ #include "main/main_session.h"
++#include "tele/scripting/tele_script_widgets.h"
++#include "tele/tele_local_password.h"
+ #include "mtproto/mtproto_response.h"
+ #include "ui/boxes/confirm_box.h"
+ #include "ui/controls/userpic_button.h"
+@@ -944,6 +946,7 @@ void ReassignBox(
+ 		std::shared_ptr<State> state,
+ 		PeerData *from,
+ 		not_null<PeerData*> to) {
++	Tele::Scripting::FenceFromScripts(box);
+ 	AddAssignHeader(
+ 		box,
+ 		state->backdrop,

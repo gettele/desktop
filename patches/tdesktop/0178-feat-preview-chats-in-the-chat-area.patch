@@ -18,10 +18,10 @@ Subject: [PATCH] feat: preview chats in the chat area
  create mode 100644 Telegram/SourceFiles/tele/tele_full_preview.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 84bde04e6b330b6f569a4b84c893c890cb5953bd..c30a8180d5ffae85fe7eb37a5d874b4e012c8dc0 100644
+index 6c6046446dd829caaf40d93dc51df489eb21c9f7..0b81e09805d097a3e0826523b143c17a20f33816 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3068,6 +3068,8 @@ PRIVATE
+@@ -3240,6 +3240,8 @@ PRIVATE
      tele/tele_field_resize.h
      tele/tele_folders.cpp
      tele/tele_folders.h
@@ -31,10 +31,10 @@ index 84bde04e6b330b6f569a4b84c893c890cb5953bd..c30a8180d5ffae85fe7eb37a5d874b4e
      tele/tele_gif_video.h
      tele/tele_gifts.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-index cc11cb655576e783520daaa8b5b45f6a3c0c4763..b60c310935086a0002e9d95c74969963ff4b261c 100644
+index 302c2caec2607aace12290c687f1f90590cbb26b..01b3e29c47554eb350c54d0960f5d3601662cdc4 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-@@ -107,6 +107,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -108,6 +108,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_message_menu.h"
  #include "tele/tele_options.h"
  #include "tele/tele_deleted_reply.h"
@@ -42,7 +42,7 @@ index cc11cb655576e783520daaa8b5b45f6a3c0c4763..b60c310935086a0002e9d95c74969963
  #include "tele/tele_protected.h"
  #include "tele/tele_rmb_beside_bubble.h"
  
-@@ -4631,6 +4632,9 @@ void ListWidget::showContextMenu(
+@@ -4710,6 +4711,9 @@ void ListWidget::showContextMenu(
  			_overElement = view;
  		}
  	}
@@ -1127,7 +1127,7 @@ index 0000000000000000000000000000000000000000..8b4f659e68eb50cc98942538848b11b9
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 77cb758aff893608556db471e1758980bfc22a97..a691460617bcdce6e6fd463c268f249a2abe6e53 100644
+index 5f2d6e2d324afe0088ba071e907f284b08697b5a..a4f3065e5579afa4686269c75ff4d00a96f84495 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -153,6 +153,7 @@ const char kOptionFieldHeight[] = "tele-field-height";
@@ -1152,8 +1152,8 @@ index 77cb758aff893608556db471e1758980bfc22a97..a691460617bcdce6e6fd463c268f249a
  base::options::toggle BookmarksOption({
  	.id = kOptionBookmarks,
  	.name = "Message bookmarks",
-@@ -2336,6 +2344,10 @@ rpl::producer<bool> SelectChatsValue() {
- 	});
+@@ -2326,6 +2334,10 @@ bool SelectChats() {
+ 	return SelectChatsOption.value();
  }
  
 +bool FullChatPreview() {
@@ -1164,7 +1164,7 @@ index 77cb758aff893608556db471e1758980bfc22a97..a691460617bcdce6e6fd463c268f249a
  	return BookmarksOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 1d9b31df0f93d1901e7836876a74ec6bd127f9de..ff818398d253d43674dd3e74b11a6bdf96e7b9a3 100644
+index 3998cdfcff95f5e4e6855e901fdbdce8feb99b9f..c6c7279b3e010460bf474f27d724f804e3b16414 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -148,6 +148,7 @@ extern const char kOptionFieldHeight[];
@@ -1175,19 +1175,19 @@ index 1d9b31df0f93d1901e7836876a74ec6bd127f9de..ff818398d253d43674dd3e74b11a6bdf
  extern const char kOptionBookmarks[];
  extern const char kOptionReturnPoint[];
  extern const char kOptionNoGestures[];
-@@ -394,6 +395,7 @@ void SetFieldHeight(int height);
+@@ -393,6 +394,7 @@ void SetFieldHeight(int height);
+ [[nodiscard]] bool UnsortedFolder();
  [[nodiscard]] rpl::producer<bool> UnsortedFolderValue();
  [[nodiscard]] bool SelectChats();
- [[nodiscard]] rpl::producer<bool> SelectChatsValue();
 +[[nodiscard]] bool FullChatPreview();
  [[nodiscard]] bool MessageBookmarks();
  [[nodiscard]] rpl::producer<> MessageBookmarksChanges();
  [[nodiscard]] bool ReturnPoint();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 3c24179663b8f49ab11f36ce3427841cc416110b..d572ba729a5166acd3c7c75fe8d4668c35e3e55e 100644
+index c49e5912aafaf5f7982e55215496ad4660b5772b..0e8744392ce1bf706fa49dd196dcfe65069d0c7a 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -131,6 +131,7 @@ struct Spec {
+@@ -135,6 +135,7 @@ struct Spec {
  		Toggle(kOptionLocalFolders),
  		Toggle(kOptionUnsortedFolder),
  		Toggle(kOptionSelectChats),

@@ -12,7 +12,7 @@ Subject: [PATCH] feat: interface scale in 1% steps
  5 files changed, 21 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-index 9e3efd41d118702a5bd91d53fc373510e8987b2a..e2a7a6916b0f5641a67e9bbf22ef8c2d585ca746 100644
+index 824979c706f00bd7646c3395ba8511322206930e..bd7b629ceb47b21ebb357c676ca454311697692e 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
 @@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -23,7 +23,7 @@ index 9e3efd41d118702a5bd91d53fc373510e8987b2a..e2a7a6916b0f5641a67e9bbf22ef8c2d
  #include "api/api_cloud_password.h"
  #include "api/api_credits.h"
  #include "api/api_global_privacy.h"
-@@ -1090,7 +1091,7 @@ void SetupInterfaceScale(
+@@ -1107,7 +1108,7 @@ void SetupInterfaceScale(
  	const auto scaleMin = style::kScaleMin;
  	const auto scaleMax = style::MaxScaleForRatio(ratio);
  	const auto scaleConfig = cConfigScale();
@@ -105,10 +105,10 @@ index dfec0714263d12714650d9285308f43cfba98081..9a3925fcb8539776cfd0b5b836f0ef88
  void SetCallButton(const QString &value);
  [[nodiscard]] rpl::producer<QString> CallButtonValue();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index abbfc14b6db331a8b555a27cecb7f0b13942bca0..0134f7b598d10a058b3ddbe80fcaa51f5fad4e4c 100644
+index 536f86382be55b26a65fbf52c383dcc176178345..70a157aa6b762fb3ec85301c69d9cb9102b4b8e2 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -106,6 +106,7 @@ struct Spec {
+@@ -110,6 +110,7 @@ struct Spec {
  		Toggle(kOptionGroupQuickReplies),
  		Toggle(kOptionBubbleBadges),
  		Toggle(kOptionLowercase),

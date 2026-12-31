@@ -21,15 +21,15 @@ Subject: [PATCH] feat: save drafts for later
  Telegram/SourceFiles/tele/tele_deleted.cpp    |    4 +-
  Telegram/SourceFiles/tele/tele_drafts.cpp     | 1009 ++++++++++
  Telegram/SourceFiles/tele/tele_drafts.h       |  182 ++
- Telegram/SourceFiles/tele/tele_drafts_box.cpp |  766 +++++++
+ Telegram/SourceFiles/tele/tele_drafts_box.cpp |  770 ++++++++
  Telegram/SourceFiles/tele/tele_drafts_box.h   |   51 +
  .../SourceFiles/tele/tele_drafts_compose.cpp  | 1379 +++++++++++++
  .../SourceFiles/tele/tele_drafts_compose.h    |  184 ++
- .../SourceFiles/tele/tele_drafts_rich.cpp     |  357 ++++
+ .../SourceFiles/tele/tele_drafts_rich.cpp     |  358 ++++
  Telegram/SourceFiles/tele/tele_drafts_rich.h  |   20 +
- .../SourceFiles/tele/tele_drafts_section.cpp  | 1751 +++++++++++++++++
+ .../SourceFiles/tele/tele_drafts_section.cpp  | 1752 +++++++++++++++++
  .../SourceFiles/tele/tele_drafts_section.h    |   58 +
- 25 files changed, 5973 insertions(+), 10 deletions(-)
+ 25 files changed, 5979 insertions(+), 10 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_drafts.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_drafts.h
  create mode 100644 Telegram/SourceFiles/tele/tele_drafts_box.cpp
@@ -42,10 +42,10 @@ Subject: [PATCH] feat: save drafts for later
  create mode 100644 Telegram/SourceFiles/tele/tele_drafts_section.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3818b6a4d574d9fb51db0886cd908ec5429494d7..26325b432971f4bf89eb0b816040b60c5a00f2ae 100644
+index b53a9fc8a04b1c3841ead245ad4592bf4359232e..dc0bcd9541e670e348a4c1c8e1305f93003709fb 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3012,6 +3012,16 @@ PRIVATE
+@@ -3184,6 +3184,16 @@ PRIVATE
      tele/tele_custom_emoji.h
      tele/tele_debug_logs.cpp
      tele/tele_debug_logs.h
@@ -63,10 +63,10 @@ index 3818b6a4d574d9fb51db0886cd908ec5429494d7..26325b432971f4bf89eb0b816040b60c
      tele/tele_deleted.h
      tele/tele_deleted_reply.cpp
 diff --git a/Telegram/SourceFiles/boxes/send_files_box.cpp b/Telegram/SourceFiles/boxes/send_files_box.cpp
-index cf8c52d228136aafd6550c2fe452f995b240f51e..6ea19ad255b7271f6de8ce9bf9e09f207b21f9d1 100644
+index 6e0ab4a9d16e2437778819fe6138d7dc3403f095..7f4a2b4182e4dc3fb2b0f90288f54240e7920fcd 100644
 --- a/Telegram/SourceFiles/boxes/send_files_box.cpp
 +++ b/Telegram/SourceFiles/boxes/send_files_box.cpp
-@@ -52,6 +52,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "storage/storage_folder_archive.h"
  #include "storage/storage_media_prepare.h"
  #include "tele/tele_gif_video.h"
@@ -74,15 +74,15 @@ index cf8c52d228136aafd6550c2fe452f995b240f51e..6ea19ad255b7271f6de8ce9bf9e09f20
  #include "tele/tele_link_rewrites.h"
  #include "ui/boxes/time_picker_box.h"
  #include "ui/chat/attach/attach_album_preview.h"
-@@ -847,6 +848,7 @@ Fn<SendMenu::Details()> SendFilesBox::prepareSendMenuDetails(
+@@ -892,6 +893,7 @@ Fn<SendMenu::Details()> SendFilesBox::prepareSendMenuDetails(
  		result.price = canChangePrice()
- 			? _price.current()
+ 			? tagPrice()
  			: std::optional<uint64>();
 +		Tele::SendFilesDraftMenu(this, result);
  		return result;
  	});
  }
-@@ -1293,6 +1295,7 @@ void SendFilesBox::refreshButtons() {
+@@ -1384,6 +1386,7 @@ void SendFilesBox::refreshButtons() {
  		}));
  
  	addMenuButton();
@@ -90,7 +90,7 @@ index cf8c52d228136aafd6550c2fe452f995b240f51e..6ea19ad255b7271f6de8ce9bf9e09f20
  }
  
  bool SendFilesBox::hasSendMenu(const MenuDetails &details) const {
-@@ -2900,6 +2903,9 @@ bool SendFilesBox::validateLength(const QString &text) const {
+@@ -2975,6 +2978,9 @@ bool SendFilesBox::validateLength(const QString &text) const {
  void SendFilesBox::send(
  		Api::SendOptions options,
  		bool ctrlShiftEnter) {
@@ -101,10 +101,10 @@ index cf8c52d228136aafd6550c2fe452f995b240f51e..6ea19ad255b7271f6de8ce9bf9e09f20
  		&& ranges::any_of(_list.files, &Ui::PreparedFile::ttlSeconds)) {
  		showToast(tr::lng_ttl_no_schedule(tr::now));
 diff --git a/Telegram/SourceFiles/boxes/send_files_box.h b/Telegram/SourceFiles/boxes/send_files_box.h
-index a3cd8da10d8c520151013a72b464be62fa8c652f..bd787427507b46e695379552d1a04893dba4c4ed 100644
+index 133bb491fe120befa4bedb4d5952d39ffa86ccc7..5ef3a189be6de2f53e31e25ed9ef45d7ff8efad4 100644
 --- a/Telegram/SourceFiles/boxes/send_files_box.h
 +++ b/Telegram/SourceFiles/boxes/send_files_box.h
-@@ -67,6 +67,10 @@ namespace SendFiles {
+@@ -68,6 +68,10 @@ namespace SendFiles {
  class ReplyPillHeader;
  } // namespace SendFiles
  
@@ -115,8 +115,8 @@ index a3cd8da10d8c520151013a72b464be62fa8c652f..bd787427507b46e695379552d1a04893
  enum class SendFilesAllow {
  	OnlyOne = (1 << 0),
  	Photos = (1 << 1),
-@@ -171,6 +175,8 @@ protected:
- 	void resizeEvent(QResizeEvent *e) override;
+@@ -188,6 +192,8 @@ protected:
+ 	void hideEvent(QHideEvent *e) override;
  
  private:
 +	friend struct Tele::SendFilesBoxAccess;
@@ -125,10 +125,10 @@ index a3cd8da10d8c520151013a72b464be62fa8c652f..bd787427507b46e695379552d1a04893
  	using MenuDetails = SendMenu::Details;
  
 diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
-index 50b20e841503b941e916b8adce154e203747aca9..954580b625b52e291dcff6781b68f79745b7ed6a 100644
+index 53a3655fe78b291e92b2e80205c6e2d7b221fd2e..a57b64f84429bbaa0a59ca0717a2e79f09a07b1f 100644
 --- a/Telegram/SourceFiles/history/history.cpp
 +++ b/Telegram/SourceFiles/history/history.cpp
-@@ -74,6 +74,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -75,6 +75,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "storage/storage_facade.h"
  #include "storage/storage_shared_media.h"
  #include "support/support_helper.h"
@@ -136,7 +136,7 @@ index 50b20e841503b941e916b8adce154e203747aca9..954580b625b52e291dcff6781b68f797
  #include "tgw/tgw_storage.h"
  #include "ui/text/text_utilities.h"
  #include "ui/toast/toast.h"
-@@ -318,6 +319,7 @@ void History::takeLocalDraft(not_null<History*> from) {
+@@ -328,6 +329,7 @@ void History::takeLocalDraft(not_null<History*> from) {
  void History::createLocalDraftFromCloud(
  		MsgId topicRootId,
  		PeerId monoforumPeerId) {
@@ -145,10 +145,10 @@ index 50b20e841503b941e916b8adce154e203747aca9..954580b625b52e291dcff6781b68f797
  	if (!draft) {
  		clearLocalDraft(topicRootId, monoforumPeerId);
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03fb713eee 100644
+index a7e188090df45a12e9d1b958694a9520fec3159b..4f3dab11916b0423045895f657fef46df1021773 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -179,6 +179,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -181,6 +181,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_calcmula_preview.h"
  #include "tele/tele_link_previews.h"
  #include "tele/tele_calls.h"
@@ -156,7 +156,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  #include "tele/tele_ghost.h"
  #include "tele/tele_shortcuts.h"
  #include "tele/tele_deleted_reply.h"
-@@ -577,6 +578,30 @@ HistoryWidget::HistoryWidget(
+@@ -586,6 +587,30 @@ HistoryWidget::HistoryWidget(
  				: FullMsgId();
  		},
  	});
@@ -187,7 +187,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  	Data::AmPremiumValue(&session()) | rpl::on_next([=] {
  		checkCharsLimitation();
  		updateAiButtonVisibility();
-@@ -671,6 +696,7 @@ HistoryWidget::HistoryWidget(
+@@ -680,6 +705,7 @@ HistoryWidget::HistoryWidget(
  		if (_scheduled) {
  			_scheduled->setVisible(!hide);
  		}
@@ -195,7 +195,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  		updateFieldSize();
  		moveFieldControls();
  	}, lifetime());
-@@ -4691,6 +4717,11 @@ void HistoryWidget::updateControlsVisibility() {
+@@ -4814,6 +4840,11 @@ void HistoryWidget::updateControlsVisibility() {
  					rightButtonsChanged = true;
  				}
  			}
@@ -207,7 +207,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  			if (_toggleSuggestPost) {
  				const auto was = _toggleSuggestPost->isVisible();
  				const auto now = !_suggestOptions;
-@@ -6114,6 +6145,9 @@ void HistoryWidget::sendVoice(const VoiceToSend &data) {
+@@ -6300,6 +6331,9 @@ void HistoryWidget::sendVoice(
  void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
  	if (!_history || (withAiStyle && _aiRewrite->cancelActive())) {
  		return;
@@ -217,7 +217,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  	} else if (_editMsgId) {
  		saveEditMessage({});
  		return;
-@@ -6434,7 +6468,7 @@ SendMenu::Details HistoryWidget::saveMenuDetails() const {
+@@ -6651,7 +6685,7 @@ SendMenu::Details HistoryWidget::saveMenuDetails() const {
  auto HistoryWidget::computeSendButtonType() const {
  	using Type = Ui::SendButton::Type;
  
@@ -226,7 +226,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  		return Type::Save;
  	} else if (_isInlineBot) {
  		return Type::Cancel;
-@@ -6467,11 +6501,15 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
+@@ -6684,11 +6718,15 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
  	}
  	const auto type = computeSendButtonType();
  	if (type == Type::Save) {
@@ -244,7 +244,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  }
  
  SendMenu::Details HistoryWidget::sendButtonDefaultDetails() const {
-@@ -7957,6 +7995,7 @@ void HistoryWidget::moveFieldControls() {
+@@ -8217,6 +8255,7 @@ void HistoryWidget::moveFieldControls() {
  		_scheduled->moveToRight(right, buttonsBottom);
  		right += _scheduled->width();
  	}
@@ -252,7 +252,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  	if (_ttlInfo) {
  		_ttlInfo->move(width() - right - _ttlInfo->width(), buttonsBottom);
  	}
-@@ -7968,6 +8007,12 @@ void HistoryWidget::moveFieldControls() {
+@@ -8228,6 +8267,12 @@ void HistoryWidget::moveFieldControls() {
  	_fieldBarCancel->moveToRight(
  		0,
  		_field->y() - st::historySendPadding - _fieldBarCancel->height());
@@ -265,7 +265,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  	if (_inlineResults) {
  		_inlineResults->moveBottom(_field->y() - st::historySendPadding);
  	}
-@@ -8026,6 +8071,7 @@ void HistoryWidget::updateFieldSize() {
+@@ -8286,6 +8331,7 @@ void HistoryWidget::updateFieldSize() {
  	if (_scheduled && !_scheduled->isHidden()) {
  		fieldWidth -= _scheduled->width();
  	}
@@ -273,7 +273,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  	if (_ttlInfo && _ttlInfo->isVisible()) {
  		fieldWidth -= _ttlInfo->width();
  	}
-@@ -8969,6 +9015,7 @@ void HistoryWidget::updateHistoryGeometry(
+@@ -9268,6 +9314,7 @@ void HistoryWidget::updateHistoryGeometry(
  			|| _suggestOptions) {
  			newScrollHeight -= st::historyReplyHeight;
  		}
@@ -281,7 +281,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  		if (_kbShown) {
  			newScrollHeight -= _kbScroll->height();
  		}
-@@ -9518,6 +9565,7 @@ int HistoryWidget::computeMaxFieldHeight() const {
+@@ -9817,6 +9864,7 @@ int HistoryWidget::computeMaxFieldHeight() const {
  			|| _previewDrawPreview)
  			? st::historyReplyHeight
  			: 0)
@@ -290,7 +290,7 @@ index 8e446faa8ab318bb9f4b45e19d3047c67041f45a..3937952b00a38e7bc3f05c242ea76e03
  		- st::historyReplyHeight; // at least this height for history.
  	return std::min(st::historyComposeFieldMaxHeight, available);
 diff --git a/Telegram/SourceFiles/history/history_widget.h b/Telegram/SourceFiles/history/history_widget.h
-index 5b5b263b28c7d2648f224671f2ad89b97b150fb5..4d42045eac8be31e38c0f6226126cc02b5150b88 100644
+index 91bfc8f4224545df1c9490cec38cea0ffd636256..5e1384049184ccc00920040d1c9380457e721709 100644
 --- a/Telegram/SourceFiles/history/history_widget.h
 +++ b/Telegram/SourceFiles/history/history_widget.h
 @@ -153,6 +153,10 @@ using AiTooltipManager = ComposeTooltipManager;
@@ -304,7 +304,7 @@ index 5b5b263b28c7d2648f224671f2ad89b97b150fb5..4d42045eac8be31e38c0f6226126cc02
  class BotKeyboard;
  class HistoryInner;
  
-@@ -1077,4 +1081,6 @@ private:
+@@ -1089,4 +1093,6 @@ private:
  	// Last, so the handler ends before any members it uses are destroyed.
  	rpl::lifetime _recordingStateLifetime;
  
@@ -312,10 +312,10 @@ index 5b5b263b28c7d2648f224671f2ad89b97b150fb5..4d42045eac8be31e38c0f6226126cc02
 +
  };
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2dc6e42ce2 100644
+index 884737206c754cd92bd8ab00d23aefe455ac15b0..0dcd08f0b750444f91af423fd907ffc52f290fc3 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -114,6 +114,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_calcmula_preview.h"
  #include "tele/tele_link_previews.h"
  #include "tele/tele_deleted_reply.h"
@@ -323,7 +323,7 @@ index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2d
  #include "tele/tele_emoji_panel.h"
  #include "support/support_helper.h"
  #include "ui/boxes/confirm_box.h"
-@@ -1623,6 +1624,39 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
+@@ -1666,6 +1667,39 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
  	_aiRewrite->setPeer(peer);
  }
  
@@ -363,7 +363,7 @@ index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2d
  void ComposeControls::initLikeButton() {
  	if (_like) {
  		_like->setClickedCallback([=] { _likeToggled.fire({}); });
-@@ -2293,7 +2327,8 @@ rpl::producer<MessageToEdit> ComposeControls::editRequests() const {
+@@ -2354,7 +2388,8 @@ rpl::producer<MessageToEdit> ComposeControls::editRequests() const {
  	auto toValue = rpl::map([=] { return _header->queryToEdit(); });
  	auto filter = rpl::filter([=] {
  		return (_send->type() == Ui::SendButton::Type::Save)
@@ -373,7 +373,7 @@ index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2d
  	});
  	return rpl::merge(
  		_send->clicks() | filter | toValue,
-@@ -3700,7 +3735,11 @@ void ComposeControls::fieldChanged() {
+@@ -3802,7 +3837,11 @@ void ComposeControls::fieldChanged() {
  	const auto hideExtra = hideExtraButtons()
  		|| isEditingMessage()
  		|| textExceedsMaxSize();
@@ -386,7 +386,7 @@ index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2d
  		|| menuRefreshed
  		|| likeShown
  		|| (giftToUserVisible != (_giftToUser
-@@ -5192,13 +5231,18 @@ void ComposeControls::updateWrappingVisibility() {
+@@ -5422,13 +5461,18 @@ void ComposeControls::updateWrappingVisibility() {
  
  auto ComposeControls::baseSendButtonType() const {
  	using Type = Ui::SendButton::Type;
@@ -407,7 +407,7 @@ index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2d
  		return Type::Save;
  	} else if (_isInlineBot) {
  		return Type::Cancel;
-@@ -5254,7 +5298,9 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+@@ -5484,7 +5528,9 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  	}
  	const auto type = computeSendButtonType();
  	if (type == Ui::SendButton::Type::Save) {
@@ -418,7 +418,7 @@ index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2d
  	} else if (type == Ui::SendButton::Type::Schedule) {
  		return {
  			.barePeerId = _history ? _history->peer->id.value : 0,
-@@ -5270,6 +5316,7 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+@@ -5500,6 +5546,7 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  	if (result.type != SendMenu::Type::Disabled) {
  		result.aiCompose = _aiRewrite->menuState();
  	}
@@ -426,15 +426,15 @@ index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2d
  	return result;
  }
  
-@@ -5395,6 +5442,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
- 		- ((_scheduled && !_scheduled->isHidden())
- 			? _scheduled->width()
- 			: 0)
-+		- Tele::ComposeDraftsWidth(_teleDrafts.get())
- 		- (_botKeyboardShow ? _botKeyboardShow->width() : 0)
- 		- (_botKeyboardHide ? _botKeyboardHide->width() : 0)
- 		- ((_ttlInfo && _ttlInfo->isVisible()) ? _ttlInfo->width() : 0)
-@@ -5456,6 +5504,12 @@ void ComposeControls::updateControlsGeometry(QSize size) {
+@@ -5631,6 +5678,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
+ 			- ((_scheduled && !_scheduled->isHidden())
+ 				? _scheduled->width()
+ 				: 0)
++			- Tele::ComposeDraftsWidth(_teleDrafts.get())
+ 			- (_botKeyboardShow ? _botKeyboardShow->width() : 0)
+ 			- (_botKeyboardHide ? _botKeyboardHide->width() : 0)
+ 			- ((_ttlInfo && _ttlInfo->isVisible()) ? _ttlInfo->width() : 0)
+@@ -5697,6 +5745,12 @@ void ComposeControls::updateControlsGeometry(QSize size) {
  	_header->moveToLeft(
  		0,
  		fieldTop - _st.padding.top() - _header->height());
@@ -447,15 +447,15 @@ index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2d
  
  	auto right = 0;
  	if (_starsReaction) {
-@@ -5520,6 +5574,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
+@@ -5761,6 +5815,7 @@ void ComposeControls::updateControlsGeometry(QSize size) {
  			right += _scheduled->width();
  		}
  	}
 +	right += Tele::ComposeDraftsMove(_teleDrafts.get(), right, buttonsTop);
  	if (_ttlInfo) {
  		_ttlInfo->move(size.width() - right - _ttlInfo->width(), buttonsTop);
- 	}
-@@ -5569,6 +5624,7 @@ void ComposeControls::updateControlsVisibility() {
+ 		if (!_ttlInfo->isHidden()) {
+@@ -5843,6 +5898,7 @@ void ComposeControls::updateControlsVisibility() {
  	if (_scheduled) {
  		_scheduled->setVisible(!hide);
  	}
@@ -463,16 +463,16 @@ index 057682b277dabc4af36e465e5cda9c3eaa86bb1e..9ef51a0cb5cdf681159d91907c23bf2d
  	if (_giftToUser) {
  		_giftToUser->setVisible(showGiftToUser);
  	}
-@@ -6214,6 +6270,7 @@ int ComposeControls::composeFieldHeight() const {
+@@ -6431,6 +6487,7 @@ int ComposeControls::composeFieldHeight() const {
  
  void ComposeControls::updateHeight() {
  	const auto height = (_header->isDisplayed() ? _header->height() : 0)
 +		+ Tele::ComposeDraftsBarHeight(_teleDrafts.get())
  		+ _st.padding.top()
  		+ composeFieldHeight()
- 		+ _st.padding.bottom();
+ 		+ (_agentPill ? _st.attach.height : _st.padding.bottom());
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
-index fbfca0d89f60a3a68059f6160878feb1c3122bbf..7f459b5e4526b9775fabfeca45f8bd0d9da443b3 100644
+index 902746dc4ba148ceb62d654996199a9f66479630..affd9a6426a96d1a2b4c5732ceb06923ae3f98e6 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
 @@ -111,6 +111,10 @@ namespace Api {
@@ -484,9 +484,9 @@ index fbfca0d89f60a3a68059f6160878feb1c3122bbf..7f459b5e4526b9775fabfeca45f8bd0d
 +} // namespace Tele
 +
  namespace HistoryView::Controls {
- class RichDraftPreview;
- class VoiceRecordBar;
-@@ -131,6 +135,7 @@ class FieldHeader;
+ struct AgentChatState;
+ class AgentModelPill;
+@@ -134,6 +138,7 @@ class FieldHeader;
  enum class ComposeControlsMode {
  	Normal,
  	Scheduled,
@@ -494,7 +494,7 @@ index fbfca0d89f60a3a68059f6160878feb1c3122bbf..7f459b5e4526b9775fabfeca45f8bd0d
  };
  
  extern const ChatHelpers::PauseReason kDefaultPanelsLevel;
-@@ -184,6 +189,7 @@ public:
+@@ -189,6 +194,7 @@ public:
  
  	[[nodiscard]] Main::Session &session() const;
  	void setHistory(SetHistoryArgs &&args);
@@ -502,7 +502,7 @@ index fbfca0d89f60a3a68059f6160878feb1c3122bbf..7f459b5e4526b9775fabfeca45f8bd0d
  	void updateFeatures(ChatHelpers::ComposeFeatures features);
  	void updateTopicRootId(MsgId topicRootId);
  	void updateShortcutId(BusinessShortcutId shortcutId);
-@@ -726,6 +732,8 @@ private:
+@@ -742,6 +748,8 @@ private:
  	// Last, so the handler ends before any members it uses are destroyed.
  	rpl::lifetime _recordingStateLifetime;
  
@@ -512,10 +512,10 @@ index fbfca0d89f60a3a68059f6160878feb1c3122bbf..7f459b5e4526b9775fabfeca45f8bd0d
  
  [[nodiscard]] rpl::producer<int> SlowmodeSecondsLeft(
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index a7082201e3b048816e4182e05d5b81e7775019aa..4ea9652d6d5efe1e2ee315215e5d98cf0fc6e08c 100644
+index ce001896dbc7299be497969062f2a1d98a71109a..297a4824f82eed244c42e87a722ffb0524a8434b 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -843,6 +843,7 @@ ChatWidget::ChatWidget(
+@@ -859,6 +859,7 @@ ChatWidget::ChatWidget(
  	setupComposeControls();
  	setupComposeStash();
  	setupShortcuts();
@@ -524,7 +524,7 @@ index a7082201e3b048816e4182e05d5b81e7775019aa..4ea9652d6d5efe1e2ee315215e5d98cf
  
  	if (mode() != Mode::Sublist) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 5e1c11a6a42d92e27da08fade0ab2814c76ad99a..74cc8c28b725ce17e38d135df42b3eab14b1b0a6 100644
+index 0dc940e0de3f82ffccb8cb766181b2abbb33e84c..56a9a2ccffa26143cbba7d45075ec509d038b843 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -119,6 +119,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -535,7 +535,7 @@ index 5e1c11a6a42d92e27da08fade0ab2814c76ad99a..74cc8c28b725ce17e38d135df42b3eab
  #include "tele/tele_edit_history.h"
  #include "tele/tele_gif_video.h"
  #include "tele/tele_secret_media.h"
-@@ -2084,6 +2085,9 @@ void FillContextMenuItems(
+@@ -2080,6 +2081,9 @@ void FillContextMenuItems(
  base::unique_qptr<Ui::PopupMenu> FillContextMenu(
  		not_null<ListWidget*> list,
  		const ContextMenuRequest &request) {
@@ -546,10 +546,10 @@ index 5e1c11a6a42d92e27da08fade0ab2814c76ad99a..74cc8c28b725ce17e38d135df42b3eab
  	const auto item = request.item;
  	const auto itemId = item ? item->fullId() : FullMsgId();
 diff --git a/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp b/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
-index 4e29db2eda19cac85673994a7482eaf83707705f..64d1889385b25251044863dfc098b2d160a9f17f 100644
+index 77afcaca84b9f71fe81bedce5dc9ac337b465c2b..6921a0bafbbba950c76b4c1c6b7172251d8160ef 100644
 --- a/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
 +++ b/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
-@@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "storage/localimageloader.h"
  #include "storage/storage_account.h"
  #include "storage/storage_media_prepare.h"
@@ -557,7 +557,7 @@ index 4e29db2eda19cac85673994a7482eaf83707705f..64d1889385b25251044863dfc098b2d1
  #include "ui/boxes/confirm_box.h"
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/controls/location_picker.h"
-@@ -1073,6 +1074,21 @@ private:
+@@ -1137,6 +1138,21 @@ private:
  		}
  		if (showDetachedScheduleBox()) {
  			return false;
@@ -580,10 +580,10 @@ index 4e29db2eda19cac85673994a7482eaf83707705f..64d1889385b25251044863dfc098b2d1
  		auto simple = SerializeAsSimple(_state->richPage(), _session);
  		const auto weak = base::make_weak(this);
 diff --git a/Telegram/SourceFiles/menu/menu_send.cpp b/Telegram/SourceFiles/menu/menu_send.cpp
-index 56dc674a53066bf0f94cd06d9aad17301c17b8ee..a8115c85084c77dd17cf639c844c868caf75df19 100644
+index 879870657f9ec61676aacc2232b502d6a0d2b7f7..00839e8a043e30b0ae882735ddb90a5658ed3d44 100644
 --- a/Telegram/SourceFiles/menu/menu_send.cpp
 +++ b/Telegram/SourceFiles/menu/menu_send.cpp
-@@ -791,7 +791,8 @@ FillMenuResult FillSendMenu(
+@@ -838,7 +838,8 @@ FillMenuResult FillSendMenu(
  		&& (details.caption == CaptionState::None)
  		&& (details.photoQuality == PhotoQualityState::None)
  		&& (details.cover == CoverState::None)
@@ -593,7 +593,7 @@ index 56dc674a53066bf0f94cd06d9aad17301c17b8ee..a8115c85084c77dd17cf639c844c868c
  	const auto aiCompose = details.aiCompose;
  	if ((empty && aiCompose == AiComposeState::None) || !action) {
  		return FillMenuResult::Skipped;
-@@ -867,6 +868,9 @@ FillMenuResult FillSendMenu(
+@@ -914,6 +915,9 @@ FillMenuResult FillSendMenu(
  			[=] { action({ .type = ActionType::ChangePrice }, details); },
  			&icons.menuPrice);
  	}
@@ -1909,10 +1909,10 @@ index 0000000000000000000000000000000000000000..f9576471864c7901970163e76b9a754c
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_drafts_box.cpp b/Telegram/SourceFiles/tele/tele_drafts_box.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..f467af93591e7dc078bf35c359e7b30061f567c8
+index 0000000000000000000000000000000000000000..f7493b61603865b1c57693c0af388f3139c90997
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_drafts_box.cpp
-@@ -0,0 +1,766 @@
+@@ -0,0 +1,770 @@
 +#include "tele/tele_drafts_box.h"
 +
 +#include "api/api_common.h"
@@ -2134,7 +2134,11 @@ index 0000000000000000000000000000000000000000..f467af93591e7dc078bf35c359e7b300
 +				: tr::lng_attach_failed(tr::now));
 +			return false;
 +		}
-+		session->api().sendRichMessage(page, *serialized.value, action);
++		session->api().sendRichMessage(
++			page,
++			Iv::FlattenRichPageSummary(*page),
++			*serialized.value,
++			action);
 +		sent();
 +		return true;
 +	} else if (!files) {
@@ -4313,10 +4317,10 @@ index 0000000000000000000000000000000000000000..add6580e94eca358af0ea077aa15f933
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_drafts_rich.cpp b/Telegram/SourceFiles/tele/tele_drafts_rich.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..5146d5205f2ee9817de6017eedea6b6c2f7a0352
+index 0000000000000000000000000000000000000000..b9b46a14fedff43efa3a71832aefd4b6df9824ca
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_drafts_rich.cpp
-@@ -0,0 +1,357 @@
+@@ -0,0 +1,358 @@
 +#include "tele/tele_drafts_rich.h"
 +
 +#include "data/data_document.h"
@@ -4450,7 +4454,8 @@ index 0000000000000000000000000000000000000000..5146d5205f2ee9817de6017eedea6b6c
 +			MTP_int(size.height()),
 +			MTPint(),
 +			MTPdouble(),
-+			MTPstring()));
++			MTPstring(),
++			MTPVideoMessageDisplayMetadata()));
 +		if (document->isGifv()) {
 +			result.push_back(MTP_documentAttributeAnimated());
 +		}
@@ -4702,10 +4707,10 @@ index 0000000000000000000000000000000000000000..dbeeb536d14ce6b0fc2b375cff5cf8d8
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_drafts_section.cpp b/Telegram/SourceFiles/tele/tele_drafts_section.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..3cfcdcb2dc08030af5b43b738d53732f766f263b
+index 0000000000000000000000000000000000000000..d983d5d91d55bd362452fed82addd737dce82ca8
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_drafts_section.cpp
-@@ -0,0 +1,1751 @@
+@@ -0,0 +1,1752 @@
 +#include "tele/tele_drafts_section.h"
 +
 +#include "api/api_common.h"
@@ -5605,7 +5610,8 @@ index 0000000000000000000000000000000000000000..3cfcdcb2dc08030af5b43b738d53732f
 +			MTP_int(thumb.height()),
 +			MTPint(),
 +			MTPdouble(),
-+			MTPstring()));
++			MTPstring(),
++			MTPVideoMessageDisplayMetadata()));
 +	}
 +	auto thumbs = QVector<MTPPhotoSize>();
 +	if (!thumb.isNull()) {

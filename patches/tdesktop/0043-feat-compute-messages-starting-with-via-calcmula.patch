@@ -6,21 +6,21 @@ Subject: [PATCH] feat: compute messages starting with = via calcmula
 ---
  Telegram/CMakeLists.txt                       |   2 +
  Telegram/SourceFiles/api/api_sending.cpp      |  11 +
- Telegram/SourceFiles/apiwrap.cpp              |  10 +
+ Telegram/SourceFiles/apiwrap.cpp              |   9 +
  .../SourceFiles/settings/settings_tele.cpp    |   1 +
  Telegram/SourceFiles/tele/tele_calcmula.cpp   | 295 ++++++++++++++++++
  Telegram/SourceFiles/tele/tele_calcmula.h     |  27 ++
  Telegram/SourceFiles/tele/tele_options.cpp    |  12 +
  Telegram/SourceFiles/tele/tele_options.h      |   2 +
- 8 files changed, 360 insertions(+)
+ 8 files changed, 359 insertions(+)
  create mode 100644 Telegram/SourceFiles/tele/tele_calcmula.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_calcmula.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a78b171ab99a104457d90614626b7b27011fbc15..e3e37f0871aa4c73c9c0932c46feead9949b54db 100644
+index 0837389fce11ce5e6ac1ae978772941573bab94a..d0a55838aac53ff5a32feb265342ecc5c66c1d5d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2984,6 +2984,8 @@ PRIVATE
+@@ -3156,6 +3156,8 @@ PRIVATE
      tele/tele_bubble_badges.h
      tele/tele_button_payload.cpp
      tele/tele_button_payload.h
@@ -30,10 +30,10 @@ index a78b171ab99a104457d90614626b7b27011fbc15..e3e37f0871aa4c73c9c0932c46feead9
      tele/tele_changelog.h
      tele/tele_crash.cpp
 diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api/api_sending.cpp
-index 59aa08437bab6a44b376c1a018004b0a34022adc..d6656e12f0cd67bfc5a611b04b0540f58411c853 100644
+index 722fba531945b7f05a1f3620397a5599741d970c..d29201c08321edbd89b8dba9fc5908a59a07a5a1 100644
 --- a/Telegram/SourceFiles/api/api_sending.cpp
 +++ b/Telegram/SourceFiles/api/api_sending.cpp
-@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/text/text_entity.h" // TextWithEntities.
  #include "ui/item_text_options.h" // Ui::ItemTextOptions.
  #include "tele/tele_ghost.h"
@@ -41,7 +41,7 @@ index 59aa08437bab6a44b376c1a018004b0a34022adc..d6656e12f0cd67bfc5a611b04b0540f5
  
  namespace Api {
  namespace {
-@@ -200,6 +201,16 @@ void SendExistingMedia(
+@@ -213,6 +214,16 @@ void SendExistingMedia(
  		Fn<MTPInputMedia()> inputMedia,
  		Data::FileOrigin origin,
  		std::optional<MsgId> localMessageId) {
@@ -59,10 +59,10 @@ index 59aa08437bab6a44b376c1a018004b0a34022adc..d6656e12f0cd67bfc5a611b04b0540f5
  	const auto peer = history->peer;
  	const auto session = &history->session();
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index 291ebde84786d6db1106f35685b467552a8699f7..ff87c066815951f0a2f8a4c55a384ca69b92aa1d 100644
+index 291856a0f6104dd9f83f1cd5f75066e720047bcb..b2e4cc4fedd2ddf2490271c059d281490b2e0be6 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -121,6 +121,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -124,6 +124,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h"
  #include "tele/tele_secret_media.h"
  #include "tele/tele_ghost.h"
@@ -70,17 +70,16 @@ index 291ebde84786d6db1106f35685b467552a8699f7..ff87c066815951f0a2f8a4c55a384ca6
  
  namespace {
  
-@@ -4592,6 +4593,9 @@ void ApiWrap::sendFiles(
- 		SendMediaType type,
- 		std::shared_ptr<SendingAlbum> album,
- 		SendAction action) {
-+	if (Tele::CalcmulaFiles(list, type, album, action)) {
+@@ -4712,6 +4713,8 @@ void ApiWrap::sendFiles(
+ 			sendFiles(std::move(*files), type, album, action);
+ 		});
+ 		return;
++	} else if (Tele::CalcmulaFiles(list, type, album, action)) {
 +		return;
-+	}
+ 	}
  	const auto &ephemeral = _session->ephemeralMessages();
  	if (album && !ephemeral.isEphemeralBotReply(action.replyTo.messageId)) {
- 		const auto peer = action.history->peer;
-@@ -5009,6 +5013,12 @@ void ApiWrap::sendMessage(
+@@ -5182,6 +5185,12 @@ void ApiWrap::sendMessage(
  		std::optional<MsgId> localMessageId,
  		Fn<void(bool)> finished,
  		bool commandOnly) {

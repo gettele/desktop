@@ -17,7 +17,6 @@ Subject: [PATCH] feat: notification centre
  .../SourceFiles/tele/tele_button_payload.cpp  |   3 +-
  Telegram/SourceFiles/tele/tele_calcmula.cpp   |   3 +-
  .../tele/tele_chat_backgrounds.cpp            |   7 +-
- .../SourceFiles/tele/tele_chats_selection.cpp |   3 +-
  .../SourceFiles/tele/tele_confirm_send.cpp    |   3 +-
  .../SourceFiles/tele/tele_docked_media.cpp    |  17 +-
  Telegram/SourceFiles/tele/tele_drafts_box.cpp |  33 +-
@@ -62,7 +61,7 @@ Subject: [PATCH] feat: notification centre
  .../SourceFiles/tele/tele_translate_out.cpp   |   3 +-
  .../tele/tele_username_aliases.cpp            |  17 +-
  Telegram/SourceFiles/tele/tele_view_tl.cpp    |   5 +-
- 58 files changed, 2276 insertions(+), 126 deletions(-)
+ 57 files changed, 2274 insertions(+), 125 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_flood_wait.h
  create mode 100644 Telegram/SourceFiles/tele/tele_notices.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_notices.h
@@ -72,10 +71,10 @@ Subject: [PATCH] feat: notification centre
  create mode 100644 Telegram/SourceFiles/tele/tele_rate_limits.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7ded9ecc6f5e5f7039b976fb9f410cd70f9835d7..9b1436b6dc8fcf3b287893b777e13aeb964f5e94 100644
+index ca4849bddd66b28c8a751daa2fbee49d1fb97349..ea460ff2f95400ab183c924fc44aa2a138794318 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3066,6 +3066,7 @@ PRIVATE
+@@ -3238,6 +3238,7 @@ PRIVATE
      tele/tele_edit_history_section.h
      tele/tele_field_resize.cpp
      tele/tele_field_resize.h
@@ -83,7 +82,7 @@ index 7ded9ecc6f5e5f7039b976fb9f410cd70f9835d7..9b1436b6dc8fcf3b287893b777e13aeb
      tele/tele_folders.cpp
      tele/tele_folders.h
      tele/tele_freeze_watchdog.cpp
-@@ -3172,6 +3173,10 @@ PRIVATE
+@@ -3344,6 +3345,10 @@ PRIVATE
      tele/tele_new_settings.h
      tele/tele_no_ai.cpp
      tele/tele_no_ai.h
@@ -94,7 +93,7 @@ index 7ded9ecc6f5e5f7039b976fb9f410cd70f9835d7..9b1436b6dc8fcf3b287893b777e13aeb
      tele/tele_online_notify.cpp
      tele/tele_online_notify.h
      tele/tele_jump_to_first.cpp
-@@ -3206,6 +3211,8 @@ PRIVATE
+@@ -3378,6 +3383,8 @@ PRIVATE
      tele/tele_protected.h
      tele/tele_punctual_scheduled.cpp
      tele/tele_punctual_scheduled.h
@@ -104,7 +103,7 @@ index 7ded9ecc6f5e5f7039b976fb9f410cd70f9835d7..9b1436b6dc8fcf3b287893b777e13aeb
      tele/tele_read_log.h
      tele/tele_recent_emoji.cpp
 diff --git a/Telegram/SourceFiles/core/crash_report_window.cpp b/Telegram/SourceFiles/core/crash_report_window.cpp
-index 4160f7fa96399f04341c3a31e16f50ba63e6ee9d..ab95247059977be541d60b7fea9702dc49469981 100644
+index 7fe330ffad63f4dfe0d0eb2968cef6947968fd9d..05fa9685cc883446eb057e49f8bc23c920849d8a 100644
 --- a/Telegram/SourceFiles/core/crash_report_window.cpp
 +++ b/Telegram/SourceFiles/core/crash_report_window.cpp
 @@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -113,9 +112,9 @@ index 4160f7fa96399f04341c3a31e16f50ba63e6ee9d..ab95247059977be541d60b7fea9702dc
  #include "tele/tele_lowercase.h"
 +#include "tele/tele_notices.h"
  
- #include <QtWidgets/QFileDialog>
- #include <QtWidgets/QMenu>
-@@ -1060,6 +1061,7 @@ void LastCrashedWindow::sendingFinished() {
+ #include <QtCore/QStandardPaths>
+ #include <QtGui/QClipboard>
+@@ -1061,6 +1062,7 @@ void LastCrashedWindow::sendingFinished() {
  	if (_sendReply) {
  		QByteArray result = _sendReply->readAll();
  		LOG(("Crash report sending done, result: %1").arg(QString::fromUtf8(result)));
@@ -167,10 +166,10 @@ index c45f35c4da4256aa9b3246c63dc3c7df4caad88e..47738fedc0cdd5b1d29bdb2ebed2f1c5
  }
  
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 008526559c68a4912aede49f3cfab54a4934abbd..cc6b2517d6836cc04b9a7f710b096aa58bfa2345 100644
+index b04d74a49dae8e4d97fdea36ae6b3c9672a9ae0d..f8aceb2a4434b154709eb89af114e6f9cdc81366 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_local_pins.h"
  #include "tele/tele_mute.h"
  #include "tele/tele_no_ai.h"
@@ -178,7 +177,7 @@ index 008526559c68a4912aede49f3cfab54a4934abbd..cc6b2517d6836cc04b9a7f710b096aa5
  #include "tele/tele_online_notify.h"
  #include "tele/tele_past_limit.h"
  #include "tele/tele_protected.h"
-@@ -297,6 +298,7 @@ Session::Session(
+@@ -312,6 +313,7 @@ Session::Session(
  	Tele::SetupBookmarks(this);
  	Tele::SetupNoAi(this);
  	Tele::SetupOnlineNotify(this);
@@ -187,10 +186,10 @@ index 008526559c68a4912aede49f3cfab54a4934abbd..cc6b2517d6836cc04b9a7f710b096aa5
  	Tele::SetupMediaPastLimit(this);
  	Tele::SetupKeptStore(this);
 diff --git a/Telegram/SourceFiles/mtproto/mtp_instance.cpp b/Telegram/SourceFiles/mtproto/mtp_instance.cpp
-index ff1fecf99ee1e57832ca01dcb8e41bd804a644f8..62e836d6d83b321f99af2d4154270a6f3e2090bb 100644
+index 1ab7e4d57ff5e816ef6fffac05b2c971b84a12d3..88c3f363db26a6c24bc452a19fcd552b7a44cbce 100644
 --- a/Telegram/SourceFiles/mtproto/mtp_instance.cpp
 +++ b/Telegram/SourceFiles/mtproto/mtp_instance.cpp
-@@ -101,6 +101,7 @@ public:
+@@ -103,6 +103,7 @@ public:
  	-> rpl::producer<mtpRequestId>;
  	[[nodiscard]] rpl::producer<mtpRequestId> floodDelayedRequests() const;
  	[[nodiscard]] rpl::producer<> frozenErrorReceived() const;
@@ -198,7 +197,7 @@ index ff1fecf99ee1e57832ca01dcb8e41bd804a644f8..62e836d6d83b321f99af2d4154270a6f
  
  	void restart();
  	void restart(ShiftedDcId shiftedDcId);
-@@ -199,6 +200,7 @@ private:
+@@ -201,6 +202,7 @@ private:
  		const std::vector<mtpRequestId> &waiters,
  		const Error &error);
  	bool onErrorDefault(const Error &error, const Response &response);
@@ -206,7 +205,7 @@ index ff1fecf99ee1e57832ca01dcb8e41bd804a644f8..62e836d6d83b321f99af2d4154270a6f
  
  	void unpaused();
  
-@@ -302,6 +304,7 @@ private:
+@@ -308,6 +310,7 @@ private:
  	rpl::event_stream<mtpRequestId> _nonPremiumDelayedRequests;
  	rpl::event_stream<mtpRequestId> _floodDelayedRequests;
  	rpl::event_stream<> _frozenErrorReceived;
@@ -214,7 +213,7 @@ index ff1fecf99ee1e57832ca01dcb8e41bd804a644f8..62e836d6d83b321f99af2d4154270a6f
  
  	base::Timer _checkDelayedTimer;
  
-@@ -591,6 +594,37 @@ rpl::producer<> Instance::Private::frozenErrorReceived() const {
+@@ -599,6 +602,37 @@ rpl::producer<> Instance::Private::frozenErrorReceived() const {
  	return _frozenErrorReceived.events();
  }
  
@@ -252,7 +251,7 @@ index ff1fecf99ee1e57832ca01dcb8e41bd804a644f8..62e836d6d83b321f99af2d4154270a6f
  void Instance::Private::requestConfigIfOld() {
  	const auto timeout = _config->values().blockedMode
  		? kConfigBecomesOldForBlockedIn
-@@ -1053,6 +1087,7 @@ void Instance::Private::checkDelayedRequests() {
+@@ -1068,6 +1102,7 @@ void Instance::Private::checkDelayedRequests() {
  		}
  		const auto session = getSession(std::abs(dcWithShift));
  		session->sendPrepared(request);
@@ -260,7 +259,7 @@ index ff1fecf99ee1e57832ca01dcb8e41bd804a644f8..62e836d6d83b321f99af2d4154270a6f
  	}
  
  	if (!_delayedRequests.empty()) {
-@@ -1279,6 +1314,10 @@ bool Instance::Private::rpcErrorOccured(
+@@ -1315,6 +1350,10 @@ bool Instance::Private::rpcErrorOccured(
  		const Response &response,
  		const FailHandler &onFail,
  		const Error &error) { // return true if need to clean request data
@@ -271,7 +270,7 @@ index ff1fecf99ee1e57832ca01dcb8e41bd804a644f8..62e836d6d83b321f99af2d4154270a6f
  	if (IsDefaultHandledError(error)) {
  		const auto guard = QPointer<Instance>(_instance);
  		if (onFail && onFail(error, response)) {
-@@ -2135,6 +2174,10 @@ rpl::producer<> Instance::frozenErrorReceived() const {
+@@ -2171,6 +2210,10 @@ rpl::producer<> Instance::frozenErrorReceived() const {
  	return _private->frozenErrorReceived();
  }
  
@@ -283,7 +282,7 @@ index ff1fecf99ee1e57832ca01dcb8e41bd804a644f8..62e836d6d83b321f99af2d4154270a6f
  	_private->requestConfigIfOld();
  }
 diff --git a/Telegram/SourceFiles/mtproto/mtp_instance.h b/Telegram/SourceFiles/mtproto/mtp_instance.h
-index 079b05b4076ab524954e0942e1e07e8effd3b2a6..1cfea9bf9b5b1ca2059864a79a53be3a95ba25a5 100644
+index fa0c2c4a1e2cef098adf0d72abec3ccbbd97c61e..3067d2c1af9df0858384d836bc5e1493bbaf9920 100644
 --- a/Telegram/SourceFiles/mtproto/mtp_instance.h
 +++ b/Telegram/SourceFiles/mtproto/mtp_instance.h
 @@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -294,7 +293,7 @@ index 079b05b4076ab524954e0942e1e07e8effd3b2a6..1cfea9bf9b5b1ca2059864a79a53be3a
  
  namespace MTP {
  namespace details {
-@@ -146,6 +147,7 @@ public:
+@@ -148,6 +149,7 @@ public:
  		-> rpl::producer<mtpRequestId>;
  	[[nodiscard]] rpl::producer<mtpRequestId> floodDelayedRequests() const;
  	[[nodiscard]] rpl::producer<> frozenErrorReceived() const;
@@ -333,10 +332,10 @@ index 9eb03f714ffe1763018c52a00872ce9311b5c1c4..488b3eefc853844c052d277593856236
  	AddOptionToggle(
  		builder,
 diff --git a/Telegram/SourceFiles/tele/tele_audio_voice.cpp b/Telegram/SourceFiles/tele/tele_audio_voice.cpp
-index cc8324b14a22a97d4b0ef45452f5e7293877a25b..5ddd1d5967ba9827c7fc2e7de9bf971ae86b3746 100644
+index bb0fcce9b25018913b75d8c7d135e3b8aa01cd00..9fdcbfd52c53aca5e523c3f372d8ee1f6cd144c4 100644
 --- a/Telegram/SourceFiles/tele/tele_audio_voice.cpp
 +++ b/Telegram/SourceFiles/tele/tele_audio_voice.cpp
-@@ -22,6 +22,7 @@
+@@ -24,6 +24,7 @@
  #include "media/audio/media_audio.h"
  #include "menu/menu_send.h"
  #include "tele/tele_lowercase.h"
@@ -344,7 +343,7 @@ index cc8324b14a22a97d4b0ef45452f5e7293877a25b..5ddd1d5967ba9827c7fc2e7de9bf971a
  #include "tele/tele_options.h"
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/toast/toast.h"
-@@ -554,7 +555,7 @@ void ConvertAsync(
+@@ -556,7 +557,7 @@ void ConvertAsync(
  	const auto state = std::make_shared<State>();
  	base::call_delayed(kToastDelay, session, [=] {
  		if (!state->finished && show->valid()) {
@@ -353,7 +352,7 @@ index cc8324b14a22a97d4b0ef45452f5e7293877a25b..5ddd1d5967ba9827c7fc2e7de9bf971a
  				.text = { Lower(u"Converting…"_q) },
  				.infinite = true,
  			});
-@@ -569,7 +570,8 @@ void ConvertAsync(
+@@ -571,7 +572,8 @@ void ConvertAsync(
  			return;
  		} else if (result.content.isEmpty()) {
  			if (show->valid()) {
@@ -363,7 +362,7 @@ index cc8324b14a22a97d4b0ef45452f5e7293877a25b..5ddd1d5967ba9827c7fc2e7de9bf971a
  					Lower(u"Couldn't convert this file to a voice message."_q));
  			}
  			return;
-@@ -764,7 +766,7 @@ void AddDockedVoiceAction(
+@@ -767,7 +769,7 @@ void AddDockedVoiceAction(
  			const auto target = weak.get();
  			if (!strong || !target || thread() != target) {
  				if (show->valid()) {
@@ -476,27 +475,6 @@ index 369cf1a520a58f28a0b09929966a9499a263b1de..10ba799573ee29100253a8c32f0755c5
  				Lower(u"Couldn't save the background."_q));
  			return false;
  		}
-diff --git a/Telegram/SourceFiles/tele/tele_chats_selection.cpp b/Telegram/SourceFiles/tele/tele_chats_selection.cpp
-index da04393e5b97ec9aa50f6a963316b5f9b9b90acb..8cdf97b34172826c58337b9041bd5de14dcb7b66 100644
---- a/Telegram/SourceFiles/tele/tele_chats_selection.cpp
-+++ b/Telegram/SourceFiles/tele/tele_chats_selection.cpp
-@@ -21,6 +21,7 @@
- #include "menu/menu_mute.h"
- #include "tele/tele_local_folders.h"
- #include "tele/tele_lowercase.h"
-+#include "tele/tele_notices.h"
- #include "tele/tele_options.h"
- #include "ui/boxes/confirm_box.h"
- #include "ui/layers/generic_box.h"
-@@ -551,7 +552,7 @@ void Bar::deleteAndLeave() {
- 		: QString();
- 	if (peers.empty()) {
- 		if (owned) {
--			_controller->showToast(skipped);
-+			ShowTeleToast(_controller, skipped);
- 		}
- 		return;
- 	}
 diff --git a/Telegram/SourceFiles/tele/tele_confirm_send.cpp b/Telegram/SourceFiles/tele/tele_confirm_send.cpp
 index 950291bb74e04f0f398c123f22d99b2befeb6941..0a19ff4b0fe93ec0e941e9d9cd2b844c8ebd7896 100644
 --- a/Telegram/SourceFiles/tele/tele_confirm_send.cpp
@@ -594,7 +572,7 @@ index b254f129f8d433836f17ac6011aa33e113452f35..13ef03e26e57f13b22a4576beb76f4d9
  	}
  	options.invertCaption = store.canMoveCaption(key) && store.invert(key);
 diff --git a/Telegram/SourceFiles/tele/tele_drafts_box.cpp b/Telegram/SourceFiles/tele/tele_drafts_box.cpp
-index a6a4f3eae1cfbd7549ab2820034608628f731106..80b6b14f189c94fe53b208f88e1bfdbfa916d826 100644
+index 7a9ee51bd00b3c3d29056b08a1f23174a262b6dc..e3311c915d5677f4abe69079bcd465dc3dc4c25f 100644
 --- a/Telegram/SourceFiles/tele/tele_drafts_box.cpp
 +++ b/Telegram/SourceFiles/tele/tele_drafts_box.cpp
 @@ -30,6 +30,7 @@
@@ -657,8 +635,8 @@ index a6a4f3eae1cfbd7549ab2820034608628f731106..80b6b14f189c94fe53b208f88e1bfdbf
 +					: tr::lng_attach_failed(tr::now)));
  			return false;
  		}
- 		session->api().sendRichMessage(page, *serialized.value, action);
-@@ -321,7 +324,7 @@ bool SendDraft(
+ 		session->api().sendRichMessage(
+@@ -325,7 +328,7 @@ bool SendDraft(
  	Drafts(session).exportFiles(exported, crl::guard(controller, [=](
  			QStringList all) {
  		if (all.size() != count) {
@@ -667,7 +645,7 @@ index a6a4f3eae1cfbd7549ab2820034608628f731106..80b6b14f189c94fe53b208f88e1bfdbf
  				u"Couldn't read the files of this draft."_q));
  			return;
  		}
-@@ -698,7 +701,7 @@ void EditDraft(
+@@ -702,7 +705,7 @@ void EditDraft(
  	}
  	const auto copy = *draft;
  	if (!ResolveDraftsThread(session, copy.thread)) {
@@ -676,7 +654,7 @@ index a6a4f3eae1cfbd7549ab2820034608628f731106..80b6b14f189c94fe53b208f88e1bfdbf
  		return;
  	}
  	StartDraftEditing(session, copy.thread, copy.id);
-@@ -716,7 +719,7 @@ void EditDraft(
+@@ -720,7 +723,7 @@ void EditDraft(
  		}
  	}
  	if (files.size() != copy.files.size()) {
@@ -685,7 +663,7 @@ index a6a4f3eae1cfbd7549ab2820034608628f731106..80b6b14f189c94fe53b208f88e1bfdbf
  			u"Some files of this draft are missing."_q));
  	}
  	if (files.empty()) {
-@@ -749,7 +752,7 @@ void EditDraft(
+@@ -753,7 +756,7 @@ void EditDraft(
  			QStringList all) {
  		const auto thread = ResolveDraftsThread(session, copy.thread);
  		if (all.size() != count || !thread) {
@@ -694,7 +672,7 @@ index a6a4f3eae1cfbd7549ab2820034608628f731106..80b6b14f189c94fe53b208f88e1bfdbf
  				u"Couldn't read the files of this draft."_q));
  			return;
  		}
-@@ -780,7 +783,7 @@ void RestoreDraft(
+@@ -784,7 +787,7 @@ void RestoreDraft(
  		return;
  	} else if (!DockedRestoreDraft(session, copy)) {
  		KeepDraft(session, copy.id);
@@ -703,7 +681,7 @@ index a6a4f3eae1cfbd7549ab2820034608628f731106..80b6b14f189c94fe53b208f88e1bfdbf
  		return;
  	} else if (!copy.text.text.isEmpty()) {
  		LoadDraftIntoField(controller, copy, true);
-@@ -820,7 +823,7 @@ void ShowDraftSavedToast(
+@@ -824,7 +827,7 @@ void ShowDraftSavedToast(
  		: u"Saved as draft. "_q) };
  	text.append(Ui::Text::Link(Lower(u"Open"_q)));
  	const auto weak = std::weak_ptr<ChatHelpers::Show>(show);
@@ -712,7 +690,7 @@ index a6a4f3eae1cfbd7549ab2820034608628f731106..80b6b14f189c94fe53b208f88e1bfdbf
  		.text = std::move(text),
  		.filter = [=](const ClickHandlerPtr &, Qt::MouseButton button) {
  			if (button != Qt::LeftButton) {
-@@ -843,7 +846,7 @@ bool LoadDraftIntoField(
+@@ -847,7 +850,7 @@ bool LoadDraftIntoField(
  	const auto session = &controller->session();
  	const auto thread = ResolveDraftsThread(session, draft.thread);
  	if (!thread) {
@@ -809,7 +787,7 @@ index 8284fe9879fb64ec9c2704377faade29f3a825c2..ca169da39f6d9637b0fd72aee894b6f2
  				"wait until its media is uploaded."_q));
  		}
 diff --git a/Telegram/SourceFiles/tele/tele_drafts_section.cpp b/Telegram/SourceFiles/tele/tele_drafts_section.cpp
-index 6371d9be6efc0e9455c20158a1c1fdc0bfe19258..4399c40ab40791a76ccdad97575aee0b2b6d3e58 100644
+index 147b92620fac30b37e995af2afd8f8be051233b8..d725aa10931e11aed4e01dc5529ec5f5c18e128c 100644
 --- a/Telegram/SourceFiles/tele/tele_drafts_section.cpp
 +++ b/Telegram/SourceFiles/tele/tele_drafts_section.cpp
 @@ -35,6 +35,7 @@
@@ -829,7 +807,7 @@ index 6371d9be6efc0e9455c20158a1c1fdc0bfe19258..4399c40ab40791a76ccdad97575aee0b
  		return false;
  	}
  	auto box = Box<SendFilesBox>(
-@@ -1703,7 +1704,7 @@ void DraftsWidget::listOpenDocument(
+@@ -1704,7 +1705,7 @@ void DraftsWidget::listOpenDocument(
  		bool showInMediaView) {
  	if (!document->location(true).isEmpty()) {
  		if (DraftVideoStill(document)) {
@@ -838,7 +816,7 @@ index 6371d9be6efc0e9455c20158a1c1fdc0bfe19258..4399c40ab40791a76ccdad97575aee0b
  		}
  		controller()->openDocument(
  			document,
-@@ -1775,7 +1776,7 @@ void ShowDraftsSection(
+@@ -1776,7 +1777,7 @@ void ShowDraftsSection(
  	const auto session = &controller->session();
  	const auto resolved = ResolveDraftsThread(session, thread);
  	if (!resolved) {
@@ -3015,7 +2993,7 @@ index 63ffe77ed36ce6f4cfb2c1efaacc6adb8340eeef..2243b9d51e44bc6ccba51ba1dddc6a3a
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 95166fe43f3ae41021ff024097b27416ed5ac4c4..24bfb4b30125a6a72de7cf5807ad9d58d1a1d25f 100644
+index f1c54732b0ab46c2dd89e1550ed8954cd7fff7d8..2d33fa2a19610d9952d40f490c74da8dacdf531a 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -132,6 +132,9 @@ const char kOptionHideGiftButton[] = "tele-hide-gift-button";
@@ -3088,7 +3066,7 @@ index 95166fe43f3ae41021ff024097b27416ed5ac4c4..24bfb4b30125a6a72de7cf5807ad9d58
  	return SilenceChatsOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index e70eccde827dd0ebac5c952fa3e5746f9fcc2ab1..d8563a96e031424f539bdad14be66328f95816ec 100644
+index 85f45a2c10d49522343ca45168e97edb7379f2cb..7372d941c8f27679f8cb20432da4a69163b5a31c 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -127,6 +127,9 @@ extern const char kOptionHideGiftButton[];
@@ -3143,10 +3121,10 @@ index 4e2db84769f722114d58cae3458eeb272db35001..d343c21862baeb156cbde3b078f390cf
  				.iconLottie = u"toast/copy"_q,
  				.iconLottieSize = st::toastLottieIconSize,
 diff --git a/Telegram/SourceFiles/tele/tele_protected.cpp b/Telegram/SourceFiles/tele/tele_protected.cpp
-index be52b00a2e41e05111eb7939428b007e92c0145d..3317685f565d4dafdf1dc20354a2c195dca0243f 100644
+index f9a459a2e7e6e3616438b1741189a660477ca449..e9b74311ea3025e0ecc32b63411c049892949e6d 100644
 --- a/Telegram/SourceFiles/tele/tele_protected.cpp
 +++ b/Telegram/SourceFiles/tele/tele_protected.cpp
-@@ -27,6 +27,7 @@
+@@ -29,6 +29,7 @@
  #include "storage/storage_media_prepare.h"
  #include "tele/tele_deleted.h"
  #include "tele/tele_lowercase.h"
@@ -3154,7 +3132,7 @@ index be52b00a2e41e05111eb7939428b007e92c0145d..3317685f565d4dafdf1dc20354a2c195
  #include "tele/tele_options.h"
  #include "tele/tele_send_files.h"
  #include "ui/chat/attach/attach_prepare.h"
-@@ -176,7 +177,7 @@ void Track(not_null<Main::Session*> session) {
+@@ -178,7 +179,7 @@ void Track(not_null<Main::Session*> session) {
  void ShowToast(not_null<Job*> job, const QString &text) {
  	const auto peer = job->action.history->peer;
  	if (const auto window = job->session->tryResolveWindow(peer)) {
@@ -3693,10 +3671,10 @@ index 638dedd73826a222807ed9d33047f935d92ae8dd..fc56e707fc18f10bb17c5642089c5642
  					Lower(u"Some blocks can't be quoted and were left out"_q));
  			}
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 8449da9e8cef0515e50a17bd30f268eb77c56fc2..595cc0b6838e3809331cfa790c872408d8502f42 100644
+index efd72b33e8a34cb41d0bb06c791831b31ca42b9f..e04d0e6f4f4c2c501bc9cb2750dc19ebd94d37cc 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -207,6 +207,9 @@ struct Spec {
+@@ -211,6 +211,9 @@ struct Spec {
  		Toggle(kOptionSilentByDefault),
  		Toggle(kOptionSilentPerChat),
  		Toggle(kOptionOnlineNotify),
@@ -3778,7 +3756,7 @@ index 9564ee1a329b387ef779989838c4213b5fcb10fe..1a07d6865593c93f9a8efccb3ce3dd12
  	const auto submit = [=] {
  		const auto text = field->getLastText().trimmed();
 diff --git a/Telegram/SourceFiles/tele/tele_shortcuts.cpp b/Telegram/SourceFiles/tele/tele_shortcuts.cpp
-index 4590f1e72be193739e215b3250a77335c6edede1..6abf6e0dfaff8eb7f6378f884c110060203d1141 100644
+index 3e10d28860c468fcefdf3f2e97b0c7b67357cc41..cb81d6bc46d03d35ab195ae991324f88a9647683 100644
 --- a/Telegram/SourceFiles/tele/tele_shortcuts.cpp
 +++ b/Telegram/SourceFiles/tele/tele_shortcuts.cpp
 @@ -31,6 +31,7 @@
@@ -3789,7 +3767,7 @@ index 4590f1e72be193739e215b3250a77335c6edede1..6abf6e0dfaff8eb7f6378f884c110060
  #include "tele/tele_options.h"
  #include "ui/image/image_location.h"
  
-@@ -509,7 +510,7 @@ void SendNext(std::shared_ptr<Sending> state) {
+@@ -515,7 +516,7 @@ void SendNext(std::shared_ptr<Sending> state) {
  		}
  	}
  	if (!state->skipped.empty()) {
@@ -3798,7 +3776,7 @@ index 4590f1e72be193739e215b3250a77335c6edede1..6abf6e0dfaff8eb7f6378f884c110060
  			+ QStringList(
  				begin(state->skipped),
  				end(state->skipped)).join(u", "_q));
-@@ -618,7 +619,7 @@ bool SendShortcut(
+@@ -624,7 +625,7 @@ bool SendShortcut(
  		if (!waiter->finished) {
  			waiter->finished = true;
  			waiter->lifetime.destroy();
@@ -3906,7 +3884,7 @@ index 3aa5133bf9b135c6a62e291fbd52f181bb80a4ab..0c0ab12786839894b537fce9a767c317
  			return;
  		}
 diff --git a/Telegram/SourceFiles/tele/tele_translate_out.cpp b/Telegram/SourceFiles/tele/tele_translate_out.cpp
-index 54873f3876ae9764e17fc0d1f6eda7fc9f192866..d7e6fdfed6a72abbf3e94014b12ab44559888da9 100644
+index fdd0788820a4aa4b9b3971c23b4a33c51bdccc52..b02d476f9964cf6c1a0edb6a1dc9dc713ab3c21c 100644
 --- a/Telegram/SourceFiles/tele/tele_translate_out.cpp
 +++ b/Telegram/SourceFiles/tele/tele_translate_out.cpp
 @@ -10,6 +10,7 @@
@@ -3917,7 +3895,7 @@ index 54873f3876ae9764e17fc0d1f6eda7fc9f192866..d7e6fdfed6a72abbf3e94014b12ab445
  #include "tele/tele_options.h"
  #include "ui/boxes/choose_language_box.h"
  #include "ui/layers/generic_box.h"
-@@ -135,7 +136,7 @@ void Translator::apply(const QString &original, TextWithEntities result) {
+@@ -136,7 +137,7 @@ void Translator::apply(const QString &original, TextWithEntities result) {
  
  void Translator::fail(const QString &original) {
  	if (_field->getLastText() == original) {

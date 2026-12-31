@@ -10,17 +10,17 @@ Subject: [PATCH] feat: translate your message before sending
  Telegram/SourceFiles/tele/tele_options.cpp    |  14 ++
  Telegram/SourceFiles/tele/tele_options.h      |   3 +
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
- .../SourceFiles/tele/tele_translate_out.cpp   | 194 ++++++++++++++++++
+ .../SourceFiles/tele/tele_translate_out.cpp   | 195 ++++++++++++++++++
  .../SourceFiles/tele/tele_translate_out.h     |  24 +++
- 8 files changed, 244 insertions(+)
+ 8 files changed, 245 insertions(+)
  create mode 100644 Telegram/SourceFiles/tele/tele_translate_out.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_translate_out.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a578f7b790326c4344872c0b37d4469d4f346fb2..34987e49a6c80064f8cb81151b0872c76d8658ed 100644
+index d9325c40bda7fab6d18d95a4cc829c5c5a0d361d..b9134bfd51d6e4c2ac0132a98bbed4d1bf599fcb 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3178,6 +3178,8 @@ PRIVATE
+@@ -3350,6 +3350,8 @@ PRIVATE
      tele/tele_title_box.h
      tele/tele_title_template.cpp
      tele/tele_title_template.h
@@ -30,10 +30,10 @@ index a578f7b790326c4344872c0b37d4469d4f346fb2..34987e49a6c80064f8cb81151b0872c7
      tele/tele_updater.h
      tele/tele_uploads.h
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 48c0f401b8dd933341346c2244170c0057cb3824..faa73fda088cd1486e94bb517669f0e972afb8f6 100644
+index c6cadd8e57ae61e9131484bb8d9ba0c29daf8e0e..1f63935848fbc352a0b453d660f220f2b1d438b0 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -178,6 +178,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -180,6 +180,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/boxes/confirm_box.h"
  #include "tele/tele_calcmula_preview.h"
  #include "tele/tele_link_previews.h"
@@ -41,7 +41,7 @@ index 48c0f401b8dd933341346c2244170c0057cb3824..faa73fda088cd1486e94bb517669f0e9
  #include "tele/tele_calls.h"
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_drafts_compose.h"
-@@ -599,6 +600,7 @@ HistoryWidget::HistoryWidget(
+@@ -608,6 +609,7 @@ HistoryWidget::HistoryWidget(
  				: FullMsgId();
  		},
  	});
@@ -49,7 +49,7 @@ index 48c0f401b8dd933341346c2244170c0057cb3824..faa73fda088cd1486e94bb517669f0e9
  	_teleDrafts = std::make_unique<Tele::ComposeDrafts>(
  		Tele::ComposeDraftsDescriptor{
  			.parent = this,
-@@ -6588,6 +6590,7 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
+@@ -6808,6 +6810,7 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
  	Tele::ComposeDraftsMenu(_teleDrafts.get(), result);
  	Tele::ComposeDockedMenu(_teleDocked.get(), result);
  	Tele::CalcmulaMenu(_field.data(), result);
@@ -58,10 +58,10 @@ index 48c0f401b8dd933341346c2244170c0057cb3824..faa73fda088cd1486e94bb517669f0e9
  }
  
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-index e16f308ae388563fe42d4cfee87faa28f0f05b83..5acb814eb6ed4ccc660986a9b67db5e280298e36 100644
+index bd7eaa6bb057751dfa5513209b58f3588d921f85..026279399b5bc28cd52306bbac3eab61edbdc594 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -113,6 +113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "support/support_common.h"
  #include "tele/tele_calcmula_preview.h"
  #include "tele/tele_link_previews.h"
@@ -69,7 +69,7 @@ index e16f308ae388563fe42d4cfee87faa28f0f05b83..5acb814eb6ed4ccc660986a9b67db5e2
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_drafts_compose.h"
-@@ -3571,6 +3572,7 @@ void ComposeControls::initField() {
+@@ -3661,6 +3662,7 @@ void ComposeControls::initField() {
  		.processor = [=] { return _preview.get(); },
  		.editing = [=] { return _header->editMsgId(); },
  	});
@@ -77,7 +77,7 @@ index e16f308ae388563fe42d4cfee87faa28f0f05b83..5acb814eb6ed4ccc660986a9b67db5e2
  	Data::AmPremiumValue(&session()) | rpl::on_next([=] {
  		checkCharsLimitation();
  		updateAiButtonVisibility();
-@@ -5412,6 +5414,7 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+@@ -5644,6 +5646,7 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  	Tele::ComposeDraftsMenu(_teleDrafts.get(), result);
  	Tele::ComposeDockedMenu(_teleDocked.get(), result);
  	Tele::CalcmulaMenu(_field, result);
@@ -143,10 +143,10 @@ index 998a786ff8037e36ed95340fa7f120592e6dc47d..08f20044cef8b1a8ec44eb66fd5b16d7
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 2ec702cc5d07fd6c58bd0ff0e5103fce698416fd..323493ec5725f082370f8d9fe3264d647bc17de1 100644
+index db739d2ec5cf11566984bc9c2b3d660f492b870f..9db470110d4c7566b6858b22e864d055140f7429 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -237,6 +237,7 @@ struct Spec {
+@@ -241,6 +241,7 @@ struct Spec {
  		Internal(kOptionViewerLoop),
  		Internal(kOptionTitleBuildHash),
  		Internal(kOptionReduceMotionSaved),
@@ -156,10 +156,10 @@ index 2ec702cc5d07fd6c58bd0ff0e5103fce698416fd..323493ec5725f082370f8d9fe3264d64
  }
 diff --git a/Telegram/SourceFiles/tele/tele_translate_out.cpp b/Telegram/SourceFiles/tele/tele_translate_out.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..371c09fad85e4be9309c572bd68bb1357b3768f8
+index 0000000000000000000000000000000000000000..0f49487aacec5039f2f84fc3f6b1e4a9cd7448ce
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_translate_out.cpp
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,195 @@
 +#include "tele/tele_translate_out.h"
 +
 +#include "api/api_text_entities.h"
@@ -262,6 +262,7 @@ index 0000000000000000000000000000000000000000..371c09fad85e4be9309c572bd68bb135
 +				TextUtilities::ConvertTextTagsToEntities(text.tags),
 +				Api::ConvertOption::SkipLocal))),
 +		MTP_string(to.twoLetterCode()),
++		MTPstring(),
 +		MTPstring()
 +	)).done([=](const MTPmessages_TranslatedText &result) {
 +		_requestId = 0;

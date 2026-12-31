@@ -1,0 +1,118 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 29 Dec 2026 23:41:29 +0300
+Subject: [PATCH] fix: guest bot messages draw emoji in the name they're for
+
+---
+ .../history/history_item_components.cpp       | 42 ++++++++++---------
+ .../history/history_item_components.h         |  4 +-
+ .../history/view/history_view_message.cpp     | 11 ++++-
+ 3 files changed, 36 insertions(+), 21 deletions(-)
+
+diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
+index 0905471890971a3d9022430505857ded51173624..12ba59d1d90118b13a299190aa383f52c0ec7451 100644
+--- a/Telegram/SourceFiles/history/history_item_components.cpp
++++ b/Telegram/SourceFiles/history/history_item_components.cpp
+@@ -189,11 +189,8 @@ void HistoryMessageGuestChat::create(
+ 		not_null<Data::Session*> owner,
+ 		PeerId visitorId) {
+ 	visitor = owner->peer(visitorId);
+-	const auto firstName = visitor->isUser()
+-		? visitor->asUser()->shortName()
+-		: visitor->name();
+-	maxWidth = st::msgServiceNameFont->width(
+-		tr::lng_guest_chat_for(tr::now, lt_user, firstName));
++	version = 0;
++	refreshText();
+ 	link = std::make_shared<LambdaClickHandler>([peer = this->visitor](
+ 			ClickContext context) {
+ 		const auto my = context.other.value<ClickHandlerContext>();
+@@ -204,21 +201,28 @@ void HistoryMessageGuestChat::create(
+ }
+ 
+ void HistoryMessageGuestChat::resize(int32 availw) const {
+-	if (availw < 0) {
+-		text = QString();
+-		width = 0;
+-	} else {
+-		const auto firstName = visitor->isUser()
+-			? visitor->asUser()->shortName()
+-			: visitor->name();
+-		text = tr::lng_guest_chat_for(tr::now, lt_user, firstName);
+-		if (availw < maxWidth) {
+-			text = st::msgServiceNameFont->elided(text, availw);
+-			width = st::msgServiceNameFont->width(text);
+-		} else if (width < maxWidth) {
+-			width = maxWidth;
+-		}
++	refreshText();
++	width = std::max(std::min(availw, maxWidth), 0);
++}
++
++void HistoryMessageGuestChat::refreshText() const {
++	if (version >= visitor->nameVersion()) {
++		return;
+ 	}
++	version = visitor->nameVersion();
++	const auto name = visitor->isUser()
++		? visitor->asUser()->shortName()
++		: visitor->name();
++	text.setMarkedText(
++		st::msgNameStyle,
++		tr::lng_guest_chat_for(
++			tr::now,
++			lt_user,
++			Tele::InvisibleNameMarked(name),
++			tr::marked),
++		Ui::NameTextOptions(),
++		Tele::InvisibleNameContext(st::msgNameStyle));
++	maxWidth = text.maxWidth();
+ }
+ 
+ HiddenSenderInfo::HiddenSenderInfo(
+diff --git a/Telegram/SourceFiles/history/history_item_components.h b/Telegram/SourceFiles/history/history_item_components.h
+index 4a2205f565a6c30211243930d78d0f8fc063c37a..660c4a2e7398c569d7b04d598eb894743c6df243 100644
+--- a/Telegram/SourceFiles/history/history_item_components.h
++++ b/Telegram/SourceFiles/history/history_item_components.h
+@@ -100,9 +100,11 @@ struct HistoryMessageGuestChat
+ : RuntimeComponent<HistoryMessageGuestChat, HistoryItem> {
+ 	void create(not_null<Data::Session*> owner, PeerId visitorId);
+ 	void resize(int32 availw) const;
++	void refreshText() const;
+ 
+ 	PeerData *visitor = nullptr;
+-	mutable QString text;
++	mutable Ui::Text::String text;
++	mutable int version = 0;
+ 	mutable int width = 0;
+ 	mutable int maxWidth = 0;
+ 	ClickHandlerPtr link;
+diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
+index 36798b674d13bfbecc370c45232e2b25709ec5ce..006b4f0fbfa328f682661ac64a78b4908b63dec6 100644
+--- a/Telegram/SourceFiles/history/view/history_view_message.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
+@@ -1313,6 +1313,7 @@ int Message::fromNameMaxWidth() const {
+ 			+ (_fromNameStatus ? st::msgServiceFont->spacew : 0);
+ 	}
+ 	if (const auto guestChat = item->Get<HistoryMessageGuestChat>()) {
++		guestChat->refreshText();
+ 		namew += st::msgServiceFont->spacew + guestChat->maxWidth;
+ 	}
+ 	if (Has<RightBadge>()) {
+@@ -2894,7 +2895,15 @@ void Message::paintFromName(
+ 				guestChat->link,
+ 				QRect(availableLeft, trect.top(), guestChat->width, st::msgServiceFont->height),
+ 				trect.topLeft());
+-			p.drawText(availableLeft, trect.top() + st::msgServiceFont->ascent, guestChat->text);
++			if (guestChat->width > 0) {
++				guestChat->text.draw(p, {
++					.position = { availableLeft, trect.top() },
++					.availableWidth = guestChat->width,
++					.now = context.now,
++					.pausedEmoji = context.paused || On(PowerSaving::kEmojiChat),
++					.elisionLines = 1,
++				});
++			}
+ 			auto skipWidth = guestChat->width + st::msgServiceFont->spacew;
+ 			availableLeft += skipWidth;
+ 			availableWidth -= skipWidth;

@@ -15,10 +15,10 @@ Subject: [PATCH] feat: pick brush colors from the image
  create mode 100644 Telegram/SourceFiles/tele/tele_editor_eyedropper.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index a0230b464a4cb42fa773727d7877155c5443a37f..8c4f32779e780bc6a9f0bb93d3b68f3be468b5b1 100644
+index 0f0e7b2eaa8b2f1a4d56184bbf019458de8c623a..5bc646eb0323cd767d1063cd7361d676fc938ce7 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2998,6 +2998,8 @@ PRIVATE
+@@ -3170,6 +3170,8 @@ PRIVATE
      tele/tele_deleted_section.h
      tele/tele_edit_history.cpp
      tele/tele_edit_history.h
@@ -136,18 +136,18 @@ index c8c1caa910c343a1d5200e6e10c67eed41d23a8d..f49a4948349a072f4f230fa9c9ef35eb
  	QPoint _toolSelectionTo;
  
 diff --git a/Telegram/SourceFiles/editor/photo_editor.cpp b/Telegram/SourceFiles/editor/photo_editor.cpp
-index 1cde8d81aa9050bd72e1d4e458039d8628aec59b..60dcd1b0f77802f28a27cfd8efe266ba59546f73 100644
+index c65e3a64b11deb78624e1bc6f784ca17bac1084c..b87965cd91ea0b9b6fa39ce5557d0755eba2c25e 100644
 --- a/Telegram/SourceFiles/editor/photo_editor.cpp
 +++ b/Telegram/SourceFiles/editor/photo_editor.cpp
-@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "lang/lang_keys.h"
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "media/audio/media_audio_capture.h"
  #include "ui/controls/round_video_recorder.h"
+ #include "ui/controls/undo_shortcut.h"
 +#include "tele/tele_editor_eyedropper.h"
  #include "ui/layers/layer_manager.h"
  #include "ui/layers/layer_widget.h"
  #include "ui/wrap/fade_wrap.h"
-@@ -363,6 +364,11 @@ PhotoEditor::PhotoEditor(
+@@ -365,6 +366,11 @@ PhotoEditor::PhotoEditor(
  	if (data.story && !data.story->videoObject.empty()) {
  		_content->addVideoObject(std::move(data.story->videoObject));
  	}

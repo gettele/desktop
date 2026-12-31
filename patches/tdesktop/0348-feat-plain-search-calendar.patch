@@ -1,0 +1,152 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 24 Nov 2026 10:28:03 +0300
+Subject: [PATCH] feat: plain search calendar
+
+---
+ Telegram/Resources/tele/translations/ru.json          |  2 ++
+ Telegram/Resources/tele/translations/uk.json          |  2 ++
+ Telegram/SourceFiles/settings/settings_tele.cpp       |  4 ++++
+ Telegram/SourceFiles/tele/tele_options.cpp            | 11 +++++++++++
+ Telegram/SourceFiles/tele/tele_options.h              |  2 ++
+ Telegram/SourceFiles/tele/tele_settings_io.cpp        |  1 +
+ .../SourceFiles/window/window_session_controller.cpp  |  3 ++-
+ 7 files changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index c4998b7aa853cf4e524d8df75ac9b4501e407a26..943725bb430350f706a53fe1c63f5bfea7e2e399 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -1577,6 +1577,7 @@
+ 		"Pinned": "Закреплён",
+ 		"Pinned reactions keep their place in every message menu.": "Закреплённые реакции остаются на своём месте в каждом меню сообщения.",
+ 		"Pixiv": "Pixiv",
++		"Plain search calendar": "Простой календарь поиска",
+ 		"Platform": "Platform",
+ 		"Play": "Воспроизвести",
+ 		"Playback": "Воспроизведение",
+@@ -2392,6 +2393,7 @@
+ 		"With text": "С текстом",
+ 		"Withdrawals/refunds": "Выводы и возвраты",
+ 		"Without a username": "Без имени пользователя",
++		"Without photo and video thumbnails on its days.": "Дни без миниатюр фото и видео.",
+ 		"Without you": "Без вас",
+ 		"Wrap selected text": "Обрамлять выделенный текст",
+ 		"Write a draft, Enter saves it": "Напишите черновик, Enter сохранит его",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index ab219d7a989c5b6d1a5eebdfe2179cfcb991575a..64f95d8d50cce21467289916a651b360e9f0930f 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -1577,6 +1577,7 @@
+ 		"Pinned": "Закріплено",
+ 		"Pinned reactions keep their place in every message menu.": "Закріплені реакції лишаються на своєму місці в кожному меню повідомлення.",
+ 		"Pixiv": "Pixiv",
++		"Plain search calendar": "Простий календар пошуку",
+ 		"Platform": "Platform",
+ 		"Play": "Відтворити",
+ 		"Playback": "Відтворення",
+@@ -2392,6 +2393,7 @@
+ 		"With text": "З текстом",
+ 		"Withdrawals/refunds": "Виведення та повернення",
+ 		"Without a username": "Без імені користувача",
++		"Without photo and video thumbnails on its days.": "Дні без мініатюр фото й відео.",
+ 		"Without you": "Без вас",
+ 		"Wrap selected text": "Обрамляти виділений текст",
+ 		"Write a draft, Enter saves it": "Напишіть чернетку, Enter збереже її",
+diff --git a/Telegram/SourceFiles/settings/settings_tele.cpp b/Telegram/SourceFiles/settings/settings_tele.cpp
+index f3e3a8cad75389ec255e316992df7b02fd67d670..11d49465a38de98284f924ff9e4063028110df1f 100644
+--- a/Telegram/SourceFiles/settings/settings_tele.cpp
++++ b/Telegram/SourceFiles/settings/settings_tele.cpp
+@@ -3139,6 +3139,10 @@ void FillChats(SectionBuilder &builder) {
+ 		builder,
+ 		::Tele::kOptionSearchTypes,
+ 		{ u"photos"_q, u"videos"_q, u"files"_q, u"media"_q, u"links"_q });
++	AddOptionToggle(
++		builder,
++		::Tele::kOptionPlainSearchCalendar,
++		{ u"calendar"_q, u"thumbnails"_q, u"date"_q });
+ 	AddOptionToggle(
+ 		builder,
+ 		::Tele::kOptionPinnedBarMenu,
+diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
+index a56ace254b1f798df36c1148f962488f4970c4ab..149e38e3a910c473f7ffbe0bb960920542d7f84a 100644
+--- a/Telegram/SourceFiles/tele/tele_options.cpp
++++ b/Telegram/SourceFiles/tele/tele_options.cpp
+@@ -30,6 +30,7 @@ const char kOptionGroupQuickReplies[] = "tele-group-quick-replies";
+ const char kOptionQuickRepliesByName[] = "tele-quick-replies-by-name";
+ const char kOptionRegexSearch[] = "tele-regex-search";
+ const char kOptionSearchTypes[] = "tele-search-types";
++const char kOptionPlainSearchCalendar[] = "tele-plain-search-calendar";
+ const char kOptionBubbleBadges[] = "tele-bubble-badges";
+ const char kOptionOnlineInBigGroups[] = "tele-online-in-big-groups";
+ const char kOptionHideCalls[] = "tele-hide-calls";
+@@ -441,6 +442,12 @@ base::options::toggle SearchTypesOption({
+ 		"type.",
+ });
+ 
++base::options::toggle PlainSearchCalendarOption({
++	.id = kOptionPlainSearchCalendar,
++	.name = "Plain search calendar",
++	.description = "Without photo and video thumbnails on its days.",
++});
++
+ base::options::toggle LowercaseOption({
+ 	.id = kOptionLowercase,
+ 	.name = "Lowercase everything",
+@@ -2145,6 +2152,10 @@ bool SearchTypes() {
+ 	return SearchTypesOption.value();
+ }
+ 
++bool PlainSearchCalendar() {
++	return PlainSearchCalendarOption.value();
++}
++
+ rpl::producer<bool> SearchTypesValue() {
+ 	return rpl::single(
+ 		rpl::empty
+diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
+index 55050b789263511529cfb4e72654882df8d53c4c..5f5bb56d1bcf2b5381191ec4371d2b2fe2f74355 100644
+--- a/Telegram/SourceFiles/tele/tele_options.h
++++ b/Telegram/SourceFiles/tele/tele_options.h
+@@ -26,6 +26,7 @@ extern const char kOptionGroupQuickReplies[];
+ extern const char kOptionQuickRepliesByName[];
+ extern const char kOptionRegexSearch[];
+ extern const char kOptionSearchTypes[];
++extern const char kOptionPlainSearchCalendar[];
+ extern const char kOptionBubbleBadges[];
+ extern const char kOptionOnlineInBigGroups[];
+ extern const char kOptionCallButton[];
+@@ -308,6 +309,7 @@ void SetKnownSettings(const QString &value);
+ [[nodiscard]] bool RegexSearchInChats();
+ [[nodiscard]] rpl::producer<bool> RegexSearchInChatsValue();
+ [[nodiscard]] bool SearchTypes();
++[[nodiscard]] bool PlainSearchCalendar();
+ [[nodiscard]] rpl::producer<bool> SearchTypesValue();
+ [[nodiscard]] bool BubbleBadges();
+ [[nodiscard]] bool OnlineInBigGroups();
+diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+index 35168ebcb19a248fa4171ab8c9bfe7689e2119ba..6f9cbd7fa76e93637dcaef2075414f97bfb95f1d 100644
+--- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
++++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
+@@ -139,6 +139,7 @@ struct Spec {
+ 		Toggle(kOptionQuickRepliesByName),
+ 		Toggle(kOptionRegexSearch),
+ 		Toggle(kOptionSearchTypes),
++		Toggle(kOptionPlainSearchCalendar),
+ 		Toggle(kOptionBubbleBadges),
+ 		Toggle(kOptionOnlineInBigGroups),
+ 		Toggle(kOptionLowercase),
+diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
+index 53cb8f79b34702a43fbb1352c18f6edaf23569e9..3bc86c02cdb14bd9f02fcf60130c608aca505323 100644
+--- a/Telegram/SourceFiles/window/window_session_controller.cpp
++++ b/Telegram/SourceFiles/window/window_session_controller.cpp
+@@ -3388,7 +3388,8 @@ void SessionController::showCalendar(ShowCalendarDescriptor &&descriptor) {
+ 		using Factory = Fn<void(QDate, Ui::CalendarImageSetter)>;
+ 		using CustomJump = Fn<void(const QDate &, Fn<void()>)>;
+ 		const auto hasMediaFilter = descriptor.mediaPhoto || descriptor.mediaVideo;
+-		if (!hasMediaFilter && (topic || sublist)) {
++		if (!hasMediaFilter
++			&& (topic || sublist || Tele::PlainSearchCalendar())) {
+ 			return {};
+ 		}
+ 		const auto search = std::make_shared<Api::SearchCalendarController>(

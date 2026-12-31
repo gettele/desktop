@@ -16,10 +16,10 @@ Subject: [PATCH] feat: ease mouse wheel steps in scroll areas
  create mode 100644 ui/widgets/smooth_wheel.h
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index fbfc1c30f0262989af3abe1733fc5c365178ac05..d6fc3c9215ecad999381ea29acc0bb4e690bdc69 100644
+index 90bf2845601c01fdfbe153720dae0ded6e44258b..fb983c5293b0e110a3698955d46c5b7bb33b7269 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -280,6 +280,8 @@ PRIVATE
+@@ -287,6 +287,8 @@ PRIVATE
      ui/widgets/scroll_math.h
      ui/widgets/side_bar_button.cpp
      ui/widgets/side_bar_button.h
@@ -29,7 +29,7 @@ index fbfc1c30f0262989af3abe1733fc5c365178ac05..d6fc3c9215ecad999381ea29acc0bb4e
      ui/widgets/shadow.h
      ui/widgets/time_input.cpp
 diff --git a/ui/widgets/elastic_scroll.cpp b/ui/widgets/elastic_scroll.cpp
-index f72ffc506905e9e4964bb46f68a3e6f15f0e4350..df985021e52b5f328714812878a45ad6192945f7 100644
+index 3f527568a878c39400b72d875ec49e9f2578f135..60e4ec11aa1ed115b1c5b61df0cb82180a05c1f6 100644
 --- a/ui/widgets/elastic_scroll.cpp
 +++ b/ui/widgets/elastic_scroll.cpp
 @@ -855,6 +855,9 @@ bool ElasticScroll::handleWheelEvent(

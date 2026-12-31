@@ -12,18 +12,18 @@ Subject: [PATCH] feat: fix fonts picked in chat settings
  5 files changed, 24 insertions(+)
 
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 59ed13c3dc980598e10d104609593b3f7750c08f..79773a741246ef50658207aedba8e974ac2230b5 100644
+index fe2ff707cd83ebc622db5ee4c163d837de62b369..f7a4f6bd9fe9d6705315e9c8a1381829db685551 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -118,6 +118,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -122,6 +122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_counters.h"
  #include "tele/tele_bubble_padding.h"
  #include "tele/tele_freeze_watchdog.h"
 +#include "tele/tele_options.h"
  #include "tele/tele_start_menu.h"
  
- #include <QtCore/QStandardPaths>
-@@ -330,6 +331,7 @@ void Application::run() {
+ #include <QtCore/QMimeDatabase>
+@@ -340,6 +341,7 @@ void Application::run() {
  	startLocalStorage();
  
  	style::SetCustomFont(settings().customFontFamily());
@@ -49,7 +49,7 @@ index b9ed36a6476200c5e64c2498b57ff573369da242..a423af01f09d9969fa479d0268fd5803
  }
  
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index e28d3f6dbd8172f42a804abf4f5726622f86d5c3..87427690ca8720fa7b8a332352e3f08b50bb4f69 100644
+index 5667c4b0cd5d2105074744b86e247e34e47b53a8..efe15282990dd26d137227349e96d2b23cd20fbe 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -35,6 +35,7 @@ const char kOptionGroupCallButton[] = "tele-group-call-button";
@@ -87,7 +87,7 @@ index e28d3f6dbd8172f42a804abf4f5726622f86d5c3..87427690ca8720fa7b8a332352e3f08b
  	MigrateHideCalls();
  	return CallButtonOption.value();
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index edd9c4e8e7589b1875987d47e4a8b02b9c2c9229..75a10048e08c408c57e16f467474cd105f1cc5be 100644
+index a077bbfefa04d3f524f90fbe597d4683d8b8bb31..a76f8e216988bc944803b0f3d327f672fa02a286 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -30,6 +30,7 @@ extern const char kOptionGroupCallButton[];
@@ -107,10 +107,10 @@ index edd9c4e8e7589b1875987d47e4a8b02b9c2c9229..75a10048e08c408c57e16f467474cd10
  void SetCallButton(const QString &value);
  [[nodiscard]] rpl::producer<QString> CallButtonValue();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 21e8783381cca28575060e288b2c5c6de06b1ce7..343a5e0b452b166899ffb21444ea2b9246f74c3a 100644
+index 5144be8f0b77d86d344acdf3bf976338d17101e4..1a38858449407189cab93857d6f99f8a87465e7f 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -123,6 +123,7 @@ struct Spec {
+@@ -127,6 +127,7 @@ struct Spec {
  		Toggle(kOptionLowercase),
  		Toggle(kOptionScaleOnePercent),
  		Toggle(kOptionSmallWindow),

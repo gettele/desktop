@@ -91,6 +91,8 @@ a dev build is a real client on a real account. set it up so a bug can't hurt an
 
 `ci/tests/audio_speed.cpp` is an overlay for upstream's `Telegram/SourceFiles/test/test_scenario.cpp` test-agent slot. it compares real FFmpeg output across playback-speed changes with and without a saved PCM chunk, using generated mono/stereo audio at two sample rates. it needs no account or audio output.
 
+`ci/tests/mac-relaunch/run.py` checks on a mac that tele's restart helper reopens the app once with the same arguments. the `Mac relaunch` workflow runs it.
+
 use upstream's test-agent workflow in `Telegram/SourceFiles/test/README.md` with disposable data. restore the original scenario slot before exporting: the regression stays in this repository, not in the shipped client's task-specific scenario.
 
 ## making a change

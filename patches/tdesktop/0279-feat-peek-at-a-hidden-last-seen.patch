@@ -21,10 +21,10 @@ Subject: [PATCH] feat: peek at a hidden last seen
  create mode 100644 Telegram/SourceFiles/tele/tele_peek.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index bcff4a331154dfb4d3f94d998ddae91fdcf40c31..e9105c7dfdf0ca1acaa5f5e74851f1830bd653b8 100644
+index 7abc02143a3800cf48d6db0f24754df37457bc67..cc3b8342d6f4579f83e0c0b7e073b84e55b1d5f0 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3247,6 +3247,8 @@ PRIVATE
+@@ -3419,6 +3419,8 @@ PRIVATE
      tele/tele_options.h
      tele/tele_past_limit.cpp
      tele/tele_past_limit.h
@@ -34,10 +34,10 @@ index bcff4a331154dfb4d3f94d998ddae91fdcf40c31..e9105c7dfdf0ca1acaa5f5e74851f183
      tele/tele_peer_id.h
      tele/tele_phones.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-index 3cc4cac1e509a397fde771663cb4595ac99a3056..f0d02b851f035c25f525eaf847ea0dc9922069f5 100644
+index da9971b720f40505f0f9b40d2af8ad2f01015c45..2fd09ae97627eeb22c702fbd06d4e71b29778939 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-@@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_calls.h"
  #include "tele/tele_invisible.h"
  #include "tele/tele_onlines.h"
@@ -45,7 +45,7 @@ index 3cc4cac1e509a397fde771663cb4595ac99a3056..f0d02b851f035c25f525eaf847ea0dc9
  #include "tele/tele_phones.h"
  
  #include "styles/style_chat.h"
-@@ -948,6 +949,7 @@ void TopBarWidget::setActiveChat(
+@@ -960,6 +961,7 @@ void TopBarWidget::setActiveChat(
  		_titleNameVersion = 0;
  		_emojiInteractionSeen = nullptr;
  		_activeChatLifetime.destroy();
@@ -53,9 +53,9 @@ index 3cc4cac1e509a397fde771663cb4595ac99a3056..f0d02b851f035c25f525eaf847ea0dc9
  		if (const auto peer = _activeChat.key.peer()) {
  			session().changes().peerFlagsValue(
  				peer,
-@@ -1981,7 +1983,10 @@ void TopBarWidget::updateOnlineDisplay() {
- 			text = QString::fromUtf8("\xe2\x9a\xa0\xef\xb8\x8f check info");
- 			titlePeerTextOnline = false;
+@@ -2003,7 +2005,10 @@ void TopBarWidget::updateOnlineDisplay() {
+ 		} else if (!agentStatus.isEmpty()) {
+ 			text = agentStatus;
  		} else {
 -			text = Data::OnlineText(user, now);
 +			text = Tele::WithPeekedStatus(
@@ -66,10 +66,10 @@ index 3cc4cac1e509a397fde771663cb4595ac99a3056..f0d02b851f035c25f525eaf847ea0dc9
  		}
  	} else if (const auto chat = peer->asChat()) {
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index 5feff63cbc50e4e8ebc1c9944d7e00fd65d49143..5b2cf294ea837e773b47ab3c0ba11a7af83f0c80 100644
+index 79ea87c0776366747254412f94ed9857d897dcdb..4efe21401de42f7445ad99ff9ba6ee3ef87572cb 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -85,6 +85,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -86,6 +86,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_lowercase.h"
  #include "tele/tele_name_badges.h"
  #include "tele/tele_options.h"
@@ -90,10 +90,10 @@ index 5feff63cbc50e4e8ebc1c9944d7e00fd65d49143..5b2cf294ea837e773b47ab3c0ba11a7a
  			tr::lng_info_mobile_label(),
  			Tele::ProfilePhoneValue(
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index fce9d240b4933b5100694c1c61e08b4ac15352f4..72fef03b83a7fe3ca268a917a0731cc7a8877659 100644
+index 7ed6b1172849a65cfb35605ea3ee5e20e4c463bd..3a2edaeef334a4727d3d66927435661a360ed74d 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -76,6 +76,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -79,6 +79,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_notices.h"
  #include "tele/tele_online_notify.h"
  #include "tele/tele_past_limit.h"
@@ -101,7 +101,7 @@ index fce9d240b4933b5100694c1c61e08b4ac15352f4..72fef03b83a7fe3ca268a917a0731cc7
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
  #include "tele/tele_send_order.h"
-@@ -299,6 +300,7 @@ Session::Session(
+@@ -314,6 +315,7 @@ Session::Session(
  	Tele::SetupBookmarks(this);
  	Tele::SetupNoAi(this);
  	Tele::SetupOnlineNotify(this);
@@ -125,7 +125,7 @@ index e34acd184c6aeef434da54c8bce870f84c3d50e8..f975b66b378190a06b3316a5d48d98f7
  	AddLocalNames(builder);
  	AddOptionToggle(
 diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
-index 4b4094b2c981108a643085126d8692c481bcccb1..0f8f5b3eb4a4f8628529000471b2dee3ebe214b8 100644
+index 2b7120872500e3d56251c1f76a25f3730748ef72..b9d42c0a7c1043569a6d657cfdfb55bfe76a4cf6 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 @@ -236,6 +236,17 @@ constexpr auto kFieldText = uint32(1 << 0);
@@ -182,7 +182,7 @@ index 4b4094b2c981108a643085126d8692c481bcccb1..0f8f5b3eb4a4f8628529000471b2dee3
  		"info,create_topic,view_as_topics,jump_first,bookmarks,deleted,"
  		"pinned_bar,discussion,direct_messages,translate,|,"
  		"alias,local_name,hidden_words,background,download_folder,|,"
-@@ -1143,6 +1156,7 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1149,6 +1162,7 @@ constexpr auto kFieldText = uint32(1 << 0);
  		BackgroundItem(),
  		DownloadFolderItem(),
  		OnlineNotifyItem(),
@@ -190,7 +190,7 @@ index 4b4094b2c981108a643085126d8692c481bcccb1..0f8f5b3eb4a4f8628529000471b2dee3
  		PinnedBarItem(),
  		{ .key = u"bot_to_group"_q, .phrases = {
  			P([](int) { return tr::lng_profile_invite_to_group(tr::now); },
-@@ -1233,7 +1247,8 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1239,7 +1253,8 @@ constexpr auto kFieldText = uint32(1 << 0);
  		"ttl,|,"
  		"add_contact,share_contact,edit_contact,send_gift,bot_to_group,"
  		"add_members,|,"
@@ -200,7 +200,7 @@ index 4b4094b2c981108a643085126d8692c481bcccb1..0f8f5b3eb4a4f8628529000471b2dee3
  		"hidden_words,background,download_folder],|,"
  		"manage,statistics,boosts,earn,story_archive,personal_channel,"
  		"add_to_folder,export,no_forwards,discussion,direct_messages,"
-@@ -1244,7 +1259,8 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1250,7 +1265,8 @@ constexpr auto kFieldText = uint32(1 << 0);
  		"ttl,|,"
  		"support_info,add_contact,share_contact,edit_contact,alias,"
  		"local_name,hidden_words,background,download_folder,"
@@ -210,7 +210,7 @@ index 4b4094b2c981108a643085126d8692c481bcccb1..0f8f5b3eb4a4f8628529000471b2dee3
  		"statistics,boosts,earn,story_archive,manage,personal_channel,"
  		"topic_link,manage_topic,close_topic,discussion,direct_messages,"
  		"export,no_forwards,add_to_folder,block,ban,report,leave,"
-@@ -1257,7 +1273,8 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1263,7 +1279,8 @@ constexpr auto kFieldText = uint32(1 << 0);
  		"ttl,|,"
  		"add_contact,share_contact,edit_contact,send_gift,bot_to_group,"
  		"add_members,|,"
@@ -221,7 +221,7 @@ index 4b4094b2c981108a643085126d8692c481bcccb1..0f8f5b3eb4a4f8628529000471b2dee3
  		"manage,statistics,boosts,earn,story_archive,personal_channel,"
  		"add_to_folder,export,no_forwards,discussion,direct_messages,"
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 55af3064e443680af48653819134a455008a4d78..f3521830aa879acb46d6947b41f94c74e182723d 100644
+index a073424912642dbae238146556e6a8e0bbe01c7b..334a8550cfcdfb72e3fd73cf918ebb470563d78b 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -158,6 +158,7 @@ const char kOptionHideBirthdays[] = "tele-hide-birthdays";
@@ -258,7 +258,7 @@ index 55af3064e443680af48653819134a455008a4d78..f3521830aa879acb46d6947b41f94c74
  	return NoticesOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 89d5191a8f65ea1609f94be8a7c31bde7bc59f98..9d87b39ac2340511c4568368627faac78f89cfd9 100644
+index c60872f4a1333e925ed6173544647bad400fc5ec..6dbc2ec936ba556af67a837c2df82cc76f7c9315 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -153,6 +153,7 @@ extern const char kOptionHideBirthdays[];
@@ -1023,10 +1023,10 @@ index 0000000000000000000000000000000000000000..0468022984fd87c9b50c83859080ec67
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 7bad191dd27d76a0ed95b1f99c8a4d544cce1abc..fd9ee9b8255dfe202c6b4bc38b0c54828a67d847 100644
+index c5490d1f0de8a448fb5be5eacde7686043e99c4e..cc0f36e0e71a423b6b4787a2c6942562db849f0d 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -235,6 +235,7 @@ struct Spec {
+@@ -239,6 +239,7 @@ struct Spec {
  		Toggle(kOptionSilentByDefault),
  		Toggle(kOptionSilentPerChat),
  		Toggle(kOptionOnlineNotify),
@@ -1035,10 +1035,10 @@ index 7bad191dd27d76a0ed95b1f99c8a4d544cce1abc..fd9ee9b8255dfe202c6b4bc38b0c5482
  		Toggle(kOptionNoticesLimits),
  		Toggle(kOptionNoticesLogLimits),
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 6a5d6e7d3e48a7e0d84395e438a4900ab0106e71..65b6e6761e551b1fa5d2c2b0a6379789bf232304 100644
+index a6e2b0ed1cd27c879d3b9c97bcfae6a09d15d816..194168013851e1460b2afc295af3fa733f70a1d0 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -147,6 +147,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -150,6 +150,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_menu_apply.h"
  #include "tele/tele_mtp_inspector.h"
  #include "tele/tele_online_notify.h"
@@ -1046,7 +1046,7 @@ index 6a5d6e7d3e48a7e0d84395e438a4900ab0106e71..65b6e6761e551b1fa5d2c2b0a6379789
  #include "tele/tele_show_pinned.h"
  #include "tele/tele_silent.h"
  #include "tele/tele_unsorted_folder.h"
-@@ -2023,6 +2024,7 @@ void Filler::fillHistoryActions() {
+@@ -2037,6 +2038,7 @@ void Filler::fillHistoryActions() {
  	Tele::AddGhostChatAction(_peer, _addAction);
  	Tele::AddSilentChatAction(_peer, _addAction);
  	Tele::AddOnlineNotifyAction(_peer, _addAction);
@@ -1054,7 +1054,7 @@ index 6a5d6e7d3e48a7e0d84395e438a4900ab0106e71..65b6e6761e551b1fa5d2c2b0a6379789
  	addCreateTopic();
  	addInfo();
  	Tele::AddJumpToFirstAction(_controller, _thread, _addAction);
-@@ -2067,6 +2069,7 @@ void Filler::fillProfileActions() {
+@@ -2081,6 +2083,7 @@ void Filler::fillProfileActions() {
  	Tele::AddChatBackgroundAction(_controller, _peer, _addAction);
  	Tele::AddDownloadFolderAction(_controller, _peer, _addAction);
  	Tele::AddOnlineNotifyAction(_peer, _addAction);

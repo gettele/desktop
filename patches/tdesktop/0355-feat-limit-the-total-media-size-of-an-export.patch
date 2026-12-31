@@ -1,0 +1,551 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Wed, 25 Nov 2026 07:43:50 +0300
+Subject: [PATCH] feat: limit the total media size of an export
+
+---
+ Telegram/Resources/tele/translations/ru.json  |   3 +
+ Telegram/Resources/tele/translations/uk.json  |   3 +
+ .../SourceFiles/export/export_api_wrap.cpp    |  22 ++-
+ Telegram/SourceFiles/export/export_api_wrap.h |   1 +
+ Telegram/SourceFiles/export/export_settings.h |   5 +
+ .../export/view/export_view_settings.cpp      |  27 ++-
+ .../SourceFiles/storage/storage_account.cpp   |  59 +++++--
+ Telegram/SourceFiles/tele/tele_export.cpp     | 166 ++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_export.h       |  28 +++
+ 9 files changed, 298 insertions(+), 16 deletions(-)
+
+diff --git a/Telegram/Resources/tele/translations/ru.json b/Telegram/Resources/tele/translations/ru.json
+index d3b521ea47e52a69d0df6c809f3c01fb7541975a..9b67c5bbf43e4520a9af225420cd78e51628a0e2 100644
+--- a/Telegram/Resources/tele/translations/ru.json
++++ b/Telegram/Resources/tele/translations/ru.json
+@@ -574,6 +574,7 @@
+ 		"Applies to deleted messages and edit history kept after restart.": "Для удалённых сообщений и истории изменений, которые сохраняются после перезапуска.",
+ 		"Applies to links you paste into a message.": "Для ссылок, которые вы вставляете в сообщение.",
+ 		"Applies when folders show icons only.": "Действует, когда папки показаны только значками.",
++		"Apply media settings to stories": "Применять настройки медиа к историям",
+ 		"Archive": "Архивировать",
+ 		"Archive %1 sets? You can add them back from Archived.": {
+ 			"one": "Архивировать %1 набор? Его можно вернуть из архива.",
+@@ -1278,6 +1279,7 @@
+ 		"Leave out the archive": "Исключать архив",
+ 		"Leave them out of the chat list and unread counts": "Не показывать их в списке чатов и счётчиках непрочитанных",
+ 		"Like -100 in front of channel and supergroup IDs.": "Например, -100 перед ID каналов и супергрупп.",
++		"Limit total media size": "Ограничить общий размер медиа",
+ 		"Limited": "Ограниченный",
+ 		"Limits": "Лимиты",
+ 		"Line %1: %2": "Строка %1: %2",
+@@ -2269,6 +2271,7 @@
+ 		"Top-ups": "Пополнения",
+ 		"Topic": "Тема",
+ 		"Topic %1": "Topic %1",
++		"Total limit: %1": "Общий лимит: %1",
+ 		"Transfer %1 gifts": {
+ 			"one": "Передать %1 подарок",
+ 			"few": "Передать %1 подарка",
+diff --git a/Telegram/Resources/tele/translations/uk.json b/Telegram/Resources/tele/translations/uk.json
+index fa06d58bd88609986af49c75318e08a54bb37cb6..81ba64579f361e06369147a4b960cd84998999c1 100644
+--- a/Telegram/Resources/tele/translations/uk.json
++++ b/Telegram/Resources/tele/translations/uk.json
+@@ -574,6 +574,7 @@
+ 		"Applies to deleted messages and edit history kept after restart.": "Для видалених повідомлень та історії змін, збережених після перезапуску.",
+ 		"Applies to links you paste into a message.": "Для посилань, які ви вставляєте в повідомлення.",
+ 		"Applies when folders show icons only.": "Діє, коли папки показано лише значками.",
++		"Apply media settings to stories": "Застосовувати налаштування медіа до історій",
+ 		"Archive": "Архівувати",
+ 		"Archive %1 sets? You can add them back from Archived.": {
+ 			"one": "Архівувати %1 набір? Його можна повернути з архіву.",
+@@ -1278,6 +1279,7 @@
+ 		"Leave out the archive": "Не враховувати архів",
+ 		"Leave them out of the chat list and unread counts": "Не показувати їх у списку чатів і лічильниках непрочитаних",
+ 		"Like -100 in front of channel and supergroup IDs.": "Наприклад, -100 перед ID каналів і супергруп.",
++		"Limit total media size": "Обмежити загальний розмір медіа",
+ 		"Limited": "Обмежений",
+ 		"Limits": "Ліміти",
+ 		"Line %1: %2": "Рядок %1: %2",
+@@ -2269,6 +2271,7 @@
+ 		"Top-ups": "Поповнення",
+ 		"Topic": "Тема",
+ 		"Topic %1": "Topic %1",
++		"Total limit: %1": "Загальний ліміт: %1",
+ 		"Transfer %1 gifts": {
+ 			"one": "Передати %1 подарунок",
+ 			"few": "Передати %1 подарунки",
+diff --git a/Telegram/SourceFiles/export/export_api_wrap.cpp b/Telegram/SourceFiles/export/export_api_wrap.cpp
+index e3c9bc00c9680288863d487af4fa2a37575b3510..48e5edbed75788f40ac2610385202a5e49651484 100644
+--- a/Telegram/SourceFiles/export/export_api_wrap.cpp
++++ b/Telegram/SourceFiles/export/export_api_wrap.cpp
+@@ -1301,7 +1301,9 @@ void ApiWrap::loadNextStory() {
+ 			story.file(),
+ 			origin,
+ 			[=](FileProgress value) { return loadStoryProgress(value); },
+-			[=](const QString &path) { loadStoryDone(path); });
++			[=](const QString &path) { loadStoryDone(path); },
++			nullptr,
++			_settings->media.storiesFollow ? &story : nullptr);
+ 		if (!ready) {
+ 			return;
+ 		}
+@@ -3408,6 +3410,12 @@ bool ApiWrap::processFileLoad(
+ 		return true;
+ 	} else if (writePreloadedFile(file, origin)) {
+ 		return !file.relativePath.isEmpty();
++	} else if (Tele::ExportOverTotalLimit(
++			_settings->media,
++			_teleMediaDownloaded,
++			file.size)) {
++		file.skipReason = SkipReason::FileSize;
++		return true;
+ 	}
+ 	loadFile(file, origin, std::move(progress), std::move(done));
+ 	return false;
+@@ -3446,13 +3454,21 @@ bool ApiWrap::processFileLoad(
+ 		: story
+ 		? story->file().size
+ 		: file.size;
+-	if (!story && (_settings->media.types & type) != type) {
++	const auto limited = !story || _settings->media.storiesFollow;
++	if (limited && (_settings->media.types & type) != type) {
+ 		file.skipReason = SkipReason::FileType;
+ 		return true;
+-	} else if (!story && fullSize > _settings->media.sizeLimit) {
++	} else if (limited && fullSize > _settings->media.sizeLimit) {
+ 		// Don't load thumbs for large files that we skip.
+ 		file.skipReason = SkipReason::FileSize;
+ 		return true;
++	} else if ((message || (story && limited))
++		&& Tele::ExportOverTotalLimit(
++			_settings->media,
++			_teleMediaDownloaded,
++			file.size)) {
++		file.skipReason = SkipReason::FileSize;
++		return true;
+ 	}
+ 	loadFile(file, origin, std::move(progress), std::move(done));
+ 	return false;
+diff --git a/Telegram/SourceFiles/export/export_api_wrap.h b/Telegram/SourceFiles/export/export_api_wrap.h
+index c0ace42fec4f20f7015146d034deb79e62fa86b9..954f8d3f2c727f259cb22be257fd24343554d6c5 100644
+--- a/Telegram/SourceFiles/export/export_api_wrap.h
++++ b/Telegram/SourceFiles/export/export_api_wrap.h
+@@ -347,6 +347,7 @@ private:
+ 	Output::Stats *_stats = nullptr;
+ 
+ 	std::unique_ptr<Settings> _settings;
++	int64 _teleMediaDownloaded = 0;
+ 	MTPInputUser _user = MTP_inputUserSelf();
+ 
+ 	std::unique_ptr<StartProcess> _startProcess;
+diff --git a/Telegram/SourceFiles/export/export_settings.h b/Telegram/SourceFiles/export/export_settings.h
+index 805399f94eeb986204bc69541d2bf6381b0e3b31..af1a18fcf453658658463e27e6bac251b87010cb 100644
+--- a/Telegram/SourceFiles/export/export_settings.h
++++ b/Telegram/SourceFiles/export/export_settings.h
+@@ -36,6 +36,11 @@ struct MediaSettings {
+ 	Types types = DefaultTypes();
+ 	int64 sizeLimit = 8 * 1024 * 1024;
+ 
++	// tele: total media limit and stories following media settings.
++	bool totalLimitEnabled = false;
++	int64 totalLimit = int64(2) * 1024 * 1024 * 1024;
++	bool storiesFollow = false;
++
+ 	static inline Types DefaultTypes() {
+ 		return Type::Photo;
+ 	}
+diff --git a/Telegram/SourceFiles/export/view/export_view_settings.cpp b/Telegram/SourceFiles/export/view/export_view_settings.cpp
+index 765dc67838cc5e2e0d9debd1288e5ca93552d1be..2e00ab6f7fca98e072f42b8173b9cf35b4ba70af 100644
+--- a/Telegram/SourceFiles/export/view/export_view_settings.cpp
++++ b/Telegram/SourceFiles/export/view/export_view_settings.cpp
+@@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "main/main_session.h"
+ #include "styles/style_export.h"
+ #include "styles/style_layers.h"
++#include "tele/tele_export.h"
+ 
+ namespace Export {
+ namespace View {
+@@ -184,11 +185,20 @@ void SettingsWidget::setupFullExportOptions(
+ 		tr::lng_export_option_contacts(tr::now),
+ 		Type::Contacts,
+ 		tr::lng_export_option_contacts_about(tr::now));
+-	addOptionWithAbout(
++	const auto stories = addOptionWithAbout(
+ 		container,
+ 		tr::lng_export_option_stories(tr::now),
+ 		Type::Stories,
+ 		tr::lng_export_option_stories_about(tr::now));
++	Tele::AddExportStoriesFollow(
++		container,
++		stories,
++		readData().media.storiesFollow,
++		[=](bool checked) {
++			changeData([&](Settings &data) {
++				data.media.storiesFollow = checked;
++			});
++		});
+ 	addOptionWithAbout(
+ 		container,
+ 		tr::lng_export_option_profile_music(tr::now),
+@@ -237,7 +247,10 @@ void SettingsWidget::setupMediaOptions(
+ 	addMediaOptions(media);
+ 
+ 	value() | rpl::map([](const Settings &data) {
+-		return data.types;
++		// tele: stories that follow media settings need the media section.
++		return (data.media.storiesFollow && (data.types & Type::Stories))
++			? (data.types | Type::ProfileMusic)
++			: data.types;
+ 	}) | rpl::distinct_until_changed(
+ 	) | rpl::on_next([=](Settings::Types types) {
+ 		mediaWrap->toggle((types & (Type::PersonalChats
+@@ -733,6 +746,16 @@ void SettingsWidget::addMediaOptions(
+ 		tr::lng_export_option_files(tr::now),
+ 		MediaType::File);
+ 	addSizeSlider(container, files);
++	Tele::AddExportTotalLimit(
++		container,
++		readData().media.totalLimitEnabled,
++		readData().media.totalLimit,
++		[=](bool enabled, int64 limit) {
++			changeData([&](Settings &data) {
++				data.media.totalLimitEnabled = enabled;
++				data.media.totalLimit = limit;
++			});
++		});
+ }
+ 
+ not_null<Ui::Checkbox*> SettingsWidget::addMediaOption(
+diff --git a/Telegram/SourceFiles/storage/storage_account.cpp b/Telegram/SourceFiles/storage/storage_account.cpp
+index 7c622a7f74ccfcfad7b8b7d4419fcb8461b1db85..ba6f0cf6bb230755154a65d270aa3c06beeca166 100644
+--- a/Telegram/SourceFiles/storage/storage_account.cpp
++++ b/Telegram/SourceFiles/storage/storage_account.cpp
+@@ -65,6 +65,7 @@ constexpr auto kSinglePeerTypeChat = qint32(8 + 2);
+ constexpr auto kSinglePeerTypeChannel = qint32(8 + 3);
+ constexpr auto kSinglePeerTypeSelf = qint32(4);
+ constexpr auto kSinglePeerTypeEmpty = qint32(0);
++constexpr auto kTeleExportSettingsTag = quint32(0x7E1E0E01);
+ constexpr auto kMultiDraftTagOld = quint64(0xFFFF'FFFF'FFFF'FF01ULL);
+ constexpr auto kMultiDraftCursorsTagOld = quint64(0xFFFF'FFFF'FFFF'FF02ULL);
+ constexpr auto kMultiDraftTag = quint64(0xFFFF'FFFF'FFFF'FF03ULL);
+@@ -2752,6 +2753,9 @@ void Account::writeExportSettings(const Export::Settings &settings) {
+ 		&& settings.fullChats == check.fullChats
+ 		&& settings.media.types == check.media.types
+ 		&& settings.media.sizeLimit == check.media.sizeLimit
++		&& settings.media.totalLimitEnabled == check.media.totalLimitEnabled
++		&& settings.media.totalLimit == check.media.totalLimit
++		&& settings.media.storiesFollow == check.media.storiesFollow
+ 		&& settings.path == check.path
+ 		&& settings.format == check.format
+ 		&& settings.availableAt == check.availableAt
+@@ -2770,7 +2774,9 @@ void Account::writeExportSettings(const Export::Settings &settings) {
+ 	}
+ 	quint32 size = sizeof(quint32) * 6
+ 		+ Serialize::stringSize(settings.path)
+-		+ sizeof(qint32) * 2 + sizeof(quint64);
++		+ sizeof(qint32) * 2 + sizeof(quint64)
++		+ sizeof(qint32) + Serialize::stringSize(settings.singleTopicTitle)
++		+ sizeof(quint32) * 2 + sizeof(qint64);
+ 	EncryptedDescriptor data(size);
+ 	data.stream
+ 		<< quint32(settings.types)
+@@ -2803,10 +2809,13 @@ void Account::writeExportSettings(const Export::Settings &settings) {
+ 	});
+ 	data.stream << qint32(settings.singlePeerFrom);
+ 	data.stream << qint32(settings.singlePeerTill);
+-	if (settings.onlySingleTopic()) {
+-		data.stream << qint32(settings.singleTopicRootId);
+-		data.stream << settings.singleTopicTitle;
+-	}
++	data.stream
++		<< qint32(settings.singleTopicRootId)
++		<< settings.singleTopicTitle
++		<< kTeleExportSettingsTag
++		<< quint32((settings.media.totalLimitEnabled ? 1 : 0)
++			| (settings.media.storiesFollow ? 2 : 0))
++		<< qint64(settings.media.totalLimit);
+ 
+ 	FileWriteDescriptor file(_exportSettingsKey, _basePath);
+ 	file.writeEncrypted(data, _localKey);
+@@ -2863,7 +2872,39 @@ Export::Settings Account::readExportSettings() {
+ 	if (!file.stream.atEnd()) {
+ 		file.stream >> singlePeerFrom >> singlePeerTill;
+ 	}
++	auto singleTopicRootId = qint32();
++	auto singleTopicTitle = QString();
++	auto teleTag = quint32(), teleFlags = quint32();
++	auto teleTotalLimit = qint64(-1);
++	if (!file.stream.atEnd()) {
++		file.stream >> teleTag;
++		if (teleTag != kTeleExportSettingsTag) {
++			singleTopicRootId = qint32(std::exchange(teleTag, 0));
++			if (!file.stream.atEnd()) {
++				file.stream >> singleTopicTitle;
++			}
++		}
++	}
++	if (file.stream.status() == QDataStream::Ok) {
++		if (!teleTag && !file.stream.atEnd()) {
++			file.stream >> teleTag;
++		}
++		if (teleTag == kTeleExportSettingsTag) {
++			file.stream >> teleFlags >> teleTotalLimit;
++		}
++		if (file.stream.status() != QDataStream::Ok) {
++			// Unknown trailing data: keep the upstream part.
++			file.stream.resetStatus();
++			teleFlags = 0;
++			teleTotalLimit = -1;
++		}
++	}
+ 	auto result = Export::Settings();
++	result.media.totalLimitEnabled = (teleFlags & 1) != 0;
++	result.media.storiesFollow = (teleFlags & 2) != 0;
++	if (teleTotalLimit > 0) {
++		result.media.totalLimit = teleTotalLimit;
++	}
+ 	result.types = Export::Settings::Types::from_raw(types);
+ 	result.fullChats = Export::Settings::Types::from_raw(fullChats);
+ 	result.media.types = Export::MediaSettings::Types::from_raw(mediaTypes);
+@@ -2903,12 +2944,8 @@ Export::Settings Account::readExportSettings() {
+ 	}();
+ 	result.singlePeerFrom = singlePeerFrom;
+ 	result.singlePeerTill = singlePeerTill;
+-	if (!file.stream.atEnd()) {
+-		file.stream >> result.singleTopicRootId;
+-	}
+-	if (!file.stream.atEnd()) {
+-		file.stream >> result.singleTopicTitle;
+-	}
++	result.singleTopicRootId = singleTopicRootId;
++	result.singleTopicTitle = singleTopicTitle;
+ 	return (file.stream.status() == QDataStream::Ok && result.validate())
+ 		? result
+ 		: Export::Settings();
+diff --git a/Telegram/SourceFiles/tele/tele_export.cpp b/Telegram/SourceFiles/tele/tele_export.cpp
+index ca842d749f7d194f3e2c907443c91341ca055567..47d6dadc7c6d5aab9d25f7cbed2cdbe526d30a86 100644
+--- a/Telegram/SourceFiles/tele/tele_export.cpp
++++ b/Telegram/SourceFiles/tele/tele_export.cpp
+@@ -1,12 +1,63 @@
+ #include "tele/tele_export.h"
+ 
++#include "export/export_settings.h"
++#include "lang/lang_keys.h"
++#include "tele/tele_lowercase.h"
+ #include "tele/tele_options.h"
++#include "ui/widgets/checkbox.h"
++#include "ui/widgets/continuous_sliders.h"
++#include "ui/widgets/labels.h"
++#include "ui/wrap/padding_wrap.h"
++#include "ui/wrap/slide_wrap.h"
++#include "ui/wrap/vertical_layout.h"
++#include "styles/style_export.h"
++#include "styles/style_layers.h"
+ 
+ namespace Tele {
+ namespace {
+ 
+ constexpr auto kBigMessagesInFile = 10000;
+ constexpr auto kBigFileChunkSize = 1024 * 1024;
++constexpr auto kMegabyte = int64(1024) * 1024;
++
++// Total media limit steps, in megabytes: 100 MB ... 100 GB.
++constexpr auto kTotalLimitSteps = std::array<int, 39>{
++	100, 200, 300, 400, 500, 600, 700, 800, 900,
++	1024, 1536, 2048, 2560, 3072, 3584, 4096, 4608, 5120,
++	6144, 7168, 8192, 9216, 10240,
++	12288, 14336, 16384, 18432, 20480,
++	25600, 30720, 35840, 40960, 46080, 51200,
++	61440, 71680, 81920, 92160, 102400,
++};
++
++[[nodiscard]] int64 TotalLimitByIndex(int index) {
++	Expects(index >= 0 && index < int(kTotalLimitSteps.size()));
++
++	return kTotalLimitSteps[index] * kMegabyte;
++}
++
++[[nodiscard]] int64 SnapTotalLimit(int64 limit) {
++	for (auto i = 0; i != int(kTotalLimitSteps.size()); ++i) {
++		if (limit <= TotalLimitByIndex(i)) {
++			return TotalLimitByIndex(i);
++		}
++	}
++	return TotalLimitByIndex(int(kTotalLimitSteps.size()) - 1);
++}
++
++[[nodiscard]] QString FormatTotalLimit(int64 limit) {
++	const auto megabytes = limit / kMegabyte;
++	if (megabytes < 1024) {
++		return QString::number(megabytes)
++			+ ' '
++			+ tr::lng_size_megabytes(tr::now);
++	}
++	return QString::number(
++		megabytes / 1024.,
++		'f',
++		(megabytes % 1024) ? 1 : 0
++	) + ' ' + tr::lng_size_gigabytes(tr::now);
++}
+ 
+ } // namespace
+ 
+@@ -18,4 +69,119 @@ int ExportFileChunkSize(int size) {
+ 	return BigExport() ? kBigFileChunkSize : size;
+ }
+ 
++bool ExportOverTotalLimit(
++		const Export::MediaSettings &media,
++		int64 &downloaded,
++		int64 size) {
++	if (!media.totalLimitEnabled) {
++		return false;
++	} else if (size > 0
++		? (downloaded + size > media.totalLimit)
++		: (downloaded >= media.totalLimit)) {
++		return true;
++	}
++	downloaded += std::max(size, int64(0));
++	return false;
++}
++
++void AddExportTotalLimit(
++		not_null<Ui::VerticalLayout*> container,
++		bool enabled,
++		int64 limit,
++		Fn<void(bool enabled, int64 limit)> changed) {
++	struct State {
++		bool enabled = false;
++		int64 limit = 0;
++	};
++	const auto checkbox = container->add(
++		object_ptr<Ui::Checkbox>(
++			container,
++			Lower(u"Limit total media size"_q),
++			enabled,
++			st::defaultBoxCheckbox),
++		st::exportSettingPadding);
++	const auto wrap = container->add(
++		object_ptr<Ui::SlideWrap<Ui::VerticalLayout>>(
++			container,
++			object_ptr<Ui::VerticalLayout>(container)));
++	const auto inner = wrap->entity();
++	const auto state = wrap->lifetime().make_state<State>(State{
++		.enabled = enabled,
++		.limit = SnapTotalLimit(limit),
++	});
++
++	const auto label = Ui::CreateChild<Ui::LabelSimple>(
++		inner,
++		st::exportFileSizeLabel);
++	const auto updateLabel = [=] {
++		label->setText(Lower(u"Total limit: %1"_q).arg(
++			FormatTotalLimit(state->limit)));
++	};
++	updateLabel();
++	const auto spacer = inner->add(
++		object_ptr<Ui::FixedHeightWidget>(inner, label->height()));
++	const auto slider = inner->add(
++		object_ptr<Ui::MediaSlider>(inner, st::exportFileSizeSlider),
++		st::exportFileSizePadding);
++	label->raise();
++	slider->resize(st::exportFileSizeSlider.seekSize);
++	slider->setPseudoDiscrete(
++		int(kTotalLimitSteps.size()),
++		TotalLimitByIndex,
++		state->limit,
++		[=](int64 value) {
++			if (state->limit == value) {
++				return;
++			}
++			state->limit = value;
++			updateLabel();
++			changed(state->enabled, state->limit);
++		});
++
++	rpl::combine(
++		inner->widthValue(),
++		label->widthValue(),
++		spacer->geometryValue()
++	) | rpl::on_next([=](int outerWidth, int, QRect geometry) {
++		label->moveToRight(
++			st::exportFileSizePadding.right(),
++			geometry.y(),
++			outerWidth);
++	}, label->lifetime());
++
++	wrap->toggle(enabled, anim::type::instant);
++	checkbox->checkedChanges(
++	) | rpl::on_next([=](bool checked) {
++		state->enabled = checked;
++		wrap->toggle(checked, anim::type::normal);
++		changed(state->enabled, state->limit);
++	}, checkbox->lifetime());
++}
++
++void AddExportStoriesFollow(
++		not_null<Ui::VerticalLayout*> container,
++		not_null<Ui::Checkbox*> stories,
++		bool checked,
++		Fn<void(bool)> changed) {
++	const auto padding = st::exportSubSettingPadding;
++	const auto wrap = container->add(
++		object_ptr<Ui::SlideWrap<Ui::Checkbox>>(
++			container,
++			object_ptr<Ui::Checkbox>(
++				container,
++				Lower(u"Apply media settings to stories"_q),
++				checked,
++				st::defaultBoxCheckbox),
++			style::margins(
++				padding.left(),
++				0,
++				padding.right(),
++				st::exportAboutOptionPadding.bottom())));
++	wrap->entity()->checkedChanges(
++	) | rpl::on_next([=](bool value) {
++		changed(value);
++	}, wrap->lifetime());
++	wrap->toggleOn(stories->checkedValue());
++}
++
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_export.h b/Telegram/SourceFiles/tele/tele_export.h
+index 9fcb7c9fb64241f46543f5087a88fc16eb151040..68988e808231f806c70b7610e7cdf520ea789d0d 100644
+--- a/Telegram/SourceFiles/tele/tele_export.h
++++ b/Telegram/SourceFiles/tele/tele_export.h
+@@ -1,8 +1,36 @@
+ #pragma once
+ 
++namespace Export {
++struct MediaSettings;
++} // namespace Export
++
++namespace Ui {
++class VerticalLayout;
++class Checkbox;
++} // namespace Ui
++
+ namespace Tele {
+ 
+ [[nodiscard]] int ExportMessagesInFile(int count);
+ [[nodiscard]] int ExportFileChunkSize(int size);
+ 
++// True when the file must be skipped by the total media limit,
++// otherwise the file is counted in downloaded.
++[[nodiscard]] bool ExportOverTotalLimit(
++	const Export::MediaSettings &media,
++	int64 &downloaded,
++	int64 size);
++
++void AddExportTotalLimit(
++	not_null<Ui::VerticalLayout*> container,
++	bool enabled,
++	int64 limit,
++	Fn<void(bool enabled, int64 limit)> changed);
++
++void AddExportStoriesFollow(
++	not_null<Ui::VerticalLayout*> container,
++	not_null<Ui::Checkbox*> stories,
++	bool checked,
++	Fn<void(bool)> changed);
++
+ } // namespace Tele

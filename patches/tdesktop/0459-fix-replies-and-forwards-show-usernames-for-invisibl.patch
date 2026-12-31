@@ -1,0 +1,217 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Sun, 27 Dec 2026 00:56:48 +0300
+Subject: [PATCH] fix: replies and forwards show usernames for invisible names
+ in italics
+
+---
+ .../boxes/send_files_box_reply_header.cpp     |  3 ++-
+ .../history/history_item_components.cpp       |  9 ++++++--
+ .../SourceFiles/history/history_widget.cpp    |  3 ++-
+ .../history_view_compose_controls.cpp         |  3 ++-
+ .../history/view/history_view_reply.cpp       | 22 ++++++++++---------
+ Telegram/SourceFiles/tele/tele_invisible.cpp  | 16 ++++++++++++++
+ Telegram/SourceFiles/tele/tele_invisible.h    |  3 +++
+ 7 files changed, 44 insertions(+), 15 deletions(-)
+
+diff --git a/Telegram/SourceFiles/boxes/send_files_box_reply_header.cpp b/Telegram/SourceFiles/boxes/send_files_box_reply_header.cpp
+index 0d53f35ea79969999516bd358f0e888a286d3132..dd5071d660716d265a66250b607d0895d1737e23 100644
+--- a/Telegram/SourceFiles/boxes/send_files_box_reply_header.cpp
++++ b/Telegram/SourceFiles/boxes/send_files_box_reply_header.cpp
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
++#include "tele/tele_invisible.h"
+ #include "ui/effects/spoiler_mess.h"
+ #include "ui/image/image.h"
+ #include "ui/text/text_options.h"
+@@ -158,7 +159,7 @@ void ReplyPillHeader::setShownMessage(HistoryItem *item) {
+ 				item,
+ 				_replyTo),
+ 			Ui::NameTextOptions(),
+-			context);
++			Tele::WithNameObjects(context, st::fwdTextStyle));
+ 	} else {
+ 		_shownMessageName.clear();
+ 		_shownMessageText.clear();
+diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
+index 13a169ffb7e95ff00949f81eae433012697b68d8..0905471890971a3d9022430505857ded51173624 100644
+--- a/Telegram/SourceFiles/history/history_item_components.cpp
++++ b/Telegram/SourceFiles/history/history_item_components.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item_components.h"
+ #include "tele/tele_bubble_badges.h"
+ #include "tele/tele_button_payload.h"
++#include "tele/tele_invisible.h"
+ #include "tele/tele_options.h"
+ #include "tele/tele_time.h"
+ #include "tele/tele_recover_forwarded.h"
+@@ -311,7 +312,9 @@ TextWithEntities HistoryMessageForwarded::phrase(
+ 			: originalHiddenSenderInfo->name)
+ 	};
+ 	const auto name = badges
+-		? Tele::BadgedHeaderName(originalSender, plain)
++		? Tele::BadgedHeaderName(originalSender, originalSender
++			? Tele::InvisibleNameMarked(plain.text)
++			: plain)
+ 		: plain;
+ 	auto result = std::move(userpic);
+ 	if (!originalPostAuthor.isEmpty()) {
+@@ -431,7 +434,9 @@ void HistoryMessageForwarded::create(
+ 		st::fwdTextStyle,
+ 		std::move(header),
+ 		kMarkupTextOptions,
+-		Tele::WithBadgeObjects(std::move(context), st::fwdTextStyle));
++		Tele::WithNameObjects(
++			Tele::WithBadgeObjects(std::move(context), st::fwdTextStyle),
++			st::fwdTextStyle));
+ 
+ 	text.setLink(1, sourceLink(item));
+ 	if (via) {
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index a878eb69c6bdec878ca96009a6af6bdca6ec4855..2555362a517a2d7c822866d08ce3988776bc2db7 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -199,6 +199,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_birthdays.h"
+ #include "tele/tele_field_resize.h"
+ #include "tele/tele_ghost.h"
++#include "tele/tele_invisible.h"
+ #include "tele/tele_shortcuts.h"
+ #include "tele/tele_deleted.h"
+ #include "tele/tele_deleted_reply.h"
+@@ -12507,7 +12508,7 @@ void HistoryWidget::updateReplyToName() {
+ 		st::fwdTextStyle,
+ 		HistoryView::Reply::ComposePreviewName(_history, to, _replyTo),
+ 		Ui::NameTextOptions(),
+-		context);
++		Tele::WithNameObjects(context, st::fwdTextStyle));
+ }
+ 
+ void HistoryWidget::updateField() {
+diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
+index 938a65b4f2f763811bf05280f3c2898bc42178e8..069a6f002dc19cc4528d1922e40ee60ac1d45331 100644
+--- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
++++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
+@@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "tele/tele_emoji_panel.h"
+ #include "tele/tele_field_resize.h"
+ #include "tele/tele_inline_text.h"
++#include "tele/tele_invisible.h"
+ #include "tele/tele_send_order.h"
+ #include "tele/tele_silent.h"
+ #include "tele/tele_username_aliases.h"
+@@ -665,7 +666,7 @@ void FieldHeader::setShownMessage(HistoryItem *item) {
+ 			st::fwdTextStyle,
+ 			HistoryView::Reply::ComposePreviewName(_history, item, replyTo),
+ 			Ui::NameTextOptions(),
+-			context);
++			Tele::WithNameObjects(context, st::fwdTextStyle));
+ 	} else {
+ 		_shownMessageName.clear();
+ 	}
+diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
+index ca233d8dcb08d1b54399230f8a3b8652f4cbcaaf..d0eb899d873df1fc551422a73ff990f1731a1fa7 100644
+--- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
+@@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/power_saving.h"
+ #include "window/window_session_controller.h"
+ #include "tele/tele_bubble_badges.h"
++#include "tele/tele_invisible.h"
+ #include "tele/tele_rich_quote.h"
+ #include "tele/tele_shot_sharp.h"
+ #include "tele/tele_spoilers.h"
+@@ -1001,17 +1002,17 @@ void Reply::updateName(
+ 		nameFull.append(PeerEmoji(sender));
+ 	}
+ 	nameFull.append(sender
+-		? ::Tele::BadgedHeaderName(sender, { name })
++		? ::Tele::BadgedHeaderName(sender, ::Tele::InvisibleNameMarked(name))
+ 		: TextWithEntities{ name });
+ 	if (groupNameAdded) {
+ 		nameFull.append(' ').append(PeerEmoji(externalPeer));
+-		nameFull.append(externalPeer->name());
++		nameFull.append(::Tele::InvisibleNameMarked(externalPeer->name()));
+ 	} else if (originalNameAdded) {
+ 		nameFull.append(' ').append(
+ 			st::historyReplyForward
+ 		).append(forwarded->originalSender
+-			? forwarded->originalSender->name()
+-			: forwarded->originalHiddenSenderInfo->name);
++			? ::Tele::InvisibleNameMarked(forwarded->originalSender->name())
++			: TextWithEntities{ forwarded->originalHiddenSenderInfo->name });
+ 	}
+ 	if (!viaBotUsername.isEmpty()) {
+ 		nameFull.append(' ').append(tr::lng_inline_bot_via(
+@@ -1027,7 +1028,9 @@ void Reply::updateName(
+ 		st::fwdTextStyle,
+ 		nameFull,
+ 		Ui::NameTextOptions(),
+-		::Tele::WithBadgeObjects(context, st::fwdTextStyle));
++		::Tele::WithNameObjects(
++			::Tele::WithBadgeObjects(context, st::fwdTextStyle),
++			st::fwdTextStyle));
+ 	if (sender) {
+ 		_nameVersion = sender->nameVersion();
+ 		_badges = ::Tele::BubbleBadgesKey(sender);
+@@ -1599,13 +1602,12 @@ TextWithEntities Reply::ComposePreviewName(
+ 		nameFull.append(Reply::PeerEmoji(sender));
+ 	}
+ 	nameFull.append(!sender
+-		? to->displayHiddenSenderInfo()->name
+-		: shorten
+-		? sender->shortName()
+-		: sender->name());
++		? tr::marked(to->displayHiddenSenderInfo()->name)
++		: ::Tele::InvisibleNameMarked(
++			shorten ? sender->shortName() : sender->name()));
+ 	if (groupNameAdded) {
+ 		nameFull.append(' ').append(Reply::PeerEmoji(toPeer));
+-		nameFull.append(toPeer->name());
++		nameFull.append(::Tele::InvisibleNameMarked(toPeer->name()));
+ 	}
+ 	return (quote
+ 		? tr::lng_preview_reply_to_quote
+diff --git a/Telegram/SourceFiles/tele/tele_invisible.cpp b/Telegram/SourceFiles/tele/tele_invisible.cpp
+index 7086bdd030e81c66f481ee3742fe54c463a8dc14..3a20e40d58c45295b959d3031a2db296716c15cf 100644
+--- a/Telegram/SourceFiles/tele/tele_invisible.cpp
++++ b/Telegram/SourceFiles/tele/tele_invisible.cpp
+@@ -940,6 +940,22 @@ Ui::Text::MarkedContext InvisibleNameContext(const style::TextStyle &st) {
+ 	};
+ }
+ 
++Ui::Text::MarkedContext WithNameObjects(
++		Ui::Text::MarkedContext context,
++		const style::TextStyle &st) {
++	auto original = std::move(context.customEmojiFactory);
++	context.customEmojiFactory = [=, st = &st](
++			QStringView data,
++			const Ui::Text::MarkedContext &context)
++	-> std::unique_ptr<Ui::Text::CustomEmoji> {
++		if (auto object = MakeNameObject(data, *st)) {
++			return object;
++		}
++		return original ? original(data, context) : nullptr;
++	};
++	return context;
++}
++
+ std::unique_ptr<Ui::Text::CustomEmoji> MakeNameObject(
+ 		QStringView data,
+ 		const style::TextStyle &st) {
+diff --git a/Telegram/SourceFiles/tele/tele_invisible.h b/Telegram/SourceFiles/tele/tele_invisible.h
+index 042d74e31c9364962e9e901f1f4d68e093b0516a..252a17c166c8fa9aa41873755f9e8727a9c4e436 100644
+--- a/Telegram/SourceFiles/tele/tele_invisible.h
++++ b/Telegram/SourceFiles/tele/tele_invisible.h
+@@ -47,6 +47,9 @@ namespace Tele {
+ [[nodiscard]] TextWithEntities InvisibleNameMarked(const QString &name);
+ [[nodiscard]] Ui::Text::MarkedContext InvisibleNameContext(
+ 	const style::TextStyle &st);
++[[nodiscard]] Ui::Text::MarkedContext WithNameObjects(
++	Ui::Text::MarkedContext context,
++	const style::TextStyle &st);
+ [[nodiscard]] std::unique_ptr<Ui::Text::CustomEmoji> MakeNameObject(
+ 	QStringView data,
+ 	const style::TextStyle &st);

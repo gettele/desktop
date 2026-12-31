@@ -6,7 +6,7 @@ Subject: [PATCH] feat: hide unread counters
 ---
  Telegram/CMakeLists.txt                       |   2 +
  Telegram/SourceFiles/core/application.cpp     |   3 +-
- .../SourceFiles/data/data_unread_value.cpp    |   8 +-
+ .../SourceFiles/data/data_unread_value.cpp    |   9 +-
  Telegram/SourceFiles/main/main_domain.cpp     |  11 +-
  .../sections/settings_information.cpp         |   2 +
  .../SourceFiles/settings/settings_tele.cpp    |  21 +++
@@ -16,15 +16,15 @@ Subject: [PATCH] feat: hide unread counters
  Telegram/SourceFiles/tele/tele_options.h      |  13 ++
  .../SourceFiles/tele/tele_settings_io.cpp     |   5 +
  .../SourceFiles/window/window_main_menu.cpp   |   3 +-
- 12 files changed, 289 insertions(+), 9 deletions(-)
+ 12 files changed, 290 insertions(+), 9 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_counters.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_counters.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d6fa18dcebf1a93a95d4838c4331fa94c3e8509b..bc36f20617c6dd8040ceab2efcaec99e185e942a 100644
+index b3d08135decb9c2e9ed9bd35a21646c28748b52a..b8fee107e066a3b42c2a4ce96b6f08c39de30fd6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3016,6 +3016,8 @@ PRIVATE
+@@ -3188,6 +3188,8 @@ PRIVATE
      tele/tele_communities.h
      tele/tele_corner_buttons.cpp
      tele/tele_corner_buttons.h
@@ -34,18 +34,18 @@ index d6fa18dcebf1a93a95d4838c4331fa94c3e8509b..bc36f20617c6dd8040ceab2efcaec99e
      tele/tele_crash.h
      tele/tele_custom_emoji.cpp
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index 1c6e1e196f0277ead2e74cd0b03a37f5eba71c3f..cc4e4d515b55ffc4630f2e9d81231509c4e84d44 100644
+index 333fd1ee9882bee11276fff062320b3ae287dc78..2a6cf92e3621210efa06292794961ed9e8d97880 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_updater.h"
  #include "tele/tele_changelog.h"
  #include "tele/tele_badges.h"
 +#include "tele/tele_counters.h"
  
- #include <QtCore/QStandardPaths>
  #include <QtCore/QMimeDatabase>
-@@ -1277,7 +1278,7 @@ bool Application::preventsQuit(QuitReason reason) {
+ #include <QtCore/QStandardPaths>
+@@ -1259,7 +1260,7 @@ bool Application::preventsQuit(QuitReason reason) {
  }
  
  int Application::unreadBadge() const {
@@ -55,7 +55,7 @@ index 1c6e1e196f0277ead2e74cd0b03a37f5eba71c3f..cc4e4d515b55ffc4630f2e9d81231509
  
  bool Application::unreadBadgeMuted() const {
 diff --git a/Telegram/SourceFiles/data/data_unread_value.cpp b/Telegram/SourceFiles/data/data_unread_value.cpp
-index 00a275275e79309d247a468a3d5efeb03e08823d..becfbcf275fac0092909b7715188819d1d634ea0 100644
+index 128e792f889c38d2d342a2f4fcdb7f69a90ec38b..c0cf52c082796a75f40adafb6426f2adf1ae5aca 100644
 --- a/Telegram/SourceFiles/data/data_unread_value.cpp
 +++ b/Telegram/SourceFiles/data/data_unread_value.cpp
 @@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -66,17 +66,17 @@ index 00a275275e79309d247a468a3d5efeb03e08823d..becfbcf275fac0092909b7715188819d
  #include "window/notifications_manager.h"
  
  namespace Data {
-@@ -44,13 +45,14 @@ rpl::producer<Dialogs::UnreadState> UnreadStateValue(
+@@ -33,12 +34,14 @@ rpl::producer<Dialogs::UnreadState> UnreadStateValue(
  		FilterId filterId) {
  	if (filterId > 0) {
  		const auto filters = &session->data().chatsFilters();
--		return MainListUnreadState(filters->chatsList(filterId));
+-		return filters->chatsList(filterId)->visibleUnreadStateValue();
 +		return Tele::FolderTabUnreadState(
-+			MainListUnreadState(filters->chatsList(filterId)));
++			filters->chatsList(filterId)->visibleUnreadStateValue());
  	}
--	return MainListUnreadState(
-+	return Tele::FolderTabUnreadState(MainListUnreadState(
- 		session->data().chatsList()
+-	return session->data().chatsList()->visibleUnreadStateValue(
++	return Tele::FolderTabUnreadState(
++		session->data().chatsList()->visibleUnreadStateValue(
  	) | rpl::map([=](const Dialogs::UnreadState &state) {
  		return MainListMapUnreadState(session, state);
 -	});
@@ -85,10 +85,10 @@ index 00a275275e79309d247a468a3d5efeb03e08823d..becfbcf275fac0092909b7715188819d
  
  rpl::producer<bool> IncludeMutedCounterFoldersValue() {
 diff --git a/Telegram/SourceFiles/main/main_domain.cpp b/Telegram/SourceFiles/main/main_domain.cpp
-index 8243e7de0d8d10b81c64c1795fcb8e7aa49d45ec..59ef6f86df447bfa37d31105243ea5e1a9d234c3 100644
+index 25a61dff2331c3ef55a1c8a08d35f421b987336a..5669db5572903f8d3d609cdfb8fed66a9d6d3bae 100644
 --- a/Telegram/SourceFiles/main/main_domain.cpp
 +++ b/Telegram/SourceFiles/main/main_domain.cpp
-@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "wallet/wallet_vault.h"
  #include "window/notifications_manager.h"
  #include "window/window_controller.h"
@@ -96,7 +96,7 @@ index 8243e7de0d8d10b81c64c1795fcb8e7aa49d45ec..59ef6f86df447bfa37d31105243ea5e1
  
  namespace Main {
  
-@@ -319,10 +320,10 @@ void Domain::updateUnreadBadge() {
+@@ -320,10 +321,10 @@ void Domain::updateUnreadBadge() {
  	_unreadBadge = 0;
  	_unreadBadgeMuted = true;
  	for (const auto &[index, account] : _accounts) {
@@ -110,7 +110,7 @@ index 8243e7de0d8d10b81c64c1795fcb8e7aa49d45ec..59ef6f86df447bfa37d31105243ea5e1
  				_unreadBadgeMuted = false;
  			}
  		}
-@@ -418,7 +419,9 @@ void Domain::watchSession(not_null<Account*> account) {
+@@ -419,7 +420,9 @@ void Domain::watchSession(not_null<Account*> account) {
  	) | rpl::filter([=](Session *session) {
  		return session != nullptr;
  	}) | rpl::on_next([=](Session *session) {
@@ -122,7 +122,7 @@ index 8243e7de0d8d10b81c64c1795fcb8e7aa49d45ec..59ef6f86df447bfa37d31105243ea5e1
  			scheduleUpdateUnreadBadge();
  		}, session->lifetime());
 diff --git a/Telegram/SourceFiles/settings/sections/settings_information.cpp b/Telegram/SourceFiles/settings/sections/settings_information.cpp
-index 7ccaac8ade68168340b8761afb78fe71fd45d30a..e36059fb6148ed226b0b0eb2fe3763609efd3e27 100644
+index 8698a4bb1e3de9961308076fd5179931a76d58fb..d084f741f371372cfe42fcea478a5b6961748862 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_information.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_information.cpp
 @@ -33,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -133,7 +133,7 @@ index 7ccaac8ade68168340b8761afb78fe71fd45d30a..e36059fb6148ed226b0b0eb2fe376360
  #include "lang/lang_keys.h"
  #include "main/main_account.h"
  #include "main/main_domain.h"
-@@ -984,6 +985,7 @@ void SetupAccountsWrap(
+@@ -987,6 +988,7 @@ void SetupAccountsWrap(
  				window->uiShow(),
  				addAction);
  		}
@@ -469,10 +469,10 @@ index 0f942c9cf6c5ce6a99aa0576fc895784398ec17d..76fc6c081dcabd19b9df7b4d786140d8
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 41c580a17e799a73a77992cd9a6e902e70ecfd30..8505fe4f33a42e86387843dcd06b8c622d14f4da 100644
+index 1b6389b76053f6608ebee2608fa928be8796b5fe..637fad0ac77cec48b6348a2468838d199896d1ba 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -179,6 +179,10 @@ struct Spec {
+@@ -183,6 +183,10 @@ struct Spec {
  		Toggle(kOptionNftPurchasePrice),
  		Toggle(kOptionLocalDrafts),
  		Toggle(kOptionLocalPins),
@@ -483,7 +483,7 @@ index 41c580a17e799a73a77992cd9a6e902e70ecfd30..8505fe4f33a42e86387843dcd06b8c62
  		Spec{
  			.id = kOptionCallButton,
  			.kind = Kind::Choice,
-@@ -209,6 +213,7 @@ struct Spec {
+@@ -213,6 +217,7 @@ struct Spec {
  		Internal(kOptionChangelogShown),
  		Internal(kOptionChangelogAccounts),
  		Internal(kOptionKnownSettings),
@@ -492,7 +492,7 @@ index 41c580a17e799a73a77992cd9a6e902e70ecfd30..8505fe4f33a42e86387843dcd06b8c62
  		Internal("tele-open-links-in-apps"),
  		Internal(kOptionShotView),
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 3f1b4bee82fd0ccd112faee4f7fc1204b1a20289..7f87a2c65b97dee576bcbd442cb4fe436ccb0573 100644
+index 0892ed94443e0d65e403756a2cd31eb21d652b74..5443ae5dedba576d32840b743a0ebc4d06c34dda 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -503,7 +503,7 @@ index 3f1b4bee82fd0ccd112faee4f7fc1204b1a20289..7f87a2c65b97dee576bcbd442cb4fe43
  #include "tele/tele_ghost.h"
  
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
-@@ -1030,7 +1031,7 @@ OthersUnreadState OtherAccountsUnreadStateCurrent(
+@@ -1036,7 +1037,7 @@ OthersUnreadState OtherAccountsUnreadStateCurrent(
  	for (const auto &[index, account] : domain.accounts()) {
  		if (account.get() == current) {
  			continue;

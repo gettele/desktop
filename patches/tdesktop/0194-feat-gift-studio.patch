@@ -61,10 +61,10 @@ Subject: [PATCH] feat: gift studio
  create mode 100644 Telegram/SourceFiles/tele/tele_tgs_rules.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 69173291afd6c9d5244622d45b80f5891a187ef6..ce479b41f8f545be788f106fc1a2d98f2d71350b 100644
+index 8f5901810e8da7855d19c1bbd206c0d85a6734c5..681533c7d8c72bb52a473a4710e11acce9db1ba6 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3074,6 +3074,26 @@ PRIVATE
+@@ -3246,6 +3246,26 @@ PRIVATE
      tele/tele_gif_video.h
      tele/tele_gift_quantity.cpp
      tele/tele_gift_quantity.h
@@ -91,7 +91,7 @@ index 69173291afd6c9d5244622d45b80f5891a187ef6..ce479b41f8f545be788f106fc1a2d98f
      tele/tele_gift_list.cpp
      tele/tele_gift_list.h
      tele/tele_gift_search.cpp
-@@ -3210,6 +3230,8 @@ PRIVATE
+@@ -3382,6 +3402,8 @@ PRIVATE
      tele/tele_sticker_captions.h
      tele/tele_sticker_truth.cpp
      tele/tele_sticker_truth.h
@@ -101,10 +101,10 @@ index 69173291afd6c9d5244622d45b80f5891a187ef6..ce479b41f8f545be788f106fc1a2d98f
      tele/tele_streamer_mode.h
      tele/tele_streaming_audio.cpp
 diff --git a/Telegram/SourceFiles/settings/settings_credits_graphics.cpp b/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
-index d360df1538eba27edccf3512f9dde16d5f41969e..7b89e9bd35740ce0b8082dbeb79488ea6f8b9267 100644
+index 4f118cfde1188e4d7b6855c361c210aa1ef7bf81..0d528edeb06d3ae0535ea720487f46176a4b3211 100644
 --- a/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
 +++ b/Telegram/SourceFiles/settings/settings_credits_graphics.cpp
-@@ -98,6 +98,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -99,6 +99,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/vertical_list.h"
  #include "wallet/wallet_move_to_gifts.h"
  #include "window/window_session_controller.h"
@@ -112,7 +112,7 @@ index d360df1538eba27edccf3512f9dde16d5f41969e..7b89e9bd35740ce0b8082dbeb79488ea
  #include "tele/tele_gifts.h"
  #include "tele/tele_local_password.h"
  #include "tele/tele_view_tl.h"
-@@ -1280,6 +1281,7 @@ void FillUniqueGiftMenu(
+@@ -1275,6 +1276,7 @@ void FillUniqueGiftMenu(
  				shareBoxSt ? *shareBoxSt : ShareBoxStyleOverrides());
  		}, st.share ? st.share : &st::menuIconShare);
  	}
@@ -10641,7 +10641,7 @@ index 0000000000000000000000000000000000000000..e68e46cfe13ff6f8cee3a2b89b1d7584
 +
 +} // namespace Tele::GiftStudio
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 02a199420d1864bbb7a15518e22bdac7f0fe0a62..2648fd0508768c898779b45def9655ff9f0f6c8e 100644
+index 902119b05ca35c0edcfa4dd664697ff5568f15a9..f9c1e9d56b5368457a1cfdb9ef15cbc6072390dd 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -69,6 +69,8 @@ const char kOptionStarsTools[] = "tele-stars-tools";
@@ -10687,7 +10687,7 @@ index 02a199420d1864bbb7a15518e22bdac7f0fe0a62..2648fd0508768c898779b45def9655ff
  	return PeerIdsWithoutSpacesOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 534cb5232205313f576da0b98bfc0d0b83c66902..78daebe225267e66e0ba4cc5863431d16925ec3f 100644
+index f4f2015122e2ddd565b2fdf9594e08833fa71ff6..c15668110a6bae84d5a3a91fb3ffb6074b9ad3e5 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -64,6 +64,8 @@ extern const char kOptionStarsTools[];
@@ -10709,10 +10709,10 @@ index 534cb5232205313f576da0b98bfc0d0b83c66902..78daebe225267e66e0ba4cc5863431d1
  [[nodiscard]] bool BotApiPeerIds();
  [[nodiscard]] rpl::producer<> PeerIdFormatChanges();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 4765cae2f0cc15b44d266175c0a0b38494a91ffd..01746459ae901d1ee983645ec3efa42d210293e2 100644
+index d3ce2356ae0f90979786370a3ae289bc8428d7cf..eb5c6f5307dc3498c4f6218c6f415fe2dba7ff7e 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -151,6 +151,8 @@ struct Spec {
+@@ -155,6 +155,8 @@ struct Spec {
  		Toggle(kOptionNoCollectibleTooltip),
  		Toggle(kOptionGiftHiddenDim),
  		Toggle(kOptionGiftSelect),
@@ -10964,7 +10964,7 @@ index 0000000000000000000000000000000000000000..8741bffc038ab5bdad6a8c6544ba3cb0
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 47f3621870ea861a20d2dd1a1d2ef07d57428376..02369c8d5b971b16fa7793ab6d0c522540448df0 100644
+index 17a714ff568d29b6bd368464e2642b0cb01539f3..277d345afa2ba191ecbd489a8c34857f72989bdb 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -10975,7 +10975,7 @@ index 47f3621870ea861a20d2dd1a1d2ef07d57428376..02369c8d5b971b16fa7793ab6d0c5225
  #include "tele/tele_streamer_mode.h"
  
  #include "styles/style_chat.h" // popupMenuExpandedSeparator
-@@ -865,8 +866,7 @@ void MainMenu::setupMenu() {
+@@ -871,8 +872,7 @@ void MainMenu::setupMenu() {
  		}
  	}, _nightThemeToggle->lifetime());
  

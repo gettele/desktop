@@ -21,10 +21,10 @@ Subject: [PATCH] feat: browse every tele version's changes
  create mode 100644 Telegram/SourceFiles/tele/tele_changelog_history.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index ba3006aa098767db355f5c6ff06b87237e73c44f..6eca9948e0e1255c6d4b7874010fc1d0e2cc6464 100644
+index ba039f1f8730304508f954cf0e3b80d7abd00e75..5f73f2adf1a69d5e0db3582ffd77224ad40d41ba 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3010,6 +3010,8 @@ PRIVATE
+@@ -3182,6 +3182,8 @@ PRIVATE
      tele/tele_changelog.h
      tele/tele_changelog_chat.cpp
      tele/tele_changelog_chat.h
@@ -34,10 +34,10 @@ index ba3006aa098767db355f5c6ff06b87237e73c44f..6eca9948e0e1255c6d4b7874010fc1d0
      tele/tele_changelog_section.h
      tele/tele_chat_backgrounds.cpp
 diff --git a/Telegram/Resources/qrc/telegram/telegram.qrc b/Telegram/Resources/qrc/telegram/telegram.qrc
-index 3fd7b07bc026c2422d4bc6559c7a0d27aba6df6c..061df6d771e8d091d344432900ca821c15c0844d 100644
+index cb8cd4dc58d4680deffff833025b6c144969e8fd..b6612a8b83f012a72a6c32f276169e08c008c8a4 100644
 --- a/Telegram/Resources/qrc/telegram/telegram.qrc
 +++ b/Telegram/Resources/qrc/telegram/telegram.qrc
-@@ -101,6 +101,7 @@
+@@ -102,6 +102,7 @@
    <qresource prefix="/tele">
      <file alias="api.tl">../../../SourceFiles/mtproto/scheme/api.tl</file>
      <file alias="mtproto.tl">../../../SourceFiles/mtproto/scheme/mtproto.tl</file>
@@ -4026,7 +4026,7 @@ index 547cc1465b6a6bb4d3d4628793cfcff5ef151b83..e87b41cec589821284be5410549a865a
  		return;
  	}
 diff --git a/Telegram/SourceFiles/window/window_main_menu.cpp b/Telegram/SourceFiles/window/window_main_menu.cpp
-index 02369c8d5b971b16fa7793ab6d0c522540448df0..0aa360fc59be28c2d93b1ae79b522c8a3c94b123 100644
+index 277d345afa2ba191ecbd489a8c34857f72989bdb..d3478b97addde60ba60e1dc02a93a40f88b83444 100644
 --- a/Telegram/SourceFiles/window/window_main_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_main_menu.cpp
 @@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL

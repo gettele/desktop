@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Fri, 25 Dec 2026 21:03:13 +0300
+Subject: [PATCH] fix: a video that loses its sound to another one no longer
+ freezes at the end
+
+---
+ .../media/streaming/media_streaming_audio_track.cpp          | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/Telegram/SourceFiles/media/streaming/media_streaming_audio_track.cpp b/Telegram/SourceFiles/media/streaming/media_streaming_audio_track.cpp
+index ad56565596ef53b44649f0574db4cf5576cc5632..da4036191ded750cd512f739e972e8a69fa922c9 100644
+--- a/Telegram/SourceFiles/media/streaming/media_streaming_audio_track.cpp
++++ b/Telegram/SourceFiles/media/streaming/media_streaming_audio_track.cpp
+@@ -210,6 +210,11 @@ rpl::producer<crl::time> AudioTrack::playPosition() {
+ 		) | rpl::on_next([=](const AudioMsgId &id) {
+ 			using State = Media::Player::State;
+ 			if (id != _audioId) {
++				if (id.type() == AudioMsgId::Type::Video
++					&& _audioId.type() == id.type()
++					&& ::Tele::MixerDroppedAudio(_audioId)) {
++					_playPosition.reset();
++				}
+ 				return;
+ 			}
+ 			const auto state = Media::Player::mixer()->currentState(

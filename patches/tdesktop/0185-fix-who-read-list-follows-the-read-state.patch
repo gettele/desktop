@@ -11,7 +11,7 @@ Subject: [PATCH] fix: who read list follows the read state
  4 files changed, 202 insertions(+), 42 deletions(-)
 
 diff --git a/Telegram/SourceFiles/api/api_who_reacted.cpp b/Telegram/SourceFiles/api/api_who_reacted.cpp
-index 66e3ae49145343d76c57ca2afa613ffb9cba9bfd..9a3b5701ffc1e70a2090b41b0f335cc23c23cb59 100644
+index 2c526fd51496ab0ba8dd9a782d7eb2f8f37e4479..8eeb71041dfc6838cf4190a02c7ecad6de6e441a 100644
 --- a/Telegram/SourceFiles/api/api_who_reacted.cpp
 +++ b/Telegram/SourceFiles/api/api_who_reacted.cpp
 @@ -286,6 +286,7 @@ struct State {
@@ -22,7 +22,7 @@ index 66e3ae49145343d76c57ca2afa613ffb9cba9bfd..9a3b5701ffc1e70a2090b41b0f335cc2
  		if (entry.requestId) {
  		} else if (const auto user = item->history()->peer->asUser()) {
  			entry.requestId = session->api().request(
-@@ -432,7 +433,7 @@ struct State {
+@@ -436,7 +437,7 @@ struct State {
  -> rpl::producer<PeersWithReactions> {
  	return rpl::combine(
  		Tele::RefreshedWhoReacted(item, WhoReactedIds(item, {}, context)),
@@ -31,7 +31,7 @@ index 66e3ae49145343d76c57ca2afa613ffb9cba9bfd..9a3b5701ffc1e70a2090b41b0f335cc2
  	) | rpl::map([=](PeersWithReactions &&reacted, Peers &&read) {
  		if (reacted.state == WhoReadState::Unknown
  			|| read.state == WhoReadState::Unknown) {
-@@ -619,7 +620,9 @@ rpl::producer<Ui::WhoReadContent> WhoReacted(
+@@ -623,7 +624,9 @@ rpl::producer<Ui::WhoReadContent> WhoReacted(
  		auto idsWithReactions = (resolveWhoRead && resolveWhoReacted)
  			? WhoReadOrReactedIds(item, context)
  			: resolveWhoRead

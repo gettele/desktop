@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:16 +0300
+Subject: [PATCH] feat: turn off money also covers the gift market
+
+---
+ .../sections/settings_gift_market.cpp         | 35 +++++++++++--------
+ 1 file changed, 21 insertions(+), 14 deletions(-)
+
+diff --git a/Telegram/SourceFiles/settings/sections/settings_gift_market.cpp b/Telegram/SourceFiles/settings/sections/settings_gift_market.cpp
+index 1fe0e3159368061eebd68d325fc807a3aa1d9062..d9555db51323648d9e71616b6ae987d681371840 100644
+--- a/Telegram/SourceFiles/settings/sections/settings_gift_market.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_gift_market.cpp
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "main/main_session.h"
+ #include "settings/sections/settings_credits.h"
+ #include "settings/settings_common_session.h"
++#include "tele/tele_options.h"
+ #include "ui/controls/chat_service_checkbox.h"
+ #include "ui/controls/ton_common.h"
+ #include "ui/delayed_activation.h"
+@@ -334,7 +335,7 @@ base::weak_qptr<Ui::RpWidget> GiftMarket::createPinnedToBottom(
+ 		not_null<Ui::RpWidget*> parent) {
+ 	const auto self = controller()->session().user();
+ 	const auto options = Ui::LookupResaleGiftsOptions(self, false);
+-	if (!options.starsShown) {
++	if (!options.starsShown || ::Tele::NoMoney()) {
+ 		return nullptr;
+ 	}
+ 	const auto starsOnly = [](const Data::ResaleGiftsFilter &filter) {
+@@ -445,7 +446,9 @@ base::unique_qptr<Ui::RpWidget> CreateGiftMarketBalance(
+ 	const auto credits = &session->credits();
+ 	const auto wallet = &session->wallet();
+ 	credits->load();
+-	wallet->ensureLoaded();
++	if (!::Tele::NoMoney()) {
++		wallet->ensureLoaded();
++	}
+ 	rpl::combine(
+ 		credits->balanceValue(),
+ 		wallet->balanceNanoValue()
+@@ -468,11 +471,13 @@ base::unique_qptr<Ui::RpWidget> CreateGiftMarketBalance(
+ 			starsText,
+ 			kMarkupTextOptions,
+ 			context);
+-		state->ton.setMarkedText(
+-			st::semiboldTextStyle,
+-			tonText,
+-			kMarkupTextOptions,
+-			context);
++		if (!::Tele::NoMoney()) {
++			state->ton.setMarkedText(
++				st::semiboldTextStyle,
++				tonText,
++				kMarkupTextOptions,
++				context);
++		}
+ 		raw->resize(
+ 			(std::max(state->stars.maxWidth(), state->ton.maxWidth())
+ 				+ 2 * st::creditsHistoryRightSkip),
+@@ -515,13 +520,15 @@ base::unique_qptr<Ui::RpWidget> CreateGiftMarketBalance(
+ 			tr::lng_settings_credits(tr::now),
+ 			show(CreditsId()),
+ 			&st::menuIconStar);
+-		state->menu->addAction(
+-			tr::lng_gift_market_my_money(tr::now),
+-			[=] {
+-				Ui::PreventDelayedActivation();
+-				Wallet::ShowWallet(session);
+-			},
+-			&st::menuIconGrams);
++		if (!::Tele::NoMoney()) {
++			state->menu->addAction(
++				tr::lng_gift_market_my_money(tr::now),
++				[=] {
++					Ui::PreventDelayedActivation();
++					Wallet::ShowWallet(session);
++				},
++				&st::menuIconGrams);
++		}
+ 		state->menu->setForcedOrigin(Ui::PanelAnimation::Origin::TopRight);
+ 		state->menu->popup(
+ 			raw->mapToGlobal(QPoint(raw->width(), raw->height())));

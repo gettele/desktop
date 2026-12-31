@@ -1514,7 +1514,7 @@ some things are off limits whatever the grants say, so a script can't take over 
 - **grant:** lifted only by `unsafe.disableApiFiltering`.
 - **throws:** `TeleError` `forbidden`: `tg.call(<method>) can take over the account, it needs the grant 'unsafe.disableApiFiltering'` from `tg.call`, `<method> can take over the account, intercepting it needs the grant 'unsafe.disableApiFiltering'` from `tg.interceptRpc`.
 - **notes:**
-  - the takeover filter blocks every `auth.*` method and `account.getPasskeys`, `account.deletePasskey`, `account.registerPasskey`, `account.initPasskeyRegistration`, `account.registerDevice`, `account.unregisterDevice`, `account.deleteAccount`, `account.changePhone`, `account.getAuthorizations`, `account.resetAuthorization`, `account.acceptAuthorization`, `account.verifyPhone`, `account.verifyEmail`, `account.resetPassword`, `account.updatePasswordSettings`, `messages.requestUrlAuth`, `messages.acceptUrlAuth`, in `tg.call` and `tg.interceptRpc`. globs never match them.
+  - the takeover filter blocks every `auth.*` method and `account.getPasskeys`, `account.deletePasskey`, `account.registerPasskey`, `account.initPasskeyRegistration`, `account.registerDevice`, `account.unregisterDevice`, `account.deleteAccount`, `account.changePhone`, `account.getAuthorizations`, `account.resetAuthorization`, `account.acceptAuthorization`, `account.verifyPhone`, `account.verifyEmail`, `account.resetPassword`, `account.updatePasswordSettings`, `account.requestSimBind`, `account.confirmSimBind`, `account.requestSimBindOutbound`, `account.confirmSimBindOutbound`, `account.requestSimBindNative`, `account.confirmSimBindNative`, `account.reportSimStatus`, `account.reportSimState`, `account.reportSimBindDiagnostics`, `agent.connect`, `messages.requestUrlAuth`, `messages.acceptUrlAuth`, in `tg.call` and `tg.interceptRpc`. globs never match them.
   - the sensitive-data filter, applied to everything scripts decode: in messages from or to 777000 (telegram's service account), every run of 5 or more digits becomes the same number of `*`; `config.autologinToken` is dropped; `draftMessage` comes with an empty `message` and no `entities`, `media`, `richMessage` or `aiStyle` (nor `aiStyle` on `draftMessageEmpty`) unless the script has `account.read(draft)`.
   - `updateServiceNotification` never reaches listeners or interceptors; interceptors also never see messages from 777000 or (without `account.read(draft)`) `updateDraftMessage`; those pass through untouched.
   - a middleware can't replace a result that had hidden data: the original goes to tele and a warning says changing it needs `unsafe.disableApiFiltering`.
@@ -1541,7 +1541,7 @@ methods that destroy data or spend money are only covered by an exact entry nami
 - **grant:** an exact `call(<method>)` or `interceptRpc(<method>)` entry; such an entry is dangerous tier and shows in bold in the consent box.
 - **throws:** `TeleError` `not-granted` naming the exact entry, e.g. `tg.call(channels.deleteHistory) needs the grant 'call(channels.deleteHistory)'`.
 - **notes:**
-  - the list (the same one tele's MTProto console warns about): `account.deleteAccount`, `account.resetAuthorization`, `auth.resetAuthorizations`, `auth.logOut`, `account.updatePasswordSettings`, `channels.deleteChannel`, `channels.deleteHistory`, `messages.deleteHistory`, `messages.deleteChat`, `messages.deleteMessages`, `channels.deleteMessages`, `messages.editChatCreator`, `channels.deleteParticipantHistory`, `messages.deleteSavedHistory`, `messages.deleteScheduledMessages`, `photos.deletePhotos`, `stories.deleteStories`, `stickers.deleteStickerSet`, `contacts.deleteContacts`, `contacts.deleteByPhones`, `channels.leaveChannel`, `messages.deleteChatUser`, `account.setAccountTTL`, `payments.sendStarsForm`, `payments.sendPaymentForm`, `payments.transferStarGift`, `payments.convertStarGift`, `payments.upgradeStarGift`, `payments.updateStarGiftPrice`, `payments.resolveStarGiftOffer`, `payments.sendStarGiftOffer`, `payments.craftStarGift`, `messages.sendPaidReaction`, `payments.fulfillStarsSubscription`.
+  - the list (the same one tele's MTProto console warns about): `account.deleteAccount`, `account.resetAuthorization`, `auth.resetAuthorizations`, `auth.logOut`, `account.updatePasswordSettings`, `channels.deleteChannel`, `channels.deleteHistory`, `messages.deleteHistory`, `messages.deleteChat`, `messages.deleteMessages`, `channels.deleteMessages`, `messages.editChatCreator`, `channels.deleteParticipantHistory`, `messages.deleteSavedHistory`, `messages.deleteScheduledMessages`, `photos.deletePhotos`, `stories.deleteStories`, `stickers.deleteStickerSet`, `contacts.deleteContacts`, `contacts.deleteByPhones`, `channels.leaveChannel`, `messages.deleteChatUser`, `account.setAccountTTL`, `agent.disconnect`, `fragment.assignUsername`, `payments.sendStarsForm`, `payments.sendPaymentForm`, `payments.transferStarGift`, `payments.convertStarGift`, `payments.upgradeStarGift`, `payments.updateStarGiftPrice`, `payments.resolveStarGiftOffer`, `payments.sendStarGiftOffer`, `payments.craftStarGift`, `messages.sendPaidReaction`, `payments.fulfillStarsSubscription`.
   - plus any method whose name contains `.delete` or `leave`, or ends in `TTL` (unless it's a getter like `getDefaultHistoryTTL`).
   - takeover methods among them (`auth.*`, `account.deleteAccount`...) also need `unsafe.disableApiFiltering`.
   - `account.write(delete)` is the exception: it allows `messages.deleteMessages` and `channels.deleteMessages` through `tg.call`, because deleting messages is what that grant means.
@@ -1705,6 +1705,7 @@ lets the script see, change or stop what you send before it leaves.
 - **throws:** `TeleError` `not-granted` (`tg.interceptSendMessage needs the grant 'interceptSendMessage'`).
 - **notes:**
   - secret chats never reach scripts.
+  - voice and video messages are never intercepted.
 
 Example:
 
@@ -3052,6 +3053,7 @@ lets the script stand in for telegram's ai features: translation, summaries, "Re
 - **unlocks:** `tg.ai.registerProvider`.
 - **throws:** `TeleError` `not-granted` (`tg.ai.registerProvider needs the grant 'ai.provide'`).
 - **notes:**
+  - transcription while you're recording runs on your device and never reaches providers.
   - the script sees only what you ask a feature to work on: the message you translate, summarize or transcribe, the text you rewrite. it reads nothing else with this grant.
   - it counts as a grant that reads your data for the "can read your data and send it to the internet" line.
 
@@ -6361,7 +6363,7 @@ sends any telegram api method as this account and resolves with the decoded resu
 - **returns:** a promise of the method's result type, decoded: objects as `{ _, ...fields }`, `Vector<int>` as `number[]`, `Vector<User>` as an array, `Bool` as `boolean`.
 - **throws:**
   - `TypeError` synchronously (inside an `async` function that becomes a rejection) for a request that doesn't encode, with a dotted path: `a request needs a _ with the method name`, `<x> is not a method in the schema`, `messages.sendMessage.peer: is required`, `users.getUsers.id[0]: inputPeerSelf is a InputPeer, not a InputUser`, and the rest under "tl: encoding errors". also `tg.call needs a request object` and `tg.call: dc is a data center id`.
-  - `TeleError` `forbidden` for methods that can take over the account (everything `auth.*`, passkeys, `account.registerDevice` / `unregisterDevice`, `account.deleteAccount`, `account.changePhone`, `account.getAuthorizations`, `account.resetAuthorization`, `account.acceptAuthorization`, `account.verifyPhone`, `account.verifyEmail`, `account.resetPassword`, `account.updatePasswordSettings`, `messages.requestUrlAuth`, `messages.acceptUrlAuth`), whatever the grants say: `tg.call(<method>) can take over the account, it needs the grant 'unsafe.disableApiFiltering'`.
+  - `TeleError` `forbidden` for methods that can take over the account (everything `auth.*`, passkeys, `account.registerDevice` / `unregisterDevice`, `account.deleteAccount`, `account.changePhone`, `account.getAuthorizations`, `account.resetAuthorization`, `account.acceptAuthorization`, `account.verifyPhone`, `account.verifyEmail`, `account.resetPassword`, `account.updatePasswordSettings`, `account.requestSimBind`, `account.confirmSimBind`, `account.requestSimBindOutbound`, `account.confirmSimBindOutbound`, `account.requestSimBindNative`, `account.confirmSimBindNative`, `account.reportSimStatus`, `account.reportSimState`, `account.reportSimBindDiagnostics`, `agent.connect`, `messages.requestUrlAuth`, `messages.acceptUrlAuth`), whatever the grants say: `tg.call(<method>) can take over the account, it needs the grant 'unsafe.disableApiFiltering'`.
   - `TeleError` `not-granted` with `grant` set to the exact token to add: `tg.call(users.getUsers) needs the grant 'account.read(peers)'`. dangerous methods (anything with `.delete` or `leave` in the name, `*TTL` setters, payments, gift transfers and the rest of tele's console list) are only covered by their exact name, e.g. `call(messages.deleteMessages)`; `call`, `call(messages.*)` never cover them.
   - rejects with `RpcError` for a server error: `code` is the number (400, 420…), `type` and `message` the error string (`USERNAME_NOT_OCCUPIED`, `FLOOD_WAIT_17`). `FLOOD_WAIT_X`, `FLOOD_PREMIUM_WAIT_X` and `SLOWMODE_WAIT_X` also set `seconds`.
   - rejects with `RpcError` `code: 0` and `can't read the result: ...` when the answer doesn't decode.
@@ -6703,7 +6705,7 @@ calls `listener(update, peers)` for every update of those types tele receives, a
 - **notes:**
   - what arrives: pushed updates, `updates.getDifference` / `getChannelDifference` results, and the `Updates` returned by tele's own requests and by script `tg.call`s (the latter two only for requests that left while a listener existed).
   - containers are unwrapped: each inner update of `updates`, `updatesCombined` and differences is delivered on its own with `peers` from the container. `updateShort` delivers the inner update with empty peers. `updateShortMessage`, `updateShortChatMessage` and `updateShortSentMessage` come as they are (their `_` is the short type), with empty peers.
-  - difference `newMessages` arrive as synthesized `{ _: 'updateNewMessage' | 'updateNewChannelMessage', message, pts: 0, ptsCount: 0 }`; `pts: 0` marks them. deletions made in this tele (the delete menu, `tg.deleteMessages`) arrive as synthesized `updateDeleteMessages` / `updateDeleteChannelMessages` with `pts: 0` right before tele removes the messages.
+  - difference `newMessages` arrive as synthesized `{ _: 'updateNewMessage' | 'updateNewChannelMessage', message, pts: 0, ptsCount: 0 }`; `pts: 0` marks them. deletions made in this tele (the delete menu, `tg.deleteMessages`) arrive as synthesized `updateDeleteMessages` / `updateDeleteChannelMessages` with `pts: 0` right before tele removes the messages. deleting only for yourself in private chats and basic groups from the delete menu arrives about 5 s later, after the undo window, and not at all if undone.
   - never delivered: `updatesTooLong`, the contents of `differenceTooLong` / `channelDifferenceTooLong`, and `updateServiceNotification` (unless `unsafe.disableApiFiltering`, even with `'*'`).
   - tele doesn't catch up at start: it calls `updates.getState` and reloads the chat list, so whatever happened while tele was closed never reaches listeners. fetch history in `setup` if you must not miss anything.
   - order: registration order across all names, so a `'*'` listener registered first runs first. registering inside a listener is fine; the running dispatch uses the list as it was.
@@ -7185,7 +7187,7 @@ calls `callback` when messages are deleted (`updateDeleteMessages`, `updateDelet
 - **throws:** `TypeError: tg.onMessageDeleted(function)`; `TeleError` `not-granted`: `tg.onMessageDeleted needs the grant 'onUpdate(delete_message)'`.
 - **notes:**
   - outside channels telegram doesn't say where the messages were: `chatId` is `null` and ids are account-wide.
-  - deletions made in this tele (the delete menu, `tg.deleteMessages`, `message.delete()`) arrive as a synthetic update right before tele removes them; the server never sends those back.
+  - deletions made in this tele (the delete menu, `tg.deleteMessages`, `message.delete()`) arrive as a synthetic update right before tele removes them; the server never sends those back. deleting only for yourself in private chats and basic groups from the delete menu arrives about 5 s later, after the undo window, and not at all if undone.
   - the dropped placeholders `interceptUpdate` creates are empty `updateDeleteMessages` and produce an event with no ids.
 
 Example:
@@ -7275,7 +7277,7 @@ which tele, Telegram Desktop and MTProto layer the script runs on.
 Example:
 
 ```ts
-if (tg.version.layer < 237) console.warn('this tele is older than the TL layer this script was written for')
+if (tg.version.layer < 239) console.warn('this tele is older than the TL layer this script was written for')
 ```
 
 ### type TeleVersion
@@ -7290,7 +7292,7 @@ export interface TeleVersion {
 
 - **fields:**
   - `tele` (`number`): the tele release number, `32` for tele 32; `0` in a local build.
-  - `telegram` (`string`): the Telegram Desktop version tele is built on, as `major.minor.patch` (`'7.5.2'`).
+  - `telegram` (`string`): the Telegram Desktop version tele is built on, as `major.minor.patch` (`'7.6.0'`).
   - `layer` (`number`): the MTProto layer of the bundled schema, the one `tg.call` speaks.
 - **notes:** to refuse older releases before anything runs, use [definition.requires](#definitionrequires).
 
@@ -10698,7 +10700,9 @@ registers a middleware for outgoing sends of the given kinds (text by default).
   - budgets: 200 ms for each synchronous turn, 60 s in total. a throw, a rejection, another return value or running over 60 s is a fault (`took longer than 60 s, the message was not sent`) and the message is not sent.
   - `'drop'`: the message is gone (for text, the field was already cleared; a rich message's local copy is removed). `'local'`: text only; the send is dropped and the (possibly edited) text becomes a local message in that chat, replying to the same message. it calls `tg.addLocalMessage`, so `'local'` needs `display(local)`. `'local'` for any other kind, or without `display(local)` (the `not-granted` rejection), is a fault (counted toward the switch-off) and nothing is sent; the typed text is gone like with `'drop'`.
   - after the chain, tele continues as usual with the changed message (its own processing, the local copy, the request); `interceptRpc` middlewares then see the actual request.
-  - secret chats are never intercepted. `tg.sendMessage` and other script sends never come here.
+  - secret chats and voice and video messages are never intercepted. `tg.sendMessage` and other script sends never come here.
+  - calcmula (`= 2+2`) runs first on text and file captions: the script sees the result. stickers, gifs and photos show the query.
+  - a held paid message goes out as soon as the script lets it through, without telegram's undo window.
   - when the script stops while holding a send, the send goes on as it was.
 
 Example:
@@ -17337,7 +17341,7 @@ tg.registerMessageAction({
 openSettings(section?: SettingsSection): void
 ```
 
-opens a settings section, a page of tele's own settings, the Money window or the Scripts manager.
+opens a settings section, a page of tele's own settings, the Money window, the Gift Market or the Scripts manager.
 
 - **grant:** none.
 - **parameters:**
@@ -17346,8 +17350,8 @@ opens a settings section, a page of tele's own settings, the Money window or the
 - **throws:**
   - `TypeError: tg.ui.openSettings: '<name>' isn't a settings section, expected one of main, chat, …` for anything else (the message lists every valid name).
   - `TeleError` `forbidden` (`tele is locked`) while tele is locked with its passcode, for every section.
-  - `TeleError` `unsupported` (`tg.ui.openSettings: Money is off`) for `'money'` when Money isn't available: turned off in tele's settings or not offered to this account.
-  - `TeleError` `forbidden` (`Money is locked`) for `'money'` while tele's local password guards sending grams and isn't entered.
+  - `TeleError` `unsupported` (`tg.ui.openSettings: Money is off`) for `'money'` and `'gifts'` when Money isn't available: turned off in tele's settings or not offered to this account.
+  - `TeleError` `forbidden` (`Money is locked`) for `'money'` and `'gifts'` while tele's local password guards sending grams and isn't entered.
   - `TeleError` `unsupported` (`this account has no window`).
 - **notes:** the checks run again when the section opens on the next turn; if tele got locked in between, nothing opens.
 
@@ -17363,9 +17367,10 @@ tg.registerChatAction({ id: 'privacy', text: 'privacy settings', onClick: () => 
 export type SettingsSection =
   | 'main' | 'chat' | 'notifications' | 'privacy' | 'advanced' | 'folders'
   | 'calls' | 'information' | 'premium' | 'sessions' | 'blocked' | 'shortcuts'
+  | 'language' | 'power'
   | 'tele' | 'tele/interface' | 'tele/chats' | 'tele/messages' | 'tele/sending'
   | 'tele/notifications' | 'tele/menus' | …
-  | 'money' | 'scripts'
+  | 'money' | 'gifts' | 'scripts'
 ```
 
 everything `tg.ui.openSettings` can open. `tele.d.ts` lists the exact `tele/…` names of the running tele.
@@ -17383,9 +17388,12 @@ everything `tg.ui.openSettings` can open. `tele.d.ts` lists the exact `tele/…`
   - `'sessions'`: active sessions (devices).
   - `'blocked'`: the blocked users list.
   - `'shortcuts'`: keyboard shortcuts.
+  - `'language'`: the interface language.
+  - `'power'`: power saving: animations and effects.
   - `'tele'`: tele's own settings page.
   - `'tele/<page>'`: one page of tele's settings, by the same path as its `tg://settings/tele/<page>` link: `interface`, `chats`, `messages`, `sending`, `notifications`, `menus` and the others. `'tele/new'` is the "What's new" page; `'tele/server'`, `'tele/backup'` and `'tele/updates'` open the tele page.
   - `'money'`: the Money window.
+  - `'gifts'`: the Gift Market.
   - `'scripts'`: the Scripts manager.
 - **notes:** before tele 32, `'tele'` opened the "What's new" page; it opens tele's settings page now, and `'tele/new'` opens "What's new".
 
@@ -19190,7 +19198,7 @@ places no script sees, changes or clicks, whatever it was granted.
 
 - **grant:** none unlocks them.
 - **notes:**
-  - the Money window and everything in it (keys, recovery words, send and confirm boxes), and Money boxes that open in a chat window: buying, selling and offering on-chain gifts, their confirmations, withdrawing an offer, the "key changed" box, and the recovery phrase and import boxes wherever they open.
+  - the Money window and everything in it (keys, recovery words, send and confirm boxes), and Money boxes that open in a chat window: buying, selling and offering on-chain gifts, their confirmations, withdrawing an offer, the confirmation for buying a gift from the market, the box where you enter an AI provider key, the "key changed" box, and the recovery phrase and import boxes wherever they open.
   - the Scripts manager and the script permissions box, wherever it opens.
   - local passcode boxes and the passcode lock screen, tele's local password prompts, and every password field anywhere.
   - the login screens and the two-step verification password boxes and settings pages.

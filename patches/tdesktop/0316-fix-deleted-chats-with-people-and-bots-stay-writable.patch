@@ -4063,10 +4063,10 @@ index 654b728b87736c4299c56167d15d8c5e39cf7ac4..f78308dda2600cd993d4ede2f89141f2
  	} else if (const auto user = peer->asUser()) {
  		if (user->isInaccessible()) {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index 6554b95a89af49ba8612a695038fe7fabc813388..6b9969454544b393441877cc44be130d36f681be 100644
+index ef6a6c8df91fc59f1886a2e05c763351ba54aba4..268d45a09927960cdc7181141b5fdcaab56ee185 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -7411,10 +7411,7 @@ bool HistoryWidget::isReportMessages() const {
+@@ -7649,10 +7649,7 @@ bool HistoryWidget::isReportMessages() const {
  }
  
  bool HistoryWidget::isBlocked() const {
@@ -4079,10 +4079,10 @@ index 6554b95a89af49ba8612a695038fe7fabc813388..6b9969454544b393441877cc44be130d
  
  bool HistoryWidget::isJoinChannel() const {
 diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.cpp b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
-index d09cbae4690330ed659d258ba20753640dba5037..8f47e88a1895f6879935e27a52e76a955c95238d 100644
+index a1a3b920aac22ce2c5aaa75b9136e23554def9f1..e7496d21a53041c28dc32d0f486cf9ea8442076e 100644
 --- a/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 +++ b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
-@@ -803,7 +803,7 @@ void SetupKeptChats(not_null<Main::Session*> session) {
+@@ -805,7 +805,7 @@ void SetupKeptChats(not_null<Main::Session*> session) {
  	) | rpl::on_next([=](not_null<HistoryItem*> item) {
  		const auto history = item->history();
  		if (IsKeptHistory(history)
@@ -4091,7 +4091,7 @@ index d09cbae4690330ed659d258ba20753640dba5037..8f47e88a1895f6879935e27a52e76a95
  			&& !IsKeptDeleted(item)
  			&& Accessible(history->peer)) {
  			UnmarkChat(history);
-@@ -845,16 +845,33 @@ bool IsKeptThread(const Data::Thread *thread) {
+@@ -847,16 +847,33 @@ bool IsKeptThread(const Data::Thread *thread) {
  	return false;
  }
  

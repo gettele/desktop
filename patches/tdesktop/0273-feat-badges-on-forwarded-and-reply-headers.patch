@@ -9,11 +9,11 @@ Subject: [PATCH] feat: badges on forwarded and reply headers
  .../history/history_item_components.h         |   3 +-
  .../history/view/history_view_message.cpp     |  17 +
  .../history/view/history_view_message.h       |   1 +
- .../history/view/history_view_reply.cpp       |  11 +-
+ .../history/view/history_view_reply.cpp       |  12 +-
  .../history/view/history_view_reply.h         |   1 +
  .../SourceFiles/tele/tele_bubble_badges.cpp   | 131 ++++
  .../SourceFiles/tele/tele_bubble_badges.h     |  14 +
- 9 files changed, 582 insertions(+), 293 deletions(-)
+ 9 files changed, 583 insertions(+), 293 deletions(-)
 
 diff --git a/Telegram/Resources/tele/changelog_history.json b/Telegram/Resources/tele/changelog_history.json
 index 0cb04b7cdd915dbb70efe36850117f6c2659190d..41a80d836a38aeb9608ebd5a5955f34980e67f09 100644
@@ -2697,7 +2697,7 @@ index 0cb04b7cdd915dbb70efe36850117f6c2659190d..41a80d836a38aeb9608ebd5a5955f349
  			]
  		}
 diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
-index 430f4a473260f8eb12a9159fff507e8ebebd7b89..062e20363d8c6e134b0bf66aeff227c82db4cddc 100644
+index 49456eaa8e0a084e7e0df132d5e1b919737cde1e..843ab2fe89e61038479f0950d6f448c0f1c3208e 100644
 --- a/Telegram/SourceFiles/history/history_item_components.cpp
 +++ b/Telegram/SourceFiles/history/history_item_components.cpp
 @@ -6,6 +6,7 @@ For license and copyright information please follow this link:
@@ -2738,10 +2738,10 @@ index 430f4a473260f8eb12a9159fff507e8ebebd7b89..062e20363d8c6e134b0bf66aeff227c8
 -		context);
 +		Tele::WithBadgeObjects(std::move(context), st::fwdTextStyle));
  
- 	text.setLink(
- 		1,
+ 	text.setLink(1, sourceLink());
+ 	if (via) {
 diff --git a/Telegram/SourceFiles/history/history_item_components.h b/Telegram/SourceFiles/history/history_item_components.h
-index 35244a8c8e9f30c5a373310146ee45075ae2a4bc..0930d428f7248cdc23f904be62aa16fde03706b9 100644
+index dc8f9a486983306d5140ebd00c3dd364ef451fb8..5cd8aa58adf02525b0f40f2ff67e3263458ec408 100644
 --- a/Telegram/SourceFiles/history/history_item_components.h
 +++ b/Telegram/SourceFiles/history/history_item_components.h
 @@ -210,7 +210,8 @@ struct HistoryMessageForwarded
@@ -2751,14 +2751,14 @@ index 35244a8c8e9f30c5a373310146ee45075ae2a4bc..0930d428f7248cdc23f904be62aa16fd
 -		TextWithEntities userpic = {}) const;
 +		TextWithEntities userpic = {},
 +		bool badges = false) const;
+ 	[[nodiscard]] ClickHandlerPtr sourceLink() const;
  
  	[[nodiscard]] bool forwardOfForward() const {
- 		return savedFromSender || savedFromHiddenSenderInfo;
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index 50eda7ffceca0dfa8b8ed184f7ba03b192916684..9c5d076108fc19533db96cbaa190b062f7bd4de4 100644
+index d0ee25bffa763f436816588d1dfa50ff3dc29923..5ad4673d902f869edc9473c3b95e3930dd3de922 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -1441,6 +1441,11 @@ QRect Message::effectIconGeometry() const {
+@@ -1405,6 +1405,11 @@ QRect Message::effectIconGeometry() const {
  
  QSize Message::performCountOptimalSize() {
  	const auto item = data();
@@ -2770,7 +2770,7 @@ index 50eda7ffceca0dfa8b8ed184f7ba03b192916684..9c5d076108fc19533db96cbaa190b062
  
  	const auto replyData = item->Get<HistoryMessageReply>();
  
-@@ -2356,6 +2361,18 @@ void Message::draw(QPainter &p, PaintContext context) const {
+@@ -2376,6 +2381,18 @@ void Message::draw(QPainter &p, PaintContext context) const {
  			}
  		}
  	}
@@ -2790,10 +2790,10 @@ index 50eda7ffceca0dfa8b8ed184f7ba03b192916684..9c5d076108fc19533db96cbaa190b062
  		p.translate(-gestureShift, 0);
  		if (context.reactionInfo && context.reactionInfo->effectPaint) {
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.h b/Telegram/SourceFiles/history/view/history_view_message.h
-index 1c83e4cfc4c7e831ee3d1d25454f6e42ed0851a3..a45f39e3c6b2544767a5b64a4ed7fd01e53b8a6e 100644
+index e98700dbaebd962157a10131fd4c18c593bac576..883485b6a168135308a5442a443528ff82ee40a6 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.h
 +++ b/Telegram/SourceFiles/history/view/history_view_message.h
-@@ -562,6 +562,7 @@ private:
+@@ -629,6 +629,7 @@ private:
  	mutable std::unique_ptr<Ui::Text::CustomEmoji> _fromNameVerification;
  	mutable std::unique_ptr<FromNameStatus> _fromNameStatus;
  	mutable uint64 _fromNameBadges = 0;
@@ -2802,7 +2802,7 @@ index 1c83e4cfc4c7e831ee3d1d25454f6e42ed0851a3..a45f39e3c6b2544767a5b64a4ed7fd01
  	mutable uint32 _fromNameVersion : 16 = 0;
  	uint32 _nonTextMaxWidth : 16 = 0;
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
-index 859e2045968b4030be6ff42c24a7c00efc97d9dd..3be8658b0d146793c24a699954df677827e3486d 100644
+index f2e2a0b847e687b1d770ba8245fd1af756a06722..9c206a0c83146ea034032dc57e860b36be7752f9 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
 @@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -2813,17 +2813,18 @@ index 859e2045968b4030be6ff42c24a7c00efc97d9dd..3be8658b0d146793c24a699954df6778
  #include "tele/tele_shot_sharp.h"
  #include "tele/tele_spoilers.h"
  
-@@ -621,7 +622,8 @@ bool Reply::isNameUpdated(
- 		return true;
+@@ -742,7 +743,9 @@ bool Reply::isNameUpdated(
  	}
- 	if (const auto from = sender(view, data)) {
--		if (_nameVersion < from->nameVersion()) {
-+		if (_nameVersion < from->nameVersion()
-+			|| _badges != ::Tele::BubbleBadgesKey(from)) {
+ 	const auto from = sender(view, data);
+ 	const auto watched = (plain && !from) ? _colorPeer : from;
+-	if (watched && _nameVersion < watched->nameVersion()) {
++	if (watched
++		&& (_nameVersion < watched->nameVersion()
++			|| (!plain && _badges != ::Tele::BubbleBadgesKey(watched)))) {
+ 		if (!plain) {
  			updateName(view, data, from);
- 			return true;
  		}
-@@ -677,7 +679,9 @@ void Reply::updateName(
+@@ -800,7 +803,9 @@ void Reply::updateName(
  	if (displayAsExternal && !groupNameAdded && !fields.storyId) {
  		nameFull.append(PeerEmoji(sender));
  	}
@@ -2834,7 +2835,7 @@ index 859e2045968b4030be6ff42c24a7c00efc97d9dd..3be8658b0d146793c24a699954df6778
  	if (groupNameAdded) {
  		nameFull.append(' ').append(PeerEmoji(externalPeer));
  		nameFull.append(externalPeer->name());
-@@ -699,9 +703,10 @@ void Reply::updateName(
+@@ -822,9 +827,10 @@ void Reply::updateName(
  		st::fwdTextStyle,
  		nameFull,
  		Ui::NameTextOptions(),
@@ -2847,10 +2848,10 @@ index 859e2045968b4030be6ff42c24a7c00efc97d9dd..3be8658b0d146793c24a699954df6778
  	const auto nameMaxWidth = previewSkip
  		+ _name.maxWidth()
 diff --git a/Telegram/SourceFiles/history/view/history_view_reply.h b/Telegram/SourceFiles/history/view/history_view_reply.h
-index 3b7f213ec14fdbe014040252a8556b1e52868e87..37d146a040b58d10c2fad74b57f5bc716efabc42 100644
+index a0e2e602d30fcc2e7e0c785c12519c6b9f48d133..84dc6d7ab260520539e1f17237982f1f52e927be 100644
 --- a/Telegram/SourceFiles/history/view/history_view_reply.h
 +++ b/Telegram/SourceFiles/history/view/history_view_reply.h
-@@ -166,6 +166,7 @@ private:
+@@ -195,6 +195,7 @@ private:
  	mutable int _minHeight = 0;
  	mutable int _height = 0;
  	mutable int _nameVersion = 0;

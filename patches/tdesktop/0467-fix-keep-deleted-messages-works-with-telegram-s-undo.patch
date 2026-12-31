@@ -1,0 +1,300 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:15 +0300
+Subject: [PATCH] fix: keep deleted messages works with telegram's undo
+
+---
+ Telegram/SourceFiles/dialogs/dialogs_undo.cpp | 21 ++++++++++--
+ Telegram/SourceFiles/history/history_undo.cpp | 12 ++++++-
+ Telegram/SourceFiles/tele/tele_deleted.cpp    | 34 +++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_deleted.h      | 11 ++++++
+ Telegram/SourceFiles/tele/tele_ghost.cpp      |  6 +++-
+ Telegram/SourceFiles/tele/tele_kept_chats.cpp | 20 +++++++++++
+ Telegram/SourceFiles/tele/tele_kept_chats.h   | 15 ++++++++
+ 7 files changed, 115 insertions(+), 4 deletions(-)
+
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_undo.cpp b/Telegram/SourceFiles/dialogs/dialogs_undo.cpp
+index 00c586975f93abe070bb6364f2e39cc422c81544..4a6f2e07f6049f8a1983dad63f0871edac257ce5 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_undo.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_undo.cpp
+@@ -18,6 +18,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
++#include "tele/tele_kept_chats.h"
++#include "tele/tele_options.h"
+ #include "window/window_controller.h"
+ #include "window/window_separate_id.h"
+ #include "window/window_session_controller.h"
+@@ -62,9 +64,13 @@ void DeleteChatsWithUndo(
+ 		return;
+ 	}
+ 	const auto session = &chats.front().peer->session();
++	auto kept = base::flat_set<not_null<PeerData*>>();
+ 	for (const auto &[peer, revoke, stopBot] : chats) {
+ 		Core::App().closeChatFromWindows(peer);
+-		session->data().history(peer)->setPendingRemoval(true);
++		if (Tele::IsKeptChat(peer)) {
++			kept.emplace(peer);
++		}
++		session->data().history(peer)->setPendingRemoval(!Tele::NoUndo());
+ 	}
+ 	auto action = Window::UndoAction{
+ 		.text = tr::marked(DeleteText(chats)),
+@@ -75,6 +81,9 @@ void DeleteChatsWithUndo(
+ 				const auto allowed = channel
+ 					? channel->canDelete()
+ 					: !chat || chat->amCreator();
++				const auto spare = Tele::KeptChatSpare(
++					session->data().history(peer),
++					kept.contains(peer));
+ 				if (revoke && !allowed) {
+ 					session->data().history(peer)->setPendingRemoval(false);
+ 				} else if (confirmed) {
+@@ -142,6 +151,9 @@ void DeleteThreadWithUndo(not_null<Data::Thread*> thread) {
+ 
+ 	if (thread->pendingRemoval()) {
+ 		return;
++	} else if (Tele::NoUndo()) {
++		Api::DeleteThread(thread);
++		return;
+ 	}
+ 	const auto session = &thread->session();
+ 	const auto weak = base::make_weak(thread);
+@@ -168,13 +180,18 @@ void DeleteThreadWithUndo(not_null<Data::Thread*> thread) {
+ 		return;
+ 	}
+ 	thread->setPendingRemoval(true);
++	const auto kept = Tele::IsKeptThread(thread);
+ 	auto action = Window::UndoAction{
+ 		.text = (thread->asTopic()
+ 			? tr::lng_undo_topic_deleted
+ 			: tr::lng_undo_sublist_deleted)(tr::now, tr::marked),
+ 		.commit = [=] {
+ 			if (const auto strong = weak.get()) {
+-				Api::DeleteThread(strong);
++				if (Tele::KeptWhilePending(strong, kept)) {
++					strong->setPendingRemoval(false);
++				} else {
++					Api::DeleteThread(strong);
++				}
+ 			}
+ 		},
+ 		.undo = [=] {
+diff --git a/Telegram/SourceFiles/history/history_undo.cpp b/Telegram/SourceFiles/history/history_undo.cpp
+index 792bee28ecc396efb3b980ce5a0628d4ff85cda8..47eaa0f97f163986b81d670084276a266b134773 100644
+--- a/Telegram/SourceFiles/history/history_undo.cpp
++++ b/Telegram/SourceFiles/history/history_undo.cpp
+@@ -16,6 +16,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
++#include "tele/tele_deleted.h"
++#include "tele/tele_options.h"
+ #include "window/window_undo_toast.h"
+ 
+ namespace HistoryView {
+@@ -31,6 +33,11 @@ void Schedule(
+ 	Expects(!removals.empty());
+ 
+ 	const auto session = &removals.front().history->session();
++	if (Tele::NoUndo()) {
++		commit();
++		session->data().sendHistoryChangeNotifications();
++		return;
++	}
+ 	const auto pending = &session->data().histories().pendingMessages();
+ 	const auto chat = (removals.size() == 1)
+ 		? removals.front().history->peer.get()
+@@ -149,7 +156,10 @@ void DeleteMessagesWithUndo(
+ 		tr::now,
+ 		lt_count,
+ 		selected.size());
+-	const auto remove = [=] { perform(selected); };
++	const auto kept = Tele::KeptDeletedAmong(session, selected);
++	const auto remove = [=] {
++		perform(Tele::PrepareOwnDelete(session, selected, kept));
++	};
+ 	Schedule(std::move(removals), text, remove, source);
+ }
+ 
+diff --git a/Telegram/SourceFiles/tele/tele_deleted.cpp b/Telegram/SourceFiles/tele/tele_deleted.cpp
+index 50d502c68cbfb7081d5a48b6fa806427181ad9ba..69580cf672028b9fba433a78924ca20e4889ca14 100644
+--- a/Telegram/SourceFiles/tele/tele_deleted.cpp
++++ b/Telegram/SourceFiles/tele/tele_deleted.cpp
+@@ -525,6 +525,40 @@ void KeepOwnDeleted(std::vector<not_null<HistoryItem*>> &items) {
+ 	Keep(items, true, false);
+ }
+ 
++base::flat_set<FullMsgId> KeptDeletedAmong(
++		not_null<Main::Session*> session,
++		const MessageIdsList &ids) {
++	auto result = base::flat_set<FullMsgId>();
++	for (const auto &id : ids) {
++		const auto item = session->data().message(id);
++		if (item && IsKeptDeleted(item)) {
++			result.emplace(id);
++		}
++	}
++	return result;
++}
++
++MessageIdsList PrepareOwnDelete(
++		not_null<Main::Session*> session,
++		MessageIdsList ids,
++		const base::flat_set<FullMsgId> &keptBefore) {
++	if (!KeepDeletedMessages() || !KeepDeletedOwn()) {
++		return ids;
++	}
++	for (const auto &id : KeptDeletedAmong(session, ids)) {
++		if (keptBefore.contains(id)) {
++			continue;
++		}
++		const auto item = session->data().message(id);
++		if (KeptInferred(item)) {
++			UnkeepDeleted(item);
++		} else {
++			ids.erase(ranges::remove(ids, id), end(ids));
++		}
++	}
++	return ids;
++}
++
+ void KeepWithChat(std::vector<not_null<HistoryItem*>> &items, bool own) {
+ 	Keep(items, own, true);
+ }
+diff --git a/Telegram/SourceFiles/tele/tele_deleted.h b/Telegram/SourceFiles/tele/tele_deleted.h
+index fd9b9cfab6774b73dbb6ff4286b575f1a3b5e83d..ad052abc5d2c11d9ece2cf99102515bf1e2618a9 100644
+--- a/Telegram/SourceFiles/tele/tele_deleted.h
++++ b/Telegram/SourceFiles/tele/tele_deleted.h
+@@ -5,6 +5,10 @@
+ class History;
+ class HistoryItem;
+ 
++namespace Main {
++class Session;
++} // namespace Main
++
+ namespace Api {
+ struct SearchResult;
+ } // namespace Api
+@@ -25,6 +29,13 @@ namespace Tele {
+ 
+ void KeepDeleted(std::vector<not_null<HistoryItem*>> &items);
+ void KeepOwnDeleted(std::vector<not_null<HistoryItem*>> &items);
++[[nodiscard]] base::flat_set<FullMsgId> KeptDeletedAmong(
++	not_null<Main::Session*> session,
++	const MessageIdsList &ids);
++[[nodiscard]] MessageIdsList PrepareOwnDelete(
++	not_null<Main::Session*> session,
++	MessageIdsList ids,
++	const base::flat_set<FullMsgId> &keptBefore);
+ void KeepRecovered(std::vector<not_null<HistoryItem*>> &items);
+ void KeepWithChat(std::vector<not_null<HistoryItem*>> &items, bool own);
+ void MarkKeptWithChat(
+diff --git a/Telegram/SourceFiles/tele/tele_ghost.cpp b/Telegram/SourceFiles/tele/tele_ghost.cpp
+index 593cdc5421ab443a5cc4dbc626e34706af055ef2..664ba901dd4a72bbd7f1740fe3c00b3a73303540 100644
+--- a/Telegram/SourceFiles/tele/tele_ghost.cpp
++++ b/Telegram/SourceFiles/tele/tele_ghost.cpp
+@@ -481,8 +481,12 @@ bool SkipReadInbox(not_null<History*> history, MsgId tillId) {
+ 	if (!HideRead(history->peer)) {
+ 		return false;
+ 	}
++	const auto pending = (history->pendingReadTill() == tillId)
++		? std::make_optional(history->chatListUnreadState().messages)
++		: std::nullopt;
+ 	crl::on_main(&history->session(), [=] {
+-		history->inboxRead(tillId, LocalStillUnread(history, tillId));
++		const auto still = LocalStillUnread(history, tillId);
++		history->inboxRead(tillId, still ? still : pending);
+ 	});
+ 	return true;
+ }
+diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.cpp b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
+index 47c8fddbf1e9654858e5d22b66fdadd53750579f..78014167e0ff17d21f8ac879e185ec5ec866c327 100644
+--- a/Telegram/SourceFiles/tele/tele_kept_chats.cpp
++++ b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
+@@ -76,6 +76,7 @@ struct TopicRecord {
+ };
+ 
+ auto Purging = false;
++const History *Spared = nullptr;
+ 
+ [[nodiscard]] base::flat_map<
+ 		not_null<Main::Session*>,
+@@ -947,6 +948,8 @@ bool DeleteKeptChat(not_null<PeerData*> peer) {
+ 	const auto history = peer->owner().historyLoaded(peer);
+ 	if (!history || !IsKeptHistory(history)) {
+ 		return false;
++	} else if (history == Spared) {
++		return true;
+ 	}
+ 	const auto session = &history->session();
+ 	const auto state = Find(session);
+@@ -970,6 +973,10 @@ bool DeleteKeptChat(not_null<PeerData*> peer) {
+ 	return true;
+ }
+ 
++bool KeptWhilePending(const Data::Thread *thread, bool keptBefore) {
++	return !keptBefore && KeepDeletedOwn() && IsKeptThread(thread);
++}
++
+ void NoteKeptLoadFailed(not_null<History*> history) {
+ 	if (const auto state = Find(&history->session())) {
+ 		state->failedLoads.emplace(history->peer->id);
+@@ -1107,6 +1114,9 @@ bool KeepDeletedTopic(not_null<Data::Forum*> forum, MsgId rootId) {
+ 	const auto own = state->ownTopicDeletes.remove(key);
+ 	if (state->topics.contains(key)
+ 		|| IsKeptHistory(forum->history())) {
++		if (const auto topic = own ? forum->topicFor(rootId) : nullptr) {
++			topic->setPendingRemoval(false);
++		}
+ 		return true;
+ 	} else if (!KeepDeletedChats()
+ 		|| (own && !KeepDeletedOwn())
+@@ -1240,4 +1250,14 @@ void AddKeptChatActions(
+ 	}), u"kept_delete_chat"_q);
+ }
+ 
++KeptChatSpare::KeptChatSpare(not_null<History*> history, bool keptBefore)
++: _was(std::exchange(
++	Spared,
++	KeptWhilePending(history.get(), keptBefore) ? history.get() : nullptr)) {
++}
++
++KeptChatSpare::~KeptChatSpare() {
++	Spared = _was;
++}
++
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.h b/Telegram/SourceFiles/tele/tele_kept_chats.h
+index ff985da16308959351377d4bc1ce80a3c95411c9..fff7122c164c75bd9b51f43117796b43b579bc11 100644
+--- a/Telegram/SourceFiles/tele/tele_kept_chats.h
++++ b/Telegram/SourceFiles/tele/tele_kept_chats.h
+@@ -47,6 +47,9 @@ void SetupKeptChats(not_null<Main::Session*> session);
+ 
+ [[nodiscard]] bool KeepConversation(not_null<PeerData*> peer);
+ [[nodiscard]] bool DeleteKeptChat(not_null<PeerData*> peer);
++[[nodiscard]] bool KeptWhilePending(
++	const Data::Thread *thread,
++	bool keptBefore);
+ void NoteKeptLoadFailed(not_null<History*> history);
+ void NoteLeavingChannel(not_null<ChannelData*> channel);
+ void LeavingChannelFailed(not_null<ChannelData*> channel);
+@@ -78,4 +81,16 @@ void AddKeptChatActions(
+ 	Data::Thread *thread,
+ 	const Ui::Menu::MenuCallback &addAction);
+ 
++class KeptChatSpare final {
++public:
++	KeptChatSpare(not_null<History*> history, bool keptBefore);
++	KeptChatSpare(const KeptChatSpare &) = delete;
++	KeptChatSpare &operator=(const KeptChatSpare &) = delete;
++	~KeptChatSpare();
++
++private:
++	const History *_was = nullptr;
++
++};
++
+ } // namespace Tele

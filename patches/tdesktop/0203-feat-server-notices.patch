@@ -20,10 +20,10 @@ Subject: [PATCH] feat: server notices
  create mode 100644 Telegram/SourceFiles/tele/tele_server_notices.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 9b1436b6dc8fcf3b287893b777e13aeb964f5e94..b0261092bd98ea0e2e9a17caa0e584309948978a 100644
+index ea460ff2f95400ab183c924fc44aa2a138794318..f3e625126d4423754733be1c9107b46f4fa1ff7b 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3237,6 +3237,8 @@ PRIVATE
+@@ -3409,6 +3409,8 @@ PRIVATE
      tele/tele_send_files.h
      tele/tele_send_order.cpp
      tele/tele_send_order.h
@@ -485,7 +485,7 @@ index 22326a1bf2e6d1cd7cfbd51abc4599e0df7e647a..58e1c6e11a6a698924d8ed6fb847cf91
  void NoteCrashReportSent(const QByteArray &result, bool freeze);
  void NoteCameOnline(not_null<UserData*> user);
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 24bfb4b30125a6a72de7cf5807ad9d58d1a1d25f..7d22c422a614cd24a2a52f2a8c4c1e25c8eac61c 100644
+index 2d33fa2a19610d9952d40f490c74da8dacdf531a..be4b5e7e74862b5f29712a00559021aa2a963b81 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -116,6 +116,7 @@ const char kOptionShot[] = "tele-shot";
@@ -527,7 +527,7 @@ index 24bfb4b30125a6a72de7cf5807ad9d58d1a1d25f..7d22c422a614cd24a2a52f2a8c4c1e25
  	MigrateTitleBuild();
  	return TitleTemplateOption.value();
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index d8563a96e031424f539bdad14be66328f95816ec..53ba5c61d299f267d3d29a6d8afa3acabf660683 100644
+index 7372d941c8f27679f8cb20432da4a69163b5a31c..0d69701e48f0edb565d2d44455a01d87adf7d888 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -111,6 +111,7 @@ extern const char kOptionShot[];
@@ -1203,10 +1203,10 @@ index 0000000000000000000000000000000000000000..785dc5ecf18c1cb1ef67902dd7baf38d
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 595cc0b6838e3809331cfa790c872408d8502f42..d2e03972ad35a0a8722951b97e11897a9ecb8f40 100644
+index e04d0e6f4f4c2c501bc9cb2750dc19ebd94d37cc..20ac1e33a2d0a97931a42fada60499a40d2cec99 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -197,6 +197,7 @@ struct Spec {
+@@ -201,6 +201,7 @@ struct Spec {
  		Toggle(kOptionRmbBesideBubble),
  		Toggle(kOptionShot),
  		Toggle(kOptionServerUsernames),

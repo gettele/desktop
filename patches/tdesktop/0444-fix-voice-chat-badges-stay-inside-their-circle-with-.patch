@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Tue, 22 Dec 2026 23:51:31 +0300
+Subject: [PATCH] fix: voice chat badges stay inside their circle with other
+ avatar shapes
+
+---
+ Telegram/SourceFiles/dialogs/dialogs_row.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_row.cpp b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
+index 52d9090b015dfa0fe560ae4ebd0b7268e3998195..71736dd0dd58ce9bc084e7a03599d01f3e158443 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_row.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_row.cpp
+@@ -879,7 +879,7 @@ void Row::paintUserpic(
+ 		? st::dialogsBgActive
+ 		: st::dialogsBg;
+ 	const auto size = st::dialogsCallBadgeSize;
+-	const auto skip = st::dialogsCallBadgeSkip;
++	const auto skip = Tele::AvatarBadgeSkip(st::dialogsCallBadgeSkip);
+ 	p.setOpacity(
+ 		_cornerBadgeUserpic->layersManager.progressForLayer(kTopLayer));
+ 	p.translate(context.st->padding.left(), context.st->padding.top());

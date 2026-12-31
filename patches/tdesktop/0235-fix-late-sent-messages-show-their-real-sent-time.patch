@@ -10,10 +10,10 @@ Subject: [PATCH] fix: late-sent messages show their real sent time
  3 files changed, 32 insertions(+)
 
 diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
-index 4ee51d895acb3f3af84119f6f6e03814b3ac0b9d..a83fdafaa3a125994d1921070c9b368ea13a883d 100644
+index e71d95af3a2549a0b87673e02d752c2da1ea9b78..16094d976c022cdaec6fc8055a81510dff0af687 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -82,6 +82,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_edit_history.h"
@@ -21,7 +21,7 @@ index 4ee51d895acb3f3af84119f6f6e03814b3ac0b9d..a83fdafaa3a125994d1921070c9b368e
  #include "tele/tele_shot.h"
  #include "tgw/tgw_media.h"
  #include "ui/text/format_values.h"
-@@ -2915,6 +2916,7 @@ void HistoryItem::applySentMessage(const MTPDmessage &data) {
+@@ -2944,6 +2945,7 @@ void HistoryItem::applySentMessage(const MTPDmessage &data) {
  	}
  	setPostAuthor(data.vpost_author().value_or_empty());
  	contributeToSlowmode(data.vdate().v);
@@ -29,7 +29,7 @@ index 4ee51d895acb3f3af84119f6f6e03814b3ac0b9d..a83fdafaa3a125994d1921070c9b368e
  	if (isRegular() && wasTypes) {
  		// addToSharedMediaIndex() below writes the message's current
  		// (key, mask); this is its inverse. A type the message keeps at
-@@ -2993,6 +2995,7 @@ void HistoryItem::applySentMessage(
+@@ -3035,6 +3037,7 @@ void HistoryItem::applySentMessage(
  			? existingRichPage->fullPage
  			: nullptr);
  	contributeToSlowmode(data.vdate().v);

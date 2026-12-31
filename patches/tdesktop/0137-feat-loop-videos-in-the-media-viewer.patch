@@ -18,10 +18,10 @@ Subject: [PATCH] feat: loop videos in the media viewer
  create mode 100644 Telegram/SourceFiles/tele/tele_viewer_loop.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 324ef47c9e4ccc4e18a6fb67ed2d276aafa9ea6e..6833cce047f84223ff0b48869b73201c4206f995 100644
+index 18d0b78cc1a7db9e1fad92ce522fc7ceb89a36c3..dd8c8defb711bf866c18151928d14e62e7b3b51e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3163,6 +3163,8 @@ PRIVATE
+@@ -3335,6 +3335,8 @@ PRIVATE
      tele/tele_username_aliases.h
      tele/tele_verify_details.cpp
      tele/tele_verify_details.h
@@ -31,10 +31,10 @@ index 324ef47c9e4ccc4e18a6fb67ed2d276aafa9ea6e..6833cce047f84223ff0b48869b73201c
      tele/tele_view_tl.h
      tele/tele_who_read.cpp
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index 5a915547ed174ca219613cdd15b129a0e91e5918..e95996c8be726d9420bdd6a05d9ee5850388e567 100644
+index 6a53d9106e04644b39196aacccc1f18147c81705..4a689e7f15085594311b898a9463c956ed4c8e8a 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -5676,6 +5676,19 @@ void OverlayWidget::handleStreamingUpdate(Streaming::Update &&update) {
+@@ -5688,6 +5688,19 @@ void OverlayWidget::handleStreamingUpdate(Streaming::Update &&update) {
  		updatePlaybackState();
  		if (base::take(_ttlDeferredClose) == _displayGeneration) {
  			close();
@@ -54,7 +54,7 @@ index 5a915547ed174ca219613cdd15b129a0e91e5918..e95996c8be726d9420bdd6a05d9ee585
  		}
  	});
  }
-@@ -7845,6 +7858,10 @@ void OverlayWidget::handleKeyPress(not_null<QKeyEvent*> e) {
+@@ -7859,6 +7872,10 @@ void OverlayWidget::handleKeyPress(not_null<QKeyEvent*> e) {
  			activateControls();
  			seekRelativeTime(kSeekTimeMsLong);
  			return;
@@ -183,10 +183,10 @@ index 7790618a4a22e21a14b286785e3a193af4c93f16..f479bf9c0762c7edacee53f2491b4688
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 5a251806e5ddae15bcda6935b13ab24adaa18033..11f1688351be85b2428dda3140e9a86c90fe8c6d 100644
+index deb3c617c9a46a83ee23b477196b0e11460c5f23..ff930990ddb9e8463debfb7a33dbeb57866a18d0 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -219,6 +219,7 @@ struct Spec {
+@@ -223,6 +223,7 @@ struct Spec {
  		Internal("tele-hide-calls"),
  		Internal("tele-open-links-in-apps"),
  		Internal(kOptionShotView),

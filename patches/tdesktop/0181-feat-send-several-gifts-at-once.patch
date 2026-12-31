@@ -17,10 +17,10 @@ Subject: [PATCH] feat: send several gifts at once
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_quantity.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7d8a24e9eca6e80a3c8ab4712ea46e65fc5ee054..61857f808cdca469cdaa35af3148875faeadf779 100644
+index a19ca57ba1a8ad346b2a8e571457e7e8aba72dce..f9b708e97c901cceccfc1d176bad32db4ee44398 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3072,6 +3072,8 @@ PRIVATE
+@@ -3244,6 +3244,8 @@ PRIVATE
      tele/tele_full_preview.h
      tele/tele_gif_video.cpp
      tele/tele_gif_video.h
@@ -30,10 +30,10 @@ index 7d8a24e9eca6e80a3c8ab4712ea46e65fc5ee054..61857f808cdca469cdaa35af3148875f
      tele/tele_gifts.h
      tele/tele_ghost.cpp
 diff --git a/Telegram/SourceFiles/boxes/star_gift_box.cpp b/Telegram/SourceFiles/boxes/star_gift_box.cpp
-index 8db2eeb688c3f8dedf73845eb5f5c07bc90a480c..4f6788ffa704a5148ad2e17e39aee9286861d57c 100644
+index bf8dd65b19f03229bc248a4dc740beda64cde66b..23bf8e0da9cd23019b378a25e3331a3328970f77 100644
 --- a/Telegram/SourceFiles/boxes/star_gift_box.cpp
 +++ b/Telegram/SourceFiles/boxes/star_gift_box.cpp
-@@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -77,6 +77,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "settings/sections/settings_credits.h"
  #include "settings/sections/settings_premium.h"
  #include "settings/settings_credits_graphics.h"
@@ -41,7 +41,7 @@ index 8db2eeb688c3f8dedf73845eb5f5c07bc90a480c..4f6788ffa704a5148ad2e17e39aee928
  #include "ui/boxes/about_cocoon_box.h" // Ui::AddUniqueCloseButton
  #include "ui/boxes/boost_box.h"
  #include "ui/boxes/confirm_box.h"
-@@ -5122,6 +5123,11 @@ void SendGiftBox(
+@@ -5180,6 +5181,11 @@ void SendGiftBox(
  	box->setFocusCallback([=] {
  		text->setFocusFast();
  	});
@@ -53,7 +53,7 @@ index 8db2eeb688c3f8dedf73845eb5f5c07bc90a480c..4f6788ffa704a5148ad2e17e39aee928
  	if (stars) {
  		if (costToUpgrade > 0 && !peer->isSelf() && !disallowLimited && !disallowUnique) {
  			const auto stargiftInfo = stars->info;
-@@ -5253,6 +5259,11 @@ void SendGiftBox(
+@@ -5311,6 +5317,11 @@ void SendGiftBox(
  			}, box->lifetime());
  			return;
  		}
@@ -65,7 +65,7 @@ index 8db2eeb688c3f8dedf73845eb5f5c07bc90a480c..4f6788ffa704a5148ad2e17e39aee928
  		const auto copy = state->media; // Let media outlive the box.
  		const auto weak = base::make_weak(box);
  		const auto weakWindow = base::make_weak(window);
-@@ -5325,12 +5336,11 @@ void SendGiftBox(
+@@ -5383,12 +5394,11 @@ void SendGiftBox(
  	} else {
  		SetButtonMarkedLabel(
  			button,
@@ -572,7 +572,7 @@ index 0000000000000000000000000000000000000000..02fec064f56f831029fedbf306e0b3ee
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 915bbbd54fd2b71de0458afff6d2e6b64c41c414..ab7c6524a0a82aff1ea14ce9b691cbe1c9f8e3e3 100644
+index 9e3b2cba216ab2a998afca051399e5399536da29..681c1aefd527db36cb4426c7ac88369bc3c1dcde 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -61,6 +61,7 @@ const char kOptionPinSets[] = "tele-pin-sets";
@@ -607,7 +607,7 @@ index 915bbbd54fd2b71de0458afff6d2e6b64c41c414..ab7c6524a0a82aff1ea14ce9b691cbe1
  	return SeeTgButtonOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 094356a8bd763d6a2372872236e8d7c8239b785e..a0777b45061d628a915fc597bf4884e8a46c74b7 100644
+index cc4818a1db68ac299d10fe89aa7ccc31e4542b1a..90b9051461908e9fa035b8ba0709eda24b357742 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -56,6 +56,7 @@ extern const char kOptionPinSets[];
@@ -627,10 +627,10 @@ index 094356a8bd763d6a2372872236e8d7c8239b785e..a0777b45061d628a915fc597bf4884e8
  [[nodiscard]] bool NoCollectibleTooltip();
  [[nodiscard]] bool PeerIdsWithoutSpaces();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index ee7cc2c3966a81331d94955d9c662c1c007734ed..52e2d0df777008c7d271ec17d9b754516b6a9076 100644
+index 5708b4611005e41c666f6adf9fdc91d3d932bfd2..2b7fde945fee56097dff97c0f9413ea0cc5f0fc8 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -142,6 +142,7 @@ struct Spec {
+@@ -146,6 +146,7 @@ struct Spec {
  		Toggle(kOptionMediaPastLimit),
  		Toggle(kOptionShowGiftIds),
  		Toggle(kOptionShowRegularGiftIds),

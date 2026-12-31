@@ -34,10 +34,10 @@ Subject: [PATCH] feat: show what's new in a local tele chat
  create mode 100644 Telegram/SourceFiles/tele/tele_changelog_section.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3111fad8641b8c119d6456b0c08a1209b6be93f9..51f129f69754e36703c844e3dac847c1aebcab10 100644
+index fa9087cafd190b8f2f52714a3df69eb94f5383a8..1e535b1875d7cb963214bd45c98d5463914c8263 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2992,6 +2992,10 @@ PRIVATE
+@@ -3164,6 +3164,10 @@ PRIVATE
      tele/tele_calls.h
      tele/tele_changelog.cpp
      tele/tele_changelog.h
@@ -268,10 +268,10 @@ literal 0
 HcmV?d00001
 
 diff --git a/Telegram/Resources/qrc/telegram/telegram.qrc b/Telegram/Resources/qrc/telegram/telegram.qrc
-index 95921b15c68fe48098983e3ee63415c7ee32e6ae..2f0182f39275180eede8fe07765aaedfae04813e 100644
+index 1e7119749b0e528e60ac2a8981102ff240bac47a..09ee18473e835f0287fb638855ca57915a665314 100644
 --- a/Telegram/Resources/qrc/telegram/telegram.qrc
 +++ b/Telegram/Resources/qrc/telegram/telegram.qrc
-@@ -9,6 +9,7 @@
+@@ -10,6 +10,7 @@
      <file alias="art/logo_256_no_margin.png">../../art/logo_256_no_margin.png</file>
      <file alias="art/themeimage.jpg">../../art/themeimage.jpg</file>
      <file alias="art/round_placeholder.jpg">../../art/round_placeholder.jpg</file>
@@ -280,10 +280,10 @@ index 95921b15c68fe48098983e3ee63415c7ee32e6ae..2f0182f39275180eede8fe07765aaedf
      <file alias="art/premium/flecks.png">../../art/premium/flecks.png</file>
      <file alias="art/premium/star_texture.svg">../../art/premium/star_texture.svg</file>
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index b4ebc942e3854970c16d075b658cc0bef25dd1a4..8e6c6894d7ea6b7e0bf5394df4ccc5ff04549c6d 100644
+index 66a39caa27bf864b7d9dc2b6a40cbd1a11fc16b1..9a5ee0f89bf69f4588ef3fbcfaca8d4c19bb9a79 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -123,6 +123,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -126,6 +126,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ghost.h"
  #include "tele/tele_inline_via.h"
  #include "tele/tele_calcmula.h"
@@ -291,17 +291,17 @@ index b4ebc942e3854970c16d075b658cc0bef25dd1a4..8e6c6894d7ea6b7e0bf5394df4ccc5ff
  #include "tele/tele_links.h"
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_username_aliases.h"
-@@ -561,6 +562,9 @@ void ApiWrap::toggleHistoryArchived(
+@@ -586,6 +587,9 @@ void ApiWrap::toggleHistoryArchived(
  		not_null<History*> history,
  		bool archived,
  		Fn<void()> callback) {
 +	if (Tele::IsChangelogPeer(history->peer)) {
 +		return;
 +	}
- 	if (const auto already = _historyArchivedRequests.take(history)) {
- 		request(already->first).cancel();
- 	}
-@@ -1302,7 +1306,7 @@ void ApiWrap::requestWallPaper(
+ 	toggleHistoriesArchived({ history }, archived, std::move(callback));
+ }
+ 
+@@ -1389,7 +1393,7 @@ void ApiWrap::requestWallPaper(
  }
  
  void ApiWrap::requestFullPeer(not_null<PeerData*> peer) {
@@ -311,7 +311,7 @@ index b4ebc942e3854970c16d075b658cc0bef25dd1a4..8e6c6894d7ea6b7e0bf5394df4ccc5ff
  	} else if (!peer->isUser() && !peer->barSettings().has_value()) {
  		requestPeerSettings(peer);
 diff --git a/Telegram/SourceFiles/boxes/filters/edit_filter_chats_list.cpp b/Telegram/SourceFiles/boxes/filters/edit_filter_chats_list.cpp
-index d1dca2d924fb2ddb175275545456d7e6a11bece9..a4c438dafb23c584706d36448b888de5df13ffac 100644
+index 065a3b01c5e20572b9d94c144ef3970f0e9300bf..b414610b227e7f7dcffec06ad103a61b39e7e6f7 100644
 --- a/Telegram/SourceFiles/boxes/filters/edit_filter_chats_list.cpp
 +++ b/Telegram/SourceFiles/boxes/filters/edit_filter_chats_list.cpp
 @@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -354,7 +354,7 @@ index df062e0d052d49520322226c991e6ee05b7b3486..f493f7c34de8666b37a88aaf3842b924
  		} else if (user->requiresPremiumToWrite()
  			&& !user->session().premium()) {
 diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
-index d300e7bda9beb96f0c2a9cd5f9bfb8aafe653884..ca14fa17f3ebf65712b7f1a4da23f9ddc71cf696 100644
+index 0eb53f6c3077f89b79b6c122be8598f7fbd348a0..2cf31c2baaa3bcb17a5fa97d2df2e6410befaa95 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
 @@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -376,10 +376,10 @@ index d300e7bda9beb96f0c2a9cd5f9bfb8aafe653884..ca14fa17f3ebf65712b7f1a4da23f9dd
  	if (i != end(_dialogRequests)) {
  		if (callback) {
 diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
-index 13b4c86212cf4a6f83076e229e75593f197cc850..46c4646bffb2739408a7ea1b7f1703355f41cedf 100644
+index c95828922a8d6b04b4861a9b84e2c17c5fa038b2..47ea937a93b710030ba688c0fad365a8ea7623c0 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
-@@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -52,6 +52,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/main_window.h" // Window::LogoNoMargin.
  #include "window/notifications_manager.h"
  #include "window/window_session_controller.h"
@@ -387,7 +387,7 @@ index 13b4c86212cf4a6f83076e229e75593f197cc850..46c4646bffb2739408a7ea1b7f170335
  
  #include <QtGui/QPainter>
  
-@@ -424,6 +425,8 @@ QImage *PeerData::userpicCloudImage(Ui::PeerUserpicView &view) const {
+@@ -445,6 +446,8 @@ QImage *PeerData::userpicCloudImage(Ui::PeerUserpicView &view) const {
  	if (const auto image = view.cloud.get(); image && !image->isNull()) {
  		_userpicEmpty = nullptr;
  		return image;
@@ -420,10 +420,10 @@ index 56674209d0d45adeb79508b92ce61c1553a5fdd0..75aea904ae098fecffac59507a08ac32
  		}
  		using namespace rpl::mappers;
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp b/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp
-index bd8091b33e9789379ce4698e068d83363182be9a..895afbdfdece4d277c583bbe54c85b47e9c088c7 100644
+index 7701ce0b21f12e88be157a239f7cb6c9bba71c52..de3d02dbd1c7b6d8f99b31aba02bc2c2ac16f976 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp
-@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "main/main_session.h"
  #include "menu/menu_mark_as_read.h"
  #include "menu/menu_mute.h"
@@ -431,7 +431,7 @@ index bd8091b33e9789379ce4698e068d83363182be9a..895afbdfdece4d277c583bbe54c85b47
  #include "ui/toast/toast.h"
  #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
-@@ -127,6 +128,9 @@ void PerformQuickDialogAction(
+@@ -153,6 +154,9 @@ void PerformQuickDialogAction(
  		not_null<PeerData*> peer,
  		Ui::QuickDialogAction action,
  		FilterId filterId) {
@@ -442,18 +442,18 @@ index bd8091b33e9789379ce4698e068d83363182be9a..895afbdfdece4d277c583bbe54c85b47
  	if (const auto community = QuickActionUngroupCommunity(history, action)) {
  		Window::PeerMenuUngroupCommunity(controller, community);
 diff --git a/Telegram/SourceFiles/mainwidget.cpp b/Telegram/SourceFiles/mainwidget.cpp
-index 0e98ce0258b2baf6551fdddb856c6413e9863604..176f765f28f251d07bd0b719791d22f56ee59b66 100644
+index 483dfdb9e57a1730b045e35faaabf0fec3602a05..270dea3ba41b749999b1c1f8db52f9abf419e9d5 100644
 --- a/Telegram/SourceFiles/mainwidget.cpp
 +++ b/Telegram/SourceFiles/mainwidget.cpp
 @@ -89,6 +89,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "window/window_slide_animation.h"
  #include "window/window_text_drop.h"
  #include "window/window_top_bar_wrap.h"
+ #include "window/window_undo_toast.h"
 +#include "tele/tele_changelog_chat.h"
  
  #include "styles/style_chat.h"
  #include "styles/style_dialogs.h"
-@@ -1527,6 +1528,8 @@ void MainWidget::showHistory(
+@@ -1546,6 +1547,8 @@ void MainWidget::showHistory(
  		return;
  	} else if (showHistoryInDifferentWindow(peerId, params, showAtMsgId)) {
  		return;
@@ -462,7 +462,7 @@ index 0e98ce0258b2baf6551fdddb856c6413e9863604..176f765f28f251d07bd0b719791d22f5
  	}
  
  	if (peerId && params.activation != anim::activation::background) {
-@@ -3193,6 +3196,9 @@ auto MainWidget::thirdSectionForCurrentMainSection(
+@@ -3267,6 +3270,9 @@ auto MainWidget::thirdSectionForCurrentMainSection(
  void MainWidget::updateThirdColumnToCurrentChat(
  		Dialogs::Key key,
  		bool canWrite) {
@@ -2324,10 +2324,10 @@ index b34896a0ccc792daf124c82ba1d0b361d99b587b..21f3166526bc2dd3f6b736368acd7855
  
  } // namespace
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 0d5f897b99d6627760108a748848eb7008cb8590..497f53961d64b7e5619ecfb1d18c5ff33942ee72 100644
+index 2cd306569285273d6052ca8ca0b0605c3387cdf2..8a2f5b027db1ed1068a3cd8769b1a825ed4618c9 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -136,6 +136,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h"
  
  #include "styles/style_boxes.h"
@@ -2335,21 +2335,21 @@ index 0d5f897b99d6627760108a748848eb7008cb8590..497f53961d64b7e5619ecfb1d18c5ff3
  #include "tele/tele_chat_backgrounds.h"
  #include "tele/tele_deleted_section.h"
  #include "tele/tele_ghost.h"
-@@ -4376,6 +4377,9 @@ void FillDialogsEntryMenu(
- 		Dialogs::EntryState request,
+@@ -4334,6 +4335,9 @@ void FillDialogsEntryMenu(
  		const PeerMenuCallback &callback,
- 		Fn<void()> restartBot) {
+ 		Fn<void()> restartBot,
+ 		Fn<void()> selectChat) {
 +	if (Tele::FillChangelogMenu(controller, request, callback)) {
 +		return;
 +	}
- 	Filler(controller, request, callback, std::move(restartBot)).fill();
- 	Tele::AddViewTlAction(callback, controller->uiShow(), request);
- }
+ 	auto filler = Filler(
+ 		controller,
+ 		request,
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index c91468e8bc77909b694199f23e4c20506e8633a7..eef92d0d7a1758d3890ee24191f0acf33884bb8f 100644
+index 15f46a1cfc686d90bb9d089d104314b927b4322b..008738c9108a30a8171704df75eb54e00da0ed98 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
-@@ -132,6 +132,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_no_paid_token.h"
  #include "window/window_peer_menu.h"
  #include "window/window_session_controller_link_info.h"
@@ -2357,7 +2357,7 @@ index c91468e8bc77909b694199f23e4c20506e8633a7..eef92d0d7a1758d3890ee24191f0acf3
  #include "tele/tele_folders.h"
  #include "tele/tele_username_aliases.h"
  
-@@ -3538,7 +3539,9 @@ void SessionController::showSection(
+@@ -3640,7 +3641,9 @@ void SessionController::showSection(
  		std::shared_ptr<SectionMemento> memento,
  		const SectionShow &params) {
  	_storyBoostsRequired = params.storyBoostsRequired;

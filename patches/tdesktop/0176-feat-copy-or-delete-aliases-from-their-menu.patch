@@ -23,7 +23,7 @@ index 1149b101ba7510a731f75d8910650027dc9c276e..ea15e8445e49389fda1a0a3174966027
  	const auto button = handler ? handler->getButton() : nullptr;
  	if (!button || !CopyButtonData()) {
 diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
-index e6ac581c70abe4599b318cf82a903bd3f78d8a65..b17925603c042bc12e2b72dc96ba31a59282938f 100644
+index f02bf560c575cbb79a313f1644f6e49ec4edb7a9..2a7b1e669cea75ec9d81ecf55dd2aa2e2f3f4823 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 @@ -534,6 +534,24 @@ constexpr auto kFieldText = uint32(1 << 0);

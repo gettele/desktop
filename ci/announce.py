@@ -103,7 +103,7 @@ def upstream_move(repo, previous, now):
     return (was, upstream_changes(was, now)) if was and was != now else ('', [])
 
 
-SIGNOFFS = {'33': 'for those who come after'}
+SIGNOFFS = {'33': 'for those who come after', '34': 'happy new year! 🎉'}
 
 
 def escape(text):

@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:16 +0300
+Subject: [PATCH] fix: turn off news also skips a saved news window
+
+---
+ Telegram/SourceFiles/window/window_saved_windows.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/SourceFiles/window/window_saved_windows.cpp b/Telegram/SourceFiles/window/window_saved_windows.cpp
+index 4ada0eb71ca0d3d2f91fe5d143f1855247bb2d6c..872e71443b6266bf823dbe9eb4b365e32d2120c7 100644
+--- a/Telegram/SourceFiles/window/window_saved_windows.cpp
++++ b/Telegram/SourceFiles/window/window_saved_windows.cpp
+@@ -440,7 +440,8 @@ struct StoredColumns {
+ 		if (stream.status() != QDataStream::Ok) {
+ 			return {};
+ 		}
+-		if (NeedsThread(window.type) && !window.thread.valid()) {
++		if ((NeedsThread(window.type) && !window.thread.valid())
++			|| (window.type == SeparateType::News && Tele::NoNews())) {
+ 			continue;
+ 		}
+ 		result.push_back(std::move(window));

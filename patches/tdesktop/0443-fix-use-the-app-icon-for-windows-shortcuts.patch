@@ -1,0 +1,337 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Sat, 19 Dec 2026 14:16:17 +0300
+Subject: [PATCH] fix: use the app icon for windows shortcuts
+
+---
+ Telegram/SourceFiles/tele/tele_app_icons.cpp  | 106 +++++++++++++-
+ Telegram/SourceFiles/tele/tele_start_menu.cpp | 136 ++++++++++++++++++
+ Telegram/SourceFiles/tele/tele_start_menu.h   |   5 +
+ 3 files changed, 242 insertions(+), 5 deletions(-)
+
+diff --git a/Telegram/SourceFiles/tele/tele_app_icons.cpp b/Telegram/SourceFiles/tele/tele_app_icons.cpp
+index 457fd73a8b4182108955f4979cd9d74d83e0ad01..a066d9ce6930ff0bda7fa8d7b18330843d6243e9 100644
+--- a/Telegram/SourceFiles/tele/tele_app_icons.cpp
++++ b/Telegram/SourceFiles/tele/tele_app_icons.cpp
+@@ -15,6 +15,15 @@
+ 
+ #ifdef Q_OS_WIN
+ #include "platform/win/tray_win.h"
++#include "tele/tele_start_menu.h"
++
++#include <QtCore/QCryptographicHash>
++#include <QtCore/QDataStream>
++#include <QtCore/QTemporaryFile>
++
++namespace Platform {
++void WriteIco(const QString &path, std::vector<QImage> images);
++}
+ #elif !defined Q_OS_MAC // Q_OS_WIN
+ #include "platform/linux/specific_linux.h"
+ #endif // Q_OS_WIN || !Q_OS_MAC
+@@ -200,7 +209,87 @@ void TurnOffMonochromeTray() {
+ 	}
+ }
+ 
+-void Apply() {
++#ifdef Q_OS_WIN
++constexpr auto kShortcutSizes = std::array{ 16, 20, 24, 32, 40, 48, 64, 256 };
++
++[[nodiscard]] bool CompleteShortcutIcon(const QString &path) {
++	auto file = QFile(path);
++	constexpr auto directorySize = 6 + 16 * kShortcutSizes.size();
++	if (!file.open(QIODevice::ReadOnly) || !file.seek(directorySize - 8)) {
++		return false;
++	}
++	auto stream = QDataStream(&file);
++	stream.setByteOrder(QDataStream::LittleEndian);
++	auto length = quint32();
++	auto offset = quint32();
++	stream >> length >> offset;
++	return (offset >= directorySize)
++		&& (length > 0)
++		&& (qint64(offset) + length == file.size());
++}
++
++[[nodiscard]] bool WriteShortcutIcon(const QString &path, const QImage &logo) {
++	if (CompleteShortcutIcon(path)) {
++		return true;
++	}
++	auto temp = QTemporaryFile(path + u".XXXXXX"_q);
++	if (!temp.open()) {
++		return false;
++	}
++	auto images = std::vector<QImage>();
++	images.reserve(kShortcutSizes.size());
++	for (const auto side : kShortcutSizes) {
++		images.push_back(logo.scaled(
++			side,
++			side,
++			Qt::IgnoreAspectRatio,
++			Qt::SmoothTransformation));
++	}
++	Platform::WriteIco(temp.fileName(), std::move(images));
++	if (!CompleteShortcutIcon(temp.fileName()) || !temp.renameOverwrite(path)) {
++		return false;
++	}
++	temp.setAutoRemove(false);
++	return true;
++}
++
++void UpdateShortcutIcons(bool startup = false) {
++	if (cWorkingDir().isEmpty()) {
++		return;
++	}
++	const auto dir = QDir(cWorkingDir() + u"tdata"_q);
++	const auto previous = dir.entryList(
++		{ u"tele_app_*.ico"_q },
++		QDir::Files | QDir::NoSymLinks);
++	auto path = QString();
++	if (const auto logo = CustomAppLogo()) {
++		const auto hash = QCryptographicHash::hash(
++			QByteArray::fromRawData(
++				reinterpret_cast<const char*>(logo->constBits()),
++				logo->sizeInBytes()),
++			QCryptographicHash::Sha256);
++		path = dir.absoluteFilePath(u"tele_app_%1.ico"_q.arg(
++			QString::fromLatin1(hash.left(8).toHex())));
++		if (QFileInfo(path).isSymLink() || !WriteShortcutIcon(path, *logo)) {
++			return;
++		}
++	} else if (startup && previous.empty()) {
++		return;
++	}
++	if (SyncShortcutIcons(path)) {
++		for (const auto &name : previous) {
++			const auto old = dir.absoluteFilePath(name);
++			if (old != path
++				&& IsShortcutIcon(old)
++				&& CompleteShortcutIcon(old)) {
++				QFile::remove(old);
++			}
++		}
++	}
++}
++#endif
++
++void Apply([[maybe_unused]] IconSlot slot = IconSlot::App) {
+ 	++Generation;
+ 	if (!Core::IsAppLaunched()) {
+ 		return;
+@@ -210,7 +299,11 @@ void Apply() {
+ 		window->widget()->updateWindowIcon();
+ 	});
+ 	Core::App().tray().updateIconCounters();
+-#if !defined Q_OS_WIN && !defined Q_OS_MAC
++#ifdef Q_OS_WIN
++	if (slot == IconSlot::App) {
++		UpdateShortcutIcons();
++	}
++#elif !defined Q_OS_MAC
+ 	Platform::WriteLauncherIcon();
+ #endif // !Q_OS_WIN && !Q_OS_MAC
+ }
+@@ -337,7 +430,7 @@ bool SetCustomIcon(
+ 		SetTrayIcon(u"custom"_q);
+ 		TurnOffMonochromeTray();
+ 	}
+-	Apply();
++	Apply(slot);
+ 	return true;
+ }
+ 
+@@ -347,7 +440,7 @@ void SetTraySameAsApp() {
+ 	if (!AppIcon().isEmpty()) {
+ 		TurnOffMonochromeTray();
+ 	}
+-	Apply();
++	Apply(IconSlot::Tray);
+ }
+ 
+ void ResetIcon(IconSlot slot) {
+@@ -357,7 +450,7 @@ void ResetIcon(IconSlot slot) {
+ 	} else {
+ 		SetTrayIcon(u"default"_q);
+ 	}
+-	Apply();
++	Apply(slot);
+ }
+ 
+ QByteArray CustomIconContent(IconSlot slot) {
+@@ -475,6 +568,9 @@ void StartAppIcons(rpl::lifetime &lifetime) {
+ 	if (BuildNumber() == 33) {
+ 		UnlockExpedition33();
+ 	}
++#ifdef Q_OS_WIN
++	UpdateShortcutIcons(true);
++#endif
+ 	style::PaletteChanged(
+ 	) | rpl::map([] {
+ 		return Window::Theme::IsNightMode();
+diff --git a/Telegram/SourceFiles/tele/tele_start_menu.cpp b/Telegram/SourceFiles/tele/tele_start_menu.cpp
+index a7c307f0c016a8cc4a8558654cd3dff96b0894d9..1b34a97839fb0c362a6d289813c80e17a1d1abc4 100644
+--- a/Telegram/SourceFiles/tele/tele_start_menu.cpp
++++ b/Telegram/SourceFiles/tele/tele_start_menu.cpp
+@@ -3,7 +3,9 @@
+ #include "tele/tele_build.h"
+ 
+ #ifdef Q_OS_WIN
++#include "base/platform/win/base_windows_winrt.h"
+ #include "platform/win/windows_app_user_model_id.h"
++#include "platform/win/windows_dlls.h"
+ 
+ #include <objbase.h>
+ #endif // Q_OS_WIN
+@@ -31,4 +33,138 @@ void StartStartMenuShortcut() {
+ #endif // Q_OS_WIN
+ }
+ 
++#ifdef Q_OS_WIN
++namespace {
++
++[[nodiscard]] bool SamePath(const QString &a, const QString &b) {
++	return !QDir::cleanPath(a).compare(
++		QDir::cleanPath(b),
++		Qt::CaseInsensitive);
++}
++
++[[nodiscard]] bool SyncShortcut(
++		const QString &path,
++		const QString &iconPath) {
++	namespace AppId = Platform::AppUserModelId;
++	const auto native = QDir::toNativeSeparators(path).toStdWString();
++	const auto attributes = GetFileAttributesW(native.c_str());
++	if (attributes == INVALID_FILE_ATTRIBUTES
++		|| (attributes & FILE_ATTRIBUTE_DIRECTORY)
++		|| (attributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
++		return false;
++	}
++	const auto link = base::WinRT::TryCreateInstance<IShellLink>(
++		CLSID_ShellLink);
++	if (!link) {
++		return false;
++	}
++	const auto file = link.try_as<IPersistFile>();
++	if (!file || FAILED(file->Load(native.c_str(), STGM_READWRITE))) {
++		return false;
++	}
++	constexpr auto kSize = 32768;
++	WCHAR buffer[kSize] = {};
++	const auto exe = QString::fromWCharArray(
++		AppId::MyExecutablePath().c_str());
++	if (FAILED(link->GetPath(buffer, kSize, nullptr, SLGP_RAWPATH))) {
++		return false;
++	} else if (!SamePath(QString::fromWCharArray(buffer), exe)) {
++		return true;
++	}
++	const auto store = link.try_as<IPropertyStore>();
++	auto id = PROPVARIANT{};
++	const auto clear = gsl::finally([&] { PropVariantClear(&id); });
++	if (!store || FAILED(store->GetValue(AppId::Key(), &id))) {
++		return false;
++	} else if (id.vt != VT_EMPTY) {
++		if (id.vt != VT_LPWSTR || !id.pwszVal || id.pwszVal != AppId::Id()) {
++			return true;
++		}
++	} else {
++		*buffer = 0;
++		if (FAILED(link->GetWorkingDirectory(buffer, kSize))) {
++			return false;
++		}
++		const auto dir = QString::fromWCharArray(buffer);
++		if (!dir.isEmpty() && !SamePath(dir, cWorkingDir())) {
++			return true;
++		}
++	}
++	*buffer = 0;
++	if (FAILED(link->GetArguments(buffer, kSize))) {
++		return false;
++	}
++	const auto arguments = QString::fromWCharArray(buffer);
++	if (arguments.contains(u"-workdir"_q, Qt::CaseInsensitive)) {
++		return true;
++	}
++	*buffer = 0;
++	auto index = 0;
++	if (FAILED(link->GetIconLocation(buffer, kSize, &index))) {
++		return false;
++	}
++	const auto current = QString::fromWCharArray(buffer);
++	if (index != 0 || SamePath(current, iconPath)) {
++		return true;
++	}
++	const auto standard = current.isEmpty() || SamePath(current, exe);
++	if (standard ? iconPath.isEmpty() : !IsShortcutIcon(current)) {
++		return true;
++	}
++	const auto icon = QDir::toNativeSeparators(iconPath).toStdWString();
++	if (FAILED(link->SetIconLocation(icon.c_str(), 0))
++		|| FAILED(file->Save(native.c_str(), TRUE))) {
++		return false;
++	}
++	if (Platform::Dlls::SHChangeNotify) {
++		Platform::Dlls::SHChangeNotify(
++			SHCNE_UPDATEITEM,
++			SHCNF_PATHW,
++			native.c_str(),
++			nullptr);
++	}
++	return true;
++}
++
++}
++
++bool IsShortcutIcon(const QString &path) {
++	static const auto pattern = QRegularExpression(
++		u"\\Atele_app_[0-9a-f]{16}\\.ico\\z"_q);
++	const auto info = QFileInfo(path);
++	return pattern.match(info.fileName()).hasMatch()
++		&& SamePath(info.path(), cWorkingDir() + u"tdata"_q);
++}
++
++bool SyncShortcutIcons(const QString &iconPath) {
++	const auto data = qEnvironmentVariable("APPDATA");
++	if (!QDir::isAbsolutePath(data) || FAILED(CoInitialize(nullptr))) {
++		return false;
++	}
++	const auto uninit = gsl::finally([] { CoUninitialize(); });
++	const auto root = QDir::fromNativeSeparators(data) + u"/Microsoft/"_q;
++	const auto start = root + u"Windows/Start Menu/Programs/"_q;
++	auto ok = SyncShortcut(start + StartMenuShortcutName(), iconPath);
++	const auto pins = root
++		+ u"Internet Explorer/Quick Launch/User Pinned/TaskBar/"_q;
++	const auto mask = QDir::toNativeSeparators(
++		pins + u"*.lnk"_q).toStdWString();
++	auto entry = WIN32_FIND_DATAW{};
++	const auto handle = FindFirstFileW(mask.c_str(), &entry);
++	if (handle == INVALID_HANDLE_VALUE) {
++		const auto error = GetLastError();
++		return ok
++			&& (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND);
++	}
++	const auto close = gsl::finally([&] { FindClose(handle); });
++	do {
++		const auto path = pins + QString::fromWCharArray(entry.cFileName);
++		if (!SyncShortcut(path, iconPath)) {
++			ok = false;
++		}
++	} while (FindNextFileW(handle, &entry));
++	return ok && GetLastError() == ERROR_NO_MORE_FILES;
++}
++#endif
++
+ } // namespace Tele
+diff --git a/Telegram/SourceFiles/tele/tele_start_menu.h b/Telegram/SourceFiles/tele/tele_start_menu.h
+index 21ae6928e0fc0eea76bdbed0acd2174b64c78750..7b1fb136db3be185fe59d55a377b3571a3bd8b1f 100644
+--- a/Telegram/SourceFiles/tele/tele_start_menu.h
++++ b/Telegram/SourceFiles/tele/tele_start_menu.h
+@@ -6,4 +6,9 @@ namespace Tele {
+ [[nodiscard]] QString LegacyStartMenuShortcutName();
+ void StartStartMenuShortcut();
+ 
++#ifdef Q_OS_WIN
++[[nodiscard]] bool IsShortcutIcon(const QString &path);
++[[nodiscard]] bool SyncShortcutIcons(const QString &iconPath);
++#endif
++
+ } // namespace Tele

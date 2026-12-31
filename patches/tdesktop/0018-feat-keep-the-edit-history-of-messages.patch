@@ -18,10 +18,10 @@ Subject: [PATCH] feat: keep the edit history of messages
  create mode 100644 Telegram/SourceFiles/tele/tele_edit_history.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 3550ec5de9a1c1707f2d3840a505f1e80e78923b..bdd7f7429fdb5e525ba6186a4c9efe6ccaf65548 100644
+index 5ae56a46557ca19a4126302507c3cdcc068f2872..387d84bb89c4468ed87b38a99194341e4375b67e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2982,6 +2982,8 @@ PRIVATE
+@@ -3154,6 +3154,8 @@ PRIVATE
      tele/tele_bubble_badges.h
      tele/tele_button_payload.cpp
      tele/tele_button_payload.h
@@ -31,10 +31,10 @@ index 3550ec5de9a1c1707f2d3840a505f1e80e78923b..bdd7f7429fdb5e525ba6186a4c9efe6c
      tele/tele_gifts.h
      tele/tele_ignored.cpp
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 92e7ba06377ca1cb569b2695676d77b2a56fe976..db8849843cd79b2c7f8b2fb49f3333489d2dffba 100644
+index 27923d4d5c66437d96bf2f441c35d7d051a575cf..cfab189916aee09d52fecc93a742586778f29378 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -134,6 +134,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_controller.h"
  #include "window/window_peer_menu.h"
  #include "window/window_session_controller.h"
@@ -42,7 +42,7 @@ index 92e7ba06377ca1cb569b2695676d77b2a56fe976..db8849843cd79b2c7f8b2fb49f333348
  #include "tele/tele_ignored.h"
  
  #include "styles/style_chat.h"
-@@ -3118,6 +3119,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3131,6 +3132,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				}
  			}, &st::menuIconEdit);
  		}
@@ -54,10 +54,10 @@ index 92e7ba06377ca1cb569b2695676d77b2a56fe976..db8849843cd79b2c7f8b2fb49f333348
  			const auto text = item->factcheckText();
  			const auto phrase = text.empty()
 diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
-index bdb373fc6571aac5de8389b2c058b6de68e0f819..6ad0b895afe41ce896ed530d6ddb03ecdaa12ddc 100644
+index e102bd3660d5a982525b987e1dc810f3015a1de3..6162184738976a593c3af4bc0b8eafdfbc66fd8b 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -79,6 +79,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "spellcheck/spellcheck_highlight_syntax.h"
  #include "storage/file_upload.h"
  #include "storage/storage_shared_media.h"
@@ -65,7 +65,7 @@ index bdb373fc6571aac5de8389b2c058b6de68e0f819..6ad0b895afe41ce896ed530d6ddb03ec
  #include "tgw/tgw_media.h"
  #include "ui/text/format_values.h"
  #include "ui/text/text_isolated_emoji.h"
-@@ -2451,6 +2452,7 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
+@@ -2471,6 +2472,7 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
  		return;
  	}
  	history()->session().ephemeralMessages().revertAnchored(this);
@@ -74,7 +74,7 @@ index bdb373fc6571aac5de8389b2c058b6de68e0f819..6ad0b895afe41ce896ed530d6ddb03ec
  	int keyboardTop = -1;
  	//if (!pendingResize()) {// #TODO edit bot message
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 447c9231d0bac94b965011be9e4e5c6bcbeb32b0..da499a06d3b5ecffc9642b82b80061fccc5cb187 100644
+index 994cb76a7074ca0706e9835bbe457826fe995033..cf6e03e379abf876237ae92fe80029be220f846f 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -85,7 +85,7 @@ index 447c9231d0bac94b965011be9e4e5c6bcbeb32b0..da499a06d3b5ecffc9642b82b80061fc
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -1388,6 +1389,7 @@ void AddTopMessageActions(
+@@ -1391,6 +1392,7 @@ void AddTopMessageActions(
  	AddGoToMessageAction(menu, request, list);
  	AddViewRepliesAction(menu, request, list);
  	AddEditMessageAction(menu, request, list);

@@ -26,10 +26,10 @@ Subject: [PATCH] feat: sticker captions
  create mode 100644 Telegram/SourceFiles/tele/tele_sticker_captions.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index d41a8ff8bf366a11236d3d03a845f755d3828375..5715a4abeac6b18ad8ec1f7c8f243f25d5e7e683 100644
+index 57054e3b1e71c2c05b23011704a563ae8447c931..285f517c9932138c56a65a800b7ebd73ad57759e 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3182,6 +3182,8 @@ PRIVATE
+@@ -3354,6 +3354,8 @@ PRIVATE
      tele/tele_silent.h
      tele/tele_spoilers.cpp
      tele/tele_spoilers.h
@@ -39,10 +39,10 @@ index d41a8ff8bf366a11236d3d03a845f755d3828375..5715a4abeac6b18ad8ec1f7c8f243f25
      tele/tele_streamer_mode.h
      tele/tele_streaming_audio.cpp
 diff --git a/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp b/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
-index b21ee79d7d143880a66c139c3fcbae04a4c21df7..0eef4d80a664b19aa7192a2a73f3a8609a1b1523 100644
+index 6c55b62392639782108dee539db4acc51fde0129..9a47c17aa220e6a3ef6c37509b75827a4d075344 100644
 --- a/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
 +++ b/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
-@@ -42,6 +42,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -43,6 +43,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "menu/menu_send.h"
  #include "storage/localimageloader.h"
  #include "storage/storage_media_prepare.h"
@@ -50,7 +50,7 @@ index b21ee79d7d143880a66c139c3fcbae04a4c21df7..0eef4d80a664b19aa7192a2a73f3a860
  #include "ui/chat/attach/attach_controls.h"
  #include "ui/chat/attach/attach_prepare.h"
  #include "ui/controls/compose_ai_button_factory.h"
-@@ -692,7 +693,9 @@ void SendGifWithCaption(
+@@ -699,7 +700,9 @@ void SendGifWithCaption(
  		const SendMenu::Details &details,
  		Fn<void(Api::SendOptions, TextWithTags, Ui::PreparedList&&)> send) {
  	show->show(Box(
@@ -62,10 +62,10 @@ index b21ee79d7d143880a66c139c3fcbae04a4c21df7..0eef4d80a664b19aa7192a2a73f3a860
  		peer,
  		details,
 diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-index 57db2422d2c0681b6ceaa543bcfca74eabb1bd25..1cee70da6b77a245e24d307c66948111ac54e375 100644
+index fef64dee324b05c757e3f28e9db9b4d58e401c2b..18ec00e69d4db08e14543f678336ac65f212acf8 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-@@ -60,6 +60,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -61,6 +61,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_confirm_send.h"
  #include "tele/tele_view_tl.h"
  #include "tele/tele_past_limit.h"
@@ -73,7 +73,7 @@ index 57db2422d2c0681b6ceaa543bcfca74eabb1bd25..1cee70da6b77a245e24d307c66948111
  
  #include "styles/style_chat_helpers.h"
  #include "styles/style_window.h"
-@@ -3128,6 +3129,13 @@ base::unique_qptr<Ui::PopupMenu> StickersListWidget::fillContextMenu(
+@@ -3143,6 +3144,13 @@ base::unique_qptr<Ui::PopupMenu> StickersListWidget::fillContextMenu(
  		details,
  		SendMenu::DefaultCallback(_show, send),
  		icons);
@@ -88,7 +88,7 @@ index 57db2422d2c0681b6ceaa543bcfca74eabb1bd25..1cee70da6b77a245e24d307c66948111
  	const auto show = _show;
  	const auto toggleFavedSticker = [=] {
 diff --git a/Telegram/SourceFiles/data/data_media_types.cpp b/Telegram/SourceFiles/data/data_media_types.cpp
-index 6fbe20a0e1120a69daaf5675383b6179c916b3e5..eac7a61f4c22b769395cadd03e4b9e8071029c40 100644
+index 3ccb543972cf59e9ed46ac9d2cf51199bf6fa3a6..363515cd8cbbd3dbd65bcd4aeb98ac9ef1e520bc 100644
 --- a/Telegram/SourceFiles/data/data_media_types.cpp
 +++ b/Telegram/SourceFiles/data/data_media_types.cpp
 @@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -99,16 +99,16 @@ index 6fbe20a0e1120a69daaf5675383b6179c916b3e5..eac7a61f4c22b769395cadd03e4b9e80
  
  #include "styles/style_chat.h"
  #include "styles/style_dialogs.h"
-@@ -1218,7 +1219,7 @@ ItemPreview MediaFile::toPreview(ToPreviewOptions options) const {
+@@ -1238,7 +1239,7 @@ ItemPreview MediaFile::toPreview(ToPreviewOptions options) const {
  		}
  	}
  	if (_document->sticker()) {
 -		return Media::toPreview(options);
 +		return ::Tele::StickerPreview(this, options);
  	}
- 	auto images = std::vector<ItemPreviewImage>();
- 	auto context = std::any();
-@@ -1330,7 +1331,9 @@ TextWithEntities MediaFile::notificationText() const {
+ 	const auto saved = (options.hideCaption || options.ignoreMessageText)
+ 		? nullptr
+@@ -1360,7 +1361,9 @@ TextWithEntities MediaFile::notificationText() const {
  		const auto text = _emoji.isEmpty()
  			? tr::lng_in_dlg_sticker(tr::now)
  			: tr::lng_in_dlg_sticker_emoji(tr::now, lt_emoji, _emoji);
@@ -117,9 +117,9 @@ index 6fbe20a0e1120a69daaf5675383b6179c916b3e5..eac7a61f4c22b769395cadd03e4b9e80
 +			text,
 +			::Tele::StickerCaptionText(parent()));
  	}
- 	const auto type = [&] {
- 		if (_document->isVideoMessage()) {
-@@ -1412,7 +1415,8 @@ TextForMimeData MediaFile::clipboardText() const {
+ 	if (const auto saved = parent()->Get<HistoryMessageTranscription>()) {
+ 		return tr::marked()
+@@ -1452,7 +1455,8 @@ TextForMimeData MediaFile::clipboardText() const {
  }
  
  bool MediaFile::allowsEditCaption() const {
@@ -130,10 +130,10 @@ index 6fbe20a0e1120a69daaf5675383b6179c916b3e5..eac7a61f4c22b769395cadd03e4b9e80
  
  bool MediaFile::allowsEditMedia() const {
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index faa73fda088cd1486e94bb517669f0e972afb8f6..2f8099c6c8bf5b4ef378ba7cab1c84cdbaa955aa 100644
+index 1f63935848fbc352a0b453d660f220f2b1d438b0..edb6d95c87407896349ac12e6a19e6b5f12daabd 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -192,6 +192,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -194,6 +194,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_inline_text.h"
  #include "tele/tele_send_order.h"
  #include "tele/tele_silent.h"
@@ -141,7 +141,7 @@ index faa73fda088cd1486e94bb517669f0e972afb8f6..2f8099c6c8bf5b4ef378ba7cab1c84cd
  #include "tele/tele_username_aliases.h"
  #include "tele/tele_options.h"
  #include "ui/boxes/report_box_graphics.h"
-@@ -10772,12 +10773,22 @@ bool HistoryWidget::sendExistingDocument(
+@@ -11081,12 +11082,22 @@ bool HistoryWidget::sendExistingDocument(
  		}
  	}
  
@@ -166,7 +166,7 @@ index faa73fda088cd1486e94bb517669f0e972afb8f6..2f8099c6c8bf5b4ef378ba7cab1c84cd
  		//saveDraftWithTextNow();
  
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 7fffe4b463f163478bf6c1a63f13e8a5d39c6f8f..cf0b2eccf0b8ba237e1000965fc542ec0e2d771e 100644
+index 5e11fe2ce8f48b94c94bfc40770f2448eb8c94f3..72b44d48baa219ba6bb8ab5ed81409e644c02b86 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -177,7 +177,7 @@ index 7fffe4b463f163478bf6c1a63f13e8a5d39c6f8f..cf0b2eccf0b8ba237e1000965fc542ec
  #include "tele/tele_options.h"
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -3408,12 +3409,24 @@ bool ChatWidget::sendExistingDocument(
+@@ -3543,12 +3544,24 @@ bool ChatWidget::sendExistingDocument(
  		}
  	}
  
@@ -203,10 +203,10 @@ index 7fffe4b463f163478bf6c1a63f13e8a5d39c6f8f..cf0b2eccf0b8ba237e1000965fc542ec
  	_composeControls->cancelReplyMessage();
  	finishSending(options);
 diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
-index b93fdac62a0dab450193ddada150437ad084e955..231debde3cc0ae78c04926a128fd7d9e60a20e95 100644
+index 48bc365e3b6cb7b4535e4ee963b1446aaaf5f7c8..28814d336261b70c172c2511332fc5aad6aaa4a8 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -2310,10 +2310,16 @@ void Message::draw(QPainter &p, PaintContext context) const {
+@@ -2317,10 +2317,16 @@ void Message::draw(QPainter &p, PaintContext context) const {
  		}
  	} else if (media && media->isDisplayed()) {
  		_lastMediaPosition = g.topLeft();
@@ -224,7 +224,7 @@ index b93fdac62a0dab450193ddada150437ad084e955..231debde3cc0ae78c04926a128fd7d9e
  			const auto add = QPoint(0, g.height());
  			context.reactionInfo->position = g.topLeft() + add;
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp b/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp
-index bca2abe79e94a5ea36c099af4a4c2a0990007d6a..760d6d30520e8d5f86bc67aa8d3adb3ff601e77f 100644
+index 00fea6289e8df426ef3fe1eb9ad667cd987a9ca4..47191a467191d99dc55cf78246c4d889a243efd4 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp
 @@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -424,7 +424,7 @@ index c99181998cba48a2202b11449001889501ffd9d3..fd3c6b7f0b8df86dd63c91df13b2df2d
  	AddGroupTitle(builder, u"Confirmations"_q);
  	AddOptionToggle(
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index e52914f37f0a99ff110721cba31c8977b2109588..640eb8d1d0fdbe1a72c2a3a13271617301da55ac 100644
+index 0b4b2fb5b6374f6081e01ecf6849e395261ec8e4..bc87aa55f21be1ac80ec1580fdb6c54be486b5de 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -166,6 +166,8 @@ const char kOptionUncountedAccounts[] = "tele-uncounted-accounts";
@@ -456,7 +456,7 @@ index e52914f37f0a99ff110721cba31c8977b2109588..640eb8d1d0fdbe1a72c2a3a132716173
  void MigrateHideCalls() {
  	if (!HideCallsOption.value()) {
  		return;
-@@ -2410,4 +2425,16 @@ rpl::producer<bool> HidePhoneInProfileValue() {
+@@ -2400,4 +2415,16 @@ rpl::producer<bool> HidePhoneInProfileValue() {
  	});
  }
  
@@ -474,7 +474,7 @@ index e52914f37f0a99ff110721cba31c8977b2109588..640eb8d1d0fdbe1a72c2a3a132716173
 +
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index edbbf2185b740df03cc495e6f5a7882b2421107a..69efdc1dedda174fdf30ff8eabe45ad5dcdbe3f3 100644
+index af06e07c76a21d55fff2ebe7cef434c329931313..ad8ba4db4752d1b06d56b87cb452246750d3c7f9 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -161,6 +161,8 @@ extern const char kOptionUncountedAccounts[];
@@ -486,7 +486,7 @@ index edbbf2185b740df03cc495e6f5a7882b2421107a..69efdc1dedda174fdf30ff8eabe45ad5
  
  [[nodiscard]] bool HideStories();
  [[nodiscard]] bool InvisibleStories();
-@@ -411,5 +413,8 @@ void SetViewerLoop(bool enabled);
+@@ -410,5 +412,8 @@ void SetViewerLoop(bool enabled);
  [[nodiscard]] QString TranslateOutTo();
  void SetTranslateOutTo(const QString &value);
  [[nodiscard]] rpl::producer<bool> HidePhoneInProfileValue();
@@ -496,10 +496,10 @@ index edbbf2185b740df03cc495e6f5a7882b2421107a..69efdc1dedda174fdf30ff8eabe45ad5
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 278baec2e568e59745df4b6a9260ae65ef3505bb..33514dce1d520bfdcd456fb2b919b028cc121598 100644
+index eedf70d5345694939132de9426129ba9dfca792a..653f977dba5d8339435f65bf0781ff4d45ca25c3 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -208,6 +208,8 @@ struct Spec {
+@@ -212,6 +212,8 @@ struct Spec {
  		Toggle(kOptionResizableField),
  		Toggle(kOptionNoPhoneInHeader),
  		Toggle(kOptionHidePhoneInProfile),

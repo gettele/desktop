@@ -7,21 +7,21 @@ Subject: [PATCH] feat: send scheduled messages on time
  Telegram/CMakeLists.txt                       |   2 +
  .../data/components/scheduled_messages.cpp    |   4 +
  .../data/components/scheduled_messages.h      |   1 +
- Telegram/SourceFiles/main/main_session.cpp    |   3 +
+ Telegram/SourceFiles/main/main_session.cpp    |   2 +
  .../SourceFiles/settings/settings_tele.cpp    |   1 +
  Telegram/SourceFiles/tele/tele_options.cpp    |  17 +
  Telegram/SourceFiles/tele/tele_options.h      |   3 +
  .../tele/tele_punctual_scheduled.cpp          | 425 ++++++++++++++++++
  .../tele/tele_punctual_scheduled.h            |  11 +
- 9 files changed, 467 insertions(+)
+ 9 files changed, 466 insertions(+)
  create mode 100644 Telegram/SourceFiles/tele/tele_punctual_scheduled.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_punctual_scheduled.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index be955d8a788bb1454155d52c60bacd4921bb9ae8..3c41c1e59c61b6b8b9103927b146c6ce54d43a20 100644
+index 24d56e0f890e61b58c2a87d584724adfc8fa9128..7d50d1c974f350f49c4b21b463d26ae455621b4f 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3072,6 +3072,8 @@ PRIVATE
+@@ -3244,6 +3244,8 @@ PRIVATE
      tele/tele_peer_id.h
      tele/tele_phones.cpp
      tele/tele_phones.h
@@ -31,10 +31,10 @@ index be955d8a788bb1454155d52c60bacd4921bb9ae8..3c41c1e59c61b6b8b9103927b146c6ce
      tele/tele_rich_timestamps.h
      tele/tele_secret_media.cpp
 diff --git a/Telegram/SourceFiles/data/components/scheduled_messages.cpp b/Telegram/SourceFiles/data/components/scheduled_messages.cpp
-index b2a31657c850da7a58631017dee54a3247f2c09b..200dc6a4553c3bcf100bcfbff9e2ca15683a9421 100644
+index 034f61ee1836f47e2d6ba5ebbb8fafeef12c6491..964395aa17df086e68ae25a44cd70d0fa8ec2f1f 100644
 --- a/Telegram/SourceFiles/data/components/scheduled_messages.cpp
 +++ b/Telegram/SourceFiles/data/components/scheduled_messages.cpp
-@@ -438,6 +438,10 @@ rpl::producer<> ScheduledMessages::updates(not_null<History*> history) {
+@@ -442,6 +442,10 @@ rpl::producer<> ScheduledMessages::updates(not_null<History*> history) {
  	}) | rpl::to_empty;
  }
  
@@ -58,10 +58,10 @@ index ebaa7a56927badc260553634a69c8ad0a1cfa344..882a247d3c826a5bc473a792f3dcf5cd
  	[[nodiscard]] Data::MessagesSlice list(
  		not_null<const Data::ForumTopic*> topic) const;
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index dc16da99d5c3e5800158b86913a0017f8e1c6187..cbbee895784f4c5090e87d8abdea3b8028ab6281 100644
+index 409891df054bea6abe8c10403a44d7b7b2a361ba..ddd46db2f18d8083700604eecbb97321a20f1bb9 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_controller.h"
  #include "window/window_lock_widgets.h"
  #include "window/window_session_controller.h"
@@ -69,11 +69,10 @@ index dc16da99d5c3e5800158b86913a0017f8e1c6187..cbbee895784f4c5090e87d8abdea3b80
  
  #include "styles/style_layers.h"
  
-@@ -279,6 +280,8 @@ Session::Session(
- 	) | rpl::on_next([=] {
- 		appConfigRefreshed();
+@@ -295,6 +296,7 @@ Session::Session(
+ 		Wallet::CloseWallet(this);
+ 		Core::App().notifications().clearFromSession(this);
  	}, _lifetime);
-+
 +	Tele::SetupPunctualScheduled(this);
  }
  

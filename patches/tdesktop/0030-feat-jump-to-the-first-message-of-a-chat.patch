@@ -16,10 +16,10 @@ Subject: [PATCH] feat: jump to the first message of a chat
  create mode 100644 Telegram/SourceFiles/tele/tele_jump_to_first.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 7409235f5128983514150839114d1d81ee06485d..95df9b65e20e8bee807f38f5307e1c0a18042ad2 100644
+index 57fd56477bfa98dd6d684ca0b9f7c4ba3e195b86..a973eaf3b67a8ded9fe3c7d9a910a01a875c68fa 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2998,6 +2998,8 @@ PRIVATE
+@@ -3170,6 +3170,8 @@ PRIVATE
      tele/tele_lowercase.h
      tele/tele_message_menu.cpp
      tele/tele_message_menu.h
@@ -187,10 +187,10 @@ index eaf058704d83cdd7117c6ddd98b0de88bc418e1e..db0fc99215c2a3c9dd163d3a98de82cd
  [[nodiscard]] bool PeerIdsWithoutSpaces();
  [[nodiscard]] bool BotApiPeerIds();
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 54e0b3f363c2fd08689087ade9c8cf4370b29191..9b22b31c7e830c3e6011db3ff6c96f70d355c4c2 100644
+index 8774e1c9446ce6d458d9fb35aadd6395040fe9cd..0b2e80f36ff93098d327f4e1030b9499357c1c0a 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -138,6 +138,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "styles/style_boxes.h"
  #include "tele/tele_deleted_section.h"
  #include "tele/tele_ignored.h"
@@ -198,7 +198,7 @@ index 54e0b3f363c2fd08689087ade9c8cf4370b29191..9b22b31c7e830c3e6011db3ff6c96f70
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_credits.h"
-@@ -2000,6 +2001,7 @@ void Filler::fillHistoryActions() {
+@@ -2014,6 +2015,7 @@ void Filler::fillHistoryActions() {
  	addToggleMuteSubmenu(true);
  	addCreateTopic();
  	addInfo();
@@ -206,7 +206,7 @@ index 54e0b3f363c2fd08689087ade9c8cf4370b29191..9b22b31c7e830c3e6011db3ff6c96f70
  	addViewAsTopics();
  	addManageChat();
  	addPostStory();
-@@ -2057,6 +2059,7 @@ void Filler::fillProfileActions() {
+@@ -2071,6 +2073,7 @@ void Filler::fillProfileActions() {
  void Filler::fillRepliesActions() {
  	if (_topic) {
  		addInfo();

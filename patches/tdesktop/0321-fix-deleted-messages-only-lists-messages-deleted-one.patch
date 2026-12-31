@@ -373,7 +373,7 @@ index 4cd2a38faba077e5fcb1a61a32ac33efe1100221..933a7820735acba336bcc7dbf8716510
  		return;
  	}
 diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.cpp b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
-index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec70c5208da 100644
+index e7496d21a53041c28dc32d0f486cf9ea8442076e..f0e8a8f7f0185f601a826db5cc498f166bdddcf7 100644
 --- a/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 +++ b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 @@ -349,11 +349,7 @@ bool MarkChat(not_null<History*> history, bool own) {
@@ -389,7 +389,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  	if (!KeptDeletedCount(history)) {
  		state->chats.remove(peer->id);
  		return false;
-@@ -390,13 +386,17 @@ void ReleaseMarked(not_null<History*> history) {
+@@ -391,13 +387,17 @@ void ReleaseMarked(not_null<History*> history) {
  	const auto state = Find(&history->session());
  	const auto peer = history->peer;
  	const auto marked = state ? state->marked.take(peer->id) : std::nullopt;
@@ -409,7 +409,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  		}
  	}
  }
-@@ -425,11 +425,7 @@ bool MarkTopic(not_null<Data::ForumTopic*> topic, bool own) {
+@@ -426,11 +426,7 @@ bool MarkTopic(not_null<Data::ForumTopic*> topic, bool own) {
  	const auto key = FullMsgId(history->peer->id, rootId);
  	state->topics[key] = own;
  	auto items = LoadedItems(history, rootId);
@@ -422,7 +422,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  	if (KeptTopicItems(history, rootId).empty()) {
  		state->topics.remove(key);
  		return false;
-@@ -511,6 +507,7 @@ void RestoreTopics(not_null<Data::Forum*> forum) {
+@@ -513,6 +509,7 @@ void RestoreTopics(not_null<Data::Forum*> forum) {
  	}
  	const auto peerId = history->peer->id;
  	const auto keptChat = IsKeptHistory(history);
@@ -430,7 +430,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  	for (const auto &record : KeptThreads(session)) {
  		if (record.id.peer != peerId
  			|| !record.id.msg
-@@ -544,6 +541,7 @@ void RestoreTopics(not_null<Data::Forum*> forum) {
+@@ -546,6 +543,7 @@ void RestoreTopics(not_null<Data::Forum*> forum) {
  		}
  		if (!parsed->whole) {
  			state->topics[record.id] = parsed->own;
@@ -438,7 +438,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  		}
  		const auto topic = forum->applyTopicAdded(
  			rootId,
-@@ -556,6 +554,9 @@ void RestoreTopics(not_null<Data::Forum*> forum) {
+@@ -558,6 +556,9 @@ void RestoreTopics(not_null<Data::Forum*> forum) {
  		topic->setClosed(parsed->closed);
  		topic->applyMaybeLast(last);
  	}
@@ -448,7 +448,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  }
  
  void RestoreChat(
-@@ -570,9 +571,16 @@ void RestoreChat(
+@@ -572,9 +573,16 @@ void RestoreChat(
  		if (IsKeptHistory(existing)) {
  			return;
  		} else if (Accessible(existing->peer)) {
@@ -467,7 +467,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  		}
  		return;
  	}
-@@ -599,6 +607,7 @@ void RestoreChat(
+@@ -601,6 +609,7 @@ void RestoreChat(
  	const auto history = owner.history(peer);
  	state->chats[peerId] = parsed.own;
  	state->marked[peerId] = parsed.marked;
@@ -475,7 +475,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  	const auto last = Newest(KeptDeletedItems(history));
  	if (!last) {
  		state->chats.remove(peerId);
-@@ -676,6 +685,7 @@ void Reacquire(not_null<Main::Session*> session) {
+@@ -678,6 +687,7 @@ void Reacquire(not_null<Main::Session*> session) {
  		if (!back && KeptDeletedCount(history)) {
  			state->chats[peerId] = own;
  			Refresh(history);
@@ -483,7 +483,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  		} else {
  			ForgetKeptThread(session, FullMsgId(peerId, MsgId()));
  			ForgetWholeTopics(session, peerId);
-@@ -688,6 +698,7 @@ void Reacquire(not_null<Main::Session*> session) {
+@@ -690,6 +700,7 @@ void Reacquire(not_null<Main::Session*> session) {
  		const auto topic = forum ? forum->topicFor(key.msg) : nullptr;
  		if (topic && !KeptTopicItems(history, key.msg).empty()) {
  			state->topics[key] = own;
@@ -491,7 +491,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  			if (topic->inChatList()) {
  				topic->updateChatListEntry();
  			}
-@@ -720,6 +731,7 @@ void ReleaseAll(not_null<Main::Session*> session) {
+@@ -722,6 +733,7 @@ void ReleaseAll(not_null<Main::Session*> session) {
  	for (const auto &[peerId, own] : chats) {
  		if (const auto history = owner.historyLoaded(peerId)) {
  			Refresh(history);
@@ -499,7 +499,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  		}
  	}
  	for (const auto &[key, own] : topics) {
-@@ -730,6 +742,7 @@ void ReleaseAll(not_null<Main::Session*> session) {
+@@ -732,6 +744,7 @@ void ReleaseAll(not_null<Main::Session*> session) {
  				topic->updateChatListEntry();
  			}
  			Refresh(history);
@@ -507,7 +507,7 @@ index 8f47e88a1895f6879935e27a52e76a955c95238d..502b6a5f366781a92bd595bd3b250ec7
  		}
  	}
  }
-@@ -845,6 +858,18 @@ bool IsKeptThread(const Data::Thread *thread) {
+@@ -847,6 +860,18 @@ bool IsKeptThread(const Data::Thread *thread) {
  	return false;
  }
  

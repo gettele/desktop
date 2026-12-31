@@ -13,10 +13,10 @@ Subject: [PATCH] feat: see and release messages queued behind an upload
  6 files changed, 172 insertions(+), 7 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
-index 3145d1d57d42b732cc0d4c102c343b7d46ede979..0f051f6fb56672a1f1641478559b0caa2790ab91 100644
+index 98044b8d5e34321434f7ac87ccb31e0cc15b7af1..a59cdadcea27aa53e4bd0870dabce39c30632ef0 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -150,6 +150,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -151,6 +151,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_rich_quote.h"
  #include "tele/tele_rmb_beside_bubble.h"
  #include "tele/tele_select_service.h"
@@ -24,7 +24,7 @@ index 3145d1d57d42b732cc0d4c102c343b7d46ede979..0f051f6fb56672a1f1641478559b0caa
  
  #include "styles/style_chat.h"
  #include "styles/style_menu_icons.h"
-@@ -4014,6 +4015,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -4034,6 +4035,9 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  		_menu.get(),
  		controller,
  		(isUponSelected != -2) ? _dragStateItem : nullptr);
@@ -35,7 +35,7 @@ index 3145d1d57d42b732cc0d4c102c343b7d46ede979..0f051f6fb56672a1f1641478559b0caa
  		_menu.get(),
  		controller->uiShow(),
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index 02e91a21120720474325937dafd8dc42100b94ce..449f5c5617edbcce1f97a8e4cb08fa22d83c5baa 100644
+index a81a86b914218a0a39344adf5cbfd5bde59dc480..10184cd17a59290eaa1c1de8062024aaa4520319 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -133,6 +133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -46,7 +46,7 @@ index 02e91a21120720474325937dafd8dc42100b94ce..449f5c5617edbcce1f97a8e4cb08fa22
  
  #include "styles/style_chat.h"
  #include "styles/style_chat_helpers.h"
-@@ -2132,6 +2133,7 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
+@@ -2128,6 +2129,7 @@ base::unique_qptr<Ui::PopupMenu> FillContextMenu(
  	Tele::AddShotAction(result.get(), list, request);
  	Tele::AddRetryFailedActions(result.get(), item);
  	Tele::AddResendAsGifAction(result.get(), list->controller(), item);
@@ -55,10 +55,10 @@ index 02e91a21120720474325937dafd8dc42100b94ce..449f5c5617edbcce1f97a8e4cb08fa22
  		result.get(),
  		list->controller()->uiShow(),
 diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
-index a23b2c0893129cac433af339f9febe6810af8cf8..6e041b9d9d71daf83130519374c6266ef474b38f 100644
+index 066fa27d60680ec93262a187f80085f1ba4848bf..e2ad45fd9d70d73ed10610329f82d7ea1b1bec61 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -80,6 +80,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -83,6 +83,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_ignored.h"
  #include "tele/tele_invisible.h"
  #include "tele/tele_options.h"
@@ -66,7 +66,7 @@ index a23b2c0893129cac433af339f9febe6810af8cf8..6e041b9d9d71daf83130519374c6266e
  #include "tele/tele_shot.h"
  #include "tele/tele_shot_sharp.h"
  #include "tele/tele_time.h"
-@@ -790,6 +791,9 @@ QString DateTooltipText(not_null<Element*> view) {
+@@ -803,6 +804,9 @@ QString DateTooltipText(not_null<Element*> view) {
  	if (const auto stars = item->out() ? item->starsPaid() : 0) {
  		dateText += '\n' + tr::lng_you_paid_stars(tr::now, lt_count, stars);
  	}
@@ -77,10 +77,10 @@ index a23b2c0893129cac433af339f9febe6810af8cf8..6e041b9d9d71daf83130519374c6266e
  }
  
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index cc6b2517d6836cc04b9a7f710b096aa58bfa2345..fce9d240b4933b5100694c1c61e08b4ac15352f4 100644
+index f8aceb2a4434b154709eb89af114e6f9cdc81366..7ed6b1172849a65cfb35605ea3ee5e20e4c463bd 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -81,6 +81,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_past_limit.h"
  #include "tele/tele_protected.h"
  #include "tele/tele_punctual_scheduled.h"
@@ -88,7 +88,7 @@ index cc6b2517d6836cc04b9a7f710b096aa58bfa2345..fce9d240b4933b5100694c1c61e08b4a
  
  #include "styles/style_layers.h"
  
-@@ -599,7 +600,7 @@ void Session::uploadsStopWithConfirmation(Fn<void()> done) {
+@@ -614,7 +615,7 @@ void Session::uploadsStopWithConfirmation(Fn<void()> done) {
  		box->addRow(
  			object_ptr<Ui::FlatLabel>(
  				box.get(),

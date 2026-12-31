@@ -20,23 +20,23 @@ Subject: [PATCH] feat: export and import tele settings
  Telegram/SourceFiles/tele/tele_local_names.h  |   1 +
  Telegram/SourceFiles/tele/tele_menu_order.cpp |  17 +
  Telegram/SourceFiles/tele/tele_menu_order.h   |   2 +
- .../SourceFiles/tele/tele_settings_io.cpp     | 896 ++++++++++++++++++
+ .../SourceFiles/tele/tele_settings_io.cpp     | 900 ++++++++++++++++++
  Telegram/SourceFiles/tele/tele_settings_io.h  |  58 ++
  .../SourceFiles/tele/tele_settings_io_box.cpp | 383 ++++++++
  .../SourceFiles/tele/tele_settings_io_box.h   |  12 +
  .../tele/tele_username_aliases.cpp            |   7 +
  .../SourceFiles/tele/tele_username_aliases.h  |   1 +
- 22 files changed, 1514 insertions(+), 36 deletions(-)
+ 22 files changed, 1518 insertions(+), 36 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_settings_io.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_settings_io.h
  create mode 100644 Telegram/SourceFiles/tele/tele_settings_io_box.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_settings_io_box.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index da85c7d7b80c2ac6e3b745db32f1cb45680c154d..f410f8667fbcaaacf511f670b8b043be614b0074 100644
+index fb9ddadc9a6d3657a2920914d639b0a9065087f6..3a5c530ebebd693baa0df07d1306e0c477ef0486 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3096,6 +3096,10 @@ PRIVATE
+@@ -3268,6 +3268,10 @@ PRIVATE
      tele/tele_send_files.h
      tele/tele_send_order.cpp
      tele/tele_send_order.h
@@ -442,10 +442,10 @@ index 73378356c54d3ccf237cfade13bd6f594e8baaf1..a2f3d4a35844c98302c3d28c8c5156a7
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..a09a5df4bb0bb6f601b5cfa1010d15159b932309
+index 0000000000000000000000000000000000000000..d61bcdb5f8595c9cc9ed40b7ebdb346876c45fac
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -0,0 +1,896 @@
+@@ -0,0 +1,900 @@
 +#include "tele/tele_settings_io.h"
 +
 +#include "base/options.h"
@@ -477,6 +477,10 @@ index 0000000000000000000000000000000000000000..a09a5df4bb0bb6f601b5cfa1010d1515
 +constexpr auto kFormat = "tele-settings";
 +constexpr auto kVersion = 1;
 +constexpr auto kMaxSize = 64 * 1024 * 1024;
++constexpr auto kTelegramFlagPrefs = std::array{
++	"plain_mode"_cs,
++	Core::kTranslateButtonChosenKey,
++};
 +
 +enum class Kind : uchar {
 +	Toggle,

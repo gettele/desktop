@@ -11,7 +11,7 @@ Subject: [PATCH] feat: let scripts swap label texts and find full-width table
  3 files changed, 12 insertions(+)
 
 diff --git a/ui/widgets/labels.cpp b/ui/widgets/labels.cpp
-index 662c4e29022d287978304cb93255d0015cf0b50e..32a4adeedd5f866bb6ab4d5526396a5c75126c9c 100644
+index 2d82837c8c5c731fbda178944ea8372c440f047e..15dd7f2b18ad8c3a82deed59cfa69f61e4e90ff0 100644
 --- a/ui/widgets/labels.cpp
 +++ b/ui/widgets/labels.cpp
 @@ -311,6 +311,12 @@ void FlatLabel::setMarkedText(
@@ -28,7 +28,7 @@ index 662c4e29022d287978304cb93255d0015cf0b50e..32a4adeedd5f866bb6ab4d5526396a5c
  	if (_selectable != selectable) {
  		_selection = { 0, 0 };
 diff --git a/ui/widgets/labels.h b/ui/widgets/labels.h
-index 5204b84f8ecae327af8a9f1f463ae69fa154bd75..cb1513cdf5eaa9b71ef3b2765c4401442cfd9478 100644
+index 3201737ddf6a5455621ddedb6896d143975f9531..d2331b96dbb2f96bede9698ccb149cd8efdfcbd4 100644
 --- a/ui/widgets/labels.h
 +++ b/ui/widgets/labels.h
 @@ -143,6 +143,7 @@ public:

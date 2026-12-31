@@ -9,10 +9,10 @@ Subject: [PATCH] fix: unbreakable characters no longer scroll text fields
  1 file changed, 9 insertions(+)
 
 diff --git a/ui/widgets/fields/input_field.cpp b/ui/widgets/fields/input_field.cpp
-index 13656035042f3d805bc9194e48a293c9f06c5e18..2b80caaf5d7fef5ce7023383b0ef5d20b28bf491 100644
+index 6c8038b6ac3f2e1e8fbaeb392251f85655c1dae3..e16dd4ada3ecd5e1c30542eae15cdb3868aaae96 100644
 --- a/ui/widgets/fields/input_field.cpp
 +++ b/ui/widgets/fields/input_field.cpp
-@@ -2089,6 +2089,15 @@ InputField::InputField(
+@@ -2098,6 +2098,15 @@ InputField::InputField(
  	connect(bar, &QScrollBar::valueChanged, [=] {
  		_scrollTop = bar->value();
  	});

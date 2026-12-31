@@ -14,10 +14,10 @@ Subject: [PATCH] feat: hide phone numbers in profiles
  7 files changed, 38 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-index 23903ae36186a55623f0ac9db3f909efa93cd4f6..fa4a00103b425bdb693fecc225e1d56dd5740e95 100644
+index 4192ff1af4df18034405215791a51d065e8de314..7827cf140acff168c7f6b022bce21452b652c19a 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -85,6 +85,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -86,6 +86,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_name_badges.h"
  #include "tele/tele_options.h"
  #include "tele/tele_peer_id.h"
@@ -51,7 +51,7 @@ index 981487e8f2a810ad332f83fb6e1c6611e14c27aa..9f0cc4afe711e5cb031258e1ae08ee32
  	AddLocalNames(builder);
  	AddOptionToggle(
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index f65ff5bc4b00549f59ba34087f21ed4937c4cd43..eb038743b6e437f1dd6d089cc93e0500e5f02b11 100644
+index 1fd9e221b338be029ef42c0514563c64d00f7a8e..0ab366e795fa6e9cf487eeb6e39c2ae842c851a9 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -164,6 +164,7 @@ const char kOptionCounterAccounts[] = "tele-counter-accounts";
@@ -74,7 +74,7 @@ index f65ff5bc4b00549f59ba34087f21ed4937c4cd43..eb038743b6e437f1dd6d089cc93e0500
  void MigrateHideCalls() {
  	if (!HideCallsOption.value()) {
  		return;
-@@ -2370,4 +2376,14 @@ void SetTranslateOutTo(const QString &value) {
+@@ -2360,4 +2366,14 @@ void SetTranslateOutTo(const QString &value) {
  	TranslateOutToOption.set(value);
  }
  
@@ -90,7 +90,7 @@ index f65ff5bc4b00549f59ba34087f21ed4937c4cd43..eb038743b6e437f1dd6d089cc93e0500
 +
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 2a78a46660e50fc8e7fe6a29d9824166edb042df..d43a2413a04725683b432a95c2d6d148ae1835c7 100644
+index a594df7437175d74ae837f1f7f42769e6465a9af..0b3be176565ff49d7bf4da6cb0922aa70cf2db5b 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -159,6 +159,7 @@ extern const char kOptionCounterAccounts[];
@@ -101,7 +101,7 @@ index 2a78a46660e50fc8e7fe6a29d9824166edb042df..d43a2413a04725683b432a95c2d6d148
  
  [[nodiscard]] bool HideStories();
  [[nodiscard]] bool InvisibleStories();
-@@ -405,5 +406,6 @@ void SetViewerLoop(bool enabled);
+@@ -404,5 +405,6 @@ void SetViewerLoop(bool enabled);
  [[nodiscard]] rpl::producer<bool> ViewerLoopValue();
  [[nodiscard]] QString TranslateOutTo();
  void SetTranslateOutTo(const QString &value);
@@ -140,10 +140,10 @@ index 42971452c3e0bc01859a16907f799eb3906baa89..959532111bb2bb80dcffb7e067c0737c
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 7727323941358001c669c89b47e9dd3a4e8af1da..f75336b907ff6aee20fe03ca3af4bb6d44ecab23 100644
+index 8fa3cb8d6dd4591ecbfda8400cb3eaba31fc3f42..62b9c289a4588dcc2937e2060cedd06e90a21a74 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -207,6 +207,7 @@ struct Spec {
+@@ -211,6 +211,7 @@ struct Spec {
  		Toggle(kOptionDockedGrid),
  		Toggle(kOptionResizableField),
  		Toggle(kOptionNoPhoneInHeader),

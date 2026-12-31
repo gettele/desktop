@@ -15,13 +15,13 @@ Subject: [PATCH] feat: show the media's data center in the media viewer
  8 files changed, 41 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/SourceFiles/media/stories/media_stories_controller.cpp b/Telegram/SourceFiles/media/stories/media_stories_controller.cpp
-index b93d718e448bc95f9bd9ecf40345bd5f545e3603..780d969a77444e8726edc481abcd2525767be3b7 100644
+index f6982e361d62cc7cbe991f396099b8383fbb4a16..dca75684cbdfaa69480c26a3043042a0c9437f53 100644
 --- a/Telegram/SourceFiles/media/stories/media_stories_controller.cpp
 +++ b/Telegram/SourceFiles/media/stories/media_stories_controller.cpp
 @@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "media/stories/media_stories_undo.h"
  #include "media/stories/media_stories_view.h"
  #include "payments/payments_reaction_process.h"
- #include "settings/settings_credits_graphics.h"
 +#include "tele/tele_peer_id.h"
  #include "ui/boxes/confirm_box.h"
  #include "ui/boxes/report_box_graphics.h"
@@ -70,10 +70,10 @@ index 8e1ce8d55325368a9b376c433af5484c25b08e90..284c08a765a722b8d81ea9e0fb86f760
  	friend inline auto operator<=>(HeaderData, HeaderData) = default;
  	friend inline bool operator==(HeaderData, HeaderData) = default;
 diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-index ee38c222c7453b8fd480425a6c9ae70cdb937adb..5df49e7becdc05dab22731d970823c1c4a495fa3 100644
+index b6affe0b5daa377d78e1469db698d0453489bd45..265ef740fd45cdfc76375e1a57d05480289647b1 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -124,6 +124,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -125,6 +125,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_download_folders.h"
  #include "tele/tele_lowercase.h"
  #include "tele/tele_options.h"
@@ -81,7 +81,7 @@ index ee38c222c7453b8fd480425a6c9ae70cdb937adb..5df49e7becdc05dab22731d970823c1c
  #include "tele/tele_protected.h"
  #include "tele/tele_secret_media.h"
  #include "tele/tele_spoilers.h"
-@@ -1871,6 +1872,10 @@ void OverlayWidget::updateControls() {
+@@ -1872,6 +1873,10 @@ void OverlayWidget::updateControls() {
  		return dNow;
  	}();
  	_dateText = d.isValid() ? Ui::FormatDateTime(d) : QString();
@@ -93,7 +93,7 @@ index ee38c222c7453b8fd480425a6c9ae70cdb937adb..5df49e7becdc05dab22731d970823c1c
  	if (destroyAt > 0) {
  		const auto left = std::max(
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index b8c9648e04f270cda173fb5466a7b39f13478db7..02a199420d1864bbb7a15518e22bdac7f0fe0a62 100644
+index 72b35ce39057de8953aa7af225222d22eb48acb0..902119b05ca35c0edcfa4dd664697ff5568f15a9 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -596,7 +596,7 @@ base::options::toggle BotApiPeerIdsOption({
@@ -117,7 +117,7 @@ index b8c9648e04f270cda173fb5466a7b39f13478db7..02a199420d1864bbb7a15518e22bdac7
  	return rpl::single(
  		rpl::empty
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 57b04d417f1a42fd0407647b0848ad06b0d13196..534cb5232205313f576da0b98bfc0d0b83c66902 100644
+index a24bcdd37fb696b9f9522989932111cb789c5e61..f4f2015122e2ddd565b2fdf9594e08833fa71ff6 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -280,6 +280,7 @@ void SetReduceMotionSaved(const QString &value);

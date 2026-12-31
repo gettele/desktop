@@ -19,10 +19,10 @@ Subject: [PATCH] feat: reduce motion
  create mode 100644 Telegram/SourceFiles/tele/tele_reduce_motion.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 9981a5a07e2106adfdeedbccacd576bb8c2d4772..73efd1a61b809306cc3ad3058b8173a7edbd3832 100644
+index 5559467cc32347773e82f08489a22e09e19f18f7..e9f2c0e4cca4eda73a05ca0e76f0ef089ebdf454 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3126,6 +3126,8 @@ PRIVATE
+@@ -3298,6 +3298,8 @@ PRIVATE
      tele/tele_read_log.h
      tele/tele_recent_emoji.cpp
      tele/tele_recent_emoji.h
@@ -32,18 +32,18 @@ index 9981a5a07e2106adfdeedbccacd576bb8c2d4772..73efd1a61b809306cc3ad3058b8173a7
      tele/tele_rich_timestamps.h
      tele/tele_rmb_beside_bubble.cpp
 diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
-index cc4e4d515b55ffc4630f2e9d81231509c4e84d44..e941b8eb3da0ac199754c1f1b0833d523e895c95 100644
+index 2a6cf92e3621210efa06292794961ed9e8d97880..5fb69cc477600248622daea1acd71ecb5e8b2cc1 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -112,6 +112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -116,6 +116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_updater.h"
  #include "tele/tele_changelog.h"
  #include "tele/tele_badges.h"
 +#include "tele/tele_reduce_motion.h"
  #include "tele/tele_counters.h"
  
- #include <QtCore/QStandardPaths>
-@@ -369,6 +370,7 @@ void Application::run() {
+ #include <QtCore/QMimeDatabase>
+@@ -383,6 +384,7 @@ void Application::run() {
  	Tele::StartUpdater();
  	Tele::StartChangelog();
  	Tele::StartBadges();
@@ -74,7 +74,7 @@ index 5983a1321a24cf6fdbc29b60470d6d58ccbbafb8..a025562c8c6766e19bf4e91ac44ff76a
  		playEffect(view, resolved);
  	} else if (view->data()->effectId()) {
 diff --git a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
-index 6f2720d0948c58783836f0813aa6ad43e5514b2e..6f1cd3cadb83f8e48afde0a7178ad687994a35fe 100644
+index cca3007f969f1f239610d58086f0a2211f99e1d5..89bd738a9f73973c3955acbdbeedc88b2366da11 100644
 --- a/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
 +++ b/Telegram/SourceFiles/history/view/reactions/history_view_reactions.cpp
 @@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -85,7 +85,7 @@ index 6f2720d0948c58783836f0813aa6ad43e5514b2e..6f1cd3cadb83f8e48afde0a7178ad687
  #include "tele/tele_shot_sharp.h"
  
  #include "styles/style_chat.h"
-@@ -821,6 +822,9 @@ void InlineList::clickHandlerPressedChanged(
+@@ -829,6 +830,9 @@ void InlineList::clickHandlerPressedChanged(
  void InlineList::animate(
  		Ui::ReactionFlyAnimationArgs &&args,
  		Fn<void()> repaint) {
@@ -285,10 +285,10 @@ index 0000000000000000000000000000000000000000..4125dff15541ce2044c0af82fa47df55
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 0134f7b598d10a058b3ddbe80fcaa51f5fad4e4c..03242a78f3ad10d966116e74ba9353b52d9afd50 100644
+index 70a157aa6b762fb3ec85301c69d9cb9102b4b8e2..19dc44a62d84b011ce2e785af58dc8221ebcee98 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -122,6 +122,7 @@ struct Spec {
+@@ -126,6 +126,7 @@ struct Spec {
  		Toggle(kOptionStaticUserpicsList),
  		Toggle(kOptionHideListPreviews),
  		Toggle(kOptionChatListNoReorderAnimation),
@@ -296,7 +296,7 @@ index 0134f7b598d10a058b3ddbe80fcaa51f5fad4e4c..03242a78f3ad10d966116e74ba9353b5
  		Toggle(kOptionLocalFolders),
  		Toggle(kOptionStaticUserpicsChats),
  		Toggle(kOptionHideMentionsButton),
-@@ -229,6 +230,7 @@ struct Spec {
+@@ -233,6 +234,7 @@ struct Spec {
  		Internal(kOptionShotView),
  		Internal(kOptionViewerLoop),
  		Internal(kOptionTitleBuildHash),

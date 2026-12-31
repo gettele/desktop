@@ -5,6 +5,7 @@ Subject: [PATCH] feat: keep deleted chats and topics
 
 ---
  Telegram/CMakeLists.txt                       |    2 +
+ .../SourceFiles/api/api_delete_thread.cpp     |    7 +
  Telegram/SourceFiles/apiwrap.cpp              |    6 +
  .../data/data_chat_participant_status.cpp     |    8 +-
  Telegram/SourceFiles/data/data_forum.cpp      |    5 +
@@ -18,24 +19,24 @@ Subject: [PATCH] feat: keep deleted chats and topics
  Telegram/SourceFiles/main/main_session.cpp    |    2 +
  .../SourceFiles/settings/settings_tele.cpp    |    5 +
  Telegram/SourceFiles/tele/tele_deleted.cpp    |    4 +
- Telegram/SourceFiles/tele/tele_kept_chats.cpp | 1171 +++++++++++++++++
+ Telegram/SourceFiles/tele/tele_kept_chats.cpp | 1173 +++++++++++++++++
  Telegram/SourceFiles/tele/tele_kept_chats.h   |   77 ++
  Telegram/SourceFiles/tele/tele_kept_store.cpp |  119 +-
  Telegram/SourceFiles/tele/tele_kept_store.h   |   17 +
- .../SourceFiles/tele/tele_menu_registry.cpp   |   64 +-
+ .../SourceFiles/tele/tele_menu_registry.cpp   |   65 +-
  Telegram/SourceFiles/tele/tele_options.cpp    |   22 +
  Telegram/SourceFiles/tele/tele_options.h      |    3 +
  .../SourceFiles/tele/tele_settings_io.cpp     |    1 +
- .../SourceFiles/window/window_peer_menu.cpp   |    8 +
- 23 files changed, 1546 insertions(+), 30 deletions(-)
+ .../SourceFiles/window/window_peer_menu.cpp   |    4 +
+ 24 files changed, 1552 insertions(+), 30 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_kept_chats.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_kept_chats.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index e9105c7dfdf0ca1acaa5f5e74851f1830bd653b8..8b418ad2d09b49b719ea1594c508d74376f25ada 100644
+index cc3b8342d6f4579f83e0c0b7e073b84e55b1d5f0..e40b051e789e47d312cc6693a33445acf05c753d 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3167,6 +3167,8 @@ PRIVATE
+@@ -3339,6 +3339,8 @@ PRIVATE
      tele/tele_invisible.h
      tele/tele_invisible_stories.cpp
      tele/tele_invisible_stories.h
@@ -44,11 +45,43 @@ index e9105c7dfdf0ca1acaa5f5e74851f1830bd653b8..8b418ad2d09b49b719ea1594c508d743
      tele/tele_kept_store.cpp
      tele/tele_kept_store.h
      tele/tele_list_keys.cpp
+diff --git a/Telegram/SourceFiles/api/api_delete_thread.cpp b/Telegram/SourceFiles/api/api_delete_thread.cpp
+index a72b4a19e1735119ecef5da5929e99920937c63b..c2d9f30facd988675f8aaaa9b7de9eef8261f7c6 100644
+--- a/Telegram/SourceFiles/api/api_delete_thread.cpp
++++ b/Telegram/SourceFiles/api/api_delete_thread.cpp
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_saved_sublist.h"
+ #include "history/history.h"
+ #include "main/main_session.h"
++#include "tele/tele_kept_chats.h"
+ 
+ namespace Api {
+ namespace {
+@@ -31,6 +32,7 @@ void DeleteThreadPage(not_null<Data::Thread*> thread, MsgId tillId) {
+ 		} else if (offset > 0) {
+ 			DeleteThreadPage(strong, tillId);
+ 		} else if (const auto topic = strong->asTopic()) {
++			Tele::NoteOwnTopicDelete(topic->forum(), topic->rootId());
+ 			topic->forum()->applyTopicDeleted(topic->rootId());
+ 		} else if (const auto list = strong->asSublist()) {
+ 			if (tillId && list->lastKnownServerMessageId() > tillId) {
+@@ -70,6 +72,11 @@ void DeleteThreadPage(not_null<Data::Thread*> thread, MsgId tillId) {
+ } // namespace
+ 
+ void DeleteThread(not_null<Data::Thread*> thread) {
++	if (const auto topic = thread->asTopic()) {
++		if (Tele::HandleTopicDelete(topic)) {
++			return;
++		}
++	}
+ 	const auto list = thread->asSublist();
+ 	DeleteThreadPage(thread, list ? list->lastKnownServerMessageId() : 0);
+ }
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
-index 9d8d3fc2ed0dce823d2052dea01db268453eb6c4..9bc935978371bc5ce85c81479388efac8c562e30 100644
+index ef582243b7343609c171db666c899824057d9308..a82cbf889e8f16bc658b805dfebbb1b56082f45f 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -128,6 +128,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -131,6 +131,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_username_aliases.h"
  #include "tele/tele_options.h"
@@ -56,7 +89,7 @@ index 9d8d3fc2ed0dce823d2052dea01db268453eb6c4..9bc935978371bc5ce85c81479388efac
  #include "tele/tele_protected.h"
  #include "tele/tele_docked_media.h"
  #include "tele/tele_bookmarks.h"
-@@ -2094,6 +2095,7 @@ void ApiWrap::leaveChannel(
+@@ -2155,6 +2156,7 @@ void ApiWrap::leaveChannel(
  		not_null<ChannelData*> channel,
  		Fn<void()> done,
  		Fn<void(const MTP::Error &)> fail) {
@@ -64,7 +97,7 @@ index 9d8d3fc2ed0dce823d2052dea01db268453eb6c4..9bc935978371bc5ce85c81479388efac
  	if (!channel->amParticipant()) {
  		session().changes().peerUpdated(
  			channel,
-@@ -2118,6 +2120,7 @@ void ApiWrap::leaveChannel(
+@@ -2179,6 +2181,7 @@ void ApiWrap::leaveChannel(
  			if (fail) {
  				fail(error);
  			}
@@ -72,7 +105,7 @@ index 9d8d3fc2ed0dce823d2052dea01db268453eb6c4..9bc935978371bc5ce85c81479388efac
  		}).send();
  
  		_channelAmInRequests.emplace(channel, requestId);
-@@ -2377,6 +2380,9 @@ void ApiWrap::clearHistory(not_null<PeerData*> peer, bool revoke) {
+@@ -2438,6 +2441,9 @@ void ApiWrap::clearHistory(not_null<PeerData*> peer, bool revoke) {
  }
  
  void ApiWrap::deleteConversation(not_null<PeerData*> peer, bool revoke) {
@@ -123,7 +156,7 @@ index f493f7c34de8666b37a88aaf3842b92499ecb010..575c8ac70125ed0928b4ecb012f06236
  		if (user->isInaccessible()) {
  			return tr::lng_deleted(tr::now);
 diff --git a/Telegram/SourceFiles/data/data_forum.cpp b/Telegram/SourceFiles/data/data_forum.cpp
-index 3d8b7a4255435d99b49b0630c7aaf7b8235ffb59..3076315a1e0785e0f20a0e9fc8789426c8b6aae3 100644
+index 81495042c214a188f72a78c31c6d51b2bae5fa25..6a74076003279e4439e910a0dcdc65e1e6ae66e1 100644
 --- a/Telegram/SourceFiles/data/data_forum.cpp
 +++ b/Telegram/SourceFiles/data/data_forum.cpp
 @@ -32,6 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -153,7 +186,7 @@ index 3d8b7a4255435d99b49b0630c7aaf7b8235ffb59..3076315a1e0785e0f20a0e9fc8789426
  	_topicsDeleted.emplace(rootId);
  
 diff --git a/Telegram/SourceFiles/data/data_replies_list.cpp b/Telegram/SourceFiles/data/data_replies_list.cpp
-index 24691207a3d8577058d36e5a6e7f8a11ef25a2ce..f50f0f23b8ff9a8a2cdb1dfd93a272df9ad60c9d 100644
+index 1b94835e5fe09b72cb0fee3c6e66ff1e5cabf98e..7dfa2a6e55c5618c7ebd17412ec2700fd57db256 100644
 --- a/Telegram/SourceFiles/data/data_replies_list.cpp
 +++ b/Telegram/SourceFiles/data/data_replies_list.cpp
 @@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -176,7 +209,7 @@ index 24691207a3d8577058d36e5a6e7f8a11ef25a2ce..f50f0f23b8ff9a8a2cdb1dfd93a272df
  		|| (_list.empty() && _skippedBefore == 0 && _skippedAfter == 0)) {
  		viewer->slice.ids.clear();
 diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
-index 08c1dbac380549c99db841f03c8c82ce133fb6b4..0e0820b4ef5af6c8bb296e45db88df0304555c6f 100644
+index e4258ec9b1dfdbc31ed9a6c29cb55d25b3603085..a017eabc14e54d17c48f35fe235b209e9247d7e2 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
 @@ -98,6 +98,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -187,7 +220,7 @@ index 08c1dbac380549c99db841f03c8c82ce133fb6b4..0e0820b4ef5af6c8bb296e45db88df03
  #include "tele/tele_local_folders.h"
  #include "tele/tele_local_pins.h"
  
-@@ -1103,7 +1104,9 @@ not_null<PeerData*> Session::processChat(const MTPChat &data) {
+@@ -1124,7 +1125,9 @@ not_null<PeerData*> Session::processChat(const MTPChat &data) {
  		const auto canAddMembers = chat->canAddMembers();
  
  		chat->setName(qs(data.vtitle()));
@@ -198,7 +231,7 @@ index 08c1dbac380549c99db841f03c8c82ce133fb6b4..0e0820b4ef5af6c8bb296e45db88df03
  		chat->date = 0;
  		chat->count = -1;
  		chat->invalidateParticipants();
-@@ -1356,7 +1359,9 @@ not_null<PeerData*> Session::processChat(const MTPChat &data) {
+@@ -1384,7 +1387,9 @@ not_null<PeerData*> Session::processChat(const MTPChat &data) {
  		channel->setName(qs(data.vtitle()), QString());
  
  		channel->setAccessHash(data.vaccess_hash().v);
@@ -209,7 +242,7 @@ index 08c1dbac380549c99db841f03c8c82ce133fb6b4..0e0820b4ef5af6c8bb296e45db88df03
  		channel->date = 0;
  		channel->setMembersCount(0);
  
-@@ -1794,6 +1799,9 @@ History *Session::historyLoaded(const PeerData *peer) {
+@@ -1822,6 +1827,9 @@ History *Session::historyLoaded(const PeerData *peer) {
  }
  
  void Session::deleteConversationLocally(not_null<PeerData*> peer) {
@@ -219,7 +252,7 @@ index 08c1dbac380549c99db841f03c8c82ce133fb6b4..0e0820b4ef5af6c8bb296e45db88df03
  	Tgw::DeleteChatStorage(_session, peer->id);
  	const auto markLeft = [&] {
  		if (const auto channel = peer->asMegagroup()) {
-@@ -1965,6 +1973,7 @@ void Session::setupChannelLeavingViewer() {
+@@ -1994,6 +2002,7 @@ void Session::setupChannelLeavingViewer() {
  	) | rpl::map([](const PeerUpdate &update) {
  		return update.peer->asChannel();
  	}) | rpl::on_next([=](not_null<ChannelData*> channel) {
@@ -228,7 +261,7 @@ index 08c1dbac380549c99db841f03c8c82ce133fb6b4..0e0820b4ef5af6c8bb296e45db88df03
  			channel->clearInvitePeek();
  		}
 diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
-index b9fbbf0c39ebceaf70ab4d84f73d205021ba0625..0f03edccd9e26d6cc93e50689c2751fc71bf863a 100644
+index 618cfc3d20ccb4aee7ac4ea06e4172f1f1c0921f..f1b7fdd48efa79816e34b39b11d3b29391dbc010 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 @@ -39,6 +39,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -255,10 +288,10 @@ index b9fbbf0c39ebceaf70ab4d84f73d205021ba0625..0f03edccd9e26d6cc93e50689c2751fc
  	if (::Tele::CompactListRow(*context.st)) {
  		rectForName.setWidth(PaintWideCounter(
 diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
-index e29da3745594bc66c9a5f81f33b8606dfd4f6a9b..b63beaacace41346cd926f3178ac27cd53a60759 100644
+index 68a5e51df8e0ed4500ace66d0d7c287bf6413849..181505c5103ded0e438778128aec44b4edff1faa 100644
 --- a/Telegram/SourceFiles/history/history.cpp
 +++ b/Telegram/SourceFiles/history/history.cpp
-@@ -83,6 +83,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -84,6 +84,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h"
  #include "tele/tele_communities.h"
  #include "tele/tele_deleted.h"
@@ -266,7 +299,7 @@ index e29da3745594bc66c9a5f81f33b8606dfd4f6a9b..b63beaacace41346cd926f3178ac27cd
  #include "tele/tele_local_drafts.h"
  #include "tele/tele_options.h"
  #include "tele/tele_read_log.h"
-@@ -3506,6 +3507,8 @@ bool History::trackUnreadMessages() const {
+@@ -3569,6 +3570,8 @@ bool History::trackUnreadMessages() const {
  bool History::shouldBeInChatList() const {
  	if (peer->migrateTo() || !folderKnown()) {
  		return false;
@@ -275,7 +308,7 @@ index e29da3745594bc66c9a5f81f33b8606dfd4f6a9b..b63beaacace41346cd926f3178ac27cd
  	} else if (const auto community = peer->asChannel()
  		; community && community->isCommunity()) {
  		return !(community->flags() & ChannelDataFlag::Forbidden)
-@@ -3570,6 +3573,7 @@ bool History::isServerSideUnread(not_null<const HistoryItem*> item) const {
+@@ -3633,6 +3636,7 @@ bool History::isServerSideUnread(not_null<const HistoryItem*> item) const {
  void History::applyDialog(
  		Data::Folder *requestFolder,
  		const MTPDdialog &data) {
@@ -284,10 +317,10 @@ index e29da3745594bc66c9a5f81f33b8606dfd4f6a9b..b63beaacace41346cd926f3178ac27cd
  	const auto folder = !folderId
  		? requestFolder
 diff --git a/Telegram/SourceFiles/history/history.h b/Telegram/SourceFiles/history/history.h
-index be798d2fbe955ff799f806ee9ca38adc1dd32e98..db04a67c580a8b2241390dcb0ad429f9ba28fbca 100644
+index 78fd741f8fe7c92daea48a41780217708eda392e..0ce3f1d6ab14983b6679fe235f5f33ac7f13547f 100644
 --- a/Telegram/SourceFiles/history/history.h
 +++ b/Telegram/SourceFiles/history/history.h
-@@ -54,6 +54,8 @@ class Element;
+@@ -55,6 +55,8 @@ class Element;
  namespace Tele {
  void MoveSentToBottom(not_null<HistoryItem*> item);
  void ReinsertDeleted(not_null<HistoryItem*> item);
@@ -296,7 +329,7 @@ index be798d2fbe955ff799f806ee9ca38adc1dd32e98..db04a67c580a8b2241390dcb0ad429f9
  } // namespace Tele
  
  enum class NewMessageType {
-@@ -591,6 +593,8 @@ private:
+@@ -603,6 +605,8 @@ private:
  	friend class Data::SponsoredMessages;
  	friend void Tele::MoveSentToBottom(not_null<HistoryItem*> item);
  	friend void Tele::ReinsertDeleted(not_null<HistoryItem*> item);
@@ -306,10 +339,10 @@ index be798d2fbe955ff799f806ee9ca38adc1dd32e98..db04a67c580a8b2241390dcb0ad429f9
  		not_null<HistoryItem*> item,
  		int blockIndex,
 diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
-index a5437d37cf659b09f5c9a8fe16a0b9d193c93323..245dea48f0335f5393417d52042481e9eb8c44f8 100644
+index 9372022f7e4ddde23cc7bde0df859ee1cad17e5d..c21bfcb3bcb2553e10e7555720496ea4ff4a61c5 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -195,6 +195,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -197,6 +197,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_rich_quote.h"
  #include "tele/tele_emoji_panel.h"
  #include "tele/tele_inline_text.h"
@@ -317,7 +350,7 @@ index a5437d37cf659b09f5c9a8fe16a0b9d193c93323..245dea48f0335f5393417d52042481e9
  #include "tele/tele_send_order.h"
  #include "tele/tele_silent.h"
  #include "tele/tele_sticker_captions.h"
-@@ -5133,6 +5134,15 @@ void HistoryWidget::closeCurrent() {
+@@ -5264,6 +5265,15 @@ void HistoryWidget::closeCurrent() {
  }
  
  void HistoryWidget::messagesFailed(const MTP::Error &error, int requestId) {
@@ -333,7 +366,7 @@ index a5437d37cf659b09f5c9a8fe16a0b9d193c93323..245dea48f0335f5393417d52042481e9
  	if (error.type() == u"CHANNEL_PRIVATE"_q
  		&& _peer->isChannel()
  		&& _peer->asChannel()->invitePeekExpires()) {
-@@ -7336,12 +7346,17 @@ bool HistoryWidget::isReportMessages() const {
+@@ -7574,12 +7584,17 @@ bool HistoryWidget::isReportMessages() const {
  }
  
  bool HistoryWidget::isBlocked() const {
@@ -353,7 +386,7 @@ index a5437d37cf659b09f5c9a8fe16a0b9d193c93323..245dea48f0335f5393417d52042481e9
  	}
  	return false;
  }
-@@ -7352,6 +7367,7 @@ bool HistoryWidget::isChoosingTheme() const {
+@@ -7590,6 +7605,7 @@ bool HistoryWidget::isChoosingTheme() const {
  
  bool HistoryWidget::isMuteUnmute() const {
  	return _peer
@@ -362,7 +395,7 @@ index a5437d37cf659b09f5c9a8fe16a0b9d193c93323..245dea48f0335f5393417d52042481e9
  			|| (_peer->isGigagroup() && !Data::CanSendAnything(_peer))
  			|| _peer->isRepliesChat()
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-index 3338bb72f5b6af1ea64b35febd34a6d7ae3eb3f3..5e234f300d1e1727e92e7dbb984aad52d00bb332 100644
+index 43b70c7a88915abcafddc69acf95096d50c5bb84..16b953995471790c6312748a8443df6aba102dc8 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 @@ -132,6 +132,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -373,7 +406,7 @@ index 3338bb72f5b6af1ea64b35febd34a6d7ae3eb3f3..5e234f300d1e1727e92e7dbb984aad52
  #include "tele/tele_silent.h"
  #include "tele/tele_sticker_captions.h"
  #include "tele/tele_options.h"
-@@ -1624,6 +1625,12 @@ void ChatWidget::setupComposeControls() {
+@@ -1651,6 +1652,12 @@ void ChatWidget::setupComposeControls() {
  		const auto allWithoutPolls = Data::AllSendRestrictions()
  			& ~ChatRestriction::SendPolls;
  		const auto topic = resolvedTopic();
@@ -387,10 +420,10 @@ index 3338bb72f5b6af1ea64b35febd34a6d7ae3eb3f3..5e234f300d1e1727e92e7dbb984aad52
  			? Data::CanSendAnyOf(topic, allWithoutPolls)
  			: Data::CanSendAnyOf(_peer, allWithoutPolls);
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
-index 72fef03b83a7fe3ca268a917a0731cc7a8877659..834ff812b127c2c4d1eedc82c9f585b79333d639 100644
+index 3a2edaeef334a4727d3d66927435661a360ed74d..0924e5dc5aa71cebaaad8d0d1f95bf478ac75cc8 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -72,6 +72,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h"
  #include "tele/tele_bookmarks.h"
  #include "tele/tele_communities.h"
@@ -398,7 +431,7 @@ index 72fef03b83a7fe3ca268a917a0731cc7a8877659..834ff812b127c2c4d1eedc82c9f585b7
  #include "tele/tele_kept_store.h"
  #include "tele/tele_local_pins.h"
  #include "tele/tele_mute.h"
-@@ -305,6 +306,7 @@ Session::Session(
+@@ -320,6 +321,7 @@ Session::Session(
  	Tele::SetupMute(this);
  	Tele::SetupMediaPastLimit(this);
  	Tele::SetupKeptStore(this);
@@ -446,10 +479,10 @@ index 30f16b11fef497c1c197dad813a2257ab40b4b53..91a54022017040665d25f8e615ddeb18
  void Restore(not_null<History*> history) {
 diff --git a/Telegram/SourceFiles/tele/tele_kept_chats.cpp b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..d09cbae4690330ed659d258ba20753640dba5037
+index 0000000000000000000000000000000000000000..a1a3b920aac22ce2c5aaa75b9136e23554def9f1
 --- /dev/null
 +++ b/Telegram/SourceFiles/tele/tele_kept_chats.cpp
-@@ -0,0 +1,1171 @@
+@@ -0,0 +1,1173 @@
 +#include "tele/tele_kept_chats.h"
 +
 +#include "apiwrap.h"
@@ -834,6 +867,7 @@ index 0000000000000000000000000000000000000000..d09cbae4690330ed659d258ba2075364
 +				SerializeTopic(topic, own, true));
 +		});
 +	}
++	history->setPendingRemoval(false);
 +	Refresh(history);
 +	return true;
 +}
@@ -891,6 +925,7 @@ index 0000000000000000000000000000000000000000..d09cbae4690330ed659d258ba2075364
 +	}
 +	ClearTopicUnread(topic);
 +	StoreKeptThread(session, key, SerializeTopic(topic, own, false));
++	topic->setPendingRemoval(false);
 +	session->changes().peerUpdated(
 +		history->peer,
 +		Data::PeerUpdate::Flag::Rights);
@@ -1953,7 +1988,7 @@ index 34ff19c7ea66c508ad80b508e5f353d83eb2c2e3..0cf226459bf98c0941f0f51d5f4ebeb2
  	not_null<Main::Session*> session);
  void ClearSavedHistory(not_null<Main::Session*> session);
 diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
-index 0f8f5b3eb4a4f8628529000471b2dee3ebe214b8..ceb5019d809d2aac2083d137f6276dccfc3db76c 100644
+index b9d42c0a7c1043569a6d657cfdfb55bfe76a4cf6..336ad844c027e601a85c6b1e30604b736e4b2ee2 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 @@ -247,6 +247,24 @@ constexpr auto kFieldText = uint32(1 << 0);
@@ -2042,7 +2077,7 @@ index 0f8f5b3eb4a4f8628529000471b2dee3ebe214b8..ceb5019d809d2aac2083d137f6276dcc
  		"view_as_tl,mtp_inspector"_q;
  	return result;
  }
-@@ -1043,6 +1067,8 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1047,6 +1071,8 @@ constexpr auto kFieldText = uint32(1 << 0);
  			P([](int) { return tr::lng_forum_topic_delete(tr::now); },
  				st::menuIconDeleteAttention),
  		}, .contexts = kTopic },
@@ -2051,17 +2086,18 @@ index 0f8f5b3eb4a4f8628529000471b2dee3ebe214b8..ceb5019d809d2aac2083d137f6276dcc
  		ViewTlItem(),
  		InspectorItem(),
  	};
-@@ -1050,21 +1076,24 @@ constexpr auto kFieldText = uint32(1 << 0);
- 		"new_window,|,"
+@@ -1055,22 +1081,26 @@ constexpr auto kFieldText = uint32(1 << 0);
  		"ungroup,hide_promotion,archive,pin,info,mute,mark_read,"
- 		"close_topic,add_to_folder,block,ban,clear_history,delete_chat,"
+ 		"close_topic,add_to_folder,block,ban,clear_history,select,"
+ 		"delete_chat,"
 -		"leave,delete_topic,view_as_tl,mtp_inspector"_q;
 +		"leave,delete_topic,kept_delete_chat,kept_delete_topic,view_as_tl,"
 +		"mtp_inspector"_q;
  	result.defaults = u""
  		"new_window,|,"
  		"ungroup,hide_promotion,archive,pin,info,mute,mark_read,"
- 		"close_topic,add_to_folder,block,ban,clear_history,delete_chat,"
+ 		"close_topic,add_to_folder,block,ban,clear_history,select,"
+ 		"delete_chat,"
 -		"leave,delete_topic,|,"
 +		"leave,kept_delete_chat,delete_topic,kept_delete_topic,|,"
  		"[Tools#tools:view_as_tl,mtp_inspector]"_q;
@@ -2074,13 +2110,14 @@ index 0f8f5b3eb4a4f8628529000471b2dee3ebe214b8..ceb5019d809d2aac2083d137f6276dcc
  		"new_window,|,"
  		"pin,mark_read,mute,archive,add_to_folder,info,|,"
  		"ungroup,hide_promotion,close_topic,|,"
--		"block,ban,clear_history,delete_chat,leave,delete_topic,|,"
-+		"block,ban,clear_history,delete_chat,leave,kept_delete_chat,"
+-		"block,ban,clear_history,select,delete_chat,leave,delete_topic,|,"
++		"block,ban,clear_history,select,delete_chat,leave,"
++		"kept_delete_chat,"
 +		"delete_topic,kept_delete_topic,|,"
  		"view_as_tl,mtp_inspector"_q;
  	return result;
  }
-@@ -1245,8 +1274,8 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1251,8 +1281,8 @@ constexpr auto kFieldText = uint32(1 << 0);
  	};
  	result.defaults = u""
  		"ttl,|,"
@@ -2091,7 +2128,7 @@ index 0f8f5b3eb4a4f8628529000471b2dee3ebe214b8..ceb5019d809d2aac2083d137f6276dcc
  		"online_notify,peek_last_seen,pinned_bar,[For me#forme:alias,"
  		"local_name,"
  		"hidden_words,background,download_folder],|,"
-@@ -1257,7 +1286,8 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1263,7 +1293,8 @@ constexpr auto kFieldText = uint32(1 << 0);
  		"[Tools#tools:view_as_tl,mtp_inspector]"_q;
  	result.upstream = u""
  		"ttl,|,"
@@ -2101,7 +2138,7 @@ index 0f8f5b3eb4a4f8628529000471b2dee3ebe214b8..ceb5019d809d2aac2083d137f6276dcc
  		"local_name,hidden_words,background,download_folder,"
  		"online_notify,peek_last_seen,pinned_bar,bot_to_group,add_members,"
  		"send_gift,"
-@@ -1271,8 +1301,8 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1277,8 +1308,8 @@ constexpr auto kFieldText = uint32(1 << 0);
  		"block,leave,delete_contact,delete_topic"_q;
  	result.power = u""
  		"ttl,|,"
@@ -2113,7 +2150,7 @@ index 0f8f5b3eb4a4f8628529000471b2dee3ebe214b8..ceb5019d809d2aac2083d137f6276dcc
  		"hidden_words,"
  		"background,download_folder,|,"
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index f3521830aa879acb46d6947b41f94c74e182723d..bc719e5ae5f67edf9ac0da06385a219e08bf79e7 100644
+index 334a8550cfcdfb72e3fd73cf918ebb470563d78b..c7d077389ca4d1f28808d542d9e40cbe77865279 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -102,6 +102,7 @@ const char kOptionKeepDeleted[] = "tele-keep-deleted";
@@ -2160,7 +2197,7 @@ index f3521830aa879acb46d6947b41f94c74e182723d..bc719e5ae5f67edf9ac0da06385a219e
  	return KeepDeletedOption.value() && KeepDeletedPersistOption.value();
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index 9d87b39ac2340511c4568368627faac78f89cfd9..20cc667c2e721df0e04f99f4ff00eb66ee13e482 100644
+index 6dbc2ec936ba556af67a837c2df82cc76f7c9315..a04432e01b8fc0ffb1e18ba2ea071c531c9ea5ec 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -97,6 +97,7 @@ extern const char kOptionKeepDeleted[];
@@ -2181,10 +2218,10 @@ index 9d87b39ac2340511c4568368627faac78f89cfd9..20cc667c2e721df0e04f99f4ff00eb66
  [[nodiscard]] rpl::producer<bool> KeepDeletedPersistValue();
  [[nodiscard]] bool DeletedTrashIcon();
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index fd9ee9b8255dfe202c6b4bc38b0c54828a67d847..013ab07fd7b3d52cc6ab81aea06859a543a1b1d4 100644
+index cc0f36e0e71a423b6b4787a2c6942562db849f0d..b614a37f0efbd7c34051ed5237cc37c54eab2f70 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -188,6 +188,7 @@ struct Spec {
+@@ -192,6 +192,7 @@ struct Spec {
  		Toggle(kOptionKeepDeletedBots),
  		Toggle(kOptionKeepDeletedSaved),
  		Toggle(kOptionKeepDeletedOwn),
@@ -2193,10 +2230,10 @@ index fd9ee9b8255dfe202c6b4bc38b0c54828a67d847..013ab07fd7b3d52cc6ab81aea06859a5
  		Toggle(kOptionDeletedIcon),
  		Toggle(kOptionDeletedOutOfLists),
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 65b6e6761e551b1fa5d2c2b0a6379789bf232304..eda1e8fe5ce82836f041ffcd244ff5f46c08c62b 100644
+index 194168013851e1460b2afc295af3fa733f70a1d0..d1e170d096e6ff36aa6469626a41ef22915134ee 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -137,6 +137,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -140,6 +140,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_changelog_chat.h"
  #include "tele/tele_chat_backgrounds.h"
  #include "tele/tele_deleted_section.h"
@@ -2204,7 +2241,7 @@ index 65b6e6761e551b1fa5d2c2b0a6379789bf232304..eda1e8fe5ce82836f041ffcd244ff5f4
  #include "tele/tele_download_folders.h"
  #include "tele/tele_ghost.h"
  #include "tele/tele_hidden_words.h"
-@@ -2002,6 +2003,7 @@ void Filler::fillContextMenuActions() {
+@@ -2016,6 +2017,7 @@ void Filler::fillContextMenuActions(Fn<void()> selectChat) {
  	addDeleteChat();
  	addLeaveChat();
  	addDeleteTopic();
@@ -2212,7 +2249,7 @@ index 65b6e6761e551b1fa5d2c2b0a6379789bf232304..eda1e8fe5ce82836f041ffcd244ff5f4
  }
  
  void Filler::fillSearchResultMenuActions() {
-@@ -2055,6 +2057,7 @@ void Filler::fillHistoryActions() {
+@@ -2069,6 +2071,7 @@ void Filler::fillHistoryActions() {
  	addClearHistory();
  	addDeleteChat();
  	addLeaveChat();
@@ -2220,29 +2257,11 @@ index 65b6e6761e551b1fa5d2c2b0a6379789bf232304..eda1e8fe5ce82836f041ffcd244ff5f4
  }
  
  void Filler::fillProfileActions() {
-@@ -2111,6 +2114,7 @@ void Filler::fillRepliesActions() {
- 	addCreateTodoList();
+@@ -2128,6 +2131,7 @@ void Filler::fillRepliesActions() {
+ 	}
  	addToggleTopicClosed();
  	addDeleteTopic();
 +	Tele::AddKeptChatActions(_controller, _thread, _addAction);
  }
  
  void Filler::fillScheduledActions() {
-@@ -2419,6 +2423,7 @@ void PeerMenuDeleteTopic(
- 		if (offset > 0) {
- 			PeerMenuDeleteTopic(navigation, peer, rootId);
- 		} else if (const auto forum = peer->forum()) {
-+			Tele::NoteOwnTopicDelete(forum, rootId);
- 			forum->applyTopicDeleted(rootId);
- 		}
- 	}).send();
-@@ -2427,6 +2432,9 @@ void PeerMenuDeleteTopic(
- void PeerMenuDeleteTopic(
- 		not_null<Window::SessionNavigation*> navigation,
- 		not_null<Data::ForumTopic*> topic) {
-+	if (Tele::HandleTopicDelete(topic)) {
-+		return;
-+	}
- 	PeerMenuDeleteTopic(navigation, topic->peer(), topic->rootId());
- }
- 

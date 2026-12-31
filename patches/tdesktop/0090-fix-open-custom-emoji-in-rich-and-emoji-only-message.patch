@@ -19,10 +19,10 @@ Subject: [PATCH] fix: open custom emoji in rich and emoji-only messages
  create mode 100644 Telegram/SourceFiles/tele/tele_custom_emoji.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 22d47d719b625c3da50792cc2c73d53d39b354d7..55b0c9b3db5e525f2f205d20da9b94d9e20796b4 100644
+index 3e6f24aba4f50ae0ba137a6678078f99fd99a4bf..719c34ceebb916083d6edd3fa815b898536b6cb8 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3008,6 +3008,8 @@ PRIVATE
+@@ -3180,6 +3180,8 @@ PRIVATE
      tele/tele_corner_buttons.h
      tele/tele_crash.cpp
      tele/tele_crash.h
@@ -32,7 +32,7 @@ index 22d47d719b625c3da50792cc2c73d53d39b354d7..55b0c9b3db5e525f2f205d20da9b94d9
      tele/tele_debug_logs.h
      tele/tele_deleted.cpp
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-index b043a825c6ab28c67e57848231124c75c4d83798..5c74081cbfb7b44cae157a742d4cd464181d5989 100644
+index b1dab94e6fbe2b7ff9c2f2e81db532d9db9e07d4..8e0b0e1625153a9377ce88bf1139175d1ec8ca89 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 @@ -117,6 +117,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -43,7 +43,7 @@ index b043a825c6ab28c67e57848231124c75c4d83798..5c74081cbfb7b44cae157a742d4cd464
  #include "tele/tele_deleted_reply.h"
  #include "tele/tele_edit_history.h"
  #include "tele/tele_secret_media.h"
-@@ -2986,6 +2987,7 @@ std::vector<StickerSetIdentifier> CollectEmojiPacks(
+@@ -3016,6 +3017,7 @@ std::vector<StickerSetIdentifier> CollectEmojiPacks(
  				push(data);
  			}
  		}
@@ -183,7 +183,7 @@ index e4ec42f8236a1b3bee6d593d558e9f91264cc82b..f098a2fed8c4b3bd30c158e2e2ba4b88
  	bool _hasHeavyPart = false;
  	bool _resolving = false;
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp b/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp
-index 7135f26b96e43fc915ece2ec4a538faacd0fec60..bca2abe79e94a5ea36c099af4a4c2a0990007d6a 100644
+index bdc500c56cb480f03e5d9e6fe586bfc0167cd598..00fea6289e8df426ef3fe1eb9ad667cd987a9ca4 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media_unwrapped.cpp
 @@ -626,9 +626,13 @@ TextState UnwrappedMedia::textState(QPoint point, StateRequest request) const {
@@ -218,7 +218,7 @@ index d3511319f180f67ae63f7ec787e12e9dec73e5cc..7011b9557cd9a1cce7578ca76d68f26a
  		[[nodiscard]] virtual DocumentData *document() {
  			return nullptr;
 diff --git a/Telegram/SourceFiles/iv/markdown/iv_markdown_article.cpp b/Telegram/SourceFiles/iv/markdown/iv_markdown_article.cpp
-index 39853ca2eb98b8cadedb0782c3ba31fdea9e6581..90ca4e1d85e3b24f5dfdb24e631b3d81df9536a6 100644
+index 59e78d9fa7dc19c8c61e165c5d509f57fb0d1e38..9814707ba4c53b8e1d50b7a7993652d53f2fe615 100644
 --- a/Telegram/SourceFiles/iv/markdown/iv_markdown_article.cpp
 +++ b/Telegram/SourceFiles/iv/markdown/iv_markdown_article.cpp
 @@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -229,7 +229,7 @@ index 39853ca2eb98b8cadedb0782c3ba31fdea9e6581..90ca4e1d85e3b24f5dfdb24e631b3d81
  #include "ui/style/style_core_color.h"
  #include "ui/style/style_core_scale.h"
  #include "ui/text/text_extended_data.h"
-@@ -4703,6 +4704,14 @@ MarkdownArticleHitTestResult MarkdownArticle::Impl::hitTest(
+@@ -4722,6 +4723,14 @@ MarkdownArticleHitTestResult MarkdownArticle::Impl::hitTest(
  		QPoint point,
  		Ui::Text::StateRequest::Flags flags) const {
  	auto result = hitTestSegments(point, flags);

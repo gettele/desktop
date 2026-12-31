@@ -1,0 +1,1037 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: nitreojs <hello@starkow.dev>
+Date: Thu, 31 Dec 2026 09:31:20 +0300
+Subject: [PATCH] feat: tele's message details show in the plain style
+
+---
+ .../history/history_item_components.cpp       |  16 +--
+ .../view/history_view_list_widget_plain.cpp   |  35 ++++-
+ .../history/view/history_view_message.cpp     |  42 ++++++
+ .../history/view/history_view_message.h       |   3 +
+ .../history/view/history_view_name_line.cpp   |  48 ++++---
+ .../view/history_view_plain_layout.cpp        |  15 ++-
+ .../history/view/history_view_plain_lines.cpp |  86 +++++++++---
+ .../history/view/history_view_plain_lines.h   |   6 +
+ .../history/view/history_view_reply.cpp       |   3 +-
+ .../SourceFiles/tele/tele_full_preview.cpp    |  18 +--
+ Telegram/SourceFiles/tele/tele_shot.cpp       | 125 ++++++++++++++----
+ Telegram/SourceFiles/tele/tele_time.cpp       |  37 +++++-
+ Telegram/SourceFiles/tele/tele_time.h         |   5 +-
+ 13 files changed, 340 insertions(+), 99 deletions(-)
+
+diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
+index 12ba59d1d90118b13a299190aa383f52c0ec7451..ed99dff8122d743d02842eb4f9a7c7dd6791bd62 100644
+--- a/Telegram/SourceFiles/history/history_item_components.cpp
++++ b/Telegram/SourceFiles/history/history_item_components.cpp
+@@ -419,21 +419,7 @@ void HistoryMessageForwarded::create(
+ 				st::fwdTextUserpicPadding));
+ 	}
+ 	auto header = phrase(via, std::move(userpic), true);
+-	if (Tele::ForwardOriginalDate()
+-		&& originalDate
+-		&& !story
+-		&& psaType.isEmpty()
+-		&& !item->history()->peer->isSelf()
+-		&& !(savedFromMsgId && savedFromDate)
+-		&& !item->savedSublist()) {
+-		header.append(
+-			QString(QChar(0x00A0))
+-			+ QChar(0x00B7)
+-			+ QChar(0x00A0)
+-			+ Tele::FormatForwardOriginalDate(originalDate).replace(
+-				QChar(' '),
+-				QChar(0x00A0)));
+-	}
++	header.append(Tele::ForwardOriginalDateSuffix(item, *this));
+ 	text.setMarkedText(
+ 		st::fwdTextStyle,
+ 		std::move(header),
+diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget_plain.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget_plain.cpp
+index 1dc97b020049399eafc75b870ce051b0c3e3bf3c..d9cd0cda0f475aa6fbf0b12ecae214e439528dc7 100644
+--- a/Telegram/SourceFiles/history/view/history_view_list_widget_plain.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_list_widget_plain.cpp
+@@ -13,9 +13,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/history_view_bottom_info.h"
+ #include "history/view/history_view_cursor_state.h"
+ #include "history/view/history_view_element.h"
++#include "history/view/history_view_plain_lines.h"
+ #include "history/view/history_view_reply_button.h"
+ #include "history/view/reactions/history_view_reactions_button.h"
+ #include "history/history_item.h"
++#include "tele/scripting/tele_script_messages.h"
++#include "tele/tele_bookmarks.h"
++#include "tele/tele_deleted.h"
+ #include "ui/chat/chat_style.h"
+ #include "ui/chat/chat_theme.h"
+ #include "ui/chat/chat_theme_readability.h"
+@@ -35,8 +39,28 @@ namespace {
+ constexpr auto kPlainRunBreakMinutes = 2;
+ constexpr auto kPlainRunLimitMinutes = 5;
+ 
++[[nodiscard]] bool MarkedInNameLine(not_null<const HistoryItem*> item) {
++	return Tele::DeletedIconShown(item)
++		|| Tele::BookmarkIconShown(item)
++		|| !Tele::Scripting::DecoratedBadge(item, QString()).isEmpty();
++}
++
+ } // namespace
+ 
++bool FitsPlainRun(
++		int64 startMinute,
++		int64 lastMinute,
++		not_null<const Element*> previous,
++		not_null<const Element*> next) {
++	const auto minute = BottomInfoMinuteFromView(next);
++	return !next->data()->isPost()
++		&& (std::abs(minute - lastMinute) < kPlainRunBreakMinutes)
++		&& (std::abs(minute - startMinute) < kPlainRunLimitMinutes)
++		&& !previous->hasPlainReply()
++		&& !next->hasPlainReply()
++		&& !MarkedInNameLine(next->data());
++}
++
+ rpl::producer<bool> WindowListDelegate::listBubblelessIncomingValue() {
+ 	return (_plainMode == PlainMode::Supported)
+ 		? Core::App().settings().plainModeValue()
+@@ -175,15 +199,14 @@ bool ListWidget::continuePlainRun(
+ 	}
+ 	const auto out = next->hasOutLayout();
+ 	const auto minute = BottomInfoMinuteFromView(next);
+-	const auto inTime = !next->data()->isPost()
+-		&& (std::abs(minute - run.lastMinute) < kPlainRunBreakMinutes)
+-		&& (std::abs(minute - run.startMinute) < kPlainRunLimitMinutes);
+ 	const auto result = attached
+ 		&& (previous->hasOutLayout() == out)
+ 		&& (out
+-			|| (inTime
+-				&& !previous->hasPlainReply()
+-				&& !next->hasPlainReply()));
++			|| FitsPlainRun(
++				run.startMinute,
++				run.lastMinute,
++				previous,
++				next));
+ 	if (!result) {
+ 		run.startMinute = minute;
+ 	}
+diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
+index 006b4f0fbfa328f682661ac64a78b4908b63dec6..21fa4f323aac0570ba4354856c01012d59ed0cf0 100644
+--- a/Telegram/SourceFiles/history/view/history_view_message.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
+@@ -4355,6 +4355,12 @@ TextState Message::textState(
+ 	}
+ 
+ 	if (bubble) {
++		if (bubbleless()) {
++			if (const auto link = scriptQuickLink(point, g)) {
++				result.link = link;
++				return result;
++			}
++		}
+ 		const auto inBubble = g.contains(point);
+ 		const auto check = factcheckBlock();
+ 		const auto entry = logEntryOriginal();
+@@ -7877,7 +7883,43 @@ void Message::ensureScriptQuick() const {
+ 	}, _scriptQuick->lifetime);
+ }
+ 
++std::vector<QRect> Message::plainScriptQuickRects(
++		QRect g,
++		int count) const {
++	auto result = std::vector<QRect>();
++	result.reserve(count);
++	const auto row = bubblelessRowRect();
++	const auto from = plainHeaderHeight() ? g.top() : row.top();
++	const auto size = std::clamp(
++		rect::bottom(row) - from,
++		1,
++		int(st::historyFastShareSize));
++	const auto skip = st::historyFastShareBottom;
++	const auto top = std::max(plainActionTop(g, size), from);
++	auto right = rect::right(g) - st::reactionCornerSize.width() / 2;
++	const auto reply = replyButtonParameters({}, {});
++	if (reply.context
++		&& (top < reply.center.y() + st::replyCornerHeight / 2)) {
++		accumulate_min(
++			right,
++			reply.center.x() - ReplyButton::ComputeInnerWidth() / 2);
++	}
++	right -= skip;
++	const auto fits = std::max((right - g.left() + skip) / (size + skip), 1);
++	for (auto i = 0; i != count; ++i) {
++		result.push_back(QRect(
++			right - (i % fits) * (size + skip) - size,
++			top - (i / fits) * (size + skip),
++			size,
++			size));
++	}
++	return result;
++}
++
+ std::vector<QRect> Message::scriptQuickRects(QRect g, int count) const {
++	if (bubbleless()) {
++		return plainScriptQuickRects(g, count);
++	}
+ 	auto result = std::vector<QRect>();
+ 	result.reserve(count);
+ 	const auto size = st::historyFastShareSize;
+diff --git a/Telegram/SourceFiles/history/view/history_view_message.h b/Telegram/SourceFiles/history/view/history_view_message.h
+index 56ce322e5c9ce4f9fb20f6e0f22619bf941284b8..ee10b3205e8a41f45962e204e420a40f380cda65 100644
+--- a/Telegram/SourceFiles/history/view/history_view_message.h
++++ b/Telegram/SourceFiles/history/view/history_view_message.h
+@@ -578,6 +578,9 @@ private:
+ 	[[nodiscard]] std::vector<QRect> scriptQuickRects(
+ 		QRect g,
+ 		int count) const;
++	[[nodiscard]] std::vector<QRect> plainScriptQuickRects(
++		QRect g,
++		int count) const;
+ 	[[nodiscard]] ClickHandlerPtr scriptQuickLink(
+ 		QPoint point,
+ 		QRect g) const;
+diff --git a/Telegram/SourceFiles/history/view/history_view_name_line.cpp b/Telegram/SourceFiles/history/view/history_view_name_line.cpp
+index bb6791f948974d8d28f8d6eabc87ca18843366bf..597414212b61f3a0f7de9602141fc5e44a252f07 100644
+--- a/Telegram/SourceFiles/history/view/history_view_name_line.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_name_line.cpp
+@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/unread_badge.h"
+ #include "window/window_session_controller.h"
+ #include "tele/tele_bubble_badges.h"
++#include "tele/tele_shot.h"
+ 
+ #include "styles/style_chat.h"
+ #include "styles/style_dialogs.h"
+@@ -245,7 +246,8 @@ QRect Message::plainHeaderGeometry() const {
+ }
+ 
+ int Message::plainInfoMaxWidth(int width) const {
+-	const auto userpic = hasFromPhoto()
++	const auto userpic = (hasFromPhoto()
++		|| Tele::ShotHides(this, Tele::ShotPart::Userpics))
+ 		? 0
+ 		: (st::nameLineUserpicSize + st::nameLineUserpicSkip);
+ 	return std::max(
+@@ -263,9 +265,24 @@ Message::NameLineLayout Message::nameLineLayout() const {
+ 	const auto header = plainHeaderGeometry();
+ 	const auto top = header.y() + plainReplyHeight();
+ 	const auto height = st::msgNameFont->height;
+-	auto left = hasFromPhoto()
++	auto left = (hasFromPhoto()
++		|| Tele::ShotHides(this, Tele::ShotPart::Userpics))
+ 		? header.x()
+ 		: (rect::right(plainUserpicGeometry()) + st::nameLineUserpicSkip);
++	const auto hideTime = Tele::ShotHides(this, Tele::ShotPart::Info);
++	const auto time = [&](int x) {
++		return QRect(
++			QPoint(
++				x,
++				top + st::msgNameFont->ascent - st::msgDateFont->ascent),
++			hideTime ? QSize(0, 0) : _bottomInfo.currentSize());
++	};
++	if (Tele::ShotHides(this, Tele::ShotPart::Names)) {
++		return {
++			.name = QRect(left, top, 0, height),
++			.time = time(left),
++		};
++	}
+ 
+ 	const auto from = displayFrom();
+ 	validateFromNameText(from);
+@@ -285,8 +302,7 @@ Message::NameLineLayout Message::nameLineLayout() const {
+ 	auto available = rect::right(header)
+ 		- left
+ 		- nameMinWidth
+-		- st::nameLineTimeSkip
+-		- _bottomInfo.width();
++		- (hideTime ? 0 : (st::nameLineTimeSkip + _bottomInfo.width()));
+ 	const auto take = [&](int width) {
+ 		if (width > available) {
+ 			return 0;
+@@ -350,11 +366,7 @@ Message::NameLineLayout Message::nameLineLayout() const {
+ 		result.tag.translate(0, (height - pill.height) / 2);
+ 		result.boosts = place(boostsSkip, boostsWidth);
+ 	}
+-	result.time = QRect(
+-		QPoint(
+-			left + st::nameLineTimeSkip,
+-			top + st::msgNameFont->ascent - st::msgDateFont->ascent),
+-		_bottomInfo.currentSize());
++	result.time = time(left + st::nameLineTimeSkip);
+ 	return result;
+ }
+ 
+@@ -447,14 +459,16 @@ void Message::paintNameLine(QPainter &p, const PaintContext &context) const {
+ 
+ 	p.setFont(st::msgDateFont);
+ 	p.setPen(stm->msgDateFg);
+-	_bottomInfo.paint(
+-		p,
+-		layout.time.topLeft(),
+-		width(),
+-		delegate()->elementShownUnread(this),
+-		false,
+-		false,
+-		context);
++	if (!Tele::ShotHides(this, Tele::ShotPart::Info)) {
++		_bottomInfo.paint(
++			p,
++			layout.time.topLeft(),
++			width(),
++			delegate()->elementShownUnread(this),
++			false,
++			false,
++			context);
++	}
+ 	if (context.reactionInfo && !_reactions) {
+ 		const auto add = QPoint(0, rect::bottom(layout.time));
+ 		context.reactionInfo->position = add;
+diff --git a/Telegram/SourceFiles/history/view/history_view_plain_layout.cpp b/Telegram/SourceFiles/history/view/history_view_plain_layout.cpp
+index fadfab556b58cc0988d35970ae46c4a75285309a..f64434b993dadb9afca07c2182351a78828ee8bc 100644
+--- a/Telegram/SourceFiles/history/view/history_view_plain_layout.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_plain_layout.cpp
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/history_view_view_button.h"
+ #include "iv/markdown/iv_markdown_article.h"
+ #include "lang/lang_keys.h"
++#include "tele/tele_shot.h"
+ #include "ui/rect.h"
+ 
+ #include "styles/style_chat.h"
+@@ -23,6 +24,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include <QtGui/QPainter>
+ 
+ namespace HistoryView {
++namespace {
++
++[[nodiscard]] bool ShotHidesNameLine(not_null<const Element*> view) {
++	return Tele::ShotHides(view, Tele::ShotPart::Names)
++		&& Tele::ShotHides(view, Tele::ShotPart::Info)
++		&& Tele::ShotHides(view, Tele::ShotPart::Userpics);
++}
++
++} // namespace
+ 
+ bool Element::bubbleless() const {
+ 	return _flags & Flag::Bubbleless;
+@@ -44,7 +54,10 @@ const style::margins &Element::bubblePadding() const {
+ }
+ 
+ bool Element::hasPlainNameLine() const {
+-	return bubbleless() && !isHidden() && !isAttachedToPrevious();
++	return bubbleless()
++		&& !isHidden()
++		&& !isAttachedToPrevious()
++		&& !ShotHidesNameLine(this);
+ }
+ 
+ QRect Element::plainUserpicGeometry() const {
+diff --git a/Telegram/SourceFiles/history/view/history_view_plain_lines.cpp b/Telegram/SourceFiles/history/view/history_view_plain_lines.cpp
+index 1f81efa675aee8694ed74f83529e17e8e8d78476..fa4ebb221bb9c18f8777b47501f00dbfa39408b0 100644
+--- a/Telegram/SourceFiles/history/view/history_view_plain_lines.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_plain_lines.cpp
+@@ -7,13 +7,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/view/history_view_plain_lines.h"
+ 
++#include "core/ui_integration.h"
+ #include "data/data_peer.h"
+ #include "data/data_session.h"
++#include "data/data_user.h"
+ #include "history/view/history_view_cursor_state.h"
+ #include "history/view/history_view_message.h"
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_components.h"
++#include "lang/lang_keys.h"
++#include "tele/tele_bubble_badges.h"
++#include "tele/tele_invisible.h"
++#include "tele/tele_shot.h"
++#include "tele/tele_time.h"
+ #include "ui/chat/chat_style.h"
+ #include "ui/effects/animation_value.h"
+ #include "ui/text/custom_emoji_instance.h"
+@@ -39,13 +46,40 @@ constexpr auto kCurveTurnShare = 0.75;
+ constexpr auto kPressOpacityDark = 0.16;
+ constexpr auto kPressOpacityLight = 0.11;
+ 
++[[nodiscard]] QString UserpicEntity() {
++	return u"userpic"_q;
++}
++
++[[nodiscard]] Ui::Text::MarkedContext PlainLineContext(
++		not_null<Element*> view,
++		const style::TextStyle &st,
++		Ui::Text::CustomEmojiFactory userpic) {
++	auto result = Core::TextContext({
++		.session = &view->history()->session(),
++		.repaint = [=] { view->customEmojiRepaint(); },
++		.customEmojiLoopLimit = 1,
++	});
++	auto original = std::move(result.customEmojiFactory);
++	result.customEmojiFactory = [=](
++			QStringView entity,
++			const Ui::Text::MarkedContext &context) {
++		return (entity == UserpicEntity())
++			? userpic(entity, context)
++			: original(entity, context);
++	};
++	return Tele::WithNameObjects(
++		Tele::WithBadgeObjects(std::move(result), st),
++		st);
++}
++
+ [[nodiscard]] TextWithEntities PlainForwardText(
+ 		not_null<const HistoryMessageForwarded*> forwarded) {
+-	auto result = forwarded->originalSender
+-		? forwarded->phrase(
+-			nullptr,
+-			Ui::Text::SingleCustomEmoji(u"userpic"_q))
+-		: forwarded->phrase(nullptr);
++	auto result = forwarded->phrase(
++		nullptr,
++		(forwarded->originalSender
++			? Ui::Text::SingleCustomEmoji(UserpicEntity())
++			: TextWithEntities()),
++		true);
+ 	auto &entities = result.entities;
+ 	const auto source = ranges::find(
+ 		entities,
+@@ -135,9 +169,14 @@ void Reply::updatePlainAuthor(
+ 		not_null<Element*> view,
+ 		not_null<HistoryMessageReply*> data) {
+ 	const auto &fields = data->fields();
++	const auto message = data->resolvedMessage.get();
++	const auto via = (message && !message->Has<HistoryMessageForwarded>())
++		? message->viaBot()
++		: nullptr;
++	const auto viaUsername = via ? via->username() : QString();
+ 	const auto from = sender(view, data);
+ 	auto peer = from;
+-	auto name = senderName(view, data, false);
++	auto name = senderName(view, data, !viaUsername.isEmpty());
+ 	if (name.isEmpty()
+ 		&& fields.externalPeerId
+ 		&& !fields.storyId
+@@ -147,8 +186,8 @@ void Reply::updatePlainAuthor(
+ 	}
+ 	if (const auto watched = from ? from : peer) {
+ 		_nameVersion = watched->nameVersion();
++		_badges = Tele::BubbleBadgesKey(watched);
+ 	}
+-	const auto message = data->resolvedMessage.get();
+ 	const auto hidden = message
+ 		? message->originalHiddenSenderInfo()
+ 		: nullptr;
+@@ -188,14 +227,20 @@ void Reply::updatePlainAuthor(
+ 	};
+ 	auto options = Ui::NameTextOptions();
+ 	options.dir = Qt::LeftToRight;
++	auto shown = Ui::Text::SingleCustomEmoji(UserpicEntity()).append(peer
++		? Tele::BadgedHeaderName(peer, Tele::InvisibleNameMarked(name))
++		: TextWithEntities{ name });
++	if (!viaUsername.isEmpty()) {
++		shown.append(' ').append(tr::lng_inline_bot_via(
++			tr::now,
++			lt_inline_bot,
++			'@' + viaUsername));
++	}
+ 	_name.setMarkedText(
+ 		st::plainLineNameStyle,
+-		Ui::Text::SingleCustomEmoji(u"userpic"_q).append(name),
++		std::move(shown),
+ 		options,
+-		{
+-			.repaint = [=] { view->customEmojiRepaint(); },
+-			.customEmojiFactory = std::move(factory),
+-		});
++		PlainLineContext(view, st::plainLineNameStyle, std::move(factory)));
+ }
+ 
+ Reply::PlainLayout Reply::layoutPlain(
+@@ -289,6 +334,8 @@ void Reply::paintPlain(
+ 		_name.draw(p, {
+ 			.position = position,
+ 			.availableWidth = layout.nameWidth,
++			.now = context.now,
++			.pausedEmoji = context.paused || On(PowerSaving::kEmojiChat),
+ 			.elisionLines = 1,
+ 		});
+ 	}
+@@ -343,7 +390,8 @@ void Message::refreshPlainLines() {
+ 	const auto plain = bubbleless() && !isHidden();
+ 	const auto forwarded = (plain
+ 		&& data()->displayForwardedFrom()
+-		&& !Has<PsaTooltipState>())
++		&& !Has<PsaTooltipState>()
++		&& !Tele::ShotHides(this, Tele::ShotPart::Forwards))
+ 		? data()->Get<HistoryMessageForwarded>()
+ 		: nullptr;
+ 	if (!forwarded && (!plain || !Has<Reply>())) {
+@@ -370,12 +418,10 @@ void Message::refreshPlainLines() {
+ 	};
+ 	lines->forward.setMarkedText(
+ 		st::plainLineStyle,
+-		PlainForwardText(forwarded),
++		PlainForwardText(forwarded).append(
++			Tele::ForwardOriginalDateSuffix(data(), *forwarded)),
+ 		Ui::ItemTextServiceOptions(),
+-		{
+-			.repaint = [=] { customEmojiRepaint(); },
+-			.customEmojiFactory = std::move(factory),
+-		});
++		PlainLineContext(this, st::plainLineStyle, std::move(factory)));
+ 	lines->forwardLink = forwarded->sourceLink(data());
+ }
+ 
+@@ -436,6 +482,7 @@ void Message::paintPlainLines(
+ 			.position = rect.topLeft() + QPoint(st::plainLineIconSkip, 0),
+ 			.availableWidth = rect.width() - st::plainLineIconSkip,
+ 			.now = context.now,
++			.pausedEmoji = context.paused || On(PowerSaving::kEmojiChat),
+ 			.elisionLines = 1,
+ 		});
+ 	}
+@@ -488,7 +535,8 @@ bool Message::getStatePlainLines(
+ 			outResult->customTooltip = true;
+ 			if (request.flags & Flag::LookupCustomTooltip) {
+ 				outResult->customTooltipText = forwarded->phrase(
+-					nullptr).text;
++					nullptr).text
++					+ Tele::ForwardOriginalDateSuffix(data(), *forwarded);
+ 			}
+ 		}
+ 	}
+diff --git a/Telegram/SourceFiles/history/view/history_view_plain_lines.h b/Telegram/SourceFiles/history/view/history_view_plain_lines.h
+index f75b2da12185ac6052d7d06bc13da1862a77aa4c..9d0adeb310f16c091cd26ba5a160c43d69734dfc 100644
+--- a/Telegram/SourceFiles/history/view/history_view_plain_lines.h
++++ b/Telegram/SourceFiles/history/view/history_view_plain_lines.h
+@@ -30,4 +30,10 @@ struct PlainLines : RuntimeComponent<PlainLines, Element> {
+ 	mutable bool forwardHit = false;
+ };
+ 
++[[nodiscard]] bool FitsPlainRun(
++	int64 startMinute,
++	int64 lastMinute,
++	not_null<const Element*> previous,
++	not_null<const Element*> next);
++
+ } // namespace HistoryView
+diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
+index d0eb899d873df1fc551422a73ff990f1731a1fa7..9a84432d8c2fd93de1b0621078892c0a51c2043d 100644
+--- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
+@@ -783,6 +783,7 @@ void Reply::updatePlain(
+ 		_displaying ? PlainText(text) : tr::marked(StateText(data)),
+ 		options,
+ 		context);
++	::Tele::RevealElementSpoilers(view, _text);
+ }
+ 
+ bool Reply::expand() {
+@@ -943,7 +944,7 @@ bool Reply::isNameUpdated(
+ 	const auto watched = (plain && !from) ? _colorPeer : from;
+ 	if (watched
+ 		&& (_nameVersion < watched->nameVersion()
+-			|| (!plain && _badges != ::Tele::BubbleBadgesKey(watched)))) {
++			|| _badges != ::Tele::BubbleBadgesKey(watched))) {
+ 		if (!plain) {
+ 			updateName(view, data, from);
+ 		}
+diff --git a/Telegram/SourceFiles/tele/tele_full_preview.cpp b/Telegram/SourceFiles/tele/tele_full_preview.cpp
+index 54c585a3fda29062844377a028a79695941c2336..7a7f00be2a2c1732328ac6e00fac78535805819f 100644
+--- a/Telegram/SourceFiles/tele/tele_full_preview.cpp
++++ b/Telegram/SourceFiles/tele/tele_full_preview.cpp
+@@ -243,7 +243,7 @@ FullPreviewWidget::FullPreviewWidget(
+ 	not_null<Window::SessionController*> controller,
+ 	not_null<Data::Thread*> thread)
+ : Window::SectionWidget(parent, controller, thread->peer())
+-, HistoryView::WindowListDelegate(controller)
++, HistoryView::WindowListDelegate(controller, PlainMode::Supported)
+ , _thread(thread)
+ , _history(thread->owningHistory())
+ , _peer(thread->peer())
+@@ -260,12 +260,13 @@ FullPreviewWidget::FullPreviewWidget(
+ 		_scroll->updateBars();
+ 	}, _scroll->lifetime());
+ 
+-	Window::ChatThemeValueFromPeer(
+-		controller,
+-		_peer
+-	) | rpl::on_next([=](std::shared_ptr<Ui::ChatTheme> &&theme) {
++	rpl::combine(
++		Window::ChatThemeValueFromPeer(controller, _peer),
++		listBubblelessIncomingValue()
++	) | rpl::on_next([=](std::shared_ptr<Ui::ChatTheme> theme, bool) {
+ 		_theme = std::move(theme);
+-		controller->setChatStyleTheme(_theme);
++		refreshChatStyle(_theme);
++		update();
+ 	}, lifetime());
+ 
+ 	setupTopBar();
+@@ -515,7 +516,7 @@ QPixmap FullPreviewWidget::grabForShowAnimation(
+ 		const Window::SectionSlideParams &params) {
+ 	_topBar->updateControlsVisibility();
+ 	if (params.withTopBarShadow) _topBarShadow->hide();
+-	auto result = Ui::GrabWidget(this);
++	auto result = grabWithChatStyle(this, _theme);
+ 	if (params.withTopBarShadow) _topBarShadow->show();
+ 	return result;
+ }
+@@ -608,7 +609,7 @@ void FullPreviewWidget::paintEvent(QPaintEvent *e) {
+ 		aboveHeight,
+ 		width(),
+ 		height() - aboveHeight - _bar->height()));
+-	SectionWidget::PaintBackground(controller(), _theme.get(), this, bg);
++	paintChatBackground(this, _theme.get(), bg);
+ }
+ 
+ void FullPreviewWidget::onScroll() {
+@@ -633,6 +634,7 @@ void FullPreviewWidget::showAnimatedHook(
+ }
+ 
+ void FullPreviewWidget::showFinishedHook() {
++	applyChatStyle(_theme);
+ 	_topBar->setAnimatingMode(false);
+ 	_inner->showFinished();
+ }
+diff --git a/Telegram/SourceFiles/tele/tele_shot.cpp b/Telegram/SourceFiles/tele/tele_shot.cpp
+index cd4482c992b4f8fa2277efa45093efbc802446a3..6f26ce4ec62b826a2f2c7ff66cd86a7b6c478f8d 100644
+--- a/Telegram/SourceFiles/tele/tele_shot.cpp
++++ b/Telegram/SourceFiles/tele/tele_shot.cpp
+@@ -21,9 +21,11 @@
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_components.h"
++#include "history/view/history_view_bottom_info.h"
+ #include "history/view/history_view_context_menu.h"
+ #include "history/view/history_view_element.h"
+ #include "history/view/history_view_list_widget.h"
++#include "history/view/history_view_plain_lines.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
+ #include "main/session/session_show.h"
+@@ -43,10 +45,12 @@
+ #include "ui/chat/chat_style.h"
+ #include "ui/chat/chat_style_radius.h"
+ #include "ui/chat/chat_theme.h"
++#include "ui/chat/chat_theme_readability.h"
+ #include "ui/chat/message_bubble.h"
+ #include "ui/effects/path_shift_gradient.h"
+ #include "ui/layers/generic_box.h"
+ #include "ui/painter.h"
++#include "ui/rect.h"
+ #include "ui/toast/toast.h"
+ #include "ui/ui_utility.h"
+ #include "ui/userpic_view.h"
+@@ -59,6 +63,7 @@
+ #include "ui/widgets/scroll_area.h"
+ #include "ui/wrap/slide_wrap.h"
+ #include "ui/wrap/vertical_layout.h"
++#include "window/themes/window_theme.h"
+ #include "window/window_session_controller.h"
+ #include "styles/style_boxes.h"
+ #include "styles/style_chat.h"
+@@ -244,6 +249,24 @@ private:
+ 	return (i != end(registered)) ? i->second : ShotFlags();
+ }
+ 
++[[nodiscard]] QRect UserpicGeometry(not_null<const Element*> view) {
++	if (view->isHidden() || ShotHides(view, ShotPart::Userpics)) {
++		return {};
++	} else if (view->bubbleless()) {
++		return view->hasPlainNameLine()
++			? view->plainUserpicGeometry()
++			: QRect();
++	} else if (!view->displayFromPhoto()) {
++		return {};
++	}
++	return {
++		st::historyPhotoLeft,
++		view->height() - view->marginBottom() - st::msgPhotoSize,
++		st::msgPhotoSize,
++		st::msgPhotoSize,
++	};
++}
++
+ [[nodiscard]] int Padding() {
+ 	return st::msgMargin.left();
+ }
+@@ -451,6 +474,7 @@ public:
+ 	ShotDelegate(
+ 		not_null<const Ui::ChatStyle*> st,
+ 		Context context,
++		bool plain,
+ 		Fn<void()> update);
+ 	~ShotDelegate();
+ 
+@@ -459,10 +483,12 @@ public:
+ 	Context elementContext() override;
+ 	bool elementHideReply(not_null<const Element*> view) override;
+ 	bool elementAnimationsPaused() override;
++	bool elementBubblelessIncoming() override;
+ 	not_null<Ui::PathShiftGradient*> elementPathShiftGradient() override;
+ 
+ private:
+ 	const Context _context;
++	const bool _plain = false;
+ 	const std::unique_ptr<Ui::PathShiftGradient> _pathGradient;
+ 
+ };
+@@ -470,8 +496,10 @@ private:
+ ShotDelegate::ShotDelegate(
+ 	not_null<const Ui::ChatStyle*> st,
+ 	Context context,
++	bool plain,
+ 	Fn<void()> update)
+ : _context(context)
++, _plain(plain)
+ , _pathGradient(HistoryView::MakePathShiftGradient(st, std::move(update))) {
+ }
+ 
+@@ -503,6 +531,10 @@ bool ShotDelegate::elementAnimationsPaused() {
+ 	return false;
+ }
+ 
++bool ShotDelegate::elementBubblelessIncoming() {
++	return _plain;
++}
++
+ auto ShotDelegate::elementPathShiftGradient()
+ -> not_null<Ui::PathShiftGradient*> {
+ 	return _pathGradient.get();
+@@ -515,6 +547,7 @@ public:
+ 		std::vector<not_null<HistoryItem*>> items,
+ 		SkippedCounts skipped,
+ 		Context context,
++		bool plain,
+ 		int chatWidth);
+ 	~ShotRenderer();
+ 
+@@ -564,7 +597,7 @@ private:
+ 	void scanBounds(int &left, int &right);
+ 	[[nodiscard]] int exportRatio() const;
+ 	void paintContent(QPainter &p, QRect clip, int ratio);
+-	void paintUserpic(QPainter &p, not_null<Element*> view, int top);
++	void paintUserpic(QPainter &p, not_null<Element*> view, QRect rect);
+ 	void paintDates(QPainter &p, QRect clip);
+ 	void paintSkipped(QPainter &p, QRect clip);
+ 	[[nodiscard]] int skippedBefore(int index) const;
+@@ -579,6 +612,7 @@ private:
+ 	std::vector<not_null<HistoryItem*>> _items;
+ 	const SkippedCounts _skipped;
+ 	Keyboards _keyboards;
++	const bool _plain = false;
+ 	const int _chatWidth = 0;
+ 	const int _liveHeight = 0;
+ 	const std::unique_ptr<Ui::ChatStyle> _style;
+@@ -619,10 +653,12 @@ ShotRenderer::ShotRenderer(
+ 	std::vector<not_null<HistoryItem*>> items,
+ 	SkippedCounts skipped,
+ 	Context context,
++	bool plain,
+ 	int chatWidth)
+ : _controller(controller)
+ , _items(std::move(items))
+ , _skipped(std::move(skipped))
++, _plain(plain)
+ , _chatWidth(chatWidth)
+ , _liveHeight(controller->content()->height())
+ , _style(std::make_unique<Ui::ChatStyle>(
+@@ -630,6 +666,7 @@ ShotRenderer::ShotRenderer(
+ , _delegate(std::make_unique<ShotDelegate>(
+ 	_style.get(),
+ 	context,
++	plain,
+ 	[=] { _repaints.fire({}); })) {
+ 	_options = LoadOptions();
+ 	applyFlags();
+@@ -674,7 +711,10 @@ int ShotRenderer::skippedHeight() const {
+ not_null<const Ui::ChatStyle*> ShotRenderer::style() {
+ 	const auto theme = _controller->currentChatTheme();
+ 	if (_styleTheme.get() != theme.get()) {
+-		_style->apply(theme);
++		_style->apply(
++			theme,
++			_plain ? Ui::ChatSurface::Page : Ui::ChatSurface::Wallpaper,
++			&Window::Theme::IsClassicTheme);
+ 		_styleTheme = base::make_weak(theme.get());
+ 	}
+ 	return _style.get();
+@@ -964,6 +1004,18 @@ void ShotRenderer::loadPhotos() {
+ 
+ void ShotRenderer::refreshAttachments(int till) {
+ 	Element *previous = nullptr;
++	auto startMinute = int64();
++	auto lastMinute = int64();
++	const auto fitsPlain = [&](not_null<const Element*> view) {
++		const auto out = view->hasOutLayout();
++		return (previous->hasOutLayout() == out)
++			&& (out
++				|| HistoryView::FitsPlainRun(
++					startMinute,
++					lastMinute,
++					previous,
++					view));
++	};
+ 	for (auto i = 0; i != till; ++i) {
+ 		const auto view = _views[i].get();
+ 		if (view->isHidden()) {
+@@ -978,10 +1030,17 @@ void ShotRenderer::refreshAttachments(int till) {
+ 					!= previous->dateTime().date())
+ 					|| previous->data()->hideDisplayDate()));
+ 			const auto attached = !skippedBefore(i)
+-				&& view->computeIsAttachToPrevious(previous);
++				&& view->computeIsAttachToPrevious(previous)
++				&& (!_plain || fitsPlain(view));
+ 			view->setAttachToPrevious(attached, previous);
+ 			previous->setAttachToNext(attached, view);
+ 		}
++		if (_plain) {
++			lastMinute = HistoryView::BottomInfoMinuteFromView(view);
++			if (!view->isAttachedToPrevious()) {
++				startMinute = lastMinute;
++			}
++		}
+ 		previous = view;
+ 	}
+ 	if (previous) {
+@@ -1051,10 +1110,17 @@ void ShotRenderer::computeBounds() {
+ 		if (view->isHidden()) {
+ 			continue;
+ 		}
+-		const auto inner = view->innerGeometry();
+-		add(inner.x(), inner.x() + inner.width());
+-		if (view->hasFromPhoto()) {
+-			add(st::historyPhotoLeft, st::historyPhotoLeft + st::msgPhotoSize);
++		if (view->bubbleless()) {
++			const auto userpic = UserpicGeometry(view);
++			add(userpic.x(), rect::right(userpic));
++		} else {
++			const auto inner = view->innerGeometry();
++			add(inner.x(), inner.x() + inner.width());
++			if (view->hasFromPhoto()) {
++				add(
++					st::historyPhotoLeft,
++					st::historyPhotoLeft + st::msgPhotoSize);
++			}
+ 		}
+ 		if (const auto date = view->Get<HistoryView::DateBadge>()) {
+ 			badge = std::max(
+@@ -1175,6 +1241,9 @@ void ShotRenderer::paintContent(QPainter &p, QRect clip, int ratio) {
+ 	auto context = Ui::ChatPaintContext{
+ 		.st = st,
+ 		.bubblesPattern = bubblesPattern(theme.get(), ratio),
++		.backgroundAverage = (_plain
++			? std::make_optional(Ui::PageSurfaceColor(*st))
++			: std::nullopt),
+ 		.viewport = QRect(0, _height - viewport, _width, viewport),
+ 		.area = QRect(0, 0, _width, _height),
+ 		.clip = clip,
+@@ -1197,15 +1266,13 @@ void ShotRenderer::paintContent(QPainter &p, QRect clip, int ratio) {
+ 	}
+ 	for (auto i = 0; i != _shown; ++i) {
+ 		const auto view = _views[i].get();
+-		if (view->isHidden() || !view->displayFromPhoto()) {
++		const auto userpic = UserpicGeometry(view);
++		if (userpic.isEmpty()) {
+ 			continue;
+ 		}
+-		const auto top = _tops[i]
+-			+ view->height()
+-			- view->marginBottom()
+-			- st::msgPhotoSize;
+-		if (top < till && top + st::msgPhotoSize > clip.y()) {
+-			paintUserpic(p, view, top);
++		const auto rect = userpic.translated(0, _tops[i]);
++		if (rect.y() < till && rect::bottom(rect) > clip.y()) {
++			paintUserpic(p, view, rect);
+ 		}
+ 	}
+ }
+@@ -1233,32 +1300,32 @@ const Ui::BubblePattern *ShotRenderer::bubblesPattern(
+ void ShotRenderer::paintUserpic(
+ 		QPainter &p,
+ 		not_null<Element*> view,
+-		int top) {
++		QRect rect) {
+ 	const auto item = view->data();
+ 	if (const auto from = view->displayFrom()) {
+ 		from->paintUserpicLeft(
+ 			p,
+ 			_userpics[from],
+-			st::historyPhotoLeft,
+-			top,
++			rect.x(),
++			rect.y(),
+ 			_width,
+-			st::msgPhotoSize);
++			rect.width());
+ 	} else if (const auto info = item->displayHiddenSenderInfo()) {
+ 		if (info->customUserpic.empty()) {
+ 			info->emptyUserpic.paintCircle(
+ 				p,
+-				st::historyPhotoLeft,
+-				top,
++				rect.x(),
++				rect.y(),
+ 				_width,
+-				st::msgPhotoSize);
++				rect.width());
+ 		} else {
+ 			const auto valid = info->paintCustomUserpic(
+ 				p,
+ 				_hiddenUserpics[item->fullId()],
+-				st::historyPhotoLeft,
+-				top,
++				rect.x(),
++				rect.y(),
+ 				_width,
+-				st::msgPhotoSize);
++				rect.width());
+ 			if (!valid) {
+ 				info->customUserpic.load(
+ 					&item->history()->session(),
+@@ -1347,6 +1414,10 @@ void ShotRenderer::paintSkipped(QPainter &p, QRect clip) {
+ }
+ 
+ void ShotRenderer::paintBackground(QPainter &p, QRect clip, int ratio) {
++	if (_plain) {
++		p.fillRect(clip, Ui::PageSurfaceColor(*style()));
++		return;
++	}
+ 	const auto theme = _controller->currentChatTheme();
+ 	if (const auto color = theme->background().colorForFill) {
+ 		p.fillRect(clip, *color);
+@@ -1563,12 +1634,14 @@ void ShotBox(
+ 		std::vector<not_null<HistoryItem*>> items,
+ 		SkippedCounts skipped,
+ 		Context context,
++		bool plain,
+ 		int chatWidth) {
+ 	const auto shot = box->lifetime().make_state<ShotRenderer>(
+ 		controller,
+ 		std::move(items),
+ 		std::move(skipped),
+ 		context,
++		plain,
+ 		chatWidth);
+ 	const auto show = controller->uiShow();
+ 	const auto padding = st::boxRowPadding.left();
+@@ -1922,6 +1995,7 @@ void AddShot(
+ 		not_null<Window::SessionController*> controller,
+ 		std::vector<FullMsgId> ids,
+ 		Context context,
++		bool plain,
+ 		int chatWidth,
+ 		Fn<void()> clearSelection,
+ 		Fn<bool(not_null<HistoryItem*>)> displayed) {
+@@ -1943,6 +2017,7 @@ void AddShot(
+ 				std::move(items),
+ 				std::move(skipped),
+ 				context,
++				plain,
+ 				chatWidth));
+ 		}
+ 	});
+@@ -1986,6 +2061,7 @@ void AddShotAction(
+ 			controller,
+ 			std::move(selected),
+ 			Context::History,
++			false,
+ 			chatWidth,
+ 			std::move(clearSelection),
+ 			[](not_null<HistoryItem*> item) {
+@@ -2016,6 +2092,7 @@ void AddShotAction(
+ 			list->controller(),
+ 			std::move(ids),
+ 			list->delegate()->listContext(),
++			list->elementBubblelessIncoming(),
+ 			list->width(),
+ 			std::move(clearSelection),
+ 			[weak = QPointer<HistoryView::ListWidget>(list.get())](
+diff --git a/Telegram/SourceFiles/tele/tele_time.cpp b/Telegram/SourceFiles/tele/tele_time.cpp
+index 9b2515b3a8723f879980ad1e5c42f01f2a1f02c2..6777b1ed93bf974f2d1ad02a226a0c720c7ac0de 100644
+--- a/Telegram/SourceFiles/tele/tele_time.cpp
++++ b/Telegram/SourceFiles/tele/tele_time.cpp
+@@ -1,7 +1,10 @@
+ #include "tele/tele_time.h"
+ 
+ #include "base/unixtime.h"
++#include "data/data_peer.h"
++#include "history/history.h"
+ #include "history/history_item.h"
++#include "history/history_item_components.h"
+ #include "lang/lang_keys.h"
+ #include "tele/tele_options.h"
+ #include "ui/text/format_values.h"
+@@ -52,6 +55,16 @@ constexpr auto kSecondsInYear = 365 * 24 * 60 * 60;
+ 		+ format.mid(minutesEnd);
+ }
+ 
++[[nodiscard]] QString FormatForwardOriginalDate(TimeId date) {
++	const auto parsed = base::unixtime::parse(date);
++	const auto day = parsed.date();
++	auto result = langDayOfMonthFull(day);
++	if (day == QDate::currentDate()) {
++		result += u", "_q + FormatMessageTime(parsed.time());
++	}
++	return result;
++}
++
+ } // namespace
+ 
+ QString FormatMessageTime(const QTime &time) {
+@@ -94,14 +107,24 @@ QString FormatMessageSavedFromDate(const QDateTime &dateTime) {
+ 		time);
+ }
+ 
+-QString FormatForwardOriginalDate(TimeId date) {
+-	const auto parsed = base::unixtime::parse(date);
+-	const auto day = parsed.date();
+-	auto result = langDayOfMonthFull(day);
+-	if (day == QDate::currentDate()) {
+-		result += u", "_q + FormatMessageTime(parsed.time());
++QString ForwardOriginalDateSuffix(
++		not_null<const HistoryItem*> item,
++		const HistoryMessageForwarded &forwarded) {
++	if (!ForwardOriginalDate()
++		|| !forwarded.originalDate
++		|| forwarded.story
++		|| !forwarded.psaType.isEmpty()
++		|| item->history()->peer->isSelf()
++		|| (forwarded.savedFromMsgId && forwarded.savedFromDate)
++		|| item->savedSublist()) {
++		return QString();
+ 	}
+-	return result;
++	return QString(QChar(0x00A0))
++		+ QChar(0x00B7)
++		+ QChar(0x00A0)
++		+ FormatForwardOriginalDate(forwarded.originalDate).replace(
++			QChar(' '),
++			QChar(0x00A0));
+ }
+ 
+ TextWithEntities WithServiceTime(
+diff --git a/Telegram/SourceFiles/tele/tele_time.h b/Telegram/SourceFiles/tele/tele_time.h
+index c62c57fc4413ea7f5ef104bcee69b6cc32fb0786..62ef10ae8304c23b6aa482f1e415f95b7700deb4 100644
+--- a/Telegram/SourceFiles/tele/tele_time.h
++++ b/Telegram/SourceFiles/tele/tele_time.h
+@@ -3,12 +3,15 @@
+ #include "ui/text/text_entity.h"
+ 
+ class HistoryItem;
++struct HistoryMessageForwarded;
+ 
+ namespace Tele {
+ 
+ [[nodiscard]] QString FormatMessageTime(const QTime &time);
+ [[nodiscard]] QString FormatMessageSavedFromDate(const QDateTime &dateTime);
+-[[nodiscard]] QString FormatForwardOriginalDate(TimeId date);
++[[nodiscard]] QString ForwardOriginalDateSuffix(
++	not_null<const HistoryItem*> item,
++	const HistoryMessageForwarded &forwarded);
+ [[nodiscard]] TextWithEntities WithServiceTime(
+ 	not_null<const HistoryItem*> item,
+ 	const TextWithEntities &text);

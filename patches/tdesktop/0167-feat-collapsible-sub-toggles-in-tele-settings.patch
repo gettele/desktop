@@ -1026,7 +1026,7 @@ index d246ff0f770ac9c6a017fbca66053440bc961505..7073f397f6894a9a1f0bc6c0fa520eec
  	AddGroupTitle(builder, u"Profiles"_q);
  	AddOptionToggle(builder, ::Tele::kOptionShowDc, { u"dc"_q });
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index b042823f2f773891ad18fbe139518b8774ff8d96..c8ec15dd975214f79f7e70fcd123d6225ef4906a 100644
+index e12bbfdefa0ab712b8db1867a67467b8400a650d..00ff91f00e3649257c77bfb1a3d425c35c2429ef 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -1692,17 +1692,18 @@ bool KeepDeletedOwn() {

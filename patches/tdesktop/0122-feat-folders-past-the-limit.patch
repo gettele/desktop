@@ -6,13 +6,13 @@ Subject: [PATCH] feat: folders past the limit
 ---
  Telegram/CMakeLists.txt                       |   2 +
  Telegram/SourceFiles/api/api_chat_filters.cpp |   4 +
- .../api/api_chat_filters_remove_manager.cpp   |   5 +-
- .../SourceFiles/boxes/choose_filter_box.cpp   |  15 +-
+ .../api/api_chat_filters_remove_manager.cpp   |   7 +-
+ .../SourceFiles/boxes/choose_filter_box.cpp   |  21 +-
  .../boxes/filters/edit_filter_box.cpp         |  21 +-
  .../boxes/filters/edit_filter_chats_list.cpp  |   3 +-
  .../boxes/filters/edit_filter_links.cpp       |   8 +-
  .../boxes/moderate_messages_box.cpp           |   4 +
- .../SourceFiles/data/data_chat_filters.cpp    |  26 +-
+ .../SourceFiles/data/data_chat_filters.cpp    |  28 +-
  Telegram/SourceFiles/data/data_session.cpp    |   7 +-
  .../settings/sections/settings_folders.cpp    |  13 +-
  .../SourceFiles/settings/settings_tele.cpp    |   1 +
@@ -24,15 +24,15 @@ Subject: [PATCH] feat: folders past the limit
  .../ui/widgets/chat_filters_tabs_strip.cpp    |   7 +-
  .../window/window_filters_menu.cpp            |   4 +-
  .../window/window_session_controller.cpp      |   2 +
- 20 files changed, 1092 insertions(+), 35 deletions(-)
+ 20 files changed, 1101 insertions(+), 36 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_local_folders.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_local_folders.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index f8641a809653b4be53407ba7748f7f8904c514c9..209ba022460ebf130e804e15d2caf0eb661b747c 100644
+index e1b05c7d8b2e1dff69e629160a7de4f3f8cfabbe..be36c83ee180a68f3e0fe99b94b86c205870a8da 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3058,6 +3058,8 @@ PRIVATE
+@@ -3230,6 +3230,8 @@ PRIVATE
      tele/tele_inline_via.h
      tele/tele_local_drafts.cpp
      tele/tele_local_drafts.h
@@ -42,10 +42,10 @@ index f8641a809653b4be53407ba7748f7f8904c514c9..209ba022460ebf130e804e15d2caf0eb
      tele/tele_local_names.h
      tele/tele_local_pins.cpp
 diff --git a/Telegram/SourceFiles/api/api_chat_filters.cpp b/Telegram/SourceFiles/api/api_chat_filters.cpp
-index 13b01fcb8576a63fbbc2990a697fdbdbab7b8be0..7da3329f3c23323732231e9d8a78e0af9a0627e6 100644
+index bb99ad23c0d3602b0aaf610d9ff276425f7bac0b..17d3fce39b3d669b497b458211783eec44401cdb 100644
 --- a/Telegram/SourceFiles/api/api_chat_filters.cpp
 +++ b/Telegram/SourceFiles/api/api_chat_filters.cpp
-@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/vertical_list.h"
  #include "window/window_separate_id.h"
  #include "window/window_session_controller.h"
@@ -53,7 +53,7 @@ index 13b01fcb8576a63fbbc2990a697fdbdbab7b8be0..7da3329f3c23323732231e9d8a78e0af
  
  #include "styles/style_info.h"
  #include "styles/style_layers.h"
-@@ -874,6 +875,9 @@ void SaveNewFilterPinned(
+@@ -876,6 +877,9 @@ void SaveNewFilterPinned(
  	const auto &order = session->data().pinnedChatsOrder(filterId);
  	auto &filters = session->data().chatsFilters();
  	const auto &filter = filters.applyUpdatedPinned(filterId, order);
@@ -64,10 +64,10 @@ index 13b01fcb8576a63fbbc2990a697fdbdbab7b8be0..7da3329f3c23323732231e9d8a78e0af
  		MTP_flags(MTPmessages_UpdateDialogFilter::Flag::f_filter),
  		MTP_int(filterId),
 diff --git a/Telegram/SourceFiles/api/api_chat_filters_remove_manager.cpp b/Telegram/SourceFiles/api/api_chat_filters_remove_manager.cpp
-index 22a40dfbd94f450727dbe26cf17edcc372c4165c..4896e2d50c300d51422be4d409af7c1070edbe43 100644
+index a2c20d2437426967e47bbfb014d10afbc723ce81..7d98db5f859b693c1cbc248555637317c0a5203d 100644
 --- a/Telegram/SourceFiles/api/api_chat_filters_remove_manager.cpp
 +++ b/Telegram/SourceFiles/api/api_chat_filters_remove_manager.cpp
-@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/boxes/confirm_box.h"
  #include "window/window_controller.h"
  #include "window/window_session_controller.h"
@@ -75,22 +75,24 @@ index 22a40dfbd94f450727dbe26cf17edcc372c4165c..4896e2d50c300d51422be4d409af7c10
  
  #include "styles/style_layers.h"
  
-@@ -32,7 +33,9 @@ void RemoveChatFilter(
- 		MTP_flags(MTPDupdateDialogFilter::Flag(0)),
- 		MTP_int(filterId),
- 		MTPDialogFilter()));
+@@ -35,7 +36,11 @@ void RemoveChatFilter(
+ 			fail();
+ 		}
+ 	};
 -	if (leave.empty()) {
 +	if (Tele::IsLocalFolder(filterId)) {
-+		return;
++		if (done) {
++			done();
++		}
 +	} else if (leave.empty()) {
- 		api->request(MTPmessages_UpdateDialogFilter(
- 			MTP_flags(MTPmessages_UpdateDialogFilter::Flag(0)),
- 			MTP_int(filterId),
+ 		using Flag = MTPmessages_UpdateDialogFilter::Flag;
+ 		auto request = MTPmessages_UpdateDialogFilter(
+ 			MTP_flags(Flag(0)),
 diff --git a/Telegram/SourceFiles/boxes/choose_filter_box.cpp b/Telegram/SourceFiles/boxes/choose_filter_box.cpp
-index 9afa895ecec9ab0031b2abca4763175efaa016ef..cb1dbed7a36d35a22b5d7231c7f83bcc6aec19f6 100644
+index f6e51fac3ed0f883efdeba4ec3d2a369540e592c..90a9d9ee6c65ce06d45d029ed39d13ac08bfeea7 100644
 --- a/Telegram/SourceFiles/boxes/choose_filter_box.cpp
 +++ b/Telegram/SourceFiles/boxes/choose_filter_box.cpp
-@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/rect.h"
  #include "window/window_controller.h"
  #include "window/window_session_controller.h"
@@ -98,35 +100,44 @@ index 9afa895ecec9ab0031b2abca4763175efaa016ef..cb1dbed7a36d35a22b5d7231c7f83bcc
  
  #include "styles/style_media_player.h" // mediaPlayerMenuCheck
  #include "styles/style_menu_icons.h"
-@@ -212,6 +213,9 @@ void ChangeFilterById(
- 		const auto was = *i;
- 		const auto filter = ChangedFilter(was, history, add);
- 		history->owner().chatsFilters().set(filter);
-+		if (Tele::IsLocalFolder(filter.id())) {
-+			return;
-+		}
- 		history->session().api().request(MTPmessages_UpdateDialogFilter(
- 			MTP_flags(MTPmessages_UpdateDialogFilter::Flag::f_filter),
- 			MTP_int(filter.id()),
-@@ -394,7 +398,8 @@ void FillChooseFilterMenu(
- 	}
- 
+@@ -213,6 +214,9 @@ void SaveFilterChange(
+ 		bool add,
+ 		const QString &chat) {
+ 	session->data().chatsFilters().set(filter);
++	if (Tele::IsLocalFolder(filter.id())) {
++		return;
++	}
+ 	const auto name = filter.title();
+ 	const auto failed = [=](const QString &error) {
+ 		LOG(("API Error: failed to %1 a dialog to a folder. %2")
+@@ -282,7 +286,8 @@ void AddCreateFilterAction(
+ 	const auto weak = base::make_weak(controller);
+ 	const auto &list = controller->session().data().chatsFilters().list();
  	const auto limit = [session = &controller->session()] {
 -		return Data::PremiumLimits(session).dialogFiltersCurrent();
 +		return Tele::FolderCountLimit(
 +			Data::PremiumLimits(session).dialogFiltersCurrent());
  	};
  	if ((list.size() - 1) < limit()) {
- 		menu->addAction(tr::lng_filters_create(tr::now), [=] {
-@@ -414,11 +419,15 @@ void FillChooseFilterMenu(
- 				}
+ 		const auto create = [=] {
+@@ -303,18 +308,24 @@ void AddCreateFilterAction(
  				return id;
  			};
--			auto filter =
--				Data::ChatFilter({}, {}, {}, {}, {}, { history }, {}, {});
+ 			const auto limits = Data::PremiumLimits(session);
+-			const auto max = limits.dialogFiltersChatsCurrent();
++			const auto max = Tele::FolderChatsLimit(
++				limits.dialogFiltersChatsCurrent());
+ 			if (chats.size() > max) {
+ 				strong->show(Box(FilterChatsLimitBox, session, max, true));
+ 				return;
+ 			}
+-			auto filter = Data::ChatFilter({}, {}, {}, {}, {}, chats, {}, {});
 +			auto filter = Data::ChatFilter(
 +				Tele::NewFolderId(session),
-+				{}, {}, {}, {}, { history }, {}, {});
++				{}, {}, {}, {}, chats, {}, {});
+ 			if (done) {
+ 				done();
+ 			}
  			const auto saveAnd = [=](
  					const Data::ChatFilter &filter,
  					Fn<void(Data::ChatFilter)> next) {
@@ -135,7 +146,18 @@ index 9afa895ecec9ab0031b2abca4763175efaa016ef..cb1dbed7a36d35a22b5d7231c7f83bcc
 +				}
  				const auto updated = filter.withId(
  					filter.id() ? filter.id() : chooseNextId());
- 				session->api().request(MTPmessages_UpdateDialogFilter(
+ 				session->api().request(UpdateRequest(updated)).done([=] {
+@@ -372,7 +383,9 @@ bool ChangeSelectedChats(
+ 		return false;
+ 	}
+ 	const auto limits = Data::PremiumLimits(session);
+-	if (i - list.begin() > limits.dialogFiltersCurrent()) {
++	if (!Tele::IsLocalFolder(id)
++		&& (i - list.begin() > limits.dialogFiltersCurrent()
++			+ Tele::LocalFolderTabs(session))) {
+ 		controller->show(Box(FiltersLimitBox, session, std::nullopt));
+ 		return false;
+ 	}
 diff --git a/Telegram/SourceFiles/boxes/filters/edit_filter_box.cpp b/Telegram/SourceFiles/boxes/filters/edit_filter_box.cpp
 index f4d61c6c63d4f841d8acb20d556cd539dc0bb8c4..ca1cc3f2f168a4584f3855f99d55756d44c6ad89 100644
 --- a/Telegram/SourceFiles/boxes/filters/edit_filter_box.cpp
@@ -218,7 +240,7 @@ index f4d61c6c63d4f841d8acb20d556cd539dc0bb8c4..ca1cc3f2f168a4584f3855f99d55756d
  			MTP_flags(MTPmessages_UpdateDialogFilter::Flag::f_filter),
  			MTP_int(id),
 diff --git a/Telegram/SourceFiles/boxes/filters/edit_filter_chats_list.cpp b/Telegram/SourceFiles/boxes/filters/edit_filter_chats_list.cpp
-index a4c438dafb23c584706d36448b888de5df13ffac..adeb13e1ef1a3a974f9cc4dee6f8009a89702c5e 100644
+index b414610b227e7f7dcffec06ad103a61b39e7e6f7..cd13f1e30f98e919f100dd7cfd00d593d0b2a426 100644
 --- a/Telegram/SourceFiles/boxes/filters/edit_filter_chats_list.cpp
 +++ b/Telegram/SourceFiles/boxes/filters/edit_filter_chats_list.cpp
 @@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -271,10 +293,10 @@ index 61a5255f4926963c370ca5543f13602e6b9d55c0..34499e01169420980a9f6c3533f79485
  	const auto raw = controller.get();
  	auto initBox = [=](not_null<Ui::BoxContent*> box) {
 diff --git a/Telegram/SourceFiles/boxes/moderate_messages_box.cpp b/Telegram/SourceFiles/boxes/moderate_messages_box.cpp
-index d7e829fc52659e717b1952f28c280db5023ab932..b13cd1f0bfae2dce1aca8901ff471e6f201c45f9 100644
+index 31e0fda9bd208b100ae965e3b929a56fde7ce1fa..38557e4d0b0aa36012e5af4079cdd13fe2c436af 100644
 --- a/Telegram/SourceFiles/boxes/moderate_messages_box.cpp
 +++ b/Telegram/SourceFiles/boxes/moderate_messages_box.cpp
-@@ -65,6 +65,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
  #include "styles/style_boxes.h"
  #include "tele/tele_communities.h"
@@ -282,7 +304,7 @@ index d7e829fc52659e717b1952f28c280db5023ab932..b13cd1f0bfae2dce1aca8901ff471e6f
  #include "styles/style_chat.h"
  #include "styles/style_info.h"
  #include "styles/style_layers.h"
-@@ -442,6 +443,9 @@ void RemoveChatFromFilters(not_null<PeerData*> peer) {
+@@ -449,6 +450,9 @@ void RemoveChatFromFilters(not_null<PeerData*> peer) {
  			MTP_flags(MTPDupdateDialogFilter::Flag::f_filter),
  			MTP_int(filter.id()),
  			tl));
@@ -293,7 +315,7 @@ index d7e829fc52659e717b1952f28c280db5023ab932..b13cd1f0bfae2dce1aca8901ff471e6f
  			MTP_flags(MTPmessages_UpdateDialogFilter::Flag::f_filter),
  			MTP_int(filter.id()),
 diff --git a/Telegram/SourceFiles/data/data_chat_filters.cpp b/Telegram/SourceFiles/data/data_chat_filters.cpp
-index 1bbd487c89c69d5ad150c51e64036ec589562661..eb76e5c59a0a5a1405213d45651bc9d2679bfd2c 100644
+index 6042d00eb17cfc73e1a0c8399181fb7553ea61fe..86222f88eebba7ea14d3952642af8ac3cc67e0f6 100644
 --- a/Telegram/SourceFiles/data/data_chat_filters.cpp
 +++ b/Telegram/SourceFiles/data/data_chat_filters.cpp
 @@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -304,7 +326,7 @@ index 1bbd487c89c69d5ad150c51e64036ec589562661..eb76e5c59a0a5a1405213d45651bc9d2
  
  namespace Data {
  namespace {
-@@ -227,10 +228,12 @@ ChatFilter ChatFilter::withoutAlways(not_null<History*> history) const {
+@@ -228,10 +229,12 @@ ChatFilter ChatFilter::withoutAlways(not_null<History*> history) const {
  }
  
  MTPDialogFilter ChatFilter::tl(FilterId replaceId) const {
@@ -320,7 +342,7 @@ index 1bbd487c89c69d5ad150c51e64036ec589562661..eb76e5c59a0a5a1405213d45651bc9d2
  		pinned.push_back(history->peer->input());
  		always.remove(history);
  	}
-@@ -274,8 +277,8 @@ MTPDialogFilter ChatFilter::tl(FilterId replaceId) const {
+@@ -275,8 +278,8 @@ MTPDialogFilter ChatFilter::tl(FilterId replaceId) const {
  			? TLFlag::f_exclude_archived
  			: TLFlag(0));
  	auto never = QVector<MTPInputPeer>();
@@ -331,17 +353,17 @@ index 1bbd487c89c69d5ad150c51e64036ec589562661..eb76e5c59a0a5a1405213d45651bc9d2
  		never.push_back(history->peer->input());
  	}
  	return MTP_dialogFilter(
-@@ -496,8 +499,7 @@ void ChatFilters::requestToggleTags(bool value, Fn<void()> fail) {
- void ChatFilters::received(const QVector<MTPDialogFilter> &list) {
+@@ -498,8 +501,7 @@ void ChatFilters::received(const QVector<MTPDialogFilter> &list) {
  	auto position = 0;
  	auto changed = false;
+ 	auto removed = base::take(_removed);
 -	for (const auto &filter : list) {
 -		auto parsed = ChatFilter::FromTL(filter, _owner);
 +	for (auto &parsed : Tele::WithLocalFolders(_owner, list)) {
- 		const auto b = begin(_list) + position;
- 		const auto e = end(_list);
- 		const auto i = ranges::find(b, e, parsed.id(), &ChatFilter::id);
-@@ -532,14 +534,16 @@ void ChatFilters::received(const QVector<MTPDialogFilter> &list) {
+ 		auto pending = removed.take(parsed.id());
+ 		if (pending && **pending == parsed) {
+ 			_removed.emplace(parsed.id(), std::move(*pending));
+@@ -540,14 +542,16 @@ void ChatFilters::received(const QVector<MTPDialogFilter> &list) {
  void ChatFilters::apply(const MTPUpdate &update) {
  	update.match([&](const MTPDupdateDialogFilter &data) {
  		if (const auto filter = data.vfilter()) {
@@ -360,23 +382,32 @@ index 1bbd487c89c69d5ad150c51e64036ec589562661..eb76e5c59a0a5a1405213d45651bc9d2
  			_listChanged.fire({});
  		} else {
  			load(true);
-@@ -661,6 +665,7 @@ void ChatFilters::set(ChatFilter filter) {
- 	if (!filter.id()) {
- 		return;
+@@ -675,6 +679,7 @@ void ChatFilters::set(ChatFilter filter) {
+ 		}
+ 		_removed.erase(i);
  	}
 +	Tele::KeepFolder(_owner, filter);
  	const auto i = ranges::find(_list, filter.id(), &ChatFilter::id);
  	if (i == end(_list)) {
  		applyInsert(std::move(filter), _list.size());
-@@ -680,6 +685,7 @@ void ChatFilters::applyInsert(ChatFilter filter, int position) {
- }
+@@ -695,6 +700,7 @@ void ChatFilters::applyInsert(ChatFilter filter, int position) {
  
  void ChatFilters::remove(FilterId id) {
+ 	_removed.remove(id);
 +	Tele::ForgetFolder(_owner, id);
  	const auto i = ranges::find(_list, id, &ChatFilter::id);
  	if (i == end(_list)) {
  		return;
-@@ -889,7 +895,7 @@ void ChatFilters::saveOrder(
+@@ -723,6 +729,8 @@ void ChatFilters::finishRemoval(
+ 		if (restoreAt) {
+ 			applyInsert(*filter, std::min(*restoreAt, int(_list.size())));
+ 			_listChanged.fire({});
++		} else {
++			Tele::ForgetFolder(_owner, filter->id());
+ 		}
+ 	}
+ }
+@@ -928,7 +936,7 @@ void ChatFilters::saveOrder(
  
  	apply(MTP_updateDialogFilterOrder(wrapped));
  	_saveOrderRequestId = api->request(MTPmessages_UpdateDialogFiltersOrder(
@@ -386,7 +417,7 @@ index 1bbd487c89c69d5ad150c51e64036ec589562661..eb76e5c59a0a5a1405213d45651bc9d2
  }
  
 diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
-index 6b6e14e5cdd8ad2c6967f6751aeb779c113a5660..f6a2b9b1d941d5b2e51664c5967fa275b2830fef 100644
+index daba2eb2f332104c0cc8969b4349cde13e7e205c..f554b3b949113001583594cbb415afa19ffd354a 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
 @@ -98,6 +98,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -397,7 +428,7 @@ index 6b6e14e5cdd8ad2c6967f6751aeb779c113a5660..f6a2b9b1d941d5b2e51664c5967fa275
  #include "tele/tele_local_pins.h"
  
  #include <QtCore/QMimeData>
-@@ -3033,7 +3034,7 @@ int Session::pinnedChatsLimit(Data::Folder *folder) const {
+@@ -3076,7 +3077,7 @@ int Session::pinnedChatsLimit(Data::Folder *folder) const {
  
  int Session::pinnedChatsLimit(FilterId filterId) const {
  	const auto limits = Data::PremiumLimits(_session);
@@ -406,7 +437,7 @@ index 6b6e14e5cdd8ad2c6967f6751aeb779c113a5660..f6a2b9b1d941d5b2e51664c5967fa275
  }
  
  int Session::pinnedChatsLimit(not_null<Data::Forum*> forum) const {
-@@ -3069,10 +3070,10 @@ rpl::producer<int> Session::maxPinnedChatsLimitValue(
+@@ -3112,10 +3113,10 @@ rpl::producer<int> Session::maxPinnedChatsLimitValue(
  	// We always use premium limit in the MainList limit producer,
  	// because it slices the list to that limit. We don't want to slice
  	// premium-ly added chats from the pinned list because of sync issues.
@@ -420,7 +451,7 @@ index 6b6e14e5cdd8ad2c6967f6751aeb779c113a5660..f6a2b9b1d941d5b2e51664c5967fa275
  
  rpl::producer<int> Session::maxPinnedChatsLimitValue(
 diff --git a/Telegram/SourceFiles/settings/sections/settings_folders.cpp b/Telegram/SourceFiles/settings/sections/settings_folders.cpp
-index 3d4f3af647556e54ec05be77c274cfb0f1bcf3ea..8dfcb1062a8dc0ecaa0fc760aabc2c84d0521445 100644
+index 3b83dc83ba8c3f5e916b20c3a36c186816f29f5a..80974b506a424dd5ca24691ddf4138af5eeb9fb2 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_folders.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_folders.cpp
 @@ -45,6 +45,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -1547,10 +1578,10 @@ index 9f53887314b36ae23da49cc5f71fc9e4beb57746..88d868851d17127e3ee5329d92193369
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 32a6b46cc1e024f6446affe579e4414c36ce3489..691eec09becb7e4a77a578fdf78b7b821fd0b46b 100644
+index cebe68ecfa29a29de8e9633ef48899a6249a83d9..dc327e258542dbfe61d5758e38c59d01d2ad0c62 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -116,6 +116,7 @@ struct Spec {
+@@ -120,6 +120,7 @@ struct Spec {
  		Toggle(kOptionJumpToFirst),
  		Toggle(kOptionStaticUserpicsList),
  		Toggle(kOptionChatListNoReorderAnimation),
@@ -1559,7 +1590,7 @@ index 32a6b46cc1e024f6446affe579e4414c36ce3489..691eec09becb7e4a77a578fdf78b7b82
  		Toggle(kOptionHideMentionsButton),
  		Toggle(kOptionHideReactionsButton),
 diff --git a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
-index b85fb103e84bf6401189cc653c67906b78edef3c..3194f682f21940587ad511d0863605508f0965a8 100644
+index a488ce6df96bad9075b2bbe2c7202a1f47f8e09e..c8fc4e3a852f8713044ae74636d89164f0c56f96 100644
 --- a/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
 +++ b/Telegram/SourceFiles/ui/widgets/chat_filters_tabs_strip.cpp
 @@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -1570,7 +1601,7 @@ index b85fb103e84bf6401189cc653c67906b78edef3c..3194f682f21940587ad511d086360550
  #include "tele/tele_view_tl.h"
  #include "ui/widgets/menu/menu_action.h"
  #include "ui/widgets/menu/menu_add_action_callback_factory.h"
-@@ -154,7 +155,8 @@ void ShowFiltersListMenu(
+@@ -155,7 +156,8 @@ void ShowFiltersListMenu(
  
  	const auto reorderAll = session->user()->isPremium();
  	const auto maxLimit = (reorderAll ? 1 : 0)
@@ -1580,18 +1611,18 @@ index b85fb103e84bf6401189cc653c67906b78edef3c..3194f682f21940587ad511d086360550
  	const auto premiumFrom = (reorderAll ? 0 : 1) + maxLimit
  		- Tele::HiddenFolderTabs(session);
  
-@@ -449,7 +451,8 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
- 		{
- 			const auto reorderAll = session->user()->isPremium();
- 			const auto maxLimit = (reorderAll ? 1 : 0)
--				+ Data::PremiumLimits(session).dialogFiltersCurrent();
-+				+ Data::PremiumLimits(session).dialogFiltersCurrent()
-+				+ Tele::LocalFolderTabs(session);
- 			const auto premiumFrom = (reorderAll ? 0 : 1) + maxLimit
- 				- Tele::HiddenFolderTabs(session);
- 			slider->setLockedFrom((premiumFrom >= list.size())
+@@ -450,7 +452,8 @@ not_null<Ui::RpWidget*> AddChatFiltersTabsStrip(
+ 				paused);
+ 		slider->setSectionIcons(std::move(icons));
+ 		const auto maxLimit = (reorderAll ? 1 : 0)
+-			+ Data::PremiumLimits(session).dialogFiltersCurrent();
++			+ Data::PremiumLimits(session).dialogFiltersCurrent()
++			+ Tele::LocalFolderTabs(session);
+ 		const auto premiumFrom = (reorderAll ? 0 : 1) + maxLimit
+ 			- Tele::HiddenFolderTabs(session);
+ 		slider->setLockedFrom((premiumFrom >= list.size())
 diff --git a/Telegram/SourceFiles/window/window_filters_menu.cpp b/Telegram/SourceFiles/window/window_filters_menu.cpp
-index a5a28a420f71d98ffba1de06722c6a62a7ae7099..e7f9fa2cf33d89c849e66fadfad547b6a8e5dbde 100644
+index 7f020973b4d8b0b8b65e9d94a369666f7555270b..04a5afc635a5e3186a7669b0614e1719672c65b5 100644
 --- a/Telegram/SourceFiles/window/window_filters_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_filters_menu.cpp
 @@ -46,6 +46,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -1602,7 +1633,7 @@ index a5a28a420f71d98ffba1de06722c6a62a7ae7099..e7f9fa2cf33d89c849e66fadfad547b6
  #include "tele/tele_view_tl.h"
  
  #include <QtGui/QtEvents>
-@@ -368,7 +369,8 @@ void FiltersMenu::refresh() {
+@@ -383,7 +384,8 @@ void FiltersMenu::refresh() {
  
  	_reorder->clearPinnedIntervals();
  	const auto maxLimit = (reorderAll ? 1 : 0)
@@ -1613,10 +1644,10 @@ index a5a28a420f71d98ffba1de06722c6a62a7ae7099..e7f9fa2cf33d89c849e66fadfad547b6
  	const auto &list = Tele::FolderTabs(&_session->session());
  	const auto premiumFrom = (reorderAll ? 0 : 1) + maxLimit - hidden;
 diff --git a/Telegram/SourceFiles/window/window_session_controller.cpp b/Telegram/SourceFiles/window/window_session_controller.cpp
-index 982cf79cf787a934df98ad6a9d300e98ca7498fd..bc27531c751e7c90a1588349d31df1a13da8199f 100644
+index 7c01e0cbba2507356dd037be46c4de1b4906f9aa..12aedea1a4abe57b66d9c85c62bd5a943f7f08e0 100644
 --- a/Telegram/SourceFiles/window/window_session_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_session_controller.cpp
-@@ -135,6 +135,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -140,6 +140,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_changelog_chat.h"
  #include "tele/tele_communities.h"
  #include "tele/tele_folders.h"
@@ -1624,7 +1655,7 @@ index 982cf79cf787a934df98ad6a9d300e98ca7498fd..bc27531c751e7c90a1588349d31df1a1
  #include "tele/tele_options.h"
  #include "tele/tele_username_aliases.h"
  
-@@ -4519,6 +4520,7 @@ bool CheckAndJumpToNearChatsFilter(
+@@ -4653,6 +4654,7 @@ bool CheckAndJumpToNearChatsFilter(
  		return false;
  	}
  	if (changed > Data::PremiumLimits(session).dialogFiltersCurrent()

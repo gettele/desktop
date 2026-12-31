@@ -9,22 +9,22 @@ Subject: [PATCH] feat: remove all your messages from a chat
  .../SourceFiles/settings/settings_tele.cpp    |   4 +
  .../SourceFiles/tele/tele_delete_fail.cpp     |   5 +-
  Telegram/SourceFiles/tele/tele_delete_fail.h  |   3 +-
- .../SourceFiles/tele/tele_menu_registry.cpp   |  31 +-
+ .../SourceFiles/tele/tele_menu_registry.cpp   |  34 +-
  Telegram/SourceFiles/tele/tele_options.cpp    |  11 +
  Telegram/SourceFiles/tele/tele_options.h      |   2 +
  .../SourceFiles/tele/tele_remove_mine.cpp     | 593 ++++++++++++++++++
  Telegram/SourceFiles/tele/tele_remove_mine.h  |  30 +
  .../SourceFiles/tele/tele_settings_io.cpp     |   1 +
- .../SourceFiles/window/window_peer_menu.cpp   |   6 +
- 12 files changed, 684 insertions(+), 14 deletions(-)
+ .../SourceFiles/window/window_peer_menu.cpp   |   4 +
+ 12 files changed, 682 insertions(+), 17 deletions(-)
  create mode 100644 Telegram/SourceFiles/tele/tele_remove_mine.cpp
  create mode 100644 Telegram/SourceFiles/tele/tele_remove_mine.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 178c9e539a72b0c697dc238f554305fc615ce2cc..2b1e9e411c780563b20f96d845af396b23076758 100644
+index cf32401641d9ab6e1fc0b00dea3d87f27ca407f5..69d7a3ac2e4ae9d7c72ec6186c54883203fb9201 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3300,6 +3300,8 @@ PRIVATE
+@@ -3472,6 +3472,8 @@ PRIVATE
      tele/tele_reduce_motion.h
      tele/tele_regex_search.cpp
      tele/tele_regex_search.h
@@ -34,7 +34,7 @@ index 178c9e539a72b0c697dc238f554305fc615ce2cc..2b1e9e411c780563b20f96d845af396b
      tele/tele_rich_quote.h
      tele/tele_rich_timestamps.cpp
 diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
-index ff5193a43383d3ee422fc3823b2952dc5d32fc74..790a365304d8e141295075fdb1239a2035a25df8 100644
+index 5a057000ff07a7a195c9c5a141f389e59727cf37..e41767fa65d561a5534a67059264af08128af872 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
 @@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -45,7 +45,7 @@ index ff5193a43383d3ee422fc3823b2952dc5d32fc74..790a365304d8e141295075fdb1239a20
  #include "tele/tele_select_many.h"
  #include "tele/tele_send_order.h"
  
-@@ -852,15 +853,22 @@ void Histories::deleteMessages(
+@@ -894,15 +895,22 @@ void Histories::deleteMessages(
  		}
  		return;
  	}
@@ -122,7 +122,7 @@ index 206b55e33f3d436f34fc22685263d919611c449e..29a41f470ced1c7766e3caa816ba8f9c
  
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_menu_registry.cpp b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
-index 3447aa28b268b50aa814116a08fea535cc2c5283..779b045c7f0daf1973d6abe21812308c745c31a1 100644
+index 3232605062fd79329ceae14c51aa4304c618093d..765d0715497ba4533fd29d31a2ab4b1cda615fd2 100644
 --- a/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 +++ b/Telegram/SourceFiles/tele/tele_menu_registry.cpp
 @@ -277,6 +277,15 @@ constexpr auto kFieldText = uint32(1 << 0);
@@ -184,39 +184,42 @@ index 3447aa28b268b50aa814116a08fea535cc2c5283..779b045c7f0daf1973d6abe21812308c
  		{ .key = u"clear_history"_q, .phrases = {
  			P([](int) { return tr::lng_profile_clear_history(tr::now); },
  				st::menuIconClear),
-@@ -1103,14 +1114,14 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1107,16 +1118,14 @@ constexpr auto kFieldText = uint32(1 << 0);
  	result.upstream = u""
  		"new_window,|,"
  		"ungroup,hide_promotion,archive,pin,info,mute,mark_read,"
--		"close_topic,add_to_folder,block,ban,clear_history,delete_chat,"
+-		"close_topic,add_to_folder,block,ban,clear_history,select,"
+-		"delete_chat,"
 -		"leave,delete_topic,kept_delete_chat,kept_delete_topic,view_as_tl,"
 -		"mtp_inspector"_q;
 +		"close_topic,add_to_folder,block,ban,remove_mine,clear_history,"
-+		"delete_chat,leave,delete_topic,kept_delete_chat,kept_delete_topic,"
++		"select,delete_chat,leave,delete_topic,kept_delete_chat,kept_delete_topic,"
 +		"view_as_tl,mtp_inspector"_q;
  	result.defaults = u""
  		"new_window,|,"
  		"ungroup,hide_promotion,archive,pin,info,mute,mark_read,"
--		"close_topic,add_to_folder,block,ban,clear_history,delete_chat,"
+-		"close_topic,add_to_folder,block,ban,clear_history,select,"
+-		"delete_chat,"
 -		"leave,kept_delete_chat,delete_topic,kept_delete_topic,|,"
 +		"close_topic,add_to_folder,block,ban,remove_mine,clear_history,"
-+		"delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,"
++		"select,delete_chat,leave,kept_delete_chat,delete_topic,kept_delete_topic,|,"
  		"[Tools#tools:view_as_tl,mtp_inspector]"_q;
  	result.minimal = u""
  		"pin,mute,mark_read,|,"
-@@ -1120,8 +1131,8 @@ constexpr auto kFieldText = uint32(1 << 0);
+@@ -1126,9 +1135,8 @@ constexpr auto kFieldText = uint32(1 << 0);
  		"new_window,|,"
  		"pin,mark_read,mute,archive,add_to_folder,info,|,"
  		"ungroup,hide_promotion,close_topic,|,"
--		"block,ban,clear_history,delete_chat,leave,kept_delete_chat,"
+-		"block,ban,clear_history,select,delete_chat,leave,"
+-		"kept_delete_chat,"
 -		"delete_topic,kept_delete_topic,|,"
-+		"block,ban,remove_mine,clear_history,delete_chat,leave,"
++		"block,ban,remove_mine,clear_history,select,delete_chat,leave,"
 +		"kept_delete_chat,delete_topic,kept_delete_topic,|,"
  		"view_as_tl,mtp_inspector"_q;
  	return result;
  }
 diff --git a/Telegram/SourceFiles/tele/tele_options.cpp b/Telegram/SourceFiles/tele/tele_options.cpp
-index 69d6cb4088885ed0d8a165cc7a71f8da8c26a71b..8a9dcfce04b9bbfd2a6172283b38274e04a4b368 100644
+index d70eea68f9a57709e46d45a2a1833d74a3a8d005..7a7bafd4f3b2b9a0422ab06e0039863925f4fe66 100644
 --- a/Telegram/SourceFiles/tele/tele_options.cpp
 +++ b/Telegram/SourceFiles/tele/tele_options.cpp
 @@ -248,6 +248,7 @@ const char kOptionInvisibleNamesPhrase[] = "tele-invisible-names-phrase";
@@ -240,7 +243,7 @@ index 69d6cb4088885ed0d8a165cc7a71f8da8c26a71b..8a9dcfce04b9bbfd2a6172283b38274e
  void MigrateHideCalls() {
  	if (!HideCallsOption.value()) {
  		return;
-@@ -3574,4 +3581,8 @@ rpl::producer<> ProfilePhotoBackgroundChanges() {
+@@ -3564,4 +3571,8 @@ rpl::producer<> ProfilePhotoBackgroundChanges() {
  	return ProfilePhotoBgOption.changes();
  }
  
@@ -250,7 +253,7 @@ index 69d6cb4088885ed0d8a165cc7a71f8da8c26a71b..8a9dcfce04b9bbfd2a6172283b38274e
 +
  } // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_options.h b/Telegram/SourceFiles/tele/tele_options.h
-index b49ffac00baecf7306c9a4c423f3d04b3269d6e1..78c7752d531b5f2c8c9d3e12d447c758c79fad8c 100644
+index 510aca2cd8121e8d74daf7b9911c327bbcbeb667..cce06f0d6899f6180c04a0aa879f744a6c5b3fa6 100644
 --- a/Telegram/SourceFiles/tele/tele_options.h
 +++ b/Telegram/SourceFiles/tele/tele_options.h
 @@ -243,6 +243,7 @@ extern const char kOptionInvisibleNamesPhrase[];
@@ -261,7 +264,7 @@ index b49ffac00baecf7306c9a4c423f3d04b3269d6e1..78c7752d531b5f2c8c9d3e12d447c758
  
  [[nodiscard]] bool HideStories();
  [[nodiscard]] bool WatchStoriesInvisibly();
-@@ -602,5 +603,6 @@ void SetInvisibleNamesPhrase(const QString &value);
+@@ -601,5 +602,6 @@ void SetInvisibleNamesPhrase(const QString &value);
  [[nodiscard]] bool ForwardOneByOne();
  [[nodiscard]] bool ProfilePhotoBackground();
  [[nodiscard]] rpl::producer<> ProfilePhotoBackgroundChanges();
@@ -904,10 +907,10 @@ index 0000000000000000000000000000000000000000..6cca96d837d4956ca46f37b4c647a861
 +
 +} // namespace Tele
 diff --git a/Telegram/SourceFiles/tele/tele_settings_io.cpp b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-index 157509e3bdb50fef40d941ab6b85fa9e24cb214f..16816603277dc936a30b3cc94beb7935e396c0da 100644
+index 34964810dce90f94e79b8c7b8ba04b5a698b2a5b..a4be77b79fb72b7d21a410b8ba416abbf78d1468 100644
 --- a/Telegram/SourceFiles/tele/tele_settings_io.cpp
 +++ b/Telegram/SourceFiles/tele/tele_settings_io.cpp
-@@ -268,6 +268,7 @@ struct Spec {
+@@ -272,6 +272,7 @@ struct Spec {
  		Toggle(kOptionNoPhoneInHeader),
  		Toggle(kOptionHidePhoneInProfile),
  		Toggle(kOptionProfilePhotoBg),
@@ -916,10 +919,10 @@ index 157509e3bdb50fef40d941ab6b85fa9e24cb214f..16816603277dc936a30b3cc94beb7935
  		Toggle(kOptionStickerCaptionsSend),
  		Toggle(kOptionChainMentions),
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
-index 117b4a6c6b3263ec84bef7684deab34b7b6f8ab8..c426da92b2e111ce96fecf625dcd70ffb64d794b 100644
+index 71463d09e2fd0315c04500d8248dd3fa6009ffa5..dffa3d2074376917805a36b8afd40f4ea9529e86 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -150,6 +150,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -153,6 +153,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "tele/tele_mtp_inspector.h"
  #include "tele/tele_online_notify.h"
  #include "tele/tele_peek.h"
@@ -927,15 +930,15 @@ index 117b4a6c6b3263ec84bef7684deab34b7b6f8ab8..c426da92b2e111ce96fecf625dcd70ff
  #include "tele/tele_show_pinned.h"
  #include "tele/tele_silent.h"
  #include "tele/tele_unsorted_folder.h"
-@@ -2000,6 +2001,7 @@ void Filler::fillContextMenuActions() {
+@@ -2008,6 +2009,7 @@ void Filler::fillContextMenuActions(Fn<void()> selectChat) {
  		}
  	}
  	addBanFromChannel();
 +	Tele::AddRemoveMyMessagesAction(_controller, _thread, _addAction);
  	addClearHistory();
- 	addDeleteChat();
- 	addLeaveChat();
-@@ -2056,6 +2058,7 @@ void Filler::fillHistoryActions() {
+ 	if (selectChat) {
+ 		_addAction(
+@@ -2070,6 +2072,7 @@ void Filler::fillHistoryActions() {
  	Tele::AddDeletedActions(_controller, _thread, _addAction);
  	addTranslate();
  	addReport();
@@ -943,13 +946,11 @@ index 117b4a6c6b3263ec84bef7684deab34b7b6f8ab8..c426da92b2e111ce96fecf625dcd70ff
  	addClearHistory();
  	addDeleteChat();
  	addLeaveChat();
-@@ -2115,6 +2118,9 @@ void Filler::fillRepliesActions() {
- 	addBoostChat();
- 	addCreatePoll();
+@@ -2131,6 +2134,7 @@ void Filler::fillRepliesActions() {
  	addCreateTodoList();
-+	if (_topic) {
+ 	if (_topic) {
+ 		addExportChat();
 +		Tele::AddRemoveMyMessagesAction(_controller, _topic, _addAction);
-+	}
+ 	}
  	addToggleTopicClosed();
  	addDeleteTopic();
- 	Tele::AddKeptChatActions(_controller, _thread, _addAction);

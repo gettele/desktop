@@ -17,10 +17,10 @@ Subject: [PATCH] fix: gifts in money look like gift cards instead of a blurry
  create mode 100644 Telegram/SourceFiles/tele/tele_gift_tile.h
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
-index 496dfeebaa42da8f31f9f5262c45b780ae2a07d6..4feecd59d9b2e675e78a3502bf027b6fc10c967c 100644
+index ba2f2550ca3938640d40e574954cafbae69db9d8..f3f02bb583136e597936605405cf7d894387d3cd 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -3250,6 +3250,8 @@ PRIVATE
+@@ -3422,6 +3422,8 @@ PRIVATE
      tele/tele_gift_studio_video.h
      tele/tele_gift_studio_widgets.cpp
      tele/tele_gift_studio_widgets.h
@@ -442,7 +442,7 @@ index 43903929c8a5a987719e7f4a2eb3c8aaf98e19bb..e35a32b7f842f2b9c50255793db898f0
  	void paint(
  		QPainter &p,
 diff --git a/Telegram/SourceFiles/wallet/wallet_collectibles.cpp b/Telegram/SourceFiles/wallet/wallet_collectibles.cpp
-index e8a96c6e43f4b848ed5e1a7fb1a1fcd29dc1b99a..b0f016521cffd711fbe14b7d9050887f56270e64 100644
+index 0bf7316c4de2e987a67f4877a1cd744f0cd8fc01..94f7916e777a379b95e7e7db5f8496a0a3b83cc4 100644
 --- a/Telegram/SourceFiles/wallet/wallet_collectibles.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_collectibles.cpp
 @@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -453,7 +453,7 @@ index e8a96c6e43f4b848ed5e1a7fb1a1fcd29dc1b99a..b0f016521cffd711fbe14b7d9050887f
  #include "ui/effects/ripple_animation.h"
  #include "ui/effects/round_area_with_shadow.h"
  #include "ui/layers/generic_box.h"
-@@ -493,14 +494,26 @@ void CollectiblePreviewBox(
+@@ -502,14 +503,26 @@ void CollectiblePreviewBox(
  			0,
  			st::walletDetailsCollectibleNameSkip));
  	artwork->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -482,7 +482,7 @@ index e8a96c6e43f4b848ed5e1a7fb1a1fcd29dc1b99a..b0f016521cffd711fbe14b7d9050887f
  			st::walletDetailsCollectibleRadius);
  	}, artwork->lifetime());
 diff --git a/Telegram/SourceFiles/wallet/wallet_content.cpp b/Telegram/SourceFiles/wallet/wallet_content.cpp
-index 694580f7844d92e5fc56c4037b532c8db9c2a600..c5817a5216635b945cf9230e08030d0f9b68c0ab 100644
+index b8946fd194b505a5dceb473af479ae88816f327c..03cd7ca0bc94993ee8ff66fcba40630628041dd8 100644
 --- a/Telegram/SourceFiles/wallet/wallet_content.cpp
 +++ b/Telegram/SourceFiles/wallet/wallet_content.cpp
 @@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
@@ -493,7 +493,7 @@ index 694580f7844d92e5fc56c4037b532c8db9c2a600..c5817a5216635b945cf9230e08030d0f
  #include "tele/tele_lowercase.h"
  #include "tele/tele_options.h"
  #include "tele/tele_wallet_address.h"
-@@ -3579,10 +3580,21 @@ void AddDetailsCollectibleHeader(
+@@ -3580,10 +3581,21 @@ void AddDetailsCollectibleHeader(
  		st::walletDetailsCollectibleSize,
  		st::walletDetailsCollectibleSize);
  	artwork->setAttribute(Qt::WA_TransparentForMouseEvents);
